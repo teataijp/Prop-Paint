@@ -18,7 +18,7 @@ Status: **done** = implemented and executed as named. **partial** / **missing** 
 | 8 | 5 | Mob forms are hit by the mob's box, not its model (ruling 2 in `TEAM.md`): empty corners of a cow count as a hit | `form/Trace.java`, `hit` |
 | 9 | 12 | Not profiled: mobs with multipart forms on real clients, active ragdolls, real frame times. Server side is measured, two matches in a row included | `docs/PERFORMANCE.md` |
 
-Decisions worth knowing, not counted as gaps: the hider count is not drawn in the editor (undo and redo sit there); hiders' own steps are not sent to others; a stroke that leaves its face and returns goes on in the same undo step without a line
+Decisions worth knowing, not counted as gaps: the hider count is not drawn in the editor (undo and redo sit there); moving hiders step, splash and land audibly, locked ones make no sound; a stroke that leaves its face and returns goes on in the same undo step without a line
 between; a painting seeker collects no time in view; results use pages when cells would get unreadable; no forced taunt sounds at the very end of the hunt.
 
 ## Closed after the review
