@@ -1,0 +1,143 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/museum-play  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:19:55Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/museum-play: 3 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/museum-play: /paint set map paintedprophunt:museum -> map is now paintedprophunt:museum.
+[PPTEST]   tour/museum-play: /paint start -> 
+[PPTEST]   tour/museum-play: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/museum-play: offset (14.0, 79.9375, 8.0)
+[PPTEST]   tour/museum-play: STEP OK prepare 10759 ms
+[PPTEST]   tour/museum-play: shot at-the-spawn-hider brightness=120 varied=99%
+[PPTEST]   tour/museum-play: WAY market 21 blocks
+[PPTEST]   tour/museum-play: shot walking-to-market-hider brightness=107 varied=99%
+[PPTEST]   tour/museum-play: shot walked-to-the-market-free brightness=103 varied=99%
+[PPTEST]   tour/museum-play: STEP OK walk-to-the-market 9754 ms
+[PPTEST]   tour/museum-play: shot preview-market-hider brightness=83 varied=99%
+[PPTEST]   tour/museum-play: shot sunk-market-hider brightness=88 varied=99%
+[PPTEST]   tour/museum-play: shot white-figure-market-free brightness=78 varied=99%
+[PPTEST]   tour/museum-play: shot white-figure-market-side-0-free brightness=84 varied=96%
+[PPTEST]   tour/museum-play: shot white-figure-market-side-1-free brightness=79 varied=99%
+[PPTEST]   tour/museum-play: STEP OK sink-into-the-market 9119 ms
+[PPTEST]   tour/museum-play: shot editor-market-hider brightness=96 varied=99%
+[PPTEST]   tour/museum-play: shot strokes-hider brightness=91 varied=99%
+[PPTEST]   tour/museum-play: shot strokes-market-free brightness=78 varied=99%
+[PPTEST]   tour/museum-play: STEP OK a-few-strokes 5477 ms
+[PPTEST]   tour/museum-play: FIT 783 strokes, 0 refused
+[PPTEST]   tour/museum-play: shot matched-market-hider brightness=92 varied=99%
+[PPTEST]   tour/museum-play: shot matched-figure-market-3-free brightness=77 varied=99%
+[PPTEST]   tour/museum-play: DIFF figure-market 3 max=103 mean=0.197 over=0.00529 near=3 size=275x239
+[PPTEST]   tour/museum-play: shot matched-figure-market-6-free brightness=77 varied=99%
+[PPTEST]   tour/museum-play: DIFF figure-market 6 max=62 mean=0.298 over=0.00908 near=3 size=137x119
+[PPTEST]   tour/museum-play: shot matched-figure-market-side-0-free brightness=84 varied=96%
+[PPTEST]   tour/museum-play: shot matched-figure-market-side-1-free brightness=78 varied=99%
+[PPTEST]   tour/museum-play: STEP OK matched-figure 8139 ms
+[PPTEST]   tour/museum-play: WAY audience 19 blocks
+[PPTEST]   tour/museum-play: shot walking-to-audience-hider brightness=108 varied=99%
+[PPTEST]   tour/museum-play: shot preview-audience-hider brightness=75 varied=99%
+[PPTEST]   tour/museum-play: shot sunk-audience-hider brightness=65 varied=99%
+[PPTEST]   tour/museum-play: shot white-block-audience-free brightness=50 varied=99%
+[PPTEST]   tour/museum-play: FIT 1025 strokes, 0 refused
+[PPTEST]   tour/museum-play: shot matched-audience-hider brightness=63 varied=99%
+[PPTEST]   tour/museum-play: shot matched-block-audience-3-free brightness=47 varied=99%
+[PPTEST]   tour/museum-play: DIFF block-audience 3 max=115 mean=1.986 over=0.03950 near=3 size=275x239
+[PPTEST]   tour/museum-play: shot matched-block-audience-6-free brightness=54 varied=99%
+[PPTEST]   tour/museum-play: DIFF block-audience 6 max=114 mean=0.960 over=0.02055 near=3 size=137x119
+[PPTEST]   tour/museum-play: shot matched-block-audience-side-0-free brightness=54 varied=99%
+[PPTEST]   tour/museum-play: shot matched-block-audience-side-1-free brightness=65 varied=99%
+[PPTEST]   tour/museum-play: STEP OK block-in-the-audience 23561 ms
+[PPTEST]   tour/museum-play: shot preview-teal-hider brightness=96 varied=99%
+[PPTEST]   tour/museum-play: shot sunk-teal-hider brightness=94 varied=99%
+[PPTEST]   tour/museum-play: shot white-figure-teal-free brightness=92 varied=99%
+[PPTEST]   tour/museum-play: FIT 783 strokes, 0 refused
+[PPTEST]   tour/museum-play: shot matched-untitled_teal-hider brightness=104 varied=99%
+[PPTEST]   tour/museum-play: shot matched-figure-teal-3-free brightness=92 varied=99%
+[PPTEST]   tour/museum-play: DIFF figure-teal 3 max=4 mean=0.075 over=0.00333 near=3 size=275x239
+[PPTEST]   tour/museum-play: shot matched-figure-teal-6-free brightness=99 varied=99%
+[PPTEST]   tour/museum-play: DIFF figure-teal 6 max=4 mean=0.081 over=0.00577 near=3 size=137x119
+[PPTEST]   tour/museum-play: shot matched-figure-teal-side-0-free brightness=106 varied=99%
+[PPTEST]   tour/museum-play: shot matched-figure-teal-side-1-free brightness=84 varied=99%
+[PPTEST]   tour/museum-play: STEP OK empty-canvas 24192 ms
+[PPTEST]   tour/museum-play: shot preview-hunt-hider brightness=82 varied=99%
+[PPTEST]   tour/museum-play: shot sunk-hunt-hider brightness=86 varied=99%
+[PPTEST]   tour/museum-play: FIT 783 strokes, 0 refused
+[PPTEST]   tour/museum-play: shot matched-market-hider brightness=91 varied=99%
+[PPTEST]   tour/museum-play: STEP OK hide-for-the-hunt 11705 ms
+[PPTEST]   tour/museum-play: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/museum-play: shot released-seeker brightness=120 varied=99%
+[PPTEST]   tour/museum-play: STEP OK hunt 7574 ms
+[PPTEST]   tour/museum-play: shot rope-audience-seeker brightness=55 varied=99%
+[PPTEST]   tour/museum-play: ROPE audience: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE harbour: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE storm: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE cows: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE mountain: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-cake_lady-seeker brightness=62 varied=99%
+[PPTEST]   tour/museum-play: ROPE cake_lady: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE untitled_teal: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE market: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE savannah: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE balloons: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-melon-seeker brightness=66 varied=99%
+[PPTEST]   tour/museum-play: ROPE melon: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE untitled_ox: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE city: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE night_train: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE birches: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-jigsaw-seeker brightness=100 varied=99%
+[PPTEST]   tour/museum-play: ROPE jigsaw: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE quilt: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE sneeze: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE argument: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE sunset_bands: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-white-seeker brightness=140 varied=99%
+[PPTEST]   tour/museum-play: ROPE white: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE stairs: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE untitled_modern: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE sea: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE late_gentleman: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-general-seeker brightness=72 varied=99%
+[PPTEST]   tour/museum-play: ROPE general: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE family: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE dragon: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE rocket: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE soup: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: shot rope-repair-seeker brightness=96 varied=99%
+[PPTEST]   tour/museum-play: ROPE repair: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: ROPE parcel: nearest eye 1.95, stopped at 1.95
+[PPTEST]   tour/museum-play: STEP OK rope-before-every-picture 93043 ms
+[PPTEST]   tour/museum-play: shot from-the-rope-0-seeker brightness=81 varied=99%
+[PPTEST]   tour/museum-play: shot from-the-rope-1-seeker brightness=77 varied=99%
+[PPTEST]   tour/museum-play: shot from-the-rope-2-seeker brightness=82 varied=99%
+[PPTEST]   tour/museum-play: SEEN 183.875
+[PPTEST]   tour/museum-play: STEP OK looks-from-the-rope 6541 ms
+[PPTEST]   tour/museum-play: shot stepped-out-hider brightness=79 varied=99%
+[PPTEST]   tour/museum-play: shot stepped-out-free brightness=80 varied=99%
+[PPTEST]   tour/museum-play: WAY in-the-hunt 5 blocks
+[PPTEST]   tour/museum-play: shot walking-to-in-the-hunt-hider brightness=102 varied=99%
+[PPTEST]   tour/museum-play: shot preview-again-hider brightness=81 varied=99%
+[PPTEST]   tour/museum-play: shot sunk-again-hider brightness=84 varied=99%
+[PPTEST]   tour/museum-play: FIT 781 strokes, 0 refused
+[PPTEST]   tour/museum-play: shot matched-market-hider brightness=81 varied=99%
+[PPTEST]   tour/museum-play: shot second-place-free brightness=78 varied=99%
+[PPTEST]   tour/museum-play: STEP OK steps-out-in-the-hunt 13521 ms
+[PPTEST]   tour/museum-play: shot before-the-shot-seeker brightness=75 varied=99%
+[PPTEST]   tour/museum-play: shot before-the-shot-free brightness=90 varied=99%
+[PPTEST]   tour/museum-play: shot body-free brightness=90 varied=99%
+[PPTEST]   tour/museum-play: shot body-seeker brightness=74 varied=99%
+[PPTEST]   tour/museum-play: shot found-hider brightness=83 varied=99%
+[PPTEST]   tour/museum-play: STEP OK shot-in-the-picture 13984 ms
+[PPTEST]   tour/museum-play: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/museum-play: STEP OK cleanup 309 ms
+[PPTEST]   tour/museum-play: Actor glErrors={} heapMb=439
+[PPTEST]   tour/museum-play: Camera glErrors={} heapMb=694
+[PPTEST]   tour/museum-play: Third glErrors={} heapMb=377
+[PPTEST]   tour/museum-play: STEP OK gl-errors 546 ms
+[PPTEST]   tour/museum-play: TOUR ok=13 skipped=0 failed=[]
+[PPTEST] PASS tour/museum-play (305814 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
+--- errors in client-Third
