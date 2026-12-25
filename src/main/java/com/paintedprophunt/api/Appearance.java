@@ -18,7 +18,7 @@ import java.util.Optional;
  * The visible shape of a player, without any colour. Immutable, compared by value, sent to every participant.
  * BLOCK: parts holds the whole object; offsets are relative to the anchor block (0,0,0). A quarter turn of the body is already applied to
  * offsets and states, so what is stored is exactly what would stand in the world. visual tags hold only look-relevant block entity or
- * entity data (no items, no owner). ENTITY: type and visual. HUMANOID: nothing else. SEEKER: the player's own skin.
+ * entity data (no items, no owner). ENTITY: type and visual; a hanging painting is one of them, see picture(). HUMANOID: nothing else. SEEKER: the player's own skin.
  */
 public record Appearance(Kind kind, List<Part> parts, Optional<EntityType<?>> entity, CompoundTag visual) {
     public enum Kind { HUMANOID, SEEKER, BLOCK, ENTITY }
@@ -49,6 +49,15 @@ public record Appearance(Kind kind, List<Part> parts, Optional<EntityType<?>> en
         CompoundTag t = visual.copy(); t.putInt("turns", turns & 3); t.putFloat("yaw", baseYaw);
         return new Appearance(kind, parts, entity, t);
     }
+    /** Copy of a hanging painting: a board of w x h blocks, a sixteenth thick, front to the south at rest. */
+    public static Appearance picture(int w, int h) {
+        CompoundTag t = new CompoundTag(); t.putInt("PictureW", w); t.putInt("PictureH", h);
+        return new Appearance(Kind.ENTITY, List.of(), Optional.of(EntityType.PAINTING), t);
+    }
+    public boolean picture() { return kind == Kind.ENTITY && entity.isPresent() && entity.get() == EntityType.PAINTING; }
+    /** Blocks, at most 8 so that a face fits one paint canvas. */
+    public int pictureW() { return Math.clamp(visual.getInt("PictureW"), 1, 8); }
+    public int pictureH() { return Math.clamp(visual.getInt("PictureH"), 1, 8); }
     public BlockState anchor() { return parts.isEmpty() ? null : parts.getFirst().state(); }
 
     /** Painting key: one painting per block or entity type (oak and birch differ, lit and unlit furnace do not). */
