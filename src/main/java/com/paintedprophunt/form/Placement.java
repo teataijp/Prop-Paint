@@ -377,11 +377,11 @@ public final class Placement {
         return best;
     }
 
-    /** Nothing solid on this line. */
+    /** Nothing solid on this line, its start included. */
     boolean open(Vec3 from, Vec3 to) {
         List<AABB> all = new ArrayList<>();
-        for (VoxelShape s : solids(new AABB(from, to))) all.addAll(s.toAabbs());
-        return clear(all, from, to);
+        for (VoxelShape s : solids(new AABB(from, to).inflate(0.01))) all.addAll(s.toAabbs());
+        return Trace.enter(all, from, to) > 1;
     }
 
     private static void add(List<Double> l, double v, double shift) { if (Math.abs(v) <= shift && !l.contains(v)) l.add(v); }

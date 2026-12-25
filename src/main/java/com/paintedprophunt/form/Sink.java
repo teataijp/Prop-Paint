@@ -147,7 +147,7 @@ public final class Sink {
     static Vec3 out(Placement where, Appearance a, Lock l, EntityDimensions d) {
         double[] e = Relief.extent(plates(a, l)); Sunk s = l.sunk();
         Vec3 n = Vec3.atLowerCornerOf(s.facing().getNormal()), low = s.at(s.u() + (e[0] + e[2]) * 8, s.v() + e[1] * 16);
-        Vec3 from = low.add(0, (e[3] - e[1]) / 2, 0).add(n.scale(0.07));
+        Vec3 from = low.add(0, (e[3] - e[1]) / 2, 0).add(n.scale(RIM + 0.01));
         for (double go : new double[]{0.02, 0.25, 0.5, 1}) for (double up : new double[]{0, 0.25, 0.5, -0.25, -0.5, -1}) {
             Vec3 p = where.settle(d, low.add(n.scale(d.width() / 2 + go)).add(0, up, 0), 0.3);
             if (p != null && where.open(from, p.add(0, d.height() / 2, 0))) return p;

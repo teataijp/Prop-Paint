@@ -58,7 +58,7 @@ public final class Ropes {
             Vec3 p = c.corner().add(r.getStepX() * x + f.getStepX() * 0.5, 0.01, r.getStepZ() * x + f.getStepZ() * 0.5), q = p.add(0, -DOWN - 0.01, 0);
             var h = level.clip(new ClipContext(p, q, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
             double t = Math.min(h.getType() == HitResult.Type.MISS ? 2 : (p.y - h.getLocation().y) / (p.y - q.y), Trace.enter(Services.maps.solids(level, new AABB(p, q)), p, q));
-            down = Math.max(down, t > 1 ? AWAY : t * DOWN);
+            down = Math.max(down, t > 1 ? AWAY : t * (DOWN + 0.01) - 0.01);
         }
         Vec3 a = c.corner().add(-r.getStepX() * AWAY, -down, -r.getStepZ() * AWAY);
         return new AABB(a, c.corner().add(r.getStepX() * (c.w() + AWAY) + f.getStepX() * AWAY, c.h() + AWAY, r.getStepZ() * (c.w() + AWAY) + f.getStepZ() * AWAY));
