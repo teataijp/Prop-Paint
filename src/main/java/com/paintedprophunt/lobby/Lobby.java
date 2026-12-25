@@ -90,7 +90,8 @@ public final class Lobby implements LobbyService, GameListener {
             var e = it.next();
             if (e.getKey().hasDisconnected()) it.remove(); else feed(e.getKey(), e.getValue());
         }
-        if ((server.getTickCount() & 3) == 0) rescue();
+        // Asking for the desk builds it: a world that never opens a session must not get one.
+        if ((server.getTickCount() & 3) == 0 && server.getPlayerList().getPlayers().stream().anyMatch(p -> Services.maps.isGameLevel(p.level()))) rescue();
     }
 
     private void feed(ServerPlayer p, Feed f) {

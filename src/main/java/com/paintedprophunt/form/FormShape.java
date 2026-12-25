@@ -35,7 +35,8 @@ public final class FormShape {
     static final double NECK = 24 * PX;
     private static final List<Limb> SMALL = limbs(HIDER, false), TALL = limbs(SEEKER, false), LYING = limbs(SEEKER, true);
 
-    public final Appearance look;
+    /** Never the Appearance itself: it is the weak key of the cache. */
+    private final Appearance.Kind kind;
     /** Blocks only: outline boxes per part, without the random plant offset. */
     final List<List<AABB>> parts;
     public final AABB bounds;
@@ -51,7 +52,7 @@ public final class FormShape {
     }
 
     private FormShape(Appearance a) {
-        look = a;
+        kind = a.kind();
         switch (a.kind()) {
             case BLOCK -> {
                 parts = new ArrayList<>();
@@ -89,10 +90,10 @@ public final class FormShape {
     private static EntityDimensions size(float w, float h, float eye) { return EntityDimensions.fixed(w, h).withEyeHeight(eye); }
 
     public EntityDimensions dims(boolean isLocked, boolean prone) {
-        return prone && look.kind() == Appearance.Kind.SEEKER ? PRONE : isLocked ? locked : free;
+        return prone && kind == Appearance.Kind.SEEKER ? PRONE : isLocked ? locked : free;
     }
 
-    public boolean isBlock() { return look.kind() == Appearance.Kind.BLOCK; }
+    public boolean isBlock() { return kind == Appearance.Kind.BLOCK; }
 
     /** Outline without the position dependent offset of plants. */
     static VoxelShape outline(BlockState s) {

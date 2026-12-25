@@ -113,8 +113,13 @@ final class Maps implements MapService, GameListener {
     // desk
 
     @Override public Desk desk() {
-        if (desk == null && !deskTried && server != null) { deskTried = true; buildDesk(); }
+        if (!deskSettled()) deskStage.finish();
         return desk;
+    }
+
+    @Override public boolean deskSettled() {
+        if (desk == null && !deskTried && server != null) { deskTried = true; buildDesk(); }
+        return desk != null || deskStage == null;
     }
 
     private void buildDesk() {
@@ -129,16 +134,18 @@ final class Maps implements MapService, GameListener {
             Map<String, Blueprint> extra = Catalogue.extra(m, src, server.getFixerUpper(), bad);
             Dressing.check(m, b, bad);
             if (!bad.isEmpty()) throw new Manifest.Invalid(bad);
-            String[] why = new String[1];
-            Stage s = deskStage = new Stage(l, new LoadedMap(m, b, extra, new Info("paintedprophunt:desk", "Desk", "", 1, 64, new byte[0], null)), w -> why[0] = w);
-            s.finish();
-            if (!s.ready()) throw new Manifest.Invalid(why[0] == null ? "it could not be placed" : why[0]);
-            WorldRules.set(l, m.time(), m.weather());
-            Map<String, Spot> marks = new LinkedHashMap<>(); m.markers().forEach((k, v) -> marks.put(k, spot(v, s.shift)));
-            practice = m.practice().stream().map(r -> r.box().move(s.shift)).toList();
-            desk = new Desk(l, marks.get("spawn"), s.bounds.aabb(), Collections.unmodifiableMap(marks));
+            deskStage = new Stage(l, new LoadedMap(m, b, extra, new Info("paintedprophunt:desk", "Desk", "", 1, 64, new byte[0], null)), why -> deskDone(l, m, why));
         } catch (Manifest.Invalid e) { deskStage = null; for (String p : e.problems) PaintedPropHunt.LOG.error("Desk problem: {}", p); }
         catch (java.io.IOException e) { deskStage = null; PaintedPropHunt.LOG.error("Desk problem: {}", e.toString()); }
+    }
+
+    private void deskDone(ServerLevel l, Manifest m, String why) {
+        if (why != null) { deskStage = null; PaintedPropHunt.LOG.error("Desk problem: {}", why); return; }
+        BlockPos shift = deskStage.shift;
+        WorldRules.set(l, m.time(), m.weather());
+        Map<String, Spot> marks = new LinkedHashMap<>(); m.markers().forEach((k, v) -> marks.put(k, spot(v, shift)));
+        practice = m.practice().stream().map(r -> r.box().move(shift)).toList();
+        desk = new Desk(l, marks.get("spawn"), deskStage.bounds.aabb(), Collections.unmodifiableMap(marks));
     }
 
     // rules
@@ -163,7 +170,8 @@ final class Maps implements MapService, GameListener {
             if (arenaStage.gone()) { arenaStage = null; begin(); }
             else if (arena != null && arenaStage.dressing != null) { arenaStage.dressing.tick(paused); if (!paused && limits != null) limits.tick(released); }
         }
-        if (deskStage != null && deskStage.dressing != null && desk != null) {
+        if (deskStage != null && desk == null) deskStage.tick();
+        else if (deskStage != null && deskStage.dressing != null) {
             deskStage.dressing.tick(false);
             for (ServerPlayer p : desk.level().players()) if (!inside(p.position())) { Limits.move(p, desk.spawn().pos()); }
         }
