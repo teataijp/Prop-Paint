@@ -1,0 +1,1 @@
+{ "required": true, "minVersion": "0.8.5", "package": "com.paintedprophunt.scenery.mixin", "compatibilityLevel": "JAVA_21", "mixins": [], "client": ["ClientChunkCacheMixin", "ClientLevelMixin", "RagdollGeometryAccessor", "RagdollGroundMixin"], "injectors": { "defaultRequire": 1 } }

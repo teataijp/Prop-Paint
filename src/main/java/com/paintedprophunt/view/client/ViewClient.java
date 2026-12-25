@@ -129,6 +129,7 @@ public final class ViewClient {
                 if (EYE.sees(t.x, t.y, t.z, t.r, RANGE)) THINGS.add(t);
             }
         WORLD.frame(level);
+        RAYS.veil = ClientServices.decor::hides;
         int hidden = 0;
         for (Thing t : WANTED) { Target g = target(t); if (!g.sight.visible()) hidden++; }
         int budget = Math.clamp(LINES / Math.max(1, hidden), 8, 32);

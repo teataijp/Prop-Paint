@@ -58,7 +58,7 @@ public final class RemainsServer implements RemainsService, GameListener {
         if (level == null) return;
         Vec3 dir = e.dir().lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : e.dir().normalize();
         Launch.Start s = Launch.place(e.pos().add(0, Math.max(.05, e.height() / 2), 0), dir, box -> free(level, box),
-                (x, y) -> level.clip(new ClipContext(x, y, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS);
+                (x, y) -> level.clip(new ClipContext(x, y, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS && Services.maps.solidHit(level, x, y) == null);
         Entry n = new Entry();
         n.level = level;
         n.body = new RemainsNet.Body(e.serial(), e.victim().id, e.victim().name, level.dimension().location(), s.torso(), e.yaw(), s.lying(), Launch.velocity(dir, e.yaw(), 31L * match + e.serial()), null);
@@ -79,7 +79,7 @@ public final class RemainsServer implements RemainsService, GameListener {
 
     private static boolean free(ServerLevel l, AABB box) {
         for (VoxelShape s : l.getBlockCollisions(null, box)) if (!s.isEmpty()) return false;
-        return true;
+        return Services.maps.solids(l, box).isEmpty();
     }
 
     // ---- where it came to rest

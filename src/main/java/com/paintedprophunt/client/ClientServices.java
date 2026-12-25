@@ -51,6 +51,16 @@ public final class ClientServices {
     }
     public interface CameraOverride { Vec3 position(float partial); float yaw(float partial); float pitch(float partial); }
 
+    /** Meshes, lettering and pictures as they are drawn. Scenery module. */
+    public interface Decor {
+        /** colour is the unlit texel, 0xRRGGBB. */
+        record Hit(double distance, int colour) {}
+        /** What the eyedropper finds first within reach, or null. dir of unit length. */
+        default Hit sample(Vec3 from, Vec3 dir, double reach, float partial) { return null; }
+        /** Something opaque is drawn on this line. Holes in textures and see-through parts do not count. */
+        default boolean hides(double x, double y, double z, double dx, double dy, double dz, double len) { return false; }
+    }
+
     /** Editor module. */
     public interface Editor {
         default boolean isOpen() { return false; }
@@ -60,5 +70,6 @@ public final class ClientServices {
     public static volatile Paints paints = new Paints() {};
     public static volatile Forms forms = new Forms() {};
     public static volatile Cameras cameras = new Cameras() {};
+    public static volatile Decor decor = new Decor() {};
     public static volatile Editor editor = new Editor() {};
 }
