@@ -32,7 +32,7 @@ def teapot():
     m = lathe([(.5, 2.55), (1.05, 2.4), (1.45, 1.9), (1.6, 1.25), (1.4, .55), (.95, .12), (.9, 0)], k, 18) + lathe([(.05, 3.1), (.3, 3.0), (.52, 2.72), (.56, 2.5)], p, 14) + ball(.3, knit(TEAL), 10, 7).at(0, 2.95, 0)
     m += tube(curve([(1.35, .95, 0), (2.05, 1.15, 0), (2.3, 1.9, 0), (2.75, 2.4, 0)], 5), .26, p, 9) + tube(curve([(-1.35, 2.05, 0), (-2.2, 2.2, 0), (-2.4, 1.4, 0), (-1.45, .7, 0)], 6), .15, p, 7); return m.solid((-1.4, 0, -1.4, 1.4, 2.6, 1.4))
 def teacup():
-    p = porcelain(); t = p.band(painted(TEAL), .62, .74); return lathe([(.92, .02), (1.0, .12), (.7, .06), (0, .05)], p, 16) + disc(1.0, p, 16, False, .01) + lathe([(.62, .95), (.58, .5), (.38, .18), (.3, .1)], t, 14) + lathe([(.3, .16), (.52, .5), (.57, .95), (.62, .95)], p, 14) + disc(.55, glass('#a8551c', .95), 14, True, .8) + torus(.22, .055, p, 10, 5).rot('x', 90).at(.74, .32, 0)
+    p = porcelain(); t = p.band(painted(TEAL), .62, .74); return lathe([(.92, .02), (1.0, .12), (.7, .06), (0, .05)], p, 16) + disc(1.0, p, 16, False, .01) + lathe([(.62, .95), (.58, .5), (.38, .18), (.3, .1)], t, 14) + lathe([(.3, .16), (.52, .5), (.57, .95), (.62, .95)], p, 14) + disc(.55, glass('#a8551c', .95), 14, True, .8) + torus(.22, .055, p, 10, 5).rot('x', 90).at(.74, .32, 0).solid((-.6, 0, -.6, .6, .94, .6))
 def yarn(col):
     d = wool(col); w = Mat(ramp(col, 8, .11), lambda c: np.array([.9, .3, -1.2])[(c.v + (c.f % 3) * (c.u // 2)) % 3], edge=0, dith=.2); b = ball(1, w, 14, 9)
     for i, (ax, a) in enumerate((('x', 20), ('z', 65), ('x', 110), ('z', -35), ('x', 70))): b += torus(1.0, .06, d, 18, 4).rot(ax, a).yaw(i * 37).at(0, 1, 0)
@@ -54,7 +54,7 @@ def sewing_machine():
 def duck():
     y = plastic('#ffc928'); o = plastic('#ee7a2a'); k = plastic(INK); m = ball(1.3, y, 16, 9, ry=.85).scale(1, 1, 1.2) + ball(.82, y, 14, 9).at(0, 1.25, .75) + ball(.42, o, 10, 6, ry=.14).scale(1, 1, 1.3).at(0, 1.72, 1.6) + extrude([(-.5, 0), (.5, 0), (0, .9)], .25, y, bevel=.06).rot('x', -50).at(0, .85, -1.3)
     for s in (-1, 1): m += ball(.13, k, 8, 6).at(.36 * s, 1.95, 1.4) + ball(.62, y, 10, 6, ry=.4).scale(.35, 1, 1.15).at(1.18 * s, .65, -.15)
-    return m + torus(.72, .16, knit(RED), 14, 6).at(0, 1.38, .62) + extrude([(-.17, 0), (.17, 0), (.24, -.8), (-.12, -.8)][::-1], .1, knit(RED)).rot('x', -20).at(.35, 1.35, 1.35)
+    return m + torus(.72, .16, knit(RED), 14, 6).at(0, 1.38, .62) + extrude([(-.17, 0), (.17, 0), (.24, -.8), (-.12, -.8)][::-1], .1, knit(RED)).rot('x', -20).at(.35, 1.35, 1.35).solid((-1.2, 0, -1.5, 1.2, 1.5, 1.4), (-.75, 1.5, 0, .75, 2.85, 1.5))
 def slipper():
     p = plush('#e9a3b4'); w = plush('#fff4ea'); k = painted(INK); m = ball(1.0, p, 14, 8, ry=.75).scale(1, 1, 1.25).at(0, 0, .85) + box(1.7, .22, 3.7, w, .1).at(0, 0, 0) + torus(.72, .27, w, 14, 6).scale(1.05, 1, 1.25).at(0, .62, -.75) + ball(.2, painted('#d8737c'), 7, 5).at(0, .85, 2.0) + ball(.3, w, 8, 6).at(0, .35, -1.95)
     for s in (-1, 1): m += ball(.13, k, 7, 5).at(.38 * s, 1.02, 1.72) + (extrude([(-.25, 0), (.25, 0), (.36, .9), (.18, 1.6), (0, 1.75), (-.18, 1.6), (-.36, .9)], .2, p, bevel=.05) + extrude([(-.13, .2), (.13, .2), (.18, .9), (0, 1.45), (-.18, .9)], .04, w).at(0, 0, .2)).rot('x', -28).rot('z', -14 * s).at(.36 * s, 1.25, .9)
@@ -63,7 +63,7 @@ def alarm_clock():
     r = painted(TEAL); b = brass(); face = disc(.82, porcelain(), 16).rot('x', 90); m = cylinder(1.0, .7, r, 18, bevel=.08).rot('x', 90).at(0, 1.25, -.35) + face.at(0, 1.25, .38) + torus(.86, .08, b, 18, 5).rot('x', 90).at(0, 1.25, .37)
     m += S([box(.06, .15, .03, painted(INK)).at(0, .6, 0).rot('z', 30 * i).at(0, 1.25, .4) for i in range(12)]) + box(.09, .5, .03, painted(INK)).rot('z', -60).at(0, 1.25, .42) + box(.07, .68, .03, painted(INK)).rot('z', 25).at(0, 1.25, .44)
     for s in (-1, 1): m += dome(.42, b, 10, 4).rot('z', -32 * s).at(.62 * s, 2.1, 0) + tube([(.55 * s, .5, 0), (.85 * s, 0, .1)], .1, b, 5)
-    return m + torus(.35, .06, b, 10, 5).rot('x', 90).at(0, 2.3, 0)
+    return m + torus(.35, .06, b, 10, 5).rot('x', 90).at(0, 2.3, 0).solid((-1., .04, -.36, 1., 2.4, .4))
 def knob(): b = brass(); return cylinder(.34, .08, b, 12).rot('x', 90) + cylinder(.1, .33, b, 8).rot('x', 90).at(0, 0, .03) + ball(.3, gold(), 10, 7).at(0, -.3, .5)
 
 def portrait(kind):
@@ -92,7 +92,7 @@ def dial():
     ink = iron(); hand = lambda l, w: extrude([(-w * .4, -.3), (w * .4, -.3), (w, l * .55), (0, l), (-w, l * .55)], .06, ink)
     return hand(1.15, .16).rot('z', -58).at(0, 0, .06) + hand(1.8, .11).rot('z', -4).at(0, 0, .15) + cylinder(.2, .26, gold(), 12).rot('x', 90).at(0, 0, .02)
 def egg_cup():
-    p = porcelain(); return lathe([(.34, .42), (.3, .28), (.1, .2), (.1, .1), (.28, 0)], painted(TEAL), 14) + disc(.33, p, 14, True, .4) + ball(.24, plaster('#eec9a2'), 14, 9, ry=.31).at(0, .24, 0)
+    p = porcelain(); return lathe([(.34, .42), (.3, .28), (.1, .2), (.1, .1), (.28, 0)], painted(TEAL), 14) + disc(.33, p, 14, True, .4) + ball(.24, plaster('#eec9a2'), 14, 9, ry=.31).at(0, .24, 0).solid((-.3, 0, -.3, .3, .85, .3))
 
 def main():
     k = Kit('grandma')

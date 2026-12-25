@@ -217,7 +217,7 @@ def deckchair(col):
     w = wood('#c99a5c'); m = Mesh()
     for x in (-.36, .36): m += tube([(x, .05, .55), (x, 1.15, -.5)], .035, w, 4) + tube([(x * .9, .05, -.45), (x * .9, .62, .3)], .035, w, 4)
     m += box(.8, .06, .06, w).at(0, 1.1, -.48) + box(.72, .06, .06, w).at(0, .58, .28)
-    return m + sheet(lambda a, t: ((a - .5) * .64, 1.12 - .56 * t - .34 * sin(t * pi), -.46 + .74 * t), 2, 5, fabric(col).stripes(fabric(CREAM), 2))
+    m.solid((-.4, 0, -.4, .4, .6, .32), (-.4, .6, -.52, .4, 1.14, -.12)); return m + sheet(lambda a, t: ((a - .5) * .64, 1.12 - .56 * t - .34 * sin(t * pi), -.46 + .74 * t), 2, 5, fabric(col).stripes(fabric(CREAM), 2))
 def coaster():
     """The track and the trestles in three pieces; each piece knows where it stands."""
     t = coaster_path(); p, R, U = t.path(); o = np.round(p.mean(0)); out = dict(track=(track(p, R, U, o), o)); spots = t.bents()

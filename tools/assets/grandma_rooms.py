@@ -46,6 +46,7 @@ def living(b):
     b.fill(15, 18, 61, 15, 18, 68, PIPE); b.fill(22, 9, 60, 22, 9, 69, PIPE)
     for y in (14, 16):
         for z in (62, 64, 65, 67): b.set(16, y, z, 'crimson_button[face=wall,facing=east]')
+    b.fill(18, 12, 63, 20, 12, 66, 'barrier'); b.fill(19, 13, 64, 20, 13, 66, 'barrier') # the cat breathes, so its mesh has no body: nobody walks through it or hides inside
     b.fill(26, 9, 68, 30, 9, 72, 'white_wool'); b.fill(26, 10, 68, 30, 10, 72, 'cyan_wool'); [b.set(x, 8, z, 'birch_planks') for x in (26, 30) for z in (68, 72)]   # footstool
     steps(b, 22, 57, 'west', 5)
     b.fill(15, 8, 72, 15, 22, 72, 'birch_fence')

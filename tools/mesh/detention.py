@@ -173,7 +173,7 @@ if __name__ == '__main__':
         for q in os.listdir(ASSETS + '/' + f): os.remove('%s/%s/%s' % (ASSETS, f, q))
     A('dino', dino(), 'skin', res=.25, most=160, dist=.45, hidden=False); A('globe_ball', globe_ball(), sheet='globe', ground=False); A('globe_stand', globe_stand().solid((-.9, -1.88, -.9, .9, 1.1, .9)), ground=False)
     A('clock_face', clock_face(), ground=False); A('board_lines', board_lines(), sheet='boards', ground=False); A('hoop', hoop(), ground=False); A('solar', solar(), ground=False)
-    A('bus', bus(), sheet='yard'); A('duck', duck(), sheet='yard'); A('slide', slide(), sheet='yard'); A('bike', flat(bike()), sheet='yard'); A('bike_teal', flat(bike(TEAL)), sheet='yard')
+    A('bus', bus(), sheet='yard'); A('duck', duck(), sheet='yard'); A('slide', slide(), sheet='yard'); A('bike', flat(bike()).solid((-.14, 0, -.92, .14, .95, .92)), sheet='yard'); A('bike_teal', flat(bike(TEAL)).solid((-.14, 0, -.92, .14, .95, .92)), sheet='yard')
     for n, c, d, e in (('crown_orange', '#dd7a28', '#a8502a', 3), ('crown_yellow', '#e8b23c', '#c07a2c', 8), ('crown_red', '#c4452f', '#8a3030', 14)): A(n, sunlit(crown(c, d, e)), sheet='leaves', ground=False, hidden=False)
     A('crown_great', sunlit(crown_great().solid((-1.2, 0, -1.2, 1.2, 1.4, 1.2))), sheet='leaves', ground=False, hidden=False)
     A('beam', beam(4.6, 4, 3.8, 4.9), sheet='light', ground=False, hidden=False); A('beam_gym', beam(3.6, 6, 8, 9.9), sheet='light', ground=False, hidden=False)

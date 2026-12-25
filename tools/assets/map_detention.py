@@ -233,6 +233,7 @@ def school(lit=True):
     b = Build(); R.seed(11); shell(b); openings(b); clad(b); roofs(b); tower(b); frames(b)
     for f in (corridors, hall, office, gym, canteen, detention, theatre, pool, library, art, lawn, yard, surroundings): f(b)
     if lit: glowing(b); brighten(b)
+    for q in ((7, 11, 8), (37, 21, 37)): b.set(*q, 'barrier') # inside the turning globe and the crown of the maple: nobody locks in where nobody can see
     b.connect(); return b
 
 def scenery():
