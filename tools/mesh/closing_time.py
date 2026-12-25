@@ -46,15 +46,15 @@ ARC = [86, 83] + [80 - 5 * i for i in range(15)]
 CORNER = pt(R0, 10, 0)[0] + .08
 SIDES = ([pt(R0 + .08, a, height(a)) for a in ARC] + [(CORNER, RISE, Z0 + .08), (EDGE - .04, RISE, Z0 + .08)], [pt(R1 - .08, a, height(a)) for a in ARC] + [(EDGE - .04, RISE, Z1 - .08)])
 def balustrade(path, side, trim, gl, rail):
-    """Skirt, brass edge, glass and handrail along a path of (x, floor height, z)."""
+    """Skirt, brass edge, glass and handrail along a path of (x, floor height, z). Higher than a jump (1.25), so nobody hops over it by accident."""
     P = [V(*q) for q in path]; n = len(P); T = [unit((P[min(i + 1, n - 1)] - P[max(i - 1, 0)]) * V(1, 0, 1)) for i in range(n)]; o = Mesh(); up = lambda q, h: q + V(0, h, 0); low = lambda q: V(q[0], max(.02, q[1] - .55), q[2])
     W = [V(t[2], 0, -t[0]) * .08 / max(.7, abs(t @ unit((P[min(i + 1, n - 1)] - P[min(i, n - 2)]) * V(1, 0, 1)))) for i, t in enumerate(T)]; A, B = [p + w for p, w in zip(P, W)], [p - w for p, w in zip(P, W)]
     for i in range(n - 1):
         for q, f in ((A, 1), (B, 0)): c = [low(q[i]), low(q[i + 1]), up(q[i + 1], .5), up(q[i], .5)]; o += quad(c[::-1] if f else c, side)
         o += quad([up(B[i], .5), up(B[i + 1], .5), up(A[i + 1], .5), up(A[i], .5)], trim) + quad([low(A[i]), low(A[i + 1]), low(B[i + 1]), low(B[i])], side)
-        c = [up(P[i], .5), up(P[i + 1], .5), up(P[i + 1], 1.16), up(P[i], 1.16)]; o += quad(c, gl) + quad(c[::-1], gl)
+        c = [up(P[i], .5), up(P[i + 1], .5), up(P[i + 1], 1.4), up(P[i], 1.4)]; o += quad(c, gl) + quad(c[::-1], gl)
     for i, f in ((0, 1), (n - 1, 0)): c = [low(A[i]), low(B[i]), up(B[i], .5), up(A[i], .5)]; o += quad(c if f else c[::-1], side)
-    return o + tube([up(P[0], .5), *[up(q, 1.2) for q in P], up(P[-1], .5)], .07, rail, 6)
+    return o + tube([up(P[0], .5), *[up(q, 1.44) for q in P], up(P[-1], .5)], .07, rail, 6)
 def escalator():
     tread = metal('#7b828f', edge=.6).on(lambda c: c.v % 2 == 0, metal('#596070')); edge = painted('#e8b83a'); side = painted(TEAL); under = plaster('#f4ecd9'); A = lambda i: 80 - 70 * i / N; o = Mesh(); r0, r1 = R0 + .16, R1 - .16; m = (r0 + r1) / 2
     for i in range(N): # tread i has height (i+1)/2 and spans one step
@@ -89,7 +89,7 @@ def escalator_boxes(cell=.4):
     for path in SIDES:
         for a, b in zip(path, path[1:]):
             a, b = V(*a), V(*b); k = 1 if abs(a[1] - b[1]) < .01 and min(abs(a[0] - b[0]), abs(a[2] - b[2])) < .1 else 2
-            for i in range(k): p, q = a + (b - a) * i / k, a + (b - a) * (i + 1) / k; lo, hi = np.minimum(p, q), np.maximum(p, q); out.append((lo[0] - .07, max(0, lo[1] - .1), lo[2] - .07, hi[0] + .07, hi[1] + 1.2, hi[2] + .07))
+            for i in range(k): p, q = a + (b - a) * i / k, a + (b - a) * (i + 1) / k; lo, hi = np.minimum(p, q), np.maximum(p, q); out.append((lo[0] - .07, max(0, lo[1] - .1), lo[2] - .07, hi[0] + .07, hi[1] + 1.48, hi[2] + .07))
     return [tuple(round(float(v), 3) for v in b) for b in out]
 
 # ---- a small old car: 4 long, 1.8 wide, 1.5 high ----
