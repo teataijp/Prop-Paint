@@ -228,7 +228,9 @@ class Fit:
         """Faces of one mesh in one plane, once per kind."""
         out = []
         for k in sorted({p.name for p in self.P if p.what == 'mesh'}):
-            T, li = kind(k); T = T[~li]; T = d64(T[~((np.ptp(T[:, 1::3], axis=1) < 1e-4) & (T[:, 1] < T[:, 1::3].min() + .02))]) # what lies on the ground is never seen
+            T, li = kind(k); T = T[~li]
+            if not len(T): continue     # nothing but light
+            T = d64(T[~((np.ptp(T[:, 1::3], axis=1) < 1e-4) & (T[:, 1] < T[:, 1::3].min() + .02))]) # what lies on the ground is never seen
             r = np.zeros(10)
             if not len(T): continue
             r = np.zeros(10); L.pair(len(T), p_(T), len(T), p_(T), D_(0), D_(.001), D_(TOL), 1, p_(r))

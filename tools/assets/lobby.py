@@ -83,7 +83,7 @@ def gallery(b):
     b.fill(10, F, 34, 51, F, 35, 'smooth_quartz')     # the step the back row stands on; without it there would be holes between the plinths
     for i in range(GALLERY):
         x, z, up = pot(i); b.fill(x - 1, F, z - 1, x + 1, F + up, z + 1, 'smooth_quartz'); b.fill(x - 1, F + 1 + up, z - 1, x + 1, F + 1 + up, z + 1, LIDS[i % 6] + '_concrete')
-PAGE = {'page_next': (52, 'lime'), 'page_prev': (54, 'light_blue')}   # seen from the north, looking south
+PAGE = {'page_next': (51, 'lime'), 'page_prev': (53, 'light_blue')}   # seen from the north, looking south
 def turners(b):
     for x, c in PAGE.values(): b.set(x, F, 32, 'smooth_quartz'); b.set(x, F + 1, 32, c + '_concrete')
 def limits(b):
@@ -97,10 +97,10 @@ def table(): b = Art(); desk(b); practice(b); gallery(b); turners(b); limits(b);
 # ---------------------------------------------------------------- meshes and texts
 SPAWN = (6.8, 29.6); BOOK, TURN = (37., 13.5), 43.       # foot of the spine and the way the sketchbook looks
 def before(d, s=0.): a = math.radians(TURN); return BOOK[0] - math.sin(a) * d + math.cos(a) * s, BOOK[1] + math.cos(a) * d + math.sin(a) * s
-BUTTON, BELL, MUG, TIN, LAMP = before(7.6), (44.4, 27.), (20., 4.9), (9.6, 4.8), (50.5, 8.5)
-LAMP_ARM = dict(elbow=(3.2, 15.5, 5.5), head=(-2.6, 17.6, 18.2), aim=(-.2, -1, .06))
-RAIL = [(9.9, 37.05, 0, 'red'), (28., 37.05, 180, 'teal'), (46.1, 37.05, 0, 'sun'), (.95, 9.3, 90, 'sun'), (.95, 27.3, -90, 'red'), (55.05, 9.3, -90, 'teal'), (55.05, 27.3, 90, 'lime'), (45.6, .95, 180, 'red')]
-CARDS = {'practice': (22.6, 18.2, 46, 4.2, G.LIME), 'taunts': (49.7, 27., 66, 4.2, G.ORANGE)}
+BUTTON, BELL, MUG, TIN, LAMP = before(7.6), (45., 27.45), (20.3, 4.9), (9.4, 4.75), (49.1, 7.6)
+LAMP_ARM = dict(elbow=(3.2, 16., 6.5), head=(1.6, 18.8, 22.1), aim=(-.2, -1, .06))
+RAIL = [(9.9, 37.25, 0, 'red'), (28., 37.25, 180, 'teal'), (46.1, 37.25, 0, 'sun'), (.75, 9.3, 90, 'sun'), (.75, 27.3, -90, 'red'), (55.25, 9.3, -90, 'teal'), (55.25, 27.3, 90, 'lime'), (45.2, .75, 180, 'red')]
+CARDS = {'practice': (22.6, 18.2, 46, 4.2, G.LIME), 'taunts': (50.6, 27.2, 66, 4.2, G.ORANGE)}
 def turned(m, deg): o = Mesh(); o.add(m, yaw(deg)); o.boxes = []; return o
 def things():
     """name -> mesh, and the list of placements for desk.json."""
@@ -109,18 +109,18 @@ def things():
     # turned by an odd angle: baked into the mesh, so its collision boxes stay true to the world's axes
     bk = G.book(); G.shadow(bk, [(-8, .6, 5.5, 3.6), (0, .6, 6, 3.8), (8, .6, 5.5, 3.6)]); o = turned(bk, TURN); o.boxes = turned_boxes(bk.boxes[:1], TURN, 2.4) + turned_boxes(bk.boxes[1:], TURN, 9); M['sketchbook'] = o; place('sketchbook', *BOOK)
     M['button'] = G.button(); G.shadow(M['button'], [(.3, .3, 4.6, 4.6)]); place('button', *BUTTON)
-    M['note'] = G.note(6.8); place('note', *BELL, deg=0); M['bell'] = G.bell(); G.shadow(M['bell'], [(.2, .2, 3.3, 3.3)], .07); place('bell', *BELL)
-    M['mug'] = G.mug(handle=205); G.shadow(M['mug'], [(.6, .6, 5.8, 5.8)]); place('mug', *MUG); M['steam'] = G.steam(); place('steam', *MUG, 7.6, motion={'type': 'spin', 'axis': 'y', 'degrees_per_second': 14})
-    M['paint_tin'] = G.tin(front=-24); G.shadow(M['paint_tin'], [(.6, .6, 6.1, 6.1)]); r = Mesh(); r.add(G.brush(13.5), yaw(-16) @ rot('x', 0), (0, 8.2 + .84, .3)); M['paint_tin'].add(r); place('paint_tin', *TIN)
-    l, H, d = G.lamp(**LAMP_ARM); G.shadow(l, [(.5, .5, 5.6, 5.6)]); M['lamp'] = l; place('lamp', *LAMP); c, spot = G.cone(H, d); c.g[('glowpool', 'translucent', False)] = []; q = 11.5; c.quad('glowpool', [(spot[0] - q, .035, spot[2] + q), (spot[0] + q, .035, spot[2] + q), (spot[0] + q, .035, spot[2] - q), (spot[0] - q, .035, spot[2] - q)], [(0, 1), (1, 1), (1, 0), (0, 0)], None, 'translucent'); M['lamp_light'] = c; place('lamp_light', *LAMP)
-    for n, c in (('red', G.RED), ('teal', G.TEAL), ('sun', G.SUN), ('lime', G.LIME)): M['pencil_' + n] = G.pencil(17.6, n, c); m = M['pencil_' + n]; m.quad('shadow', [(-8.9, .02, 1.5), (8.6, .02, 1.5), (8.6, .02, -1.5), (-8.9, .02, -1.5)], [(.12, 1), (.88, 1), (.88, 0), (.12, 0)], None, 'translucent')
+    M['note'] = G.note(6.8); place('note', *BELL, deg=0); M['bell'] = G.bell(); G.shadow(M['bell'], [(.1, .1, 2.9, 2.9)], .022); place('bell', *BELL)
+    M['mug'] = G.mug(handle=205); G.shadow(M['mug'], [(.4, .4, 4.9, 4.9)]); place('mug', *MUG); M['steam'] = G.steam(); place('steam', *MUG, 7.6, motion={'type': 'spin', 'axis': 'y', 'degrees_per_second': 14})
+    M['paint_tin'] = G.tin(front=-24); G.shadow(M['paint_tin'], [(.3, .3, 5.2, 5.2)]); r = Mesh(); r.add(G.brush(13.5), yaw(-16) @ rot('x', 0), (0, 8.2 + .84, .3)); M['paint_tin'].add(r); place('paint_tin', *TIN)
+    l, H, d = G.lamp(**LAMP_ARM); G.shadow(l, [(.1, .3, 4.9, 4.9)]); M['lamp'] = l; place('lamp', *LAMP); c = G.cone(H, d); M['lamp_light'] = c; place('lamp_light', *LAMP)
+    for n, c in (('red', G.RED), ('teal', G.TEAL), ('sun', G.SUN), ('lime', G.LIME)): M['pencil_' + n] = G.pencil(17.6, n, c); m = M['pencil_' + n]; m.quad('shadow', [(-8.6, .02, 1.05), (8.1, .02, 1.05), (8.1, .02, -1.05), (-8.6, .02, -1.05)], [(.12, .9), (.88, .9), (.88, .1), (.12, .1)], None, 'translucent')
     for x, z, a, n in RAIL: place('pencil_' + n, x, z, deg=a)
     M['tape'] = turned(G.tape(8., 1.8), 24); place('tape', 26.6, 12.2)
     M['paper_large'] = G.crumple(1.7, 5); G.shadow(M['paper_large'], [(.2, .2, 2.4, 2.4)]); place('paper_large', 51.3, 19.4); M['paper_small'] = G.crumple(1.15, 9); G.shadow(M['paper_small'], [(.1, .1, 1.7, 1.7)]); place('paper_small', 48.6, 16.6)
     for n, (x, z, a, w, c) in CARDS.items(): k = G.card(w, 1.55, c); G.shadow(k, [(0, -.5, w * .62, 1.5)]); o = turned(k, a); o.boxes = turned_boxes([(-w / 2 + i * w / 6, 0, -.8, -w / 2 + (i + 1) * w / 6, 1.55, 0) for i in range(6)], a); M['card_' + n] = o; place('card_' + n, x, z)
     M['studio'] = G.studio(); place('studio', 0, 0); M['sunbeams'] = G.sunbeams(); place('sunbeams', 0, 0)
-    for n, w, s, c, y, dr in (('painted', 'PAINTED', 3.1, G.SUN[1:], 20.5, [(-7.7, .8, .22), (-4.1, 1.5, .25), (-1.9, .6, .2), (2.3, 1.15, .23), (5.7, .7, .2)]), ('prophunt', 'PROP HUNT', 3.0, G.RED[2:] + ['#ffd0b8'], 16.3, [(-9.4, .5, .2), (2.2, .55, .2)])):
-        M['title_' + n] = G.title(w, s, c, n, dr); x, z = before(1.2); place('title_' + n, x, z, y, TURN, motion={'type': 'bob', 'height': .28, 'seconds': 5.5, 'phase': 0 if n == 'painted' else .3})
+    for n, w, s, c, y, dr in (('painted', 'PAINTED', 3.1, G.SUN[1:], 21.6, [(-7.7, .8, .22), (-4.1, 1.1, .25), (-1.9, .6, .2), (2.3, .9, .23), (5.7, .7, .2)]), ('prophunt', 'PROP HUNT', 3.0, G.RED[2:] + ['#ffd0b8'], 16.3, [(-9.4, .5, .2), (2.2, .55, .2)])):
+        M['title_' + n] = G.title(w, s, c, n, dr); x, z = before(1.2); place('title_' + n, x, z, y, TURN, motion={'type': 'bob', 'height': .28, 'seconds': 5.5, 'phase': 0})
     return M, P
 def turned_boxes(l, deg, cell=1.):
     """Bounds of boxes after a turn. Long ones are cut first, so little air is walled in."""
@@ -133,7 +133,7 @@ def turned_boxes(l, deg, cell=1.):
                 if hi > lo and zb > za: out.append((lo, b[1], za, hi, b[4], zb))
     return out
 BOB = lambda p: {'type': 'bob', 'height': .16, 'seconds': 4.5, 'phase': p}
-TEXTS = [('START', (BUTTON[0], F + 2.24, BUTTON[1]), .7, '#fff1cf'), ('PRACTICE', (11.6, F + 5.7, 12.6), 1.2, '#a8e25c'), ('TAUNT', (BELL[0] + 1.5, F + 3.85, BELL[1] + .8), .95, '#ffd34d'), ('GALLERY', (38.5, F + 8.7, 33.5), 1.3, '#6fe0d0')]
+TEXTS = [('START', (BUTTON[0], F + 2.5, BUTTON[1]), .7, '#fff1cf'), ('PRACTICE', (11.6, F + 5.7, 12.6), 1.2, '#a8e25c'), ('TAUNT', (BELL[0] + 1.5, F + 3.85, BELL[1] + .8), .95, '#ffd34d'), ('GALLERY', (41., F + 8.2, 33.5), 1.2, '#6fe0d0')]
 def texts(): return [{'text': t, 'pos': [round(v, 3) for v in p], 'yaw': 0, 'size': s, 'style': 'marker', 'color': c, 'outline': '#2b2140', 'depth': .16, 'billboard': True, 'glow': True, 'motion': BOB(i * .25), 'phases': ['lobby']} for i, (t, p, s, c) in enumerate(TEXTS)]
 
 def world(v, base=BOOK, deg=TURN): p = yaw(deg) @ v; return [round(float(p[0]) + base[0], 4), round(float(p[1]) + F, 4), round(float(p[2]) + base[1], 4)]
