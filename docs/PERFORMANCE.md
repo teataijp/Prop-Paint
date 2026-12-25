@@ -54,3 +54,16 @@ So nothing piles up from match to match (an earlier run gave 241, 229 and 228 MB
 32x32 face; larger ones raise the two sending rows, see the newcomer rows above for their size. The server holds no ragdolls, so their cost is on the clients and is not in these numbers.
 
 Still not measured: frame times, texture uploads, active ragdolls and many mob or multipart forms on real clients.
+
+## Scenery
+
+`tour/scenery`, step `cost`: 1,520 arches, 103,663 quads in view, 10 draw calls, 1280x720 on software OpenGL (llvmpipe, GitHub runner), run 51753655291. No hardware graphics card was measured.
+
+| Clients | Frame without | Frame with | Added |
+|---|---|---|---|
+| plain | 36.2 ms | 64.7 ms | 28.5 ms |
+| Sodium and Iris, no pack | 33.3 ms | 59.8 ms | 26.5 ms |
+| Sodium and Iris, shader pack | 342 ms | 381 ms | 38 ms (13 and 26 frames only) |
+
+Nearly all of it is the software renderer working on vertices inside the draw calls. Static scenery is not touched by the processor again until light or blocks near it change; baking is limited to 2 ms per frame (8 ms while something is missing).
+Collision on a busy development machine: a body's box among 800 mesh boxes 0.3 µs, a 60-block line 0.9 µs; among 5,000 boxes 0.9 and 1.4 µs.
