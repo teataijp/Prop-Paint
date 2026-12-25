@@ -1,0 +1,353 @@
+package com.paintedprophunt.dev;
+
+import com.paintedprophunt.PaintedPropHunt;
+import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.api.MapService;
+import com.paintedprophunt.api.Participant;
+import com.paintedprophunt.api.Services;
+import com.paintedprophunt.core.Phase;
+import com.paintedprophunt.core.Role;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiPredicate;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Framework of the scripted tours for real clients. "Actor" plays, "Camera" is the second player and films, "Third" exists in some tours.
+ * A tour is a Scenario in its own file and runs as its own job. Every step is independent: a failure is logged and the tour goes on, a
+ * missing module is a SKIP. Tours use what a player and an operator can do (keys, mouse, /paint) and read results through Services.
+ */
+public final class Tour {
+    interface Body { void run() throws Exception; }
+    interface Scenario { void run(Tour o) throws Exception; }
+    /** Where to stand and what to look at. */
+    record View(Vec3 feet, Vec3 target, Direction face) {}
+    private static final Map<String, Scenario> TOURS = new LinkedHashMap<>();
+
+    final TestCtx t;
+    private final List<String> failed = new ArrayList<>();
+    /** a = Actor, b = Camera, c = Third or null. In tour/solo only a. */
+    RealClient a, b, c;
+    final List<Bot> bots = new ArrayList<>();
+    private int ok, skipped;
+
+    private Tour(TestCtx t) { this.t = t; }
+
+    public static void register() {
+        TOURS.put("smoke", new TourSmoke()); TOURS.put("core", new TourCore()); TOURS.put("forms", new TourForms()); TOURS.put("editor", new TourEditor());
+        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo());
+        TOURS.forEach((name, s) -> DevMod.addManual("tour/" + name, t -> new Tour(t).run(s)));
+    }
+
+    List<RealClient> clients() { return java.util.stream.Stream.of(a, b, c).filter(java.util.Objects::nonNull).toList(); }
+
+    void step(String name, Body body) throws InterruptedException {
+        long t0 = System.nanoTime();
+        try { body.run(); ok++; t.log("STEP OK " + name + " " + (System.nanoTime() - t0) / 1_000_000 + " ms"); }
+        catch (DevMod.Skip s) { skipped++; t.log("STEP SKIP " + name + ": " + s.getMessage()); }
+        catch (InterruptedException e) { throw e; }
+        catch (Throwable e) { failed.add(name); t.log("STEP FAIL " + name + ": " + e.getMessage()); PaintedPropHunt.LOG.info("tour step {}", name, e); }
+        pace(20);
+        for (RealClient x : clients()) try { x.op("cam", "off"); x.op("hud", "on"); x.op("fov", 0); } catch (Throwable e) { t.log("client lost: " + e.getMessage()); }
+    }
+
+    private void run(Scenario s) throws Exception {
+        boolean solo = !t.server.isDedicatedServer();
+        int want = Integer.getInteger("paintedprophunt.clients", solo ? 1 : 2);
+        long end = System.nanoTime() + 420_000_000_000L;
+        while ((a = client("Actor")) == null | (b = client("Camera")) == null & want > 1 | (c = client("Third")) == null & want > 2) {
+            if (System.nanoTime() > end) throw new AssertionError("real clients did not join: " + DevNet.CLIENTS.values().stream().map(RealClient::name).toList());
+            Thread.sleep(500);
+        }
+        t.log(want + " clients joined, renderer " + a.state("renderer") + ", " + (solo ? "integrated" : "dedicated") + " server");
+        try {
+            for (RealClient x : clients()) x.op("settle", 40000);
+            s.run(this);
+            step("gl-errors", () -> { for (RealClient x : clients()) { var m = x.state(); t.log(x.name() + " glErrors=" + m.get("glErrors") + " heapMb=" + m.get("heapMb")); t.check("{}".equals(m.get("glErrors")), "OpenGL errors: " + m.get("glErrors")); } });
+        } finally {
+            for (RealClient x : clients()) x.quit();
+            Thread.sleep(4000);
+        }
+        t.log("TOUR ok=" + ok + " skipped=" + skipped + " failed=" + failed);
+        t.check(failed.isEmpty(), "tour steps failed: " + failed);
+        if (ok <= 1) throw new DevMod.Skip("nothing to see yet");
+    }
+
+    private static RealClient client(String name) { return DevNet.CLIENTS.values().stream().filter(x -> x.name().equals(name)).findFirst().orElse(null); }
+
+    // ---- filming
+
+    void shot(RealClient x, String name) { t.log("shot " + name + " " + x.op("shot", name)); }
+    void film(RealClient x, Vec3 eye, Vec3 target, String shot) {
+        x.op("hud", "off"); x.op("cam", eye.x, eye.y, eye.z, target.x, target.y, target.z);
+        String s = x.op("settle", 12000);
+        t.log("shot " + shot + " " + x.op("shot", shot) + (s.startsWith("ok") ? "" : " (world still loading)"));
+    }
+    void track(RealClient x, Entity e, double dist, double height, double side) { x.op("hud", "off"); x.op("track", e.getId(), dist, height, side); }
+    /** One picture on both clients at the same moment. */
+    void both(String nameA, String nameB) { var x = a.go("shot", nameA); var y = b.go("shot", nameB); t.log("shot " + nameA + " " + x.done()); t.log("shot " + nameB + " " + y.done()); }
+    /** Slow motion: software rendering manages a few pictures a second, so fast things are played slower. 20 is normal. */
+    void pace(double ticksPerSecond) { t.run(() -> t.server.tickRateManager().setTickRate((float) ticksPerSecond)); }
+    void tap(RealClient x, String key) throws InterruptedException { x.op("key", "key.keyboard." + key, "hold", 2); t.ticks(5); }
+
+    // ---- session and match, through the operator commands
+
+    /** Runs a command as this player with operator rights and returns what it answered. */
+    String cmd(RealClient x, String line) {
+        return t.get(() -> {
+            if (t.server.getCommands().getDispatcher().getRoot().getChild(line.split(" ")[0]) == null) throw new DevMod.Skip("/" + line.split(" ")[0] + " does not exist yet");
+            StringBuilder s = new StringBuilder();
+            CommandSource out = new CommandSource() {
+                @Override public void sendSystemMessage(Component m) { s.append(m.getString()).append(' '); }
+                @Override public boolean acceptsSuccess() { return true; }
+                @Override public boolean acceptsFailure() { return true; }
+                @Override public boolean shouldInformAdmins() { return false; }
+            };
+            t.server.getCommands().performPrefixedCommand(x.player.createCommandSourceStack().withSource(out).withPermission(4), line);
+            t.log("/" + line + " -> " + s.toString().trim());
+            return s.toString().trim();
+        });
+    }
+
+    static boolean inert(Object service) { return service.getClass().getName().startsWith("com.paintedprophunt.api.") || service.getClass().getName().startsWith("com.paintedprophunt.client.ClientServices"); }
+    void need(Object service, String module) { if (inert(service)) throw new DevMod.Skip(module + " module is still the inert default"); }
+    void needPhase(Phase p) { need(Services.game, "game"); if (t.get(() -> Services.game.phase()) != p) throw new DevMod.Skip("the match is not in " + p); }
+
+    /** Everybody is in the lobby of an open session. */
+    void lobby() throws Exception {
+        need(Services.game, "game");
+        if (!t.get(() -> Services.game.open()) || t.get(() -> Services.game.phase()) != Phase.LOBBY) cmd(a, "paint lobby");
+        t.until(600, "an open lobby", () -> Services.game.open() && Services.game.phase() == Phase.LOBBY);
+        t.until(200, "every client is a participant", () -> clients().stream().allMatch(x -> of(x) != null));
+    }
+
+    /** Participant record; the server object of a client is replaced when it changes dimension, so always ask by id. Server thread. */
+    Participant of(RealClient x) { return Services.game.get(x.player.getUUID()); }
+    ServerPlayer p(RealClient x) { ServerPlayer p = t.server.getPlayerList().getPlayer(x.player.getUUID()); if (p == null) throw new AssertionError(x.name() + " left"); return p; }
+    ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : p(a).serverLevel(); }
+
+    /** Starts a match and gives these clients their roles while preparing. Bots are the remaining hiders. */
+    void match(RealClient seeker, int extraHiders) throws Exception {
+        lobby();
+        while (bots.size() < extraHiders) bots.add(t.bot("Bot" + bots.size()));
+        t.ticks(10);
+        String said = cmd(a, "paint start");
+        try { t.until(1200, "preparation", () -> Services.game.phase() == Phase.PREPARE); } catch (AssertionError e) { throw new AssertionError("no match after /paint start: " + said + "; problems shown: " + a.state("problems")); }
+        t.ticks(10);
+        role(seeker.name(), Role.SEEKER);
+        for (RealClient x : clients()) if (x != seeker) role(x.name(), Role.HIDER);
+        for (Bot x : bots) role(x.player.getScoreboardName(), Role.HIDER);
+        t.check(t.get(() -> Services.game.phase()) == Phase.PREPARE, "still preparing after the roles were set");
+        cmd(a, "paint time set 600");
+        for (RealClient x : clients()) { x.op("settle", 40000); String role = x.state("body." + x.name()); t.check(role.startsWith((x == seeker ? "SEEKER" : "HIDER") + ",true"), x.name() + " shows as " + role); }
+    }
+    private void role(String name, Role r) throws InterruptedException {
+        if (t.get(() -> Services.game.all().stream().anyMatch(p -> p.name.equals(name) && p.role == r && p.alive))) return;
+        cmd(a, "paint role " + name + " " + r.name().toLowerCase());
+        t.until(40, name + " becomes " + r, () -> Services.game.all().stream().anyMatch(p -> p.name.equals(name) && p.role == r && p.alive));
+        t.ticks(5);
+    }
+
+    /** From preparation through the countdown to the hunt. */
+    void hunt() throws Exception {
+        needPhase(Phase.PREPARE);
+        cmd(a, "paint skip");
+        t.until(400, "hunt", () -> Services.game.phase() == Phase.HUNT);
+        t.ticks(5);
+    }
+
+    void end() throws Exception {
+        if (!inert(Services.game) && t.get(() -> Services.game.phase().inMatch())) { cmd(a, "paint stop"); t.until(600, "lobby after /paint stop", () -> Services.game.phase() == Phase.LOBBY); }
+        t.run(() -> bots.forEach(Bot::disconnect)); bots.clear(); t.ticks(5);
+    }
+
+    // ---- places in the arena, found by what stands there
+
+    /** Free standing place for a body, feet at the cell's floor. Server thread. */
+    boolean free(ServerLevel l, BlockPos feet, int height) {
+        for (int y = 0; y < height; y++) if (!l.getBlockState(feet.above(y)).getCollisionShape(l, feet.above(y)).isEmpty() || !l.getFluidState(feet.above(y)).isEmpty()) return false;
+        return l.getBlockState(feet.below()).isFaceSturdy(l, feet.below(), Direction.UP) && Services.maps.arena().play().contains(Vec3.atBottomCenterOf(feet));
+    }
+
+    /** Placed blocks of the arena that match and can be seen from a reachable standing place, best view first. */
+    List<View> find(String what, BiPredicate<ServerLevel, BlockPos> want, Direction only) {
+        need(Services.maps, "map");
+        List<View> out = t.get(() -> {
+            var m = Services.maps.arena(); List<View> l = new ArrayList<>();
+            if (m == null) throw new DevMod.Skip("no arena");
+            var box = m.play();
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - .01, box.maxY - .01, box.maxZ - .01))) {
+                if (!want.test(m.level(), p) || !Services.maps.copyable(m.level(), p) || m.waiting().contains(Vec3.atCenterOf(p))) continue;
+                View v = stand(m.level(), p.immutable(), only);
+                if (v != null) l.add(v);
+            }
+            return l;
+        });
+        t.check(!out.isEmpty(), "the arena has a visible " + what);
+        return out;
+    }
+    View find(String what, BiPredicate<ServerLevel, BlockPos> want) { return find(what, want, null).getFirst(); }
+    View block(String what, Class<?> block) { return find(what, (l, p) -> block.isInstance(l.getBlockState(p).getBlock())); }
+
+    /** A place within reach of a block whose outline is in clear sight from a half-size body's eyes. */
+    private View stand(ServerLevel l, BlockPos target, Direction only) {
+        BlockState s = l.getBlockState(target); var shape = s.getShape(l, target);
+        if (shape.isEmpty()) return null;
+        Vec3 mid = shape.bounds().getCenter().add(Vec3.atLowerCornerOf(target));
+        List<BlockPos> spots = new ArrayList<>();
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = -3; y <= 1; y++) if (x != 0 || z != 0) spots.add(target.offset(x, y, z));
+        spots.sort(Comparator.comparingDouble(q -> Math.abs(Vec3.atBottomCenterOf(q).distanceTo(mid) - 2.4)));
+        for (BlockPos q : spots) {
+            Vec3 feet = Vec3.atBottomCenterOf(q), eye = feet.add(0, .81, 0);
+            if (eye.distanceTo(mid) > 3.6 || !free(l, q, 2)) continue;
+            var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p(a)));
+            if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(target) && (only == null || hit.getDirection() == only)) return new View(feet, mid, hit.getDirection());
+        }
+        return null;
+    }
+
+    /** Open floor of w x d cells, three high, so that nothing disturbs a picture. Returns the low corner. */
+    BlockPos open(int w, int d) {
+        need(Services.maps, "map");
+        BlockPos r = t.get(() -> {
+            var m = Services.maps.arena(); if (m == null) throw new DevMod.Skip("no arena");
+            var box = m.play();
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - w, box.maxY - 3, box.maxZ - d))) {
+                boolean good = true;
+                for (int x = 0; x < w && good; x++) for (int z = 0; z < d && good; z++) good = free(m.level(), p.offset(x, 0, z), 3) && !m.waiting().contains(Vec3.atCenterOf(p.offset(x, 0, z)));
+                if (good) return p.immutable();
+            }
+            return null;
+        });
+        t.check(r != null, "the arena has an open floor of " + w + "x" + d);
+        return r;
+    }
+
+    void place(ServerPlayer who, Vec3 feet, Vec3 lookAt) {
+        Vec3 v = lookAt.subtract(feet.add(0, .81, 0));
+        who.connection.teleport(feet.x, feet.y, feet.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)), (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+    }
+    void place(RealClient x, Vec3 feet, Vec3 lookAt) throws InterruptedException { t.run(() -> { Participant q = of(x); if (q != null && q.lock.isPresent()) Services.forms.unlock(q); place(p(x), feet, lookAt); }); t.ticks(6); }
+    void aim(RealClient x, Vec3 at) throws InterruptedException { x.op("aim", at.x, at.y, at.z); t.ticks(3); }
+
+    /** Walks up to a block or creature and right-clicks it, as a player does. Returns the form key now worn. */
+    String copy(RealClient x, View v) throws InterruptedException { place(x, v.feet, v.target); return copyAt(x, v.target); }
+    String copyAt(RealClient x, Vec3 target) throws InterruptedException { aim(x, target); x.op("mouse", 1, "hold", 2); t.ticks(8); return form(x); }
+    String form(RealClient x) { return t.get(() -> of(x).appearance.formKey()); }
+    boolean locked(RealClient x) { return t.get(() -> of(x).lock.isPresent()); }
+
+    /** Holds Shift until the server accepts a lock. The aim must already be right. */
+    void lock(RealClient x, String what) throws InterruptedException {
+        x.op("key", "key.keyboard.left.shift", "down");
+        try { t.until(90, what, () -> of(x).lock.isPresent()); } finally { x.op("key", "key.keyboard.left.shift", "up"); }
+        t.ticks(5); t.check(locked(x), "releasing Shift keeps the lock");
+    }
+
+    void editor(RealClient x, boolean open) throws InterruptedException {
+        if (x.state("editor").equals("true") != open) tap(x, open ? "f" : "escape");
+        for (int i = 0; i < 20 && x.state("editor").equals("true") != open; i++) t.ticks(3);
+        t.check(x.state("editor").equals("true") == open, "the editor is " + (open ? "open after F" : "closed after Escape"));
+    }
+
+    /** Puts the seeker where nothing stands between its eyes and the hider, looking at it. Returns the middle of the form. */
+    Vec3 opposite(RealClient seeker, RealClient hider, double dist) throws InterruptedException {
+        return opposite(seeker, dist, () -> p(hider));
+    }
+    Vec3 opposite(RealClient seeker, double dist, java.util.function.Supplier<Entity> body) throws InterruptedException {
+        Vec3 target = t.get(() -> body.get().position().add(0, Services.forms.height(BodyView.of(body.get())) / 2, 0));
+        Vec3 from = t.get(() -> {
+            for (int i = 0; i < 32; i++) for (double d : new double[]{dist, dist - 1.5, dist + 1.5}) {
+                double g = Math.PI * i / 16; BlockPos q = BlockPos.containing(target.x + Math.sin(g) * d, target.y, target.z + Math.cos(g) * d);
+                Vec3 eye = Vec3.atBottomCenterOf(q).add(0, 2.43, 0);
+                if (free(level(), q, 3) && level().clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p(seeker))).getLocation().distanceTo(target) < .9) return Vec3.atBottomCenterOf(q);
+            }
+            return null;
+        });
+        t.check(from != null, "a free place for the seeker");
+        place(seeker, from, target); return target;
+    }
+
+    /** One aimed left click after the rifle is ready. */
+    void shoot(RealClient seeker, Vec3 at) throws InterruptedException { t.ticks(42); aim(seeker, at); seeker.op("mouse", 0, "hold", 2); t.ticks(4); }
+
+    /** Every control must be inside the window and none may lie on another, unless it contains it. */
+    void layout(RealClient x, String where) {
+        var s = x.state(); String[] w = s.get("window").split("x"); double g = Double.parseDouble(s.get("guiScale")), W = Double.parseDouble(w[0]) / g, H = Double.parseDouble(w[1]) / g;
+        List<String> bad = new ArrayList<>(), names = new ArrayList<>(); List<double[]> r = new ArrayList<>();
+        for (String l : x.op("widgets").split("\n")) { String[] f = l.split(";"); if (f.length < 3) continue; names.add(f[0]); r.add(java.util.Arrays.stream(f[f.length - 2].split(",")).mapToDouble(Double::parseDouble).toArray()); }
+        for (int i = 0; i < r.size(); i++) {
+            double[] p = r.get(i); if (p[0] < -1 || p[1] < -1 || p[0] + p[2] > W + 1 || p[1] + p[3] > H + 1) bad.add(names.get(i) + " leaves the window");
+            for (int j = 0; j < i; j++) {
+                double[] q = r.get(j); double ox = Math.min(p[0] + p[2], q[0] + q[2]) - Math.max(p[0], q[0]), oy = Math.min(p[1] + p[3], q[1] + q[3]) - Math.max(p[1], q[1]);
+                if (ox > 1 && oy > 1 && ox * oy < .95 * Math.min(p[2] * p[3], q[2] * q[3])) bad.add(names.get(i) + " overlaps " + names.get(j));
+            }
+        }
+        t.log("LAYOUT " + where + ": " + r.size() + " controls, " + (bad.isEmpty() ? "clean" : bad));
+        t.check(bad.isEmpty(), where + ": " + bad);
+    }
+
+    /** The open screen at GUI scales 1 to 4 and in a small window, one picture and one layout check each. */
+    void scales(RealClient x, String name) throws InterruptedException {
+        List<String> bad = new ArrayList<>();
+        try {
+            for (int[] v : new int[][]{{1, 1280, 720}, {2, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {2, 854, 480}, {0, 640, 480}}) {
+                x.op("size", v[1], v[2]); x.op("gui", v[0]); t.ticks(6);
+                String n = name + "-" + v[1] + "-gui" + (v[0] == 0 ? "auto" : v[0]); shot(x, n);
+                try { layout(x, n); } catch (AssertionError e) { bad.add(e.getMessage()); }
+            }
+        } finally { x.op("size", 1280, 720); x.op("gui", 2); t.ticks(4); }
+        t.check(bad.isEmpty(), String.join(" / ", bad));
+    }
+
+    /** id, name, width, height, normal, centre of a face as the client draws it. */
+    record Face(int id, String name, int w, int h, Vec3 normal, Vec3 centre) {}
+    List<Face> faces(RealClient viewer, RealClient body) {
+        int id = t.get(() -> p(body).getId()); List<Face> l = new ArrayList<>();
+        for (String r : viewer.op("faces", id).split("\n")) { String[] f = r.split(";"); if (f.length == 6) l.add(new Face(Integer.parseInt(f[0]), f[1], Integer.parseInt(f[2]), Integer.parseInt(f[3]), vec(f[4]), vec(f[5]))); }
+        if (l.isEmpty()) throw new DevMod.Skip("render module draws no mesh yet");
+        return l;
+    }
+    static Vec3 vec(String s) { String[] v = s.split(","); return new Vec3(Double.parseDouble(v[0]), Double.parseDouble(v[1]), Double.parseDouble(v[2])); }
+    /** Largest face looking this way. */
+    Face face(List<Face> l, Direction d) {
+        return l.stream().filter(f -> f.normal.dot(Vec3.atLowerCornerOf(d.getNormal())) > .9).max(Comparator.comparingInt(f -> f.w * f.h)).orElseThrow(() -> new AssertionError("no face looks " + d));
+    }
+    /** Server truth of the current painting, as PaintSum. */
+    String painting(RealClient x) { return t.get(() -> PaintSum.of(Services.paint.get(x.player.getUUID(), of(x).appearance.formKey()))); }
+    int revision(RealClient x) { return t.get(() -> { var g = Services.paint.get(x.player.getUUID(), of(x).appearance.formKey()); return g == null ? 0 : g.revision; }); }
+    /** Picture of a player's current form as another client holds it: "revision|PaintSum". */
+    String seen(RealClient viewer, RealClient body) { return viewer.op("paintsum", body.player.getUUID(), form(body)); }
+    /** Waits until a client holds exactly the server's picture. */
+    void synced(RealClient viewer, RealClient body) throws InterruptedException {
+        String got = "", want = "";
+        for (int i = 0; i < 25; i++) { want = revision(body) + "|" + painting(body); got = seen(viewer, body); if (got.equals(want)) return; t.ticks(4); }
+        throw new AssertionError(viewer.name() + " holds " + got + " but the server has " + want);
+    }
+    /** Clicks the first control whose name matches one of these expressions; false when there is none. */
+    boolean click(RealClient x, String... names) throws InterruptedException {
+        for (String n : names) { String r = x.op("click", n); if (!r.equals("absent")) { t.ticks(3); return true; } }
+        return false;
+    }
+    void mustClick(RealClient x, String... names) throws InterruptedException { if (!click(x, names)) throw new AssertionError("no control called " + String.join(" or ", names) + "; the screen offers: " + x.op("widgets").replace('\n', ' ')); }
+    void wait(int ticks, String what, BooleanSupplier c) throws InterruptedException { t.until(ticks, what, c); }
+
+    static LivingEntity creature(ServerLevel l, net.minecraft.world.phys.AABB box, String type) {
+        return l.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof net.minecraft.world.entity.player.Player) && e.isAlive() && net.minecraft.world.entity.EntityType.getKey(e.getType()).getPath().equals(type)).stream().findFirst().orElse(null);
+    }
+}

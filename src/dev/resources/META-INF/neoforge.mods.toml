@@ -8,6 +8,9 @@ version="1.0.0"
 displayName="Painted Prop Hunt - developer fixtures"
 description='''Isolated test harness. Never install this in a live game.'''
 
+[[mixins]]
+config="paintedprophunt_dev.mixins.json"
+
 [[dependencies.paintedprophunt_dev]]
 modId="paintedprophunt"
 type="required"

@@ -1,0 +1,427 @@
+package com.paintedprophunt.dev.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.paintedprophunt.PaintedPropHunt;
+import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.client.ClientServices;
+import com.paintedprophunt.client.ClientState;
+import com.paintedprophunt.client.FormMesh;
+import com.paintedprophunt.client.InputContext;
+import com.paintedprophunt.client.Inputs;
+import com.paintedprophunt.dev.DevNet;
+import com.paintedprophunt.dev.PaintSum;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
+
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/**
+ * Executes the operations a tour step asks for (see Tour on the server). Keys, buttons, cursor and wheel go through Minecraft's own GLFW
+ * handlers, so key mappings, screens and mod input routing see exactly what a player produces. Inert unless -Dpaintedprophunt.dev=true.
+ * Pictures are captured on the render thread and compressed on another one. The operations are the cases of start().
+ */
+@Mod(value = "paintedprophunt_dev", dist = Dist.CLIENT)
+public final class ClientRunner {
+    private interface Job { /** Null while running, otherwise the answer. Called once per rendered frame. */ String poll() throws Exception; }
+    private record Pending(DevNet.Op op, Job job) {}
+    private record Control(String name, double x, double y, double w, double h, boolean active) {}
+
+    private final Minecraft mc = Minecraft.getInstance();
+    private final List<Pending> jobs = new ArrayList<>();
+    private final List<Long> frames = new ArrayList<>();
+    private final TreeMap<String, Integer> glErrors = new TreeMap<>();
+    private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "pph-pictures"); t.setDaemon(true); return t; });
+    private final Matrix4f clip = new Matrix4f();
+    private Vec3 eye = Vec3.ZERO;
+    private boolean hello, perf, creating;
+    private long lastFrame, clientTicks, frameNo;
+    private int fov;
+    private String label = "boot";
+
+    public ClientRunner(IEventBus bus) {
+        if (!Boolean.getBoolean("paintedprophunt.dev")) return;
+        DevNet.clientHandler = op -> mc.execute(() -> begin(op));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> frame());
+        NeoForge.EVENT_BUS.addListener((RenderHandEvent e) -> { if (Film.on()) e.setCanceled(true); });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ViewportEvent.ComputeFov e) -> { if (fov > 0 && e.usedConfiguredFov()) e.setFOV(fov); });
+        NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {
+            if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+            clip.set(e.getProjectionMatrix()).mul(e.getModelViewMatrix()); eye = e.getCamera().getPosition();
+        });
+    }
+
+    private void tick() {
+        clientTicks++;
+        if (Boolean.getBoolean("paintedprophunt.solo") && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { creating = true; createWorld(); return; }
+        if (mc.player == null || mc.getConnection() == null) { hello = false; Film.off(); return; }
+        if (!hello && !(mc.screen instanceof ReceivingLevelScreen) && mc.getOverlay() == null) {
+            hello = true;
+            mc.setWindowActive(true);
+            mc.options.pauseOnLostFocus = false;
+            answer(0, true, "ready");
+        }
+    }
+
+    /** Singleplayer on an integrated server: a fresh world from our preset, or a flat one while the preset does not exist. */
+    private void createWorld() {
+        var ours = ResourceKey.create(Registries.WORLD_PRESET, PaintedPropHunt.id("painted_prop_hunt"));
+        PaintedPropHunt.LOG.info("[PPCLIENT] creating a singleplayer world");
+        mc.createWorldOpenFlows().createFreshLevel("tour", new LevelSettings("tour", GameType.SURVIVAL, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT), new WorldOptions(1, false, false), r -> {
+            var presets = r.registryOrThrow(Registries.WORLD_PRESET);
+            return presets.getHolder(ours).orElseGet(() -> presets.getHolderOrThrow(WorldPresets.FLAT)).value().createWorldDimensions();
+        }, mc.screen);
+    }
+
+    private void begin(DevNet.Op op) {
+        try { jobs.add(new Pending(op, start(op.name(), op.args().split("\\|", -1)))); }
+        catch (Throwable t) { PaintedPropHunt.LOG.error("[PPCLIENT] {} {}", op.name(), op.args(), t); answer(op.id(), false, t.toString()); }
+    }
+
+    private void frame() {
+        frameNo++;
+        long now = System.nanoTime();
+        if (perf && lastFrame != 0) frames.add(now - lastFrame);
+        lastFrame = now;
+        int err;
+        for (int i = 0; i < 8 && (err = GL11.glGetError()) != 0; i++) glErrors.merge(label + ":0x" + Integer.toHexString(err), 1, Integer::sum);
+        for (Pending p : List.copyOf(jobs)) {
+            try {
+                String r = p.job.poll();
+                if (r != null) { jobs.remove(p); if (p.op.id() != 0) answer(p.op.id(), true, r); }
+            } catch (Throwable t) { jobs.remove(p); PaintedPropHunt.LOG.error("[PPCLIENT] {}", p.op, t); answer(p.op.id(), false, t.toString()); }
+        }
+    }
+
+    private void answer(int id, boolean ok, String text) {
+        if (mc.getConnection() != null) PacketDistributor.sendToServer(new DevNet.Ack(id, ok, text.length() > 30000 ? text.substring(0, 30000) : text));
+    }
+
+    private Job afterTicks(int n, Runnable then) { long end = clientTicks + n; return () -> { if (clientTicks < end) return null; then.run(); return "ok"; }; }
+    /** One step per rendered frame, because vanilla hands the mouse movement of a frame to a screen as one event. */
+    private Job steps(List<Runnable> steps, java.util.function.Supplier<String> result) {
+        int[] i = {0};
+        return () -> { if (i[0] < steps.size()) { steps.get(i[0]++).run(); return null; } return result.get(); };
+    }
+    private static Job done(String s) { return () -> s; }
+    private static double d(String s) { return Double.parseDouble(s); }
+    private static int n(String s) { return Integer.parseInt(s); }
+
+    // ---- raw input
+
+    private static Object call(Object on, Class<?> c, String name, Class<?>[] types, Object... args) {
+        try { Method m = c.getDeclaredMethod(name, types); m.setAccessible(true); return m.invoke(on, args); }
+        catch (java.lang.reflect.InvocationTargetException e) { throw new RuntimeException(e.getCause()); }
+        catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+    }
+    private long window() { return mc.getWindow().getWindow(); }
+    /** Keys a tour holds right now, also for code that polls the keyboard (HeldKeysMixin). */
+    public static final java.util.Set<Integer> HELD = new java.util.HashSet<>();
+    private static int modifiers;
+
+    private void key(int code, boolean down) {
+        int bit = switch (code) { case GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT -> 1; case GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL -> 2; case GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT -> 4; default -> 0; };
+        if (down) HELD.add(code); else HELD.remove(code);
+        modifiers = down ? modifiers | bit : modifiers & ~bit;
+        mc.keyboardHandler.keyPress(window(), code, GLFW.glfwGetKeyScancode(code), down ? 1 : 0, modifiers);
+    }
+    private void button(int b, boolean down) { call(mc.mouseHandler, MouseHandler.class, "onPress", new Class<?>[]{long.class, int.class, int.class, int.class}, window(), b, down ? 1 : 0, modifiers); }
+    private void move(double x, double y) { call(mc.mouseHandler, MouseHandler.class, "onMove", new Class<?>[]{long.class, double.class, double.class}, window(), x, y); }
+    /** Window fractions. */
+    private void cursor(double fx, double fy) { move(fx * mc.getWindow().getScreenWidth(), fy * mc.getWindow().getScreenHeight()); }
+
+    // ---- where things are on screen
+
+    /** Window fractions of a world position in the last drawn frame, or null behind the camera. */
+    private double[] project(Vec3 p) {
+        Vector4f v = clip.transform(new Vector4f((float) (p.x - eye.x), (float) (p.y - eye.y), (float) (p.z - eye.z), 1));
+        return v.w <= 0 ? null : new double[]{(v.x / v.w + 1) / 2, (1 - v.y / v.w) / 2};
+    }
+
+    private FormMesh mesh(String entity) {
+        Entity e = mc.level.getEntity(n(entity)); BodyView v = BodyView.of(e);
+        if (v == null) throw new IllegalStateException("no participant with entity " + entity + " here");
+        return ClientServices.forms.posed(e, v, mc.getTimer().getGameTimeDeltaPartialTick(true));
+    }
+
+    private static Vec3 point(FormMesh.Surface s, double u, double v) {
+        Vector3f p = new Vector3f(s.d()).sub(s.a()).mul((float) u).add(new Vector3f(s.b()).sub(s.a()).mul((float) v)).add(s.a());
+        return new Vec3(p.x, p.y, p.z);
+    }
+
+    /** Window fractions of a point on a painted face; refuses points the player could not see. */
+    private double[] facePoint(String entity, int id, double u, double v) {
+        FormMesh m = mesh(entity); FormMesh.Surface s = m.byId(id);
+        if (s == null) throw new IllegalStateException("no surface " + id);
+        Vec3 p = point(s, u, v); FormMesh.Hit h = m.trace(eye, p.subtract(eye), 64);
+        if (h == null || h.surface().id() != id) throw new IllegalStateException("point " + u + "," + v + " of " + s.name() + " is hidden from the camera by " + (h == null ? "nothing (faces away)" : h.surface().name()));
+        double[] w = project(p);
+        if (w == null || w[0] < 0 || w[1] < 0 || w[0] > 1 || w[1] > 1) throw new IllegalStateException("point is outside the window");
+        return w;
+    }
+
+    /**
+     * Everything clickable on the open screen. Vanilla widgets are found through children(). A screen that draws its own controls can add
+     * a method "Map<String, int[]> controls()" (name to x, y, width, height in GUI pixels); it is looked up by name, see docs/TESTING.md.
+     */
+    private List<Control> controls() {
+        List<Control> out = new ArrayList<>();
+        if (mc.screen == null) return out;
+        collect(mc.screen, out);
+        try {
+            Method m = mc.screen.getClass().getMethod("controls"); m.setAccessible(true);
+            if (m.invoke(mc.screen) instanceof Map<?, ?> all) all.forEach((k, v) -> { int[] r = (int[]) v; out.add(new Control(k.toString(), r[0], r[1], r[2], r[3], true)); });
+        } catch (NoSuchMethodException ignored) {} catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        return out;
+    }
+    private static void collect(ContainerEventHandler c, List<Control> out) {
+        for (GuiEventListener g : c.children()) {
+            if (g instanceof AbstractWidget w && w.visible) out.add(new Control(w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight(), w.active));
+            if (g instanceof ContainerEventHandler n) collect(n, out);
+        }
+    }
+    /** Exact name first, then a regular expression found anywhere in it. Case does not matter. */
+    private Control find(String text) {
+        List<Control> all = controls(); Pattern p = Pattern.compile(text, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        return all.stream().filter(c -> c.name.equalsIgnoreCase(text)).findFirst().or(() -> all.stream().filter(c -> p.matcher(c.name).find()).findFirst()).orElse(null);
+    }
+
+    // ---- operations
+
+    private Job start(String name, String[] a) throws Exception {
+        switch (name) {
+            case "key" -> { // key name | down, up or hold | ticks
+                int code = InputConstants.getKey(a[0]).getValue();
+                key(code, !a[1].equals("up"));
+                return a[1].equals("hold") ? afterTicks(n(a[2]), () -> key(code, false)) : done("ok");
+            }
+            case "type" -> { a[0].codePoints().forEach(c -> call(mc.keyboardHandler, KeyboardHandler.class, "charTyped", new Class<?>[]{long.class, int.class, int.class}, window(), c, 0)); return done("ok"); }
+            case "mouse" -> { // button | down, up or hold | ticks
+                int b = n(a[0]);
+                if (mc.screen == null) mc.mouseHandler.grabMouse();
+                button(b, !a[1].equals("up"));
+                return a[1].equals("hold") ? afterTicks(n(a[2]), () -> button(b, false)) : done("ok");
+            }
+            case "cursor" -> { cursor(d(a[0]), d(a[1])); return done("ok"); } // window fractions
+            case "swing" -> { // pixels x | pixels y | frames: moves the mouse, for looking around or orbiting
+                int k = n(a[2]); List<Runnable> s = new ArrayList<>();
+                for (int i = 0; i < k; i++) s.add(() -> move(mc.mouseHandler.xpos() + d(a[0]) / k, mc.mouseHandler.ypos() + d(a[1]) / k));
+                return steps(s, () -> "ok");
+            }
+            case "scroll" -> { call(mc.mouseHandler, MouseHandler.class, "onScroll", new Class<?>[]{long.class, double.class, double.class}, window(), 0.0, d(a[0])); return done("ok"); }
+            case "drag" -> { // button | x,y;x,y;... window fractions | frames per segment
+                double[][] p = points(a[1]); int b = n(a[0]), k = n(a[2]); List<Runnable> s = new ArrayList<>();
+                s.add(() -> cursor(p[0][0], p[0][1])); s.add(() -> button(b, true));
+                for (int i = 1; i < p.length; i++) for (int j = 1; j <= k; j++) { double f = (double) j / k; int q = i; s.add(() -> cursor(Mth.lerp(f, p[q - 1][0], p[q][0]), Mth.lerp(f, p[q - 1][1], p[q][1]))); }
+                s.add(() -> {}); s.add(() -> button(b, false));
+                return steps(s, () -> "ok");
+            }
+            case "ctx" -> { // action | ticks: drives the input contexts directly, for modules whose key is not bound yet
+                var act = InputContext.Action.valueOf(a[0]);
+                for (InputContext c : List.copyOf(Inputs.contexts())) if (c.active() && c.press(act)) return afterTicks(n(a[1]), () -> c.release(act, n(a[1])));
+                return done("unhandled");
+            }
+            case "look" -> { turn((float) d(a[0]), (float) d(a[1])); return done("ok"); }
+            case "aim" -> { // x|y|z: turns until the crosshair of the current gameplay camera is on this point, also in third person
+                Vec3 to = new Vec3(d(a[0]), d(a[1]), d(a[2])); List<Runnable> s = new ArrayList<>();
+                turn(Film.aim(mc.player.getEyePosition(), to));
+                s.add(() -> {}); s.add(() -> {});
+                for (int i = 0; i < 6; i++) { s.add(() -> turn(Film.aim(eye, to))); s.add(() -> {}); }
+                return steps(s, () -> { double[] w = project(to); return w == null ? "behind" : String.format(Locale.ROOT, "%.3f,%.3f", w[0], w[1]); });
+            }
+            case "project" -> { double[] w = project(new Vec3(d(a[0]), d(a[1]), d(a[2]))); return done(w == null ? "behind" : w[0] + "," + w[1]); }
+            case "faces" -> { // entity: id;name;w;h;normal;centre of every paintable face
+                StringBuilder s = new StringBuilder();
+                for (var f : mesh(a[0]).surfaces) { Vec3 c = point(f, .5, .5); s.append(String.format(Locale.ROOT, "%d;%s;%d;%d;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f\n", f.id(), f.name(), f.w(), f.h(), f.normal().x, f.normal().y, f.normal().z, c.x, c.y, c.z)); }
+                return done(s.toString());
+            }
+            case "stroke" -> { // entity | surface | u,v;u,v;... | frames per segment: left drag over a face, u and v from 0 to 1. Coarse on purpose.
+                double[][] p = points(a[2]); int id = n(a[1]), k = n(a[3]); List<Runnable> s = new ArrayList<>();
+                for (double[] q : p) facePoint(a[0], id, q[0], q[1]);
+                Consumer<double[]> go = q -> { double[] w = facePoint(a[0], id, q[0], q[1]); cursor(w[0], w[1]); };
+                s.add(() -> go.accept(p[0])); s.add(() -> button(0, true));
+                for (int i = 1; i < p.length; i++) for (int j = 1; j <= k; j++) { double f = (double) j / k; int q = i; s.add(() -> go.accept(new double[]{Mth.lerp(f, p[q - 1][0], p[q][0]), Mth.lerp(f, p[q - 1][1], p[q][1])})); }
+                s.add(() -> {}); s.add(() -> button(0, false));
+                return steps(s, () -> "ok");
+            }
+            case "point" -> { double[] w = facePoint(a[0], n(a[1]), d(a[2]), d(a[3])); cursor(w[0], w[1]); return done("ok"); } // entity | surface | u | v: cursor only
+            case "paintsum" -> { var p = ClientServices.paints.get(UUID.fromString(a[0]), a[1]); return done((p == null ? 0 : p.revision) + "|" + PaintSum.of(p)); }
+            case "resultsum" -> { // player: painting of that hider on the results screen
+                return done(ClientState.results.stream().filter(r -> r.player().equals(UUID.fromString(a[0]))).map(r -> r.appearance().formKey() + "|" + PaintSum.of(r.painting()) + "|" + r.survivedTicks() + "|" + r.viewTicks()).findFirst().orElse("absent"));
+            }
+            case "sample" -> { var p = ClientServices.forms.sample(eye, new Vec3(d(a[0]), d(a[1]), d(a[2])).subtract(eye).normalize(), 64, 1); return done(p < 0 ? "none" : String.format("%06x", p)); }
+            case "widgets" -> { StringBuilder s = new StringBuilder(); for (Control c : controls()) s.append(String.format(Locale.ROOT, "%s;%.0f,%.0f,%.0f,%.0f;%s\n", c.name.replace('\n', ' '), c.x, c.y, c.w, c.h, c.active)); return done(s.toString()); }
+            case "click" -> { // text | button: real click on the centre of the control with that name; "absent" when there is none
+                Control c = find(a[0]);
+                if (c == null) return done("absent");
+                int b = a.length > 1 ? n(a[1]) : 0; double x = (c.x + c.w / 2) / mc.getWindow().getGuiScaledWidth(), y = (c.y + c.h / 2) / mc.getWindow().getGuiScaledHeight();
+                return steps(List.of(() -> cursor(x, y), () -> {}, () -> button(b, true), () -> {}, () -> button(b, false), () -> {}), () -> c.active ? "ok" : "inactive");
+            }
+            case "gui" -> { mc.options.guiScale().set(n(a[0])); mc.resizeDisplay(); return done("scale=" + mc.getWindow().getGuiScale()); }
+            case "size" -> { // width | height of the window
+                int w = n(a[0]), h = n(a[1]); GLFW.glfwSetWindowSize(window(), w, h); long end = System.nanoTime() + 5_000_000_000L;
+                return () -> { boolean ok = mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h; if (!ok && System.nanoTime() > end) throw new IllegalStateException("window stayed " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight()); return ok ? "ok" : null; };
+            }
+            case "cam" -> { // off, or eye x|y|z and target x|y|z
+                if (a[0].equals("off")) Film.off(); else Film.fixed(new Vec3(d(a[0]), d(a[1]), d(a[2])), new Vec3(d(a[3]), d(a[4]), d(a[5])));
+                return done("ok");
+            }
+            case "track" -> { Film.track(n(a[0]), d(a[1]), d(a[2]), d(a[3])); return done("ok"); } // entity | distance | height | side angle
+            case "eyes" -> { Film.eyes(n(a[0])); return done("ok"); } // entity: what that player sees
+            case "view" -> { mc.options.setCameraType(a[0].equals("back") ? CameraType.THIRD_PERSON_BACK : a[0].equals("front") ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON); return done("ok"); }
+            case "hud" -> { mc.options.hideGui = a[0].equals("off"); return done("ok"); }
+            case "fov" -> { fov = n(a[0]); return done("ok"); } // 0 = the game's own
+            case "settle" -> { // max milliseconds: waits until the visible world is meshed and stays so
+                long limit = System.nanoTime() + Long.parseLong(a[0]) * 1_000_000L, first = frameNo;
+                int[] calm = {0};
+                return () -> {
+                    boolean ready = !(mc.screen instanceof ReceivingLevelScreen) && chunksHere() && mc.levelRenderer.hasRenderedAllSections() && mc.levelRenderer.countRenderedSections() > 0;
+                    calm[0] = ready ? calm[0] + 1 : 0;
+                    if (calm[0] >= 6 && frameNo - first >= 10) return "ok sections=" + mc.levelRenderer.countRenderedSections();
+                    return System.nanoTime() > limit ? "timeout" : null;
+                };
+            }
+            case "shot" -> {
+                label = a[0]; mc.getToasts().clear();
+                long at = frameNo + 2; // two complete frames after the request
+                return () -> frameNo < at ? null : shoot(a[0], writer::execute);
+            }
+            case "burst" -> { // name | comma-separated client ticks from now: one picture at each
+                int[] at = Arrays.stream(a[1].split(",")).mapToInt(Integer::parseInt).toArray(), next = {0};
+                long begin = clientTicks;
+                label = a[0]; mc.getToasts().clear();
+                StringBuilder log = new StringBuilder();
+                List<Runnable> save = new ArrayList<>(); // compressing in between would cost frames
+                return () -> {
+                    if (clientTicks - begin < at[next[0]]) return null;
+                    shoot(a[0] + "-" + (char) ('a' + next[0]), save::add);
+                    log.append(clientTicks - begin).append(' ');
+                    while (next[0] < at.length && at[next[0]] <= clientTicks - begin) next[0]++; // a slow frame may swallow a slot
+                    if (next[0] < at.length) return null;
+                    save.forEach(writer::execute);
+                    return "at ticks " + log;
+                };
+            }
+            case "where" -> { Entity e = mc.level.getEntity(n(a[0])); return done(e == null ? "none" : e.getX() + "," + e.getY() + "," + e.getZ()); }
+            case "perf" -> {
+                if (a[0].equals("start")) { frames.clear(); perf = true; return done("ok"); }
+                perf = false; return done(stats());
+            }
+            case "close" -> { mc.setScreen(null); return done("ok"); }
+            case "state" -> { return done(state()); }
+            case "quit" -> { writer.shutdown(); writer.awaitTermination(60, TimeUnit.SECONDS); mc.stop(); return done("bye"); }
+            default -> throw new IllegalArgumentException("unknown operation " + name);
+        }
+    }
+
+    private static double[][] points(String s) { return Arrays.stream(s.split(";")).map(p -> Arrays.stream(p.split(",")).mapToDouble(Double::parseDouble).toArray()).toArray(double[][]::new); }
+    private void turn(Film.Shot s) { turn(s.yaw(), s.pitch()); }
+    private void turn(float yaw, float pitch) { var p = mc.player; p.setYRot(p.getYRot() + Mth.wrapDegrees(yaw - p.getYRot())); p.setXRot(Mth.clamp(pitch, -90, 90)); p.yRotO = p.getYRot(); p.xRotO = p.getXRot(); }
+
+    private String shoot(String name, Consumer<Runnable> save) {
+        File dir = new File(mc.gameDirectory, "screenshots"); dir.mkdirs();
+        NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        long sum = 0; int n = 0, first = img.getPixelRGBA(0, 0), distinct = 0;
+        for (int x = 0; x < img.getWidth(); x += 16) for (int y = 0; y < img.getHeight(); y += 16) {
+            int c = img.getPixelRGBA(x, y); sum += (c & 255) + (c >> 8 & 255) + (c >> 16 & 255); n++; if (c != first) distinct++;
+        }
+        String r = "brightness=" + sum / (3 * n) + " varied=" + 100 * distinct / n + "%";
+        PaintedPropHunt.LOG.info("[PPCLIENT] shot {} {}", name, r);
+        save.accept(() -> { try (img) { img.writeToFile(new File(dir, name + ".png")); } catch (java.io.IOException e) { PaintedPropHunt.LOG.error("[PPCLIENT] picture {}", name, e); } });
+        return r;
+    }
+
+    /** Every chunk within four of the viewer has arrived. */
+    private boolean chunksHere() {
+        Film.Shot f = Film.now(1); Vec3 p = f != null ? f.eye() : mc.player.position();
+        int cx = Mth.floor(p.x) >> 4, cz = Mth.floor(p.z) >> 4, view = mc.options.getEffectiveRenderDistance() - 1;
+        int px = mc.player.chunkPosition().x, pz = mc.player.chunkPosition().z;
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++)
+            if (Math.max(Math.abs(cx + x - px), Math.abs(cz + z - pz)) < view && !mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+        return true;
+    }
+
+    private String stats() {
+        if (frames.isEmpty()) return "frames=0";
+        long[] f = frames.stream().mapToLong(Long::longValue).sorted().toArray();
+        return String.format(Locale.ROOT, "frames=%d avgMs=%.1f p50Ms=%.1f p95Ms=%.1f p99Ms=%.1f maxMs=%.1f", f.length, Arrays.stream(f).average().orElse(0) / 1e6,
+                f[f.length / 2] / 1e6, f[(int) (f.length * .95)] / 1e6, f[(int) (f.length * .99)] / 1e6, f[f.length - 1] / 1e6);
+    }
+
+    /** All of ClientState (collections by size) plus what this client shows. One key=value per line. */
+    private String state() throws IllegalAccessException {
+        Map<String, Object> s = new LinkedHashMap<>();
+        for (Field f : ClientState.class.getFields()) if (Modifier.isStatic(f.getModifiers())) {
+            Object v = f.get(null);
+            s.put(f.getName(), v instanceof Collection<?> c ? c.size() : v instanceof Map<?, ?> m ? m.size() : v);
+        }
+        s.put("problems", String.join("; ", ClientState.startProblems));
+        s.put("editor", ClientServices.editor.isOpen()); s.put("firstPerson", ClientServices.cameras.firstPerson()); s.put("followed", ClientServices.cameras.followed());
+        s.put("contexts", Inputs.contexts().stream().filter(InputContext::active).map(c -> c.getClass().getName()).toList());
+        s.put("screen", mc.screen == null ? "none" : mc.screen.getClass().getName()); s.put("title", mc.screen == null ? "" : mc.screen.getTitle().getString());
+        s.put("dimension", mc.level.dimension().location()); s.put("eyeHeight", mc.player.getEyeHeight()); s.put("camera", eye); s.put("cameraDistance", eye.distanceTo(mc.player.getEyePosition()));
+        s.put("yaw", mc.player.getYRot()); s.put("pitch", mc.player.getXRot());
+        s.put("entities", mc.level.getEntityCount()); s.put("fps", mc.getFps()); s.put("sections", mc.levelRenderer.countRenderedSections());
+        s.put("window", mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight()); s.put("guiScale", mc.getWindow().getGuiScale());
+        s.put("heapMb", (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20); s.put("renderer", GL11.glGetString(GL11.GL_RENDERER)); s.put("glErrors", glErrors);
+        StringBuilder o = new StringBuilder();
+        s.forEach((k, v) -> o.append(k).append('=').append(String.valueOf(v).replace('\n', ' ')).append('\n'));
+        for (BodyView v : ClientState.bodies.values()) o.append("body=").append(v.name()).append(',').append(v.role()).append(',').append(v.alive()).append(',').append(v.appearance().formKey()).append(',').append(v.entityId()).append(',').append(v.lock().isPresent()).append(',').append(v.prone()).append(',').append(v.connected()).append('\n');
+        return o.toString();
+    }
+}
