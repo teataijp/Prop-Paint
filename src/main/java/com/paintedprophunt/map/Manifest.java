@@ -153,10 +153,10 @@ public record Manifest(String id, String name, String description, int minPlayer
             return new Decor.Piece(asset(e, "mesh"), e.vec("pos", null), (float) e.real("yaw", 0, -360, 360), (float) e.real("pitch", 0, -180, 180), (float) e.real("scale", 1, .05, 32), sway(e), e.flag("solid", true));
         });
         List<Decor.Text> texts = n.list("texts", false, Decor.MAX_TEXTS, e -> {
-            e.only("text", "pos", "yaw", "pitch", "size", "style", "color", "outline", "depth", "billboard", "glow", "motion", "phases");
+            e.only("text", "pos", "yaw", "pitch", "size", "style", "color", "outline", "depth", "billboard", "glow", "both_sides", "motion", "phases");
             float size = (float) e.real("size", 1, .05, 16);
             return new Decor.Text(e.text("text", null, 80), e.vec("pos", null), (float) e.real("yaw", 0, -360, 360), (float) e.real("pitch", 0, -180, 180), size, e.choice("style", Decor.Style.MARKER, Decor.Style.class),
-                    e.colour("color", 0xFFFFCC33), e.colour("outline", 0), (float) e.real("depth", Math.min(.12, size * .3), .005, 4), e.flag("billboard", false), e.flag("glow", false), sway(e), phases(e));
+                    e.colour("color", 0xFFFFCC33), e.colour("outline", 0), (float) e.real("depth", Math.min(.12, size * .3), .005, 4), e.flag("billboard", false), e.flag("glow", false), e.flag("both_sides", true), sway(e), phases(e));
         });
         List<Canvas> canvases = n.list("canvases", false, Decor.MAX_CANVASES, e -> {
             e.only("id", "corner", "facing", "w", "h", "texture");
