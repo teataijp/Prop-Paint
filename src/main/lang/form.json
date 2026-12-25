@@ -1,1 +1,13 @@
-{}
+{
+  "paintedprophunt.form.humanoid": "Little white figure",
+  "paintedprophunt.form.seeker": "Seeker",
+  "paintedprophunt.form.reason.nothing": "Nothing in reach to copy",
+  "paintedprophunt.form.reason.not_placed": "Only placed blocks and creatures can be copied",
+  "paintedprophunt.form.reason.not_copyable": "This can't be copied",
+  "paintedprophunt.form.reason.out_of_sight": "You can't see it from down there",
+  "paintedprophunt.form.reason.no_room": "Not enough room for that shape here",
+  "paintedprophunt.form.reason.no_surface": "Aim at a surface in reach",
+  "paintedprophunt.form.reason.no_support": "This shape can't attach there",
+  "paintedprophunt.form.reason.occupied": "That spot is taken",
+  "paintedprophunt.form.reason.cannot_turn": "No room to turn"
+}
