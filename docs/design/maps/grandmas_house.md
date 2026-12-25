@@ -31,3 +31,15 @@ spool, teacup, knitting needles, bunny slipper, chandelier, scissors, spectacles
 
 **What is funny.** Everything is knitted, labelled and dusted. The teapot, the toilet roll and the cat bed wear cosies; there is a tin for GOOD BUTTONS and one for BAD BUTTONS; jars say SUGAR and NOT SUGAR; attic boxes say
 STRING, TOO SHORT TO USE. The mouse behind the skirting has its own knitted rug and a label: TENANT. White, still unpainted hiders fit perfectly among the attic's dust sheets, and seekers know it.
+
+## 2. Plan
+![ground floor](grandmas_house_ground.png) ![attic](grandmas_house_attic.png)
+
+- **Release.** Seekers wait inside the clock's plinth (7 x 11, fully opaque). At release the front opens to the hall and the back through the wall into the living room, a bell strikes and the hours on the dial light up. From the hall
+  every room is one doorway away.
+- **Loops.** West: hall, living room, kitchen, pantry, dining room, hall. East: hall, bedroom, bathroom, sewing room, dining room, hall. Both touch in the hall, so nobody is ever cut off. Vertical: stairs, attic, laundry chute (down only)
+  or scarf (both ways), sewing room.
+- **Sightlines.** Front door to dining window (55 blocks), living room arch to the hearth, attic ridge, gallery down to the front door. Every one is broken at eye height by a table, the sofa back or the banister, and opens again when prone.
+- **Small bodies.** Kitchen, mouse flat, dining room in one straight line; under sofa, bed, tables, eaves. A flap (open trapdoor) in the tunnels stops seekers; the flat itself can be looked into through a grille and crawled into through a loose
+  skirting board. The checks prove that no spot is invisible to seekers.
+- **Spawns.** 18 for hiders in all rooms, 8 for seekers, 5 for conversions in the middle of rooms.

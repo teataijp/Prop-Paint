@@ -36,7 +36,7 @@ def lit(b, man, zones, cap=1500):
                 if q[0] >= op.shape[0] or q[2] >= op.shape[2] or not air[q] or not air[i[0], q[1], i[2]] or not air[i[0] + dx, q[1], i[2]] or (q := (q[0] + lo[0], q[1] + lo[1], q[2] + lo[2])) in b.b: continue
                 p = q; break
             if not p: dead[i] = True; continue
-            b.set(*p, 'light[level=%d]' % power); em[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = power; used += 1; dead[i] = True
+            b.set(*map(int, p), 'light[level=%d]' % power); em[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = power; used += 1; dead[i] = True
     return used
 SRC = r'''
 #include <stdio.h>

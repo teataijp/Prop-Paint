@@ -62,7 +62,7 @@ def shell(b):
     for z, r in ((8, 24), (9, 24), (73, 24), (74, 24)): b.fill(8, r, z, 106, r, z, 'deepslate_tiles')
     b.fill(12, 7, 12, 102, 7, 70, 'spruce_planks'); b.fill(12, 5, 12, 102, 6, 70, 'stone_bricks')
     # solid partitions up to the attic floor, then rooms are painted onto their skins
-    for x0, z0, x1, z1 in ((38, 12, 40, 35), (51, 12, 53, 70), (74, 12, 76, 70), (12, 36, 102, 38), (77, 32, 102, 34), (77, 47, 102, 49), (41, 32, 50, 35)): b.fill(x0, F, z0, x1, 22, z1, 'bricks')
+    for x0, z0, x1, z1 in ((38, 12, 40, 35), (51, 12, 53, 70), (74, 12, 76, 70), (12, 36, 76, 38), (77, 32, 102, 34), (77, 47, 102, 49), (41, 32, 50, 35)): b.fill(x0, F, z0, x1, 22, z1, 'bricks')
     b.fill(12, 23, 12, 102, 23, 38, 'spruce_planks'); b.fill(74, 23, 39, 102, 23, 70, 'spruce_planks'); b.fill(12, 23, 36, 53, 26, 38, 'bricks'); b.fill(51, 23, 39, 53, 37, 70, 'bricks', True)
     for n, (x0, z0, x1, z1, c) in ROOMS.items():
         top = min(c, 24) - 1
@@ -86,7 +86,7 @@ def shell(b):
 def doorway(b, x0, z0, x1, z1, h, frame='calcite'):
     ew = x1 - x0 == 2 and z1 - z0 != 2                         # leads east-west
     b.fill(x0, F, z0, x1, F + h - 1, z1, None)
-    for s in (x0, x1) if ew else (z0, z1):
+    for s in range(x0, x1 + 1) if ew else range(z0, z1 + 1):
         for y in range(F, F + h + 1):
             for c in ((z0 - 1, z1 + 1) if ew else (x0 - 1, x1 + 1)): b.set(*((s, y, c) if ew else (c, y, s)), frame)
         for c in range(z0 - 1, z1 + 2) if ew else range(x0 - 1, x1 + 2): b.set(*((s, F + h, c) if ew else (c, F + h, s)), 'smooth_quartz')
@@ -175,12 +175,10 @@ def manifest():
             'waiting': box(54, 7, 39, 60, 17, 49), 'doors': G.RELEASE, 'play': box(11, 7, 11, 103, 40, 71), 'spectate': box(11, 7, 11, 103, 40, 71),
             'protected': [{'name': 'clockwork', 'region': box(54, 18, 39, 60, 34, 49)}], 'dressing': G.DRESSING}
 
-def scene(b, people=True):
-    import render, grandma_rooms as G; s = render.Scene().add(b)
-    for k in ('mobs', 'npcs', 'props'): [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for e in G.DRESSING.get(k, [])]
+def scene(people=True):
+    """The written package with its meshes and texts, and a few people for scale."""
+    import render, grandma_rooms as G; s = render.Scene().add_map(OUT)
     if people: [s.entity('player', *p, scale=k) for *p, k in G.PEOPLE]
-    try: import grandma_meshes as M; M.show(s)
-    except ImportError: pass
     return s
 
 def pieces(b, man, folder, cut=48):
@@ -193,16 +191,17 @@ def main():
     import grandma_rooms as G
     a = sys.argv[1:]
     if a[:1] == ['plan']: import grandma_plan; return grandma_plan.draw(a[1])
-    b = house()
-    if a[:1] == ['look']:
-        s = scene(b); want = a[2:] or list(G.VIEWS); sz = tuple(map(int, os.environ.get('SIZE', '720x405').split('x')))
+    if a[:1] == ['look']:                                      # draws what was written last
+        s = scene(); want = a[2:] or list(G.VIEWS); sz = tuple(map(int, os.environ.get('SIZE', '720x405').split('x')))
         s.shoot([('%s/%s.png' % (a[1], v), G.VIEWS[v], G.CUTS.get(v)) for v in want if v in G.VIEWS], sz, 13200); return
+    b = house()
     if a[:1] == ['check']: import grandma_check; return grandma_check.report(b, manifest(), a[1:])
     from map import write
     os.makedirs(OUT, exist_ok=True); m = pieces(b, manifest(), OUT)
-    try: import grandma_meshes as M; m.update(M.publish())
-    except ImportError: pass
+    if os.path.exists(HERE + '/grandma_props.py'): import grandma_props as P; m.update(P.placed())
     write(m, OUT + '/map.json')
     from PIL import Image
-    p = OUT + '/preview.png'; scene(b, False).shoot([(p, G.VIEWS['preview'], G.CUTS.get('preview'))], (1280, 720), 13200); Image.open(p).resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
+    p = OUT + '/preview.png'
+    if a[:1] == ['fast'] and os.path.exists(p): return
+    scene(False).shoot([(p, G.VIEWS['preview'], G.CUTS.get('preview'))], (1280, 720), 13200); Image.open(p).resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
 if __name__ == '__main__': main()

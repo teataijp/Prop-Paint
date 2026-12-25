@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "id": "paintedprophunt:grandmas_house",
+  "name": "Grandma's House",
+  "description": "You are as tall as a teacup. It rains, the fire is lit, the cat is asleep and everything has been knitted, labelled and dusted. Mind the clock.",
+  "players": {"min": 4, "max": 16},
+  "preview": "preview.png",
+  "pieces": [
+    {"file": "pieces/part_0_0.nbt", "origin": [0, 4, 0]},
+    {"file": "pieces/part_0_1.nbt", "origin": [0, 4, 48]},
+    {"file": "pieces/part_1_0.nbt", "origin": [48, 4, 0]},
+    {"file": "pieces/part_1_1.nbt", "origin": [48, 4, 48]},
+    {"file": "pieces/part_2_0.nbt", "origin": [96, 4, 0]},
+    {"file": "pieces/part_2_1.nbt", "origin": [96, 4, 48]}
+  ],
+  "bounds": {"from": [0, 4, 0], "to": [114, 42, 82]},
+  "time": 13200,
+  "weather": "rain",
+  "safe": {"pos": [63.5, 8, 55.5], "yaw": 180},
+  "spawns": {
+    "hiders": [
+      {"pos": [63.5, 8, 57.5], "yaw": 180},
+      {"pos": [65.5, 8, 52.5], "yaw": 90},
+      {"pos": [48.5, 8, 57.5], "yaw": 90},
+      {"pos": [20.5, 8, 46.5], "yaw": -45},
+      {"pos": [27.5, 8, 64.5], "yaw": 180},
+      {"pos": [47.5, 8, 48.5], "yaw": 180},
+      {"pos": [24.5, 8, 33.5], "yaw": 180},
+      {"pos": [18.5, 8, 22.5], "yaw": 0},
+      {"pos": [47.5, 8, 28.5], "yaw": 180},
+      {"pos": [55.5, 8, 23.5], "yaw": -90},
+      {"pos": [71.5, 8, 16.5], "yaw": 90},
+      {"pos": [82.5, 8, 26.5], "yaw": -90},
+      {"pos": [97.5, 8, 24.5], "yaw": 90},
+      {"pos": [85.5, 8, 41.5], "yaw": -90},
+      {"pos": [82.5, 8, 63.5], "yaw": -90},
+      {"pos": [92.5, 8, 52.5], "yaw": 90},
+      {"pos": [71.5, 24, 34.5], "yaw": -90},
+      {"pos": [85.5, 24, 47.5], "yaw": 90}
+    ],
+    "seekers": [
+      {"pos": [58.5, 8, 43.5], "yaw": -90},
+      {"pos": [58.5, 8, 45.5], "yaw": -90},
+      {"pos": [56.5, 8, 43.5], "yaw": -90},
+      {"pos": [56.5, 8, 45.5], "yaw": -90},
+      {"pos": [58.5, 8, 41.5], "yaw": -90},
+      {"pos": [58.5, 8, 47.5], "yaw": -90},
+      {"pos": [56.5, 8, 41.5], "yaw": -90},
+      {"pos": [56.5, 8, 47.5], "yaw": -90}
+    ],
+    "conversions": [
+      {"pos": [63.5, 8, 47.5], "yaw": 0},
+      {"pos": [65.5, 8, 60.5], "yaw": 180},
+      {"pos": [46.5, 8, 57.5], "yaw": 90},
+      {"pos": [63.5, 8, 33.5], "yaw": 180},
+      {"pos": [71.5, 24, 42.5], "yaw": 180}
+    ]
+  },
+  "waiting": {"from": [54, 7, 39], "to": [60, 17, 49]},
+  "doors": [
+    {
+      "id": "clock_front",
+      "region": {"from": [60, 8, 42], "to": [60, 12, 46]},
+      "motion": {"type": "slide", "direction": "up", "ticks": 50},
+      "sound": "minecraft:block.bell.use"
+    },
+    {
+      "id": "clock_back",
+      "region": {"from": [54, 8, 42], "to": [54, 12, 46]},
+      "motion": {"type": "slide", "direction": "up", "ticks": 50},
+      "sound": "minecraft:block.wooden_door.open"
+    },
+    {
+      "id": "clock_dial",
+      "region": {"from": [60, 27, 41], "to": [60, 33, 47]},
+      "motion": {"type": "toggle", "property": "lit"},
+      "sound": "minecraft:block.bell.use"
+    }
+  ],
+  "play": {"from": [11, 7, 11], "to": [103, 40, 71]},
+  "spectate": {"from": [11, 7, 11], "to": [103, 40, 71]},
+  "protected": [{"name": "clockwork", "region": {"from": [54, 18, 39], "to": [60, 34, 49]}}],
+  "dressing": {"mobs": [], "npcs": [], "props": []}
+}
