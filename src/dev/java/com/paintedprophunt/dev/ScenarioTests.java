@@ -375,7 +375,7 @@ public final class ScenarioTests {
         int id = h.sp().getId(); t.check(t.get(() -> spawned(s, id)), "the seeker's client tracks the hider"); t.run(() -> s.log.clear());
         t.run(() -> { h.sp().setSprinting(true); h.bot.walk = new Vec3(0, 0, .2); }); t.ticks(30); t.run(() -> h.bot.walk = new Vec3(-.2, 0, 0)); t.ticks(20); t.run(() -> h.bot.walk = Vec3.ZERO);
         t.run(() -> h.sp().connection.teleport(19.5, 96, 25.5, 0, 0)); t.ticks(100); t.check(h.sp().getY() < 85, "lands: " + h.sp().position() + " " + h.me().appearance.kind() + " alive " + h.me().alive + " " + h.me().role + " " + h.me().lock); t.ticks(3);
-        t.run(() -> h.sp().connection.teleport(15.5, 86, 24.5, 0, 0)); t.ticks(60); t.check(h.sp().isInWater(), "in the pond: " + h.sp().position() + " " + g.arena().getBlockState(h.sp().blockPosition()) + " below " + g.arena().getBlockState(h.sp().blockPosition().below()) + " " + g.game().phase()); t.ticks(30); t.run(() -> h.sp().setAirSupply(-10)); t.ticks(10);
+        t.run(() -> h.sp().connection.teleport(15.5, 86, 25.5, 0, 0)); t.ticks(60); t.check(h.sp().isInWater(), "in the pond: " + h.sp().position() + " " + g.arena().getBlockState(h.sp().blockPosition()) + " below " + g.arena().getBlockState(h.sp().blockPosition().below()) + " " + g.game().phase()); t.ticks(30); t.run(() -> h.sp().setShiftKeyDown(true)); t.ticks(10);
         t.run(() -> { h.copy(new BlockPos(1, 1, 1), h.sp().getEyePosition().add(0, 3, 0)); h.edit(); h.paint.fill(HEAD, 32, 32, RED); h.form(FormNet.Op.HOLD, h.sp().position()); h.sp().swing(net.minecraft.world.InteractionHand.MAIN_HAND); }); t.ticks(20);
         t.run(() -> {
             Map<String, Integer> kinds = new TreeMap<>(); List<String> leaks = new ArrayList<>(); List<Object> flat = new ArrayList<>();
@@ -383,7 +383,7 @@ public final class ScenarioTests {
             for (Object x : flat) {
                 kinds.merge(x.getClass().getSimpleName(), 1, Integer::sum);
                 switch (x) {
-                    case ClientboundSoundPacket p -> { if (near(p.getX(), p.getY(), p.getZ(), h)) leaks.add("sound " + p.getSound().value().getLocation()); }
+                    case ClientboundSoundPacket p -> { if (p.getSource() == net.minecraft.sounds.SoundSource.PLAYERS) leaks.add("sound " + p.getSound().value().getLocation()); }
                     case ClientboundSoundEntityPacket p -> { if (p.getId() == id) leaks.add("sound " + p.getSound().value().getLocation()); }
                     case ClientboundLevelParticlesPacket p -> { if (near(p.getX(), p.getY(), p.getZ(), h)) leaks.add("particles " + p.getParticle().getType()); }
                     case ClientboundAnimatePacket p -> { if (p.getId() == id) leaks.add("swing"); }

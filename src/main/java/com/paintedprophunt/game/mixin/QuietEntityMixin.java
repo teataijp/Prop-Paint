@@ -16,6 +16,12 @@ abstract class QuietEntityMixin {
     @Inject(method = "canSpawnSprintParticle", at = @At("HEAD"), cancellable = true)
     private void paintedprophunt$noDust(CallbackInfoReturnable<Boolean> ci) { if (paintedprophunt$hides()) ci.setReturnValue(false); }
 
+    /** Shift (1) and sprint (3) keys would be broadcast as entity flags. Shift means: about to lock. */
+    @Inject(method = "setSharedFlag", at = @At("HEAD"), cancellable = true)
+    private void paintedprophunt$noKeys(int flag, boolean on, CallbackInfo ci) {
+        if (on && (flag == 1 || flag == 3) && (Object) this instanceof net.minecraft.server.level.ServerPlayer p && p.connection != null && paintedprophunt$hides()) ci.cancel();
+    }
+
     @Inject(method = "doWaterSplashEffect", at = @At("HEAD"), cancellable = true)
     private void paintedprophunt$noSplash(CallbackInfo ci) { if (paintedprophunt$hides()) ci.cancel(); }
 }
