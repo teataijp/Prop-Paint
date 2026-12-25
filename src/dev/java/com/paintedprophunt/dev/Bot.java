@@ -24,7 +24,8 @@ import java.util.UUID;
  * (inspect with received) and has simple gravity. It does NOT prove anything about rendering, voice or real latency.
  */
 public final class Bot {
-    public final ServerPlayer player;
+    /** Replaced by a respawn. */
+    public ServerPlayer player;
     private final Connection connection;
     private final EmbeddedChannel channel;
     private final List<Object> inbox = new ArrayList<>();
@@ -55,6 +56,7 @@ public final class Bot {
 
     void tick() {
         if (gone) return;
+        player = player.connection.player;
         drain();
         if (physics && player.isAlive() && !player.isSpectator()) {
             fall = player.onGround() ? -0.08 : Math.max(-3, (fall - 0.08) * 0.98);

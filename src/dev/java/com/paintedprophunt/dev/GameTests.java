@@ -105,7 +105,11 @@ public final class GameTests {
         Bot one(Role r) { return t.get(() -> DevMod.BOTS.stream().filter(b -> of(b) != null && of(b).alive && of(b).role == r).findFirst().orElseThrow()); }
         void shoot(Bot by, Participant victim) { t.run(() -> Services.game.resolveShot(of(by), victim, victim == null ? Vec3.ZERO : victim.body().position(), new Vec3(1, 0, 0))); }
         String said(Bot b) { return t.get(() -> { StringBuilder s = new StringBuilder(); for (var c : b.received(ClientboundSystemChatPacket.class)) s.append(c.content()).append('\n'); return s.toString(); }); }
-        void hears(Bot b, String key) { String s = said(b); t.check(s.contains("paintedprophunt.game." + key), "told about " + key + ", heard: " + s); t.run(b::clearInbox); }
+        void hears(Bot b, String key) {
+            String s = said(b);
+            // Within a tick the server holds packets back.
+            for (int i = 0; i < 20 && !s.contains(key); i++) { try { t.ticks(1); } catch (InterruptedException e) { throw new AssertionError(e); } s = said(b); }
+            t.check(s.contains("paintedprophunt.game." + key), "told about " + key + ", heard: " + s); t.run(b::clearInbox); }
     }
 
     private static MatchSettings with(int seekers, int hunt, int ammo, ElimMode mode) { return new MatchSettings(MatchSettings.DEFAULT.map(), seekers, 180, hunt, ammo, true, 60, 32, mode, IdentMode.OFF, false, false); }

@@ -181,6 +181,10 @@ public final class ScenarioTests {
         add("solo", ScenarioTests::solo);
         add("maps", ScenarioTests::maps);
         add("fairness", ScenarioTests::fairness);
+        add("sources", ScenarioTests::sources);
+        add("restart", ScenarioTests::restart);
+        add("remains", ScenarioTests::remains);
+        add("dead", ScenarioTests::dead);
     }
 
     /** Copy, paint the front, lock, blocked shot, hit in the middle of a stroke, results, gallery, and a clean second match. */
@@ -367,6 +371,42 @@ public final class ScenarioTests {
         } finally { for (Path p : List.of(bad, good)) if (Files.exists(p)) try (var w = Files.walk(p)) { for (Path x : w.sorted(Comparator.reverseOrder()).toList()) Files.delete(x); } t.run(() -> Services.maps.reload()); }
     }
     private static MatchSettings map(String id, int prepare) { return new MatchSettings(id, 1, prepare, 600, 0, true, 60, 32, ElimMode.FOLLOW, IdentMode.OFF, false, false); }
+
+    /** Placed lantern and cow yes; loose lantern, framed lantern and people no. Nothing disappears. */
+    private static void sources(TestCtx t, Play g) throws Exception {
+        List<Pal> all = open(g, rules(1, 0, ElimMode.FOLLOW), "Ada", "Ben", "Cid"); g.start(all.getFirst()); Pal h = g.hiders().get(0), o = g.hiders().get(1);
+        g.put(h, 25.5, 5, 12.5); BlockPos lamp = new BlockPos(26, 86, 13); int things = t.get(() -> g.arena().getEntities((Entity) null, Services.maps.arena().play(), e -> !(e instanceof ServerPlayer)).size());
+        t.run(() -> h.copy(new BlockPos(26, 86, 14), v(26.5, 6.1, 14.5))); t.ticks(5); t.check(h.me().appearance.equals(Appearance.HUMANOID), "a loose lantern is nothing: " + h.me().appearance);
+        t.run(() -> h.copy(new BlockPos(26, 87, 14), v(26.9, 7.5, 14.5))); t.ticks(5); t.check(h.me().appearance.equals(Appearance.HUMANOID), "a framed lantern is nothing: " + h.me().appearance);
+        g.put(o, 24.5, 5, 11.5); t.run(() -> h.bot.send(new FormNet.Act(g.game().matchId(), FormNet.Op.COPY_MOB, o.sp().getBoundingBox().getCenter(), 0, BlockPos.ZERO, o.sp().getId()))); t.ticks(5); t.check(h.me().appearance.equals(Appearance.HUMANOID), "nobody copies people");
+        t.run(() -> h.copy(lamp, v(26.5, 6.3, 13.5))); t.ticks(5); t.check(h.me().appearance.kind() == Appearance.Kind.BLOCK && h.me().appearance.anchor().is(Blocks.LANTERN), "the placed lantern: " + h.me().appearance + ", " + h.refusals + " refusals");
+        t.run(() -> h.form(FormNet.Op.REVERT, Vec3.ZERO)); t.ticks(5); Entity cow = t.get(() -> g.arena().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class, Services.maps.arena().play()).getFirst());
+        t.run(() -> h.sp().connection.teleport(cow.getX() + (cow.getX() < 7.8 ? 1.5 : -1.5), 84, cow.getZ(), 0, 0)); t.ticks(3); t.run(() -> h.bot.send(new FormNet.Act(g.game().matchId(), FormNet.Op.COPY_MOB, cow.getBoundingBox().getCenter(), 0, BlockPos.ZERO, cow.getId()))); t.ticks(5);
+        t.check(h.me().appearance.kind() == Appearance.Kind.ENTITY && h.me().appearance.entity().get() == net.minecraft.world.entity.EntityType.COW, "the cow: " + h.me().appearance); g.same("cow");
+        t.check(g.arena().getBlockState(lamp).is(Blocks.LANTERN) && t.get(() -> g.arena().getEntities((Entity) null, Services.maps.arena().play(), e -> !(e instanceof ServerPlayer)).size()) == things, "every original is still there");
+    }
+
+    /** The engine stops in the middle of a hunt and starts again, as a server does. */
+    private static void restart(TestCtx t, Play g) throws Exception {
+        MatchSettings mine = rules(1, 7, ElimMode.FREE); List<Pal> all = open(g, mine, "Ada", "Ben"); g.start(all.getFirst()); Pal h = g.hiders().get(0), s = g.one(Role.SEEKER); g.furnace(h); t.run(() -> { h.edit(); h.paint.fill(FRONT, 64, 64, RED); }); g.wall(h); g.hunt(all.getFirst()); t.run(() -> s.lie(true)); t.ticks(4);
+        t.run(() -> { try { var c = Services.game.getClass(); var off = c.getDeclaredMethod("stopping"); var on = c.getDeclaredMethod("started", net.minecraft.server.MinecraftServer.class); off.setAccessible(true); on.setAccessible(true); off.invoke(Services.game); on.invoke(Services.game, t.server); } catch (ReflectiveOperationException e) { throw new AssertionError(e); } });
+        t.until(60, "the session reopens", () -> Services.game.open()); t.ticks(5); t.check(g.game().settings().equals(mine) && g.game().phase() == Phase.LOBBY, "settings kept, back in the lobby");
+        for (Pal p : all) { g.ordinary(p, "after the restart"); t.check(p.sp().level() == Services.maps.desk().level() && p.sp().gameMode.getGameModeForPlayer() == GameType.ADVENTURE, "at the desk"); }
+        g.start(all.getFirst()); t.check(t.get(() -> Services.paint.get(h.bot.id(), "block/minecraft:furnace")) == null, "white again"); g.same("next match");
+    }
+
+    /** On the death screen when the desk opens. */
+    private static void dead(TestCtx t, Play g) throws Exception {
+        Pal a = g.join("Ada"), b = g.join("Ben"); t.ticks(5); t.run(() -> { t.server.getPlayerList().op(a.sp().getGameProfile()); b.sp().kill(); }); t.ticks(30); t.check(!b.sp().isAlive(), "dead");
+        g.cmd(a, "paint lobby"); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
+    }
+
+    private static void remains(TestCtx t, Play g) throws Exception {
+        if (Services.remains.getClass().getName().startsWith(Services.class.getName())) throw new DevMod.Skip("remains module is not there yet");
+        List<Pal> all = open(g, rules(1, 0, ElimMode.INFECTION), "Ada", "Ben", "Cid"); Pal host = all.getFirst(); g.start(host); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0); g.furnace(h); g.wall(h); g.hunt(host); g.put(s, 18.5, 5, 12.5);
+        t.run(() -> s.fire(v(26.5, 5.5, 12.5), 1)); t.ticks(10); t.check(h.me().livingSeeker() && t.get(() -> Services.remains.count()) == 1, "one body, apart from its owner"); g.quit(h); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 1, "stays when its owner leaves");
+        g.act(host == h ? s : host, Act.PAUSE); t.ticks(40); t.check(t.get(() -> Services.remains.count()) == 1, "stays through a pause"); t.run(() -> Services.game.endToLobby()); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 0, "gone with the match");
+    }
 
     /** Everything one seeker's connection carries while a hider runs, falls, swims, burns breath, paints and is refused things, compared with what the roster says anyway. */
     private static void fairness(TestCtx t, Play g) throws Exception {

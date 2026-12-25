@@ -105,9 +105,12 @@ public final class Engine implements GameService, Match.World {
     }
 
     /** Enters or re-enters the session. */
-    void join(ServerPlayer sp) {
-        Person p = people.get(sp.getUUID());
+    void join(ServerPlayer who) {
+        Person p = people.get(who.getUUID());
         if (p != null && p.connected) return;
+        // Somebody on the death screen has no body to move: respawn them first, as their own button would.
+        if (who.isDeadOrDying() || who.isRemoved()) who = who.connection.player = server.getPlayerList().respawn(who, false, Entity.RemovalReason.KILLED);
+        ServerPlayer sp = who;
         boolean back = p != null;
         if (!back) people.put(sp.getUUID(), p = new Person(server, sp.getUUID(), sp.getScoreboardName()));
         gone.remove(p.id);
