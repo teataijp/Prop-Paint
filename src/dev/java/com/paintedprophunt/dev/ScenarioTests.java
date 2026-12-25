@@ -58,7 +58,10 @@ public final class ScenarioTests {
         @Override public void dirty(UUID p, String f, int s, Rect r) {}
         @Override public void resync(int[] h) { bot.send(new PaintNet.Resync(h)); }
         @Override public void send(int session, int first, List<PaintAction> a) { bot.send(new PaintNet.Edit(session, state.matchId(), first, a)); }
+        /** Lowest place on the desk since it was reset, seen every tick: whoever falls through is lifted back soon. */
+        double low = 1e9;
         void pump() {
+            if (Services.maps.isGameLevel(sp().level()) && sp().level().dimension() == com.paintedprophunt.map.Dims.DESK) low = Math.min(low, sp().getY());
             for (Object o : bot.received(Object.class)) {
                 if (!(o instanceof CustomPacketPayload)) log.add(o);
                 switch (o) {
@@ -312,8 +315,8 @@ public final class ScenarioTests {
         g.cmd(boss, "paint time set 1"); g.phase(Phase.RELEASE); g.quit(s); t.ticks(70); t.check(g.game().phase() == Phase.RELEASE && g.game().paused(), "the countdown waits for the seeker"); s = g.join(sn); g.phase(Phase.HUNT);
         g.quit(h); t.until(1300, "the hider's slot runs out", () -> g.game().all().size() == 3); t.check(t.get(g::standins) == 0 && g.game().phase() == Phase.HUNT, "body gone"); h = g.join(hn); t.ticks(4); t.check(!h.me().alive && h.sp().isSpectator(), "too late: spectator"); g.ordinary(h, "spectator");
         g.cmd(boss, "paint time set 1"); g.phase(Phase.RESULTS); g.quit(s); t.ticks(3); t.check(!g.game().paused() && t.get(g::standins) == 0, "leaving during the results"); s = g.join(sn); t.check(g.results(s).size() == 3, "results for somebody who comes back, forfeit included");
-        g.act(boss, Act.CONTINUE); g.phase(Phase.LOBBY); for (Pal p : g.pals) g.ordinary(p, "lobby");
-        t.ticks(15); double floor = Services.maps.desk().spawn().pos().y; for (Pal p : g.pals) { g.ordinary(p, "a moment later"); t.near(p.sp().getY(), floor, .01, p.sp().getScoreboardName() + " stands on the table"); } t.check(g.game().all().size() == 4, "four at the desk");
+        t.run(() -> g.pals.forEach(p -> p.low = 1e9)); g.act(boss, Act.CONTINUE); g.phase(Phase.LOBBY); for (Pal p : g.pals) g.ordinary(p, "lobby");
+        t.ticks(15); double floor = Services.maps.desk().spawn().pos().y; for (Pal p : g.pals) { g.ordinary(p, "a moment later"); t.near(p.low, floor, .01, p.sp().getScoreboardName() + " never sinks into the table"); } t.check(g.game().all().size() == 4, "four at the desk");
         // away when it ends, then home in ordinary shape although the session is over
         g.start(boss); Pal x = g.one(Role.SEEKER); String xn = x.me().name; g.hunt(g.hiders().get(0)); t.run(() -> x.lie(true)); t.ticks(3); Pal y = g.hiders().get(0); g.furnace(y); String yn = y.me().name; g.quit(x); g.quit(y); g.cmd(g.hiders().get(0), "paint close"); t.ticks(5);
         for (String n : List.of(xn, yn)) { Pal back = g.join(n); t.ticks(5); g.ordinary(back, "after the session"); t.check(back.sp().level() == t.server.overworld() && back.sp().gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "home, in survival"); }
