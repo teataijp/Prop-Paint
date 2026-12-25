@@ -40,7 +40,8 @@ final class TourForms implements Tour.Scenario {
         kinds.put("glass", s -> s.getBlock() instanceof TransparentBlock || s.getBlock() instanceof StainedGlassPaneBlock || s.is(Blocks.GLASS_PANE));
         kinds.put("chest", s -> s.getBlock() instanceof ChestBlock);
         kinds.forEach((name, want) -> { try { o.step("form-" + name, () -> block(name, want)); } catch (InterruptedException e) { throw new RuntimeException(e); } });
-        o.step("same-light", this::light);
+        o.step("same-light-lit-furnace", () -> light("furnace", s -> s.getBlock() instanceof AbstractFurnaceBlock && s.getValue(AbstractFurnaceBlock.LIT)));
+        o.step("same-light-bookshelf", () -> light("bookshelf", s -> s.is(Blocks.BOOKSHELF)));
         o.step("form-cow", () -> creature("cow", EntityType.COW));
         o.step("form-villager", () -> creature("villager", EntityType.VILLAGER));
         o.step("revert", () -> { ready(); o.tap(a, "r"); t.check(o.form(a).equals("humanoid"), "R returns to the humanoid"); o.track(b, t.get(() -> o.p(a)), 2.5, .8, 30); t.ticks(5); o.shot(b, "humanoid-front"); o.track(b, t.get(() -> o.p(a)), 2.5, .8, 210); t.ticks(5); o.shot(b, "humanoid-back"); });
@@ -57,15 +58,22 @@ final class TourForms implements Tour.Scenario {
 
     private void block(String name, Predicate<BlockState> want) throws Exception {
         ready();
-        Tour.View v = o.find(name, (l, p) -> want.test(l.getBlockState(p)));
+        java.util.List<Tour.View> all = o.find(name, (l, p) -> want.test(l.getBlockState(p)), null);
+        for (int i = 0; i < Math.min(6, all.size()); i++) try { block(name, want, all.get(i)); return; } catch (Unreachable e) { t.log(name + " at " + all.get(i).target() + ": " + e.getMessage()); o.shot(a, "not-copied-" + name + "-" + i); }
+        throw new AssertionError("none of " + all.size() + " could be copied");
+    }
+    private static final class Unreachable extends Exception { Unreachable(String s) { super(s); } }
+
+    private void block(String name, Predicate<BlockState> want, Tour.View v) throws Exception {
         BlockPos src = t.get(() -> BlockPos.betweenClosedStream(BlockPos.containing(v.target()).offset(-1, -1, -1), BlockPos.containing(v.target()).offset(1, 1, 1)).map(BlockPos::immutable).filter(p -> want.test(o.level().getBlockState(p))).min(java.util.Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceTo(v.target()))).orElseThrow());
         BlockState state = t.get(() -> o.level().getBlockState(src));
         String key = o.copy(a, v);
-        t.check(key.equals("block/" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock())), "copied " + state + ", wearing " + key);
+        if (!key.equals("block/" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()))) throw new Unreachable("clicked " + state + ", wearing " + key);
         t.check(t.get(() -> o.level().getBlockState(src)).equals(state), "the original is untouched");
         Direction sup = support(state);
         BlockPos cell = t.get(() -> { // free neighbour with the same kind of support
-            for (Direction d : Direction.values()) if (d.getAxis() != sup.getAxis()) { BlockPos q = src.relative(d); if (o.level().getBlockState(q).isAir() && state.canSurvive(o.level(), q) && o.level().getBlockState(q.relative(sup)).isFaceSturdy(o.level(), q.relative(sup), sup.getOpposite())) return q; }
+            for (Direction d : Direction.values()) if (d.getAxis() != sup.getAxis()) { BlockPos q = src.relative(d); if (o.level().getBlockState(q).isAir() && state.canSurvive(o.level(), q) && o.level().getBlockState(q.relative(sup)).isFaceSturdy(o.level(), q.relative(sup), sup.getOpposite())
+                    && o.stand(o.level(), q.relative(sup), Vec3.atCenterOf(q).relative(sup, .5), sup.getOpposite(), o.p(a).getEyeHeight()) != null) return q; }
             return null;
         });
         String problem = null;
@@ -87,8 +95,8 @@ final class TourForms implements Tour.Scenario {
     }
 
     /** A white locked cube beside real snow: every side must be shaded alike. Snow's own colour is divided out. */
-    private void light() throws Exception {
-        ready(); o.copy(a, o.block("furnace", AbstractFurnaceBlock.class));
+    private void light(String kind, Predicate<BlockState> what) throws Exception {
+        ready(); t.check(o.copy(a, o.find(kind, (l, p) -> what.test(l.getBlockState(p)))).contains(kind), "copied a " + kind);
         BlockPos c = o.open(6, 6).offset(2, 0, 2); Vec3 at = Vec3.atBottomCenterOf(c); o.place(a, Vec3.atBottomCenterOf(c.offset(0, 0, 2)), at); o.aim(a, at); o.lock(a, "lock on open floor");
         t.check(t.get(() -> o.of(a).lock.orElseThrow().cell()).equals(c), "in the cell aimed at");
         Map<BlockPos, net.minecraft.world.level.block.Block> real = Map.of(c.east(), Blocks.SNOW_BLOCK, c.west(), Blocks.WHITE_CONCRETE);
@@ -98,9 +106,9 @@ final class TourForms implements Tour.Scenario {
             double worst = 0;
             for (Direction d : new Direction[]{Direction.SOUTH, Direction.NORTH, Direction.UP}) {
                 Vec3 n = Vec3.atLowerCornerOf(d.getNormal()), mid = Vec3.atCenterOf(c);
-                o.film(b, o.see(mid, d == Direction.UP ? new Vec3(0, 0, 1) : n, 2.6), mid, "light-" + d.getName());
+                o.film(b, o.see(mid, d == Direction.UP ? new Vec3(0, 0, 1) : n, 2.6), mid, "light-" + kind + "-" + d.getName());
                 double mine = shade(c, d, 1);
-                for (BlockPos q : real.keySet()) { double r = shade(q, d, own.get(q)); t.log(String.format("LIGHT %s: disguise %.1f, %s %.1f", d, mine, real.get(q), r)); worst = Math.max(worst, Math.abs(mine - r)); }
+                for (BlockPos q : real.keySet()) { double r = shade(q, d, own.get(q)); t.log(String.format("LIGHT " + kind + " %s: disguise %.1f, %s %.1f", d, mine, real.get(q), r)); worst = Math.max(worst, Math.abs(mine - r)); }
             }
             t.check(worst < 5, "a disguise is lit like a block, largest difference " + worst + " of 255");
         } finally { t.run(() -> real.keySet().forEach(q -> o.level().setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()))); }

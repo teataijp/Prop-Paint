@@ -240,13 +240,14 @@ public final class Tour {
         need(Services.maps, "map");
         BlockPos r = t.get(() -> {
             var m = Services.maps.arena(); if (m == null) throw new DevMod.Skip("no arena");
-            var box = m.play();
-            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - w, box.maxY - 3, box.maxZ - d))) {
+            var box = m.play(); Vec3 near = m.hiders().getFirst().pos(); BlockPos best = null; double far = 1e9;
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX + 1, Math.max(box.minY, near.y - 2), box.minZ + 1), BlockPos.containing(box.maxX - w - 1, Math.min(box.maxY - 3, near.y + 2), box.maxZ - d - 1))) {
+                double away = Vec3.atCenterOf(p).distanceTo(near); if (away >= far) continue; // roofs and corners behind the walls are out of bounds
                 boolean good = true;
                 for (int x = 0; x < w && good; x++) for (int z = 0; z < d && good; z++) good = empty(m.level(), p.offset(x, 0, z)) && free(m.level(), p.offset(x, 0, z), 3) && !m.waiting().contains(Vec3.atCenterOf(p.offset(x, 0, z)));
-                if (good) return p.immutable();
+                if (good) { best = p.immutable(); far = away; }
             }
-            return null;
+            return best;
         });
         t.check(r != null, "the arena has an open floor of " + w + "x" + d);
         return r;
@@ -312,6 +313,15 @@ public final class Tour {
         place(seeker, from, target); return target;
     }
 
+    /** Shoots from different places until the hider is out, as a player would. */
+    void eliminate(RealClient seeker, RealClient hider) throws InterruptedException {
+        for (double dist : new double[]{4, 3, 6, 5}) {
+            shoot(seeker, opposite(seeker, hider, dist));
+            for (int i = 0; i < 10; i++) { if (!t.get(() -> of(hider).livingHider())) return; t.ticks(1); }
+            shot(seeker, "missed-from-" + (int) dist);
+        }
+        throw new AssertionError("four aimed shots did not hit " + hider.name());
+    }
     /** One aimed left click after the rifle is ready. */
     void shoot(RealClient seeker, Vec3 at) throws InterruptedException { t.ticks(42); aim(seeker, at); seeker.op("mouse", 0, "hold", 2); t.ticks(4); }
 

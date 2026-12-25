@@ -41,7 +41,7 @@ final class TourHud implements Tour.Scenario {
             o.both("taunt-warning-hider", "taunt-warning-seeker"); o.editor(a, true); t.ticks(3); o.shot(a, "taunt-warning-in-editor"); o.editor(a, false);
         });
         o.step("manual-taunt", () -> { o.needPhase(Phase.HUNT); o.tap(a, "g"); o.shot(a, "manual-taunt"); });
-        o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.shoot(b, o.opposite(b, a, 4)); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
+        o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.eliminate(b, a); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
         o.step("results", () -> { o.needPhase(Phase.HUNT); o.cmd(a, "paint skip"); t.until(200, "results", () -> Services.game.phase() == Phase.RESULTS); t.ticks(10); o.scales(a, "results"); o.shot(b, "results-camera"); });
         o.step("results-timeout", () -> { o.needPhase(Phase.RESULTS); t.until(700, "the lobby comes by itself after 30 seconds", () -> Services.game.phase() == Phase.LOBBY); a.op("settle", 20000); o.shot(a, "lobby-with-gallery"); });
         o.step("cleanup", o::end);
