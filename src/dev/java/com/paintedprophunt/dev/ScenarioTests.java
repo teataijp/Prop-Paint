@@ -439,22 +439,24 @@ public final class ScenarioTests {
         g.console("paint time set 1"); g.phase(Phase.RESULTS); int n = t.get(() -> s.got(TauntNet.Play.class).size()); t.ticks(320); t.check(t.get(() -> s.got(TauntNet.Play.class).size()) == n, "silence after the end");
     }
 
-    /** Everything one seeker's connection carries while a hider runs, falls, swims, burns breath, paints and is refused things, compared with what the roster says anyway. */
+    /** Ordinary sounds of moving are heard, a locked hider is silent, and nothing else shows: everything one seeker's connection carries while a hider runs, falls, swims, burns breath, paints and is refused things, compared with what the roster says anyway. */
     private static void fairness(TestCtx t, Play g) throws Exception {
         List<Pal> all = open(g, rules(1, 0, ElimMode.FOLLOW), "Ada", "Ben", "Cid"); Pal host = all.getFirst(); g.start(host); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0), o = g.hiders().get(1); g.hunt(host);
         g.put(o, 12.5, 4, 30.5); g.put(s, 21.5, 4, 22.5); g.put(h, 19.5, 4, 21.5); t.ticks(30);
         int id = h.sp().getId(); t.check(t.get(() -> spawned(s, id)), "the seeker's client tracks the hider"); t.run(() -> s.log.clear());
         t.run(() -> { h.sp().setSprinting(true); h.bot.walk = new Vec3(0, 0, .2); }); t.ticks(30); t.run(() -> h.bot.walk = new Vec3(-.2, 0, 0)); t.ticks(20); t.run(() -> h.bot.walk = Vec3.ZERO);
         t.run(() -> h.sp().connection.teleport(19.5, 96, 25.5, 0, 0)); t.ticks(100); t.check(h.sp().getY() < 85, "lands: " + h.sp().position() + " " + h.me().appearance.kind() + " alive " + h.me().alive + " " + h.me().role + " " + h.me().lock); t.ticks(3);
+        // Bots skip the packet handler that reports a fall, so it is reported here as the handler would.
+        t.run(() -> { h.sp().fallDistance = 9; h.sp().doCheckFallDamage(0, -1, 0, true); }); t.ticks(2);
         t.run(() -> h.sp().connection.teleport(15.5, 86, 25.5, 0, 0)); t.ticks(60); t.check(h.sp().isInWater(), "in the pond: " + h.sp().position() + " " + g.arena().getBlockState(h.sp().blockPosition()) + " below " + g.arena().getBlockState(h.sp().blockPosition().below()) + " " + g.game().phase()); t.ticks(30); t.run(() -> h.sp().setShiftKeyDown(true)); t.ticks(10);
         t.run(() -> { h.copy(new BlockPos(1, 1, 1), h.sp().getEyePosition().add(0, 3, 0)); h.edit(); h.paint.fill(HEAD, 32, 32, RED); h.form(FormNet.Op.HOLD, h.sp().position()); h.sp().swing(net.minecraft.world.InteractionHand.MAIN_HAND); }); t.ticks(20);
         t.run(() -> {
-            Map<String, Integer> kinds = new TreeMap<>(); List<String> leaks = new ArrayList<>(); List<Object> flat = new ArrayList<>();
+            Map<String, Integer> kinds = new TreeMap<>(); List<String> leaks = new ArrayList<>(); Set<String> heard = new TreeSet<>(); List<Object> flat = new ArrayList<>();
             for (Object x : s.log) if (x instanceof ClientboundBundlePacket b) b.subPackets().forEach(flat::add); else flat.add(x);
             for (Object x : flat) {
                 kinds.merge(x.getClass().getSimpleName(), 1, Integer::sum);
                 switch (x) {
-                    case ClientboundSoundPacket p -> { if (p.getSource() == net.minecraft.sounds.SoundSource.PLAYERS) leaks.add("sound " + p.getSound().value().getLocation()); }
+                    case ClientboundSoundPacket p -> { if (p.getSource() == net.minecraft.sounds.SoundSource.PLAYERS) { String n = p.getSound().value().getLocation().getPath(); (n.matches("block\\..+\\.(step|fall)|entity\\.player\\.(splash|splash\\.high_speed|swim|big_fall|small_fall)") ? heard : leaks).add(n); } }
                     case ClientboundSoundEntityPacket p -> { if (p.getId() == id) leaks.add("sound " + p.getSound().value().getLocation()); }
                     case ClientboundLevelParticlesPacket p -> { if (near(p.getX(), p.getY(), p.getZ(), h)) leaks.add("particles " + p.getParticle().getType()); }
                     case ClientboundAnimatePacket p -> { if (p.getId() == id) leaks.add("swing"); }
@@ -468,7 +470,11 @@ public final class ScenarioTests {
                 }
             }
             t.log("the seeker received " + kinds); t.check(leaks.isEmpty(), "leaks: " + new TreeSet<>(leaks));
+            t.log("and heard " + heard); for (String n : List.of(".step", ".splash", "_fall")) t.check(heard.stream().anyMatch(x -> x.contains(n)), "ordinary " + n + " is heard: " + heard);
         });
+        g.furnace(h); g.wall(h); g.put(s, 20.5, 5, 12.5); t.ticks(3);
+        t.run(() -> { t.check(h.me().lock.isPresent(), "locked"); s.log.clear(); h.sp().playSound(net.minecraft.sounds.SoundEvents.STONE_STEP, 1, 1); }); t.ticks(20);
+        t.run(() -> t.check(s.log.stream().noneMatch(x -> x instanceof ClientboundSoundPacket p && p.getSource() == net.minecraft.sounds.SoundSource.PLAYERS), "a locked hider is silent"));
     }
     private static boolean near(double x, double y, double z, Pal h) { return h.sp().position().distanceTo(new Vec3(x, y, z)) < 24; }
     private static boolean spawned(Pal p, int id) {

@@ -147,6 +147,7 @@ public final class FormTests {
         add("lock-timing-and-turns", FormTests::timing);
         add("lock-attachments", FormTests::attachments);
         add("stack-and-stairs", FormTests::stacking);
+        add("hop-onto", FormTests::hop);
         add("fit", FormTests::fit);
         add("precise-hits", FormTests::hits);
         add("humanoid-and-mob", FormTests::humanoid);
@@ -389,6 +390,45 @@ public final class FormTests {
         t.check(t.get(() -> pa.lock.isEmpty() && Math.abs(a.player.getY() - Y) < 1e-6), "eliminated support releases");
         t.check(t.get(() -> s.level.noCollision(null, new net.minecraft.world.phys.AABB(s.at(3, 0, 2)).deflate(0.1))), "no stale barrier");
         t.check(pc.alive, "seeker untouched");
+    }
+
+    /** From the floor onto things one jump high, whose top only the camera sees. */
+    private static void hop(Stage s) throws Exception {
+        TestCtx t = s.t;
+        Bot a = t.bot("FormAda"), b = t.bot("FormBen");
+        Person pa = t.get(() -> { Person x = s.join(a, Role.HIDER, 0.5, 0, 2.5); s.wear(x, Blocks.FURNACE.defaultBlockState()); return x; });
+        Person pb = t.get(() -> { s.set(0, 0, 4, Blocks.STONE); Person x = s.join(b, Role.HIDER, 2.5, 0, 2.5); s.wear(x, Blocks.STONE.defaultBlockState()); return x; });
+        t.ticks(3);
+        Vec3 top = s.v(0.5, 1, 4.4);
+        s.hold(a, top, 35); t.check(t.get(() -> pa.lock.isEmpty()), "still 40 ticks");
+        Lock l = s.lock(a, pa, top);
+        t.check(l.equals(new Lock(s.at(0, 1, 4), Direction.DOWN, 0)) && t.get(() -> a.player.position().equals(s.v(0.5, 1, 4.5))), "on the real block: " + l);
+        // A second hider from the floor: beside, then on top of a disguise that stands on the floor.
+        t.run(() -> { s.act(a, FormNet.Op.UNLOCK, Vec3.ZERO); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
+        t.ticks(3); s.lock(a, pa, s.v(0.5, 0, 2.5));
+        l = s.lock(b, pb, s.v(0.6, 1, 2.5));
+        t.check(l.equals(new Lock(s.at(0, 1, 2), Direction.DOWN, 0)), "on the disguise: " + l);
+        t.ticks(10); t.check(t.get(() -> pa.lock.isPresent() && pb.lock.isPresent()), "both hold");
+        t.run(() -> { s.act(b, FormNet.Op.UNLOCK, Vec3.ZERO); b.player.connection.teleport(s.ox + 2.5, Y, 4.5, 0, 0); s.settle(b); });
+        t.ticks(3);
+        t.run(() -> {
+            Vec3 aim = s.v(0.6, 1, 4.5);
+            java.util.function.Supplier<com.paintedprophunt.form.Placement.Result> spot = () -> new com.paintedprophunt.form.Placement(s.level, b.player).aim(pb.appearance, b.player.getEyePosition(), aim, 4.5, 0);
+            t.check(spot.get().ok() && spot.get().lock().cell().equals(s.at(0, 1, 4)), "free way");
+            s.set(2, 1, 4, Blocks.STONE); t.check(!spot.get().ok(), "no headroom"); s.set(2, 1, 4, Blocks.AIR);
+            s.set(1, 1, 4, Blocks.STONE); t.check(!spot.get().ok(), "wall in between"); s.set(1, 1, 4, Blocks.AIR);
+            s.set(0, 1, 4, Blocks.STONE); t.check(!spot.get().ok() || !spot.get().lock().cell().equals(s.at(0, 1, 4)), "cell taken"); s.set(0, 1, 4, Blocks.AIR);
+            t.check(spot.get().ok(), "free again");
+            var side = new com.paintedprophunt.form.Placement(s.level, b.player).aim(pb.appearance, b.player.getEyePosition(), s.v(1, 0.7, 4.5), 4.5, 0);
+            t.check(side.ok() == false || side.lock().support() == Direction.WEST, "the side face still means beside it");
+            s.set(0, 1, 4, Blocks.STONE);
+            Vec3 high = s.v(0.6, 2, 4.5);
+            var r = new com.paintedprophunt.form.Placement(s.level, b.player).aim(pb.appearance, b.player.getEyePosition(), high, 4.5, 0);
+            t.check(!r.ok() || r.lock().cell().getY() < Y + 2, "two blocks are too high");
+            s.set(-2, 0, 4, Blocks.STONE); s.set(0, 1, 4, Blocks.AIR);
+            var far = new com.paintedprophunt.form.Placement(s.level, b.player).aim(pb.appearance, b.player.getEyePosition(), s.v(-1.9, 1, 4.5), 3, 0);
+            t.check(!far.ok(), "no extra reach");
+        });
     }
 
     /** Acceptance 12. */

@@ -1,10 +1,13 @@
 package com.paintedprophunt.game.mixin;
 
 import com.paintedprophunt.api.BodyView;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -22,6 +25,9 @@ abstract class QuietEntityMixin {
         if (on && (flag == 1 || flag == 3) && (Object) this instanceof net.minecraft.server.level.ServerPlayer p && p.connection != null && paintedprophunt$hides()) ci.cancel();
     }
 
-    @Inject(method = "doWaterSplashEffect", at = @At("HEAD"), cancellable = true)
-    private void paintedprophunt$noSplash(CallbackInfo ci) { if (paintedprophunt$hides()) ci.cancel(); }
+    /** The splash is heard but not seen. */
+    @Redirect(method = "doWaterSplashEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
+    private void paintedprophunt$noSplash(Level level, ParticleOptions o, double x, double y, double z, double dx, double dy, double dz) {
+        if (!paintedprophunt$hides()) level.addParticle(o, x, y, z, dx, dy, dz);
+    }
 }
