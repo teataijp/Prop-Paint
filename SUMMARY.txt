@@ -1,0 +1,101 @@
+commit 0598da91ddf1237b377bd5e43c54c4bbd5a6fee3  tour/canvas+shaders  level type paintedprophunt:painted_prop_hunt  2026-12-25T10:26:39Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.0.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.0.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/canvas: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/canvas: /paint set map test:scenery_demo -> map is now test:scenery_demo.
+[PPTEST]   tour/canvas: /paint start -> 
+[PPTEST]   tour/canvas: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/canvas: picture Canvas[id=hills, corner=(42.0, 85.0, 33.0), facing=west, w=3.0, h=3.0, texture=paintedprophunt:textures/scenery/demo/picture_a.png]
+[PPTEST]   tour/canvas: STEP OK map 17058 ms
+[PPTEST]   tour/canvas: shot view-3 brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot picture-alone brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot view-6 brightness=118 varied=99%
+[PPTEST]   tour/canvas: STEP OK picture-alone 13513 ms
+[PPTEST]   tour/canvas: shot preview brightness=122 varied=99%
+[PPTEST]   tour/canvas: shot own-view-with-keys brightness=122 varied=99%
+[PPTEST]   tour/canvas: shot view-3 brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot white-figure brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot white-figure-side brightness=113 varied=95%
+[PPTEST]   tour/canvas: STEP OK figure-sinks 22084 ms
+[PPTEST]   tour/canvas: shot editor-straight-on brightness=118 varied=98%
+[PPTEST]   tour/canvas: shot editor-at-the-side brightness=124 varied=99%
+[PPTEST]   tour/canvas: STEP OK editor 11793 ms
+[PPTEST]   tour/canvas: FIT 783 strokes, 0 refused
+[PPTEST]   tour/canvas: shot editor-painted brightness=115 varied=99%
+[PPTEST]   tour/canvas: shot view-3 brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot painted-figure-near brightness=117 varied=99%
+[PPTEST]   tour/canvas: DIFF figure near max=66 mean=1.285 over=0.10940 near=23 size=507x507
+[PPTEST]   tour/canvas: shot view-6 brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot painted-figure-far brightness=118 varied=99%
+[PPTEST]   tour/canvas: DIFF figure far max=34 mean=1.274 over=0.08161 near=16 size=253x253
+[PPTEST]   tour/canvas: shot painted-figure-side brightness=112 varied=95%
+[PPTEST]   tour/canvas: STEP OK figure-painted 34109 ms
+[PPTEST]   tour/canvas: shot view-3 brightness=119 varied=99%
+[PPTEST]   tour/canvas: shot white-block brightness=119 varied=99%
+[PPTEST]   tour/canvas: shot far-2 brightness=114 varied=98%
+[PPTEST]   tour/canvas: FAR 2.2 blocks: 529 points, brightness 179.9 to 181.0
+[PPTEST]   tour/canvas: shot far-8 brightness=108 varied=99%
+[PPTEST]   tour/canvas: FAR 8.7 blocks: 529 points, brightness 139.0 to 142.1
+[PPTEST]   tour/canvas: shot far-20 brightness=103 varied=99%
+[PPTEST]   tour/canvas: FAR 20.6 blocks: 529 points, brightness 147.5 to 150.0
+[PPTEST]   tour/canvas: shot far-38 brightness=113 varied=55%
+[PPTEST]   tour/canvas: FAR 38.8 blocks: 529 points, brightness 109.1 to 111.4
+[PPTEST]   tour/canvas: FIT 1025 strokes, 0 refused
+[PPTEST]   tour/canvas: shot editor-painted brightness=121 varied=98%
+[PPTEST]   tour/canvas: shot painted-block-side brightness=112 varied=96%
+[PPTEST]   tour/canvas: shot view-3 brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot painted-block-near brightness=117 varied=99%
+[PPTEST]   tour/canvas: DIFF block near max=90 mean=2.260 over=0.19964 near=28 size=507x507
+[PPTEST]   tour/canvas: shot view-6 brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot painted-block-far brightness=118 varied=99%
+[PPTEST]   tour/canvas: DIFF block far max=55 mean=1.924 over=0.15901 near=41 size=253x253
+[PPTEST]   tour/canvas: STEP OK block-painted 87817 ms
+[PPTEST]   tour/canvas: shot view-3 brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot slid-by-one-pixel brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot in-the-corner brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot own-view-in-the-corner brightness=122 varied=99%
+[PPTEST]   tour/canvas: STEP OK slide 18145 ms
+[PPTEST]   tour/canvas: STEP OK turn 1673 ms
+[PPTEST]   tour/canvas: shot view-3 brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot white-cow brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot white-cow-profile brightness=119 varied=99%
+[PPTEST]   tour/canvas: FIT 1737 strokes, 0 refused
+[PPTEST]   tour/canvas: shot editor-painted brightness=123 varied=99%
+[PPTEST]   tour/canvas: shot view-3 brightness=117 varied=99%
+[PPTEST]   tour/canvas: shot painted-cow-near brightness=117 varied=99%
+[PPTEST]   tour/canvas: DIFF cow near max=94 mean=2.917 over=0.26691 near=28 size=507x507
+[PPTEST]   tour/canvas: shot view-6 brightness=118 varied=99%
+[PPTEST]   tour/canvas: shot painted-cow-far brightness=118 varied=99%
+[PPTEST]   tour/canvas: DIFF cow far max=54 mean=2.619 over=0.24553 near=40 size=253x253
+[PPTEST]   tour/canvas: shot painted-cow-side brightness=112 varied=96%
+[PPTEST]   tour/canvas: STEP OK cow 70954 ms
+[PPTEST]   tour/canvas: shot stepped-out brightness=158 varied=99%
+[PPTEST]   tour/canvas: STEP OK step-out 3484 ms
+[PPTEST]   tour/canvas: shot own-painting-below-a-real-one brightness=112 varied=99%
+[PPTEST]   tour/canvas: shot own-painting-side brightness=108 varied=99%
+[PPTEST]   tour/canvas: eyedropper on the real one b27556
+[PPTEST]   tour/canvas: shot own-painting-editor brightness=120 varied=99%
+[PPTEST]   tour/canvas: STEP OK own-painting 36076 ms
+[PPTEST]   tour/canvas: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/canvas: shot seeker-at-the-rope brightness=120 varied=99%
+[PPTEST]   tour/canvas: shot seeker-sliding-along brightness=107 varied=99%
+[PPTEST]   tour/canvas: STEP FAIL ropes: slides along it
+[PPTEST]   tour/canvas: SEEN 341.1875
+[PPTEST]   tour/canvas: shot body-in-the-room brightness=119 varied=99%
+[PPTEST]   tour/canvas: STEP OK shot-out-of-the-picture 17413 ms
+[PPTEST]   tour/canvas: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/canvas: STEP OK cleanup 275 ms
+[PPTEST]   tour/canvas: Actor glErrors={} heapMb=675
+[PPTEST]   tour/canvas: Camera glErrors={} heapMb=919
+[PPTEST]   tour/canvas: STEP OK gl-errors 1458 ms
+[PPTEST]   tour/canvas: TOUR ok=12 skipped=0 failed=[ropes]
+[PPTEST] FAIL tour/canvas : java.lang.AssertionError: tour steps failed: [ropes]
+[PPTEST] SUITE FAIL passed=0 skipped=0 failed=1 [tour/canvas]
+--- errors in server
+184:[10:26:33] [dm-tests/ERROR] [co.pa.PaintedPropHunt/]: fixture failed
+--- errors in client-Actor
+--- errors in client-Camera
