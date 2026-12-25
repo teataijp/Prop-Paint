@@ -119,7 +119,7 @@ def build(name, family, pen, grid=1.0, bounce=0.0, gap=1.0, unit=100):
     glyf = fb.font['glyf']
     fb.setupHorizontalMetrics({n: (widths[n], getattr(glyf[n], 'xMin', 0) or 0) for n in glyphs})
     fb.setupHorizontalHeader(ascent=900, descent=-300)
-    fb.setupNameTable({'familyName': family, 'styleName': 'Regular', 'copyright': 'Drawn by tools/assets/ui_font.py of Painted Prop Hunt'})
+    fb.setupNameTable({'familyName': family, 'styleName': 'Regular', 'fullName': family, 'uniqueFontIdentifier': family, 'version': 'Version 1.0', 'psName': family.replace(' ', ''), 'copyright': 'Drawn by tools/assets/ui_font.py of Painted Prop Hunt'})
     fb.setupOS2(sTypoAscender=900, sTypoDescender=-300, usWinAscent=1100, usWinDescent=400); fb.setupPost()
     # A control program of its own keeps FreeType's autohinter away; the letters are already on the pixel grid.
     prep = newTable('prep'); from fontTools.ttLib.tables.ttProgram import Program
