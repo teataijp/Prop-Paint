@@ -14,7 +14,7 @@ ROOMS = {'kitchen': (12, 12, 37, 35, 22), 'pantry': (41, 12, 50, 31, 22), 'dinin
 DOORS = [(22, 36, 25, 38, 10), (38, 26, 40, 29, 10), (51, 16, 53, 19, 10), (61, 36, 66, 38, 10), (74, 22, 76, 25, 10), (51, 54, 53, 61, 11), (74, 40, 76, 43, 10), (74, 64, 76, 67, 10), (92, 32, 95, 34, 10), (84, 47, 87, 49, 10)]
 def roof(z): return 25 + max(0, min(z - 10, 72 - z)) // 2
 PAPER = {  # skirting, dado, rail, stripes, cornice, floor
-    'kitchen': ('calcite', ['white_concrete', 'red_concrete'], 'stripped_birch_log', ['smooth_sandstone', 'smooth_sandstone', 'smooth_sandstone', 'white_terracotta'], 'birch_planks'),
+    'kitchen': ('calcite', ['white_concrete', 'red_concrete'], 'stripped_birch_log', ['smooth_sandstone', 'smooth_sandstone', 'smooth_quartz', 'smooth_quartz'], 'birch_planks'),
     'pantry': ('stone_bricks', ['diorite', 'calcite', 'polished_diorite'], 'spruce_planks', ['calcite', 'calcite', 'diorite', 'calcite', 'calcite'], 'spruce_planks'),
     'dining': ('calcite', ['stripped_dark_oak_log', 'dark_oak_planks', 'dark_oak_planks'], 'stripped_dark_oak_log', ['stripped_crimson_hyphae', 'stripped_crimson_hyphae', 'crimson_planks'], 'dark_oak_planks'),
     'sewing': ('calcite', ['white_terracotta', 'cherry_planks'], 'stripped_birch_log', ['cherry_planks', 'cherry_planks', 'stripped_cherry_log', 'stripped_cherry_log'], 'birch_planks'),
@@ -32,7 +32,6 @@ def paper(room, u, y, top):
     if y == top: return corn
     s = st[u % len(st)]
     if room == 'bedroom' and (u % 8, y % 6) in ((1, 0), (5, 3)): return 'yellow_terracotta'      # little stars
-    if room == 'kitchen' and u % 6 == 1 and y % 5 in (2, 3): return 'red_concrete' if y % 5 == 2 else 'lime_terracotta'     # cherries
     if room == 'dining' and u % 6 == 2 and y % 5 == 1: return 'pink_terracotta'
     if room == 'living' and u % 8 == 3 and y % 6 == 3: return 'prismarine_bricks'
     if room == 'sewing' and u % 8 == 5 and y % 4 == 0: return 'pink_terracotta'
@@ -119,19 +118,25 @@ def leaf(b, x, z, along, sign, w=4, h=10, skin='calcite', panel='birch_planks'):
         for y in range(F, F + h):
             k = y - F; edge = i in (0, w - 1) or k in (0, 4, h - 1); b.set(x + (i * sign if along == 'x' else 0), y, z + (i * sign if along == 'z' else 0), skin if edge else panel)
 
+def old_paper(x, y):
+    """Attic walls: boards, with leftovers of every wallpaper the house ever had."""
+    k = x // 6; torn = y > 26 + (x * 7 + k * 3) % 4 and y < 32 - (x * 5) % 3
+    if k % 3 == 0 or not torn: return 'oak_planks' if y % 4 else 'stripped_oak_log[axis=x]'
+    a, c = (('yellow_terracotta', 'smooth_sandstone'), ('stripped_warped_hyphae', 'smooth_sandstone'), ('cherry_planks', 'stripped_cherry_log'), ('light_blue_terracotta', 'calcite'))[k % 4]; return a if x % 2 else c
+
 def attic(b):
     for x in range(54, 103):
         for z in range(23, 60):
-            if (z <= 38 or x >= 74 or x >= 68 and z <= 46): b.set(x, 23, z, board(x, z, ['spruce_planks', 'spruce_planks', 'stripped_spruce_log[axis=x]', 'oak_planks'], 9, 9))
+            if (z <= 38 or x >= 74 or x >= 68 and z <= 46): b.set(x, 23, z, board(x, z, ['oak_planks', 'spruce_planks', 'stripped_oak_log[axis=x]', 'oak_planks', 'birch_planks'], 9, 9))
     # knee walls, the eaves behind them can be crawled through
     for x in range(54, 103):
-        for y in range(A, roof(26)): b.set(x, y, 26, 'spruce_planks' if x % 6 else 'stripped_spruce_log')
+        for y in range(A, roof(26)): b.set(x, y, 26, old_paper(x, y) if x % 6 else 'stripped_spruce_log')
         for y in range(A, roof(23) + 1): b.set(x, y, 23, 'bricks')
     for y in range(A, 40):
         for z in range(23, 39):
             if y < roof(z): b.set(53, y, z, 'bricks' if y % 5 else 'stripped_spruce_log[axis=z]')
     for x in range(74, 103):
-        for y in range(A, roof(57)): b.set(x, y, 57, 'spruce_planks' if x % 6 else 'stripped_spruce_log')
+        for y in range(A, roof(57)): b.set(x, y, 57, old_paper(x, y) if x % 6 else 'stripped_spruce_log')
         for y in range(A, roof(60) + 1): b.set(x, y, 60, 'bricks')
     for z in range(47, 60):                                    # wall between attic and the upper hall, open as a balcony in the middle
         for y in range(A, 40):
