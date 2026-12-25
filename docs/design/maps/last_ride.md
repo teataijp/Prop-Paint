@@ -74,3 +74,14 @@ PASS blocks        98% of the surface in reach is ordinary blocks (rule: 85)
 PASS files         4.6 MB (rule: 6)
 ```
 Fixtures `map/ride_info`, `map/ride_play` and `match/last_ride` pass on a dedicated server.
+
+## 4. The kerb
+One plain dark oak beam (`kerb`, `kerb_beach`) runs along every edge above the sea, 0.66 high, with a body. A step climbs 0.6, so walking and sprinting end at it and a jump goes over. A hider's eye is at 0.8: sky, sun and ships stay in view, the water near the pier is hidden from far back.
+The beach is a plain rectangle now, benches stand clear of the beam. The limits of the carousel follow its round platform; before, its corners were open and its boxes reached outside.
+
+`roam/last_ride`, 14 random walkers, times put back per minute of walking:
+
+| | before | with kerb |
+|---|---|---|
+| walking only (`-Droam.walk=true`) | 1.52 | 0.07 |
+| jumping at random, a quarter of all turns | 1.37 | 1.00 |
