@@ -6,6 +6,7 @@ import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
 import com.paintedprophunt.api.Lock;
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.ClientState;
 import com.paintedprophunt.client.FormMesh;
@@ -101,6 +102,8 @@ final class FormsImpl implements ClientServices.Forms {
     }
     private static boolean online(UUID id) { var c = Minecraft.getInstance().getConnection(); return c != null && c.getPlayerInfo(id) != null; }
 
+    private static boolean placed() { return Services.forms.getClass().getEnclosingClass() != Services.class; }
+
     /** The body as it is drawn at this moment; computed once per frame. */
     Body body(Entity e, BodyView v, float partial, boolean fresh) {
         Body b = bodies.computeIfAbsent(v.id(), k -> new Body());
@@ -120,6 +123,11 @@ final class FormsImpl implements ClientServices.Forms {
             m.yaw = Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot); m.headYaw = Mth.rotLerp(partial, l.yHeadRotO, l.yHeadRot); m.pitch = Mth.lerp(partial, l.xRotO, l.getXRot());
             m.stride = Math.min(1, l.walkAnimation.speed(m.partial)); m.limb = l.walkAnimation.position(m.partial);
         } else { m.yaw = m.headYaw = yaw; m.pitch = 0; m.limb = m.stride = 0; }
+        if (placed()) { // the form module's word on where and how far turned, shared with its hit tests
+            Vec3 o = Services.forms.origin(e, v, partial); float turn = Services.forms.yaw(e, v, partial);
+            if (!block && lock != null) m.headYaw = turn;
+            b.x = o.x; b.y = o.y; b.z = o.z; m.yaw = turn;
+        }
         m.age = clock + m.partial;
         m.posing = RenderHooks.posing.isEmpty() ? null : (model, root, pt) -> { for (RenderHooks.Posing h : RenderHooks.posing) h.pose(e, v, model, root, pt); };
         f.pose(b.pose, m);

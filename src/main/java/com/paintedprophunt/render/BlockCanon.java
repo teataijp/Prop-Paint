@@ -2,12 +2,15 @@ package com.paintedprophunt.render;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import org.joml.Vector3f;
 
@@ -69,6 +72,8 @@ public final class BlockCanon {
         } else if (s.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
             if (s.getValue(BlockStateProperties.HORIZONTAL_AXIS) == Direction.Axis.Z) c.y(1);
         }
+        if (s.hasProperty(BlockStateProperties.RAIL_SHAPE)) c.y(-rail(s.getValue(BlockStateProperties.RAIL_SHAPE)));
+        else if (s.hasProperty(BlockStateProperties.RAIL_SHAPE_STRAIGHT)) c.y(-rail(s.getValue(BlockStateProperties.RAIL_SHAPE_STRAIGHT)));
         if (s.hasProperty(BlockStateProperties.DOOR_HINGE) && s.getValue(BlockStateProperties.OPEN)) {
             c.y(s.getValue(BlockStateProperties.DOOR_HINGE) == DoorHingeSide.LEFT ? 1 : 3); c.dz = 13 / 16f; // swung shut again
         }
@@ -79,9 +84,15 @@ public final class BlockCanon {
         if (s.hasProperty(BlockStateProperties.SLAB_TYPE) && s.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.TOP) c.dy = -.5f;
         else if (s.hasProperty(BlockStateProperties.SLAB_TYPE) && s.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE) c.top = .5f;
         else if (s.hasProperty(BlockStateProperties.LAYERS)) c.top = .125f;
+        else if (s.getBlock() instanceof BasePressurePlateBlock) c.top = 1 / 16f;
+        if (s.hasProperty(BlockStateProperties.IN_WALL) && s.getValue(BlockStateProperties.IN_WALL)) c.dy = 3 / 16f; // fence gate lowered between walls
+        if (s.getBlock() instanceof LanternBlock && s.getValue(BlockStateProperties.HANGING)) c.dy = -1 / 16f;
         return c;
     }
+    private static int rail(RailShape r) {
+        return switch (r) { case NORTH_SOUTH, ASCENDING_NORTH, SOUTH_EAST -> 0; case EAST_WEST, ASCENDING_EAST, SOUTH_WEST -> 1; case ASCENDING_SOUTH, NORTH_WEST -> 2; case ASCENDING_WEST, NORTH_EAST -> 3; };
+    }
 
-    /** Snow layers and double slabs only grow taller: their top is still the same top. */
+    /** Snow layers, double slabs and pressed plates only differ in height: their top is still the same top. */
     public void level(Vector3f[] quad, Vector3f normal) { if (top >= 0 && normal.y > .99f) for (Vector3f v : quad) v.y = top; }
 }

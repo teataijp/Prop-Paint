@@ -68,7 +68,7 @@ public final class Capture implements MultiBufferSource {
         TextureAtlasSprite sprite = null;
         while (buffer instanceof SpriteCoordinateExpander) { var a = (SpriteCoordinateExpanderAccessor) buffer; sprite = a.getSprite(); buffer = a.getDelegate(); }
         if (!(buffer instanceof Sink s)) return false;
-        if (s.tex.skip || ci.faces.isEmpty() || ci.name.contains("armor")) return true;
+        if (s.tex.skip || ci.faces.isEmpty() || ci.name.contains("armor") && !ci.name.startsWith("armor_stand/")) return true;
         Matrix4f m = pose.pose(); Vector3f v = new Vector3f();
         if (ci.stamp != serial) { ci.stamp = serial; ci.uses = 0; }
         int[] slots = shape.cubes.get(part).computeIfAbsent(ci, k -> new int[0]);

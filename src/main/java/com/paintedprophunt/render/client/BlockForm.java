@@ -7,6 +7,7 @@ import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.render.BlockCanon;
 import com.paintedprophunt.render.FaceGeo;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FaceInfo;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -42,6 +43,8 @@ final class BlockForm extends Form {
     private record Quad(BakedQuad src, Direction side, int face, int tl) {}
     private static final class Part {
         BlockPos offset; BlockState state; BakedModel model; String prefix; final List<Quad> quads = new ArrayList<>(); BlockEntity entity; final Painted[] painted = new Painted[Shape.ENTITY];
+        /** Quarter turns the state itself cannot express (planks, a lantern): the geometry is turned instead, so shape and paint still turn together. */
+        int spin;
     }
     private final List<Part> parts = new ArrayList<>();
     private int paintedVersion = -1;
@@ -52,6 +55,7 @@ final class BlockForm extends Form {
         BlockCanon anchor = BlockCanon.of(a.anchor(), a.turns());
         for (Appearance.Part ap : a.parts()) {
             Part p = new Part(); p.offset = ap.offset(); p.state = ap.state(); p.prefix = anchor.offset(ap.offset()); parts.add(p);
+            p.spin = p.state.rotate(net.minecraft.world.level.block.Rotation.CLOCKWISE_90) == p.state ? a.turns() : 0;
             if (p.state.getRenderShape() == RenderShape.MODEL) { p.model = models.apply(p.state); quads(p, a.turns()); }
             if (entities) p.entity = entity(ap);
         }
@@ -65,9 +69,29 @@ final class BlockForm extends Form {
             for (int i = 0; i <= 6; i++) {
                 Direction side = i < 6 ? SIDES[i] : null;
                 random.setSeed(42); // no position goes in, so every client picks the same variant
-                for (BakedQuad q : p.model.getQuads(p.state, side, random, ModelData.EMPTY, rt)) add(p, canon, q, side, layer);
+                for (BakedQuad q : p.model.getQuads(p.state, side, random, ModelData.EMPTY, rt)) add(p, canon, spin(q, p.spin), side == null ? null : spin(side, p.spin), layer);
             }
         }
+    }
+
+    private static Direction spin(Direction d, int turns) { for (int i = 0; i < turns; i++) d = d.getAxis() == Direction.Axis.Y ? d : d.getClockWise(); return d; }
+    private static BakedQuad spin(BakedQuad q, int turns) {
+        if (turns == 0) return q;
+        int[] d = q.getVertices().clone(); int stride = d.length / 4; float[] ext = {9, -9, 9, -9, 9, -9}; Direction dir = spin(q.getDirection(), turns);
+        for (int i = 0; i < 4; i++) {
+            float x = Float.intBitsToFloat(d[i * stride]) - .5f, y = Float.intBitsToFloat(d[i * stride + 1]), z = Float.intBitsToFloat(d[i * stride + 2]) - .5f;
+            for (int t = 0; t < turns; t++) { float o = x; x = -z; z = o; }
+            x += .5f; z += .5f; d[i * stride] = Float.floatToRawIntBits(x); d[i * stride + 2] = Float.floatToRawIntBits(z); if (stride > 7) d[i * stride + 7] = 0; // baked normal: take the direction
+            ext[0] = Math.min(ext[0], y); ext[1] = Math.max(ext[1], y); ext[2] = Math.min(ext[2], z); ext[3] = Math.max(ext[3], z); ext[4] = Math.min(ext[4], x); ext[5] = Math.max(ext[5], x);
+        }
+        // smooth lighting expects each direction's own starting corner
+        FaceInfo.VertexInfo first = FaceInfo.fromFacing(dir).getVertexInfo(0); int start = 0; float best = 9e9f;
+        for (int i = 0; i < 4; i++) {
+            float e = Math.abs(Float.intBitsToFloat(d[i * stride]) - ext[first.xFace]) + Math.abs(Float.intBitsToFloat(d[i * stride + 1]) - ext[first.yFace]) + Math.abs(Float.intBitsToFloat(d[i * stride + 2]) - ext[first.zFace]);
+            if (e < best - 1e-4f) { best = e; start = i; }
+        }
+        int[] o = new int[d.length]; for (int i = 0; i < 4; i++) System.arraycopy(d, ((start + i) & 3) * stride, o, i * stride, stride);
+        return new BakedQuad(o, q.getTintIndex(), dir, q.getSprite(), q.isShade(), q.hasAmbientOcclusion());
     }
 
     private void add(Part p, BlockCanon canon, BakedQuad q, Direction side, int layer) {
@@ -131,6 +155,7 @@ final class BlockForm extends Form {
         if (r == null || mc.level == null) return;
         e.setLevel(mc.level); ((com.paintedprophunt.render.mixin.BlockEntityAccessor) e).pph$setPos(m.cell.offset(p.offset));
         stack.pushPose(); stack.translate(p.offset.getX() - .5f, p.offset.getY(), p.offset.getZ() - .5f);
+        if (p.spin != 0) { stack.translate(.5f, 0, .5f); stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90 * p.spin)); stack.translate(-.5f, 0, -.5f); }
         try { Capture.run(shape, index, p.prefix + "/", out, Capture.Source.MASK, b -> r.render(e, m.partial, stack, b, FULL_LIGHT, OverlayTexture.NO_OVERLAY)); }
         catch (RuntimeException x) { p.entity = null; PaintedPropHunt.LOG.warn("cannot draw the block entity of {}", p.state, x); }
         finally { while (!stack.clear()) stack.popPose(); } // back to the turned base, also after an exception

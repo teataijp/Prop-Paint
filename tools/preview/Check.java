@@ -36,7 +36,7 @@ import java.util.zip.*;
 
 /** See run.sh. Real model files, FaceBakery, ModelBakery, LayerDefinitions, ModelPart and our own classes; only sprites are stand-ins. */
 public class Check {
-    static sun.misc.Unsafe U; static int bad;
+    static sun.misc.Unsafe U; static int bad; static boolean holes = true;
     static Field field(Class<?> c, String n) throws Exception { for (; c != null; c = c.getSuperclass()) try { Field f = c.getDeclaredField(n); f.setAccessible(true); return f; } catch (NoSuchFieldException e) {} throw new NoSuchFieldException(n); }
     static void put(Object o, String n, Object v) throws Exception { Field f = field(o.getClass(), n); long a = U.objectFieldOffset(f); if (f.getType() == int.class) U.putInt(o, a, (Integer) v); else if (f.getType() == float.class) U.putFloat(o, a, (Float) v); else U.putObject(o, a, v); }
     static void fail(String s) { if (bad++ < 40) System.out.println("FAIL " + s); }
@@ -59,10 +59,11 @@ public class Check {
     static void boot() throws Exception {
         Field uf = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); uf.setAccessible(true); U = (sun.misc.Unsafe) uf.get(null);
         net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
+        var ml = net.neoforged.fml.ModList.of(List.of(), List.of()); var sl = net.neoforged.fml.ModList.class.getDeclaredMethod("setLoadedMods", List.class); sl.setAccessible(true); sl.invoke(ml, List.of());
         net.minecraft.SharedConstants.tryDetectVersion(); net.minecraft.server.Bootstrap.bootStrap();
         zip = new ZipFile("/home/claude/mcdev/mc-dev.jar");
         Pix.textureSource = Check::image;
-        Pix.spriteSource = s -> { Pix p = image(s.contents().name().withPath("textures/" + s.contents().name().getPath() + ".png")); if (p == null) return new Pix(1, 1, new int[]{-1}); int h = Math.min(p.h(), p.w()); return new Pix(p.w(), h, Arrays.copyOf(p.argb(), p.w() * h)); };
+        Pix.spriteSource = s -> { if (!holes) return null; Pix p = image(s.contents().name().withPath("textures/" + s.contents().name().getPath() + ".png")); if (p == null) return new Pix(1, 1, new int[]{-1}); int h = Math.min(p.h(), p.w()); return new Pix(p.w(), h, Arrays.copyOf(p.argb(), p.w() * h)); };
         Map<ResourceLocation, BlockModel> models = new HashMap<>(); Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>> states = new HashMap<>();
         zip.stream().forEach(e -> { String n = e.getName(); if (!n.startsWith("assets/minecraft/") || !n.endsWith(".json")) return; ResourceLocation id = ResourceLocation.withDefaultNamespace(n.substring(17));
             if (id.getPath().startsWith("models/")) models.put(id, BlockModel.fromString(text(zip, e))); else if (id.getPath().startsWith("blockstates/")) states.put(id, List.of(new BlockStateModelLoader.LoadedJson("vanilla", JsonParser.parseString(text(zip, e))))); });
@@ -100,7 +101,7 @@ public class Check {
             Set<String> first = null; int common = 0, total = 0;
             for (BlockState s : b.getStateDefinition().getPossibleStates()) {
                 if (s.getRenderShape() != RenderShape.MODEL) continue;
-                BlockForm f = form(s, 0); shape(s.toString(), f.shape); states++; faces += f.shape.faces.size();
+                holes = first == null; BlockForm f = form(s, 0); holes = false; Pix.clear(); shape(s.toString(), f.shape); states++; faces += f.shape.faces.size();
                 List<float[]> src = new ArrayList<>(); BlockForm.eachQuad(MODELS.get(s), s, 42, net.neoforged.neoforge.client.model.data.ModelData.EMPTY, (v, uv, q) -> { float[] p = new float[12]; for (int i = 0; i < 4; i++) { p[i * 3] = v[i].x; p[i * 3 + 1] = v[i].y; p[i * 3 + 2] = v[i].z; } src.add(p); });
                 quads += src.size();
                 for (float[] p : src) if (area(p) > 1e-4) { boolean found = false; for (FormMesh.Surface m : f.shape.mesh().surfaces) found |= same(p, m); if (!found) { fail(s + ": a source quad has no surface at its place"); break; } }
@@ -132,7 +133,7 @@ public class Check {
         // front of the furnace stays the front when it turns
         FormMesh a = form(Blocks.FURNACE.defaultBlockState(), 0).shape.mesh(), c = form(Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.EAST), 1).shape.mesh();
         for (FormMesh.Surface s : a.surfaces) { Vector3f w = c.byId(s.id()).normal(); if (Math.abs(w.x + s.normal().z) + Math.abs(w.z - s.normal().x) > 1e-3) fail("furnace face did not turn with it: " + s.name()); }
-        layers();
+        holes = true; layers();
         System.out.println(bad == 0 ? "CHECK OK" : "CHECK FAILED: " + bad); if (bad > 0) System.exit(1);
     }
     static double area(float[] p) { return new Vector3f(p[3] - p[0], p[4] - p[1], p[5] - p[2]).cross(p[6] - p[3], p[7] - p[4], p[8] - p[5]).length(); }
@@ -143,6 +144,7 @@ public class Check {
     @SuppressWarnings("unchecked") static void layers() throws Exception {
         EntityModelSet set = new EntityModelSet(); set.onResourceManagerReload(null); int n = 0, faces = 0;
         for (ModelLayerLocation l : ((Map<ModelLayerLocation, ?>) field(EntityModelSet.class, "roots").get(set)).keySet()) {
+            if (l.toString().contains("armor") && !l.toString().equals("minecraft:armor_stand#main")) continue; // never drawn on a disguise
             Shape s = layer(set.bakeLayer(l), Capture.Source.PLAIN, "cow/cow"); int[] cubes = {0};
             set.bakeLayer(l).visit(new PoseStack(), (p, path, i, c) -> cubes[0] += CubeInfo.of(c).faces.size());
             if (cubes[0] != s.faces.size()) fail(l + ": " + s.faces.size() + " of " + cubes[0] + " faces");

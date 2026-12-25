@@ -49,7 +49,7 @@ public final class Bodies {
             case HIDDEN -> false;
             case PAINTED -> {
                 if (e.distanceToSqr(camX, camY, camZ) > 256 * 256) yield false;
-                Shape s = FormsImpl.INSTANCE.form(v.appearance(), v.id()).shape; double r = s.radius * 1.45 + .3;
+                Shape s = FormsImpl.INSTANCE.form(v.appearance(), v.id()).shape; double r = s.radius * 1.45 + .8;
                 Vec3 p = v.lock().isPresent() && v.appearance().kind() == Appearance.Kind.BLOCK ? Vec3.atBottomCenterOf(v.lock().get().cell()) : e.position();
                 yield frustum.isVisible(new AABB(p.x - r, p.y + s.minY - .5, p.z - r, p.x + r, p.y + s.maxY + .5, p.z + r));
             }
