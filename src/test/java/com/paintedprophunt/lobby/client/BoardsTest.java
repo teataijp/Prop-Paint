@@ -71,8 +71,8 @@ public final class BoardsTest {
         System.setProperty("java.awt.headless", "true");
         lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/lobby.json"))).getAsJsonObject(); JsonParser.parseString(Files.readString(Path.of("src/main/lang/ui.json"))).getAsJsonObject().entrySet().forEach(e -> lang.add(e.getKey(), e.getValue()));
         sheet = ImageIO.read(new File("src/main/resources/assets/paintedprophunt/textures/lobby/sheet.png"));
-        String f = System.getProperty("lobby.fonts");
-        marker = f == null ? new Font(Font.SANS_SERIF, Font.BOLD, 10) : Font.createFont(Font.TRUETYPE_FONT, new File(f, "marker.ttf")); hand = f == null ? marker : Font.createFont(Font.TRUETYPE_FONT, new File(f, "hand_bold.ttf"));
+        String f = System.getProperty("lobby.fonts", "src/main/resources/assets/paintedprophunt/font");
+        marker = Font.createFont(Font.TRUETYPE_FONT, new File(f, "marker.ttf")); hand = Font.createFont(Font.TRUETYPE_FONT, new File(f, "hand_bold.ttf"));
         String longText = "A garden behind the house with a greenhouse, a shed and far too many cubes for anybody to count before the hunt begins. ".repeat(4);
         board("map", 304, 304, p -> Boards.map(p, "Test Arena", "A walled yard with a house, a greenhouse, a garage and one lane.", 2, 12, null, true));
         board("map_long", 304, 304, p -> Boards.map(p, "The Extraordinarily Long Winded Name Of A Map By Somebody", longText, 2, 64, null, false));
