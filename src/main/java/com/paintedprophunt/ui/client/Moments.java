@@ -87,7 +87,11 @@ final class Moments {
         if (age > card.seconds) { card = null; return; }
         if (editor && !card.shout) return;
         float in = Ui.bounce(age / .4f), out = Ui.easeIn((age - card.seconds + .25f) / .25f);
-        if (card.shout) shout(g, w, y, in, out); else sheet(g, w, y, in, out);
+        if (card.shout) {
+            // The editor's tools and palette fill the upper corners: go below them, and in front of whatever is left there.
+            g.pose().pushPose(); if (editor) g.pose().translate(0, 0, 60);
+            shout(g, w, editor ? Math.round(h * .64f) : y, in, out); g.pose().popPose();
+        } else sheet(g, w, y, in, out);
     }
 
     private static void sheet(GuiGraphics g, int w, int y, float in, float out) {
