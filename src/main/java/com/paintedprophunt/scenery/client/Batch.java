@@ -66,7 +66,7 @@ final class Batch {
     int draw(Matrix4f view, Matrix4f projection, Frustum f, Vec3 cam, BlockPos origin, int phase) {
         if (vao < 0) return 0;
         List<Slot> seen = null;
-        for (Slot s : slots) if (s.ready && (s.item.phases >> phase & 1) != 0 && f.isVisible(s.item.box)) { if (seen == null) seen = new ArrayList<>(); seen.add(s); }
+        for (Slot s : slots) if (s.ready && (s.item.phases >> phase & 1) != 0 && s.item.faces(cam.x, cam.y, cam.z) && f.isVisible(s.item.box)) { if (seen == null) seen = new ArrayList<>(); seen.add(s); }
         if (seen == null) return 0;
         if (blended) seen.sort((a, b) -> Double.compare(b.item.box.distanceToSqr(cam), a.item.box.distanceToSqr(cam)));
         type.setupRenderState();

@@ -357,6 +357,8 @@ public final class ClientRunner {
                 return done(ClientState.results.stream().filter(r -> r.player().equals(UUID.fromString(a[0]))).map(r -> r.appearance().formKey() + "|" + PaintSum.of(r.painting()) + "|" + r.survivedTicks() + "|" + r.viewTicks()).findFirst().orElse("absent"));
             }
             case "sample" -> { var p = ClientServices.forms.sample(eye, new Vec3(d(a[0]), d(a[1]), d(a[2])).subtract(eye).normalize(), 64, 1); return done(p < 0 ? "none" : String.format("%06x", p)); }
+            case "scenery" -> { return done(com.paintedprophunt.scenery.client.SceneryClient.stats()); }
+            case "reload" -> { var f = mc.reloadResourcePacks(); return () -> f.isDone() && mc.getOverlay() == null ? "ok" : null; } // what F3+T does
             case "widgets" -> { StringBuilder s = new StringBuilder(); for (Control c : controls()) s.append(String.format(Locale.ROOT, "%s;%.0f,%.0f,%.0f,%.0f;%s\n", c.name.replace('\n', ' '), c.x, c.y, c.w, c.h, c.active)); return done(s.toString()); }
             case "click" -> { // text | button: real click on the centre of the control with that name; "absent" when there is none
                 Control c = find(a[0]);

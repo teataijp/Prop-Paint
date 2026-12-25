@@ -32,6 +32,8 @@ abstract class Item {
     /** Before the parts are written: look at the world once for all of them. */
     void look(ClientLevel level) {}
     void done() {}
+    /** Shown to somebody who looks from here. */
+    boolean faces(double x, double y, double z) { return true; }
     /** Texel hit by a line of unit length, nearer than max: puts distance and colour into the picker. */
     abstract double trace(Picker p, double max);
 
@@ -41,12 +43,14 @@ abstract class Item {
     static final class Solid extends Item {
         final Model model; final Decor.Piece piece; final Decor.Text text; final float scale; private final List<Model.Part> lit; private final Vec3 pos;
         private SceneryLight.Volume light;
+        /** A text that reads from behind stands there twice, back to back in the same place, and everybody sees the one that faces them. 0: only once. */
+        private final int side; private final float nx, ny, nz;
         /** Pose relative to pos. Moving things get a new one every frame. */
         final Matrix4f pose, inverse = new Matrix4f();
 
-        Solid(Model m, Decor.Piece p, Decor.Text t) {
+        Solid(Model m, Decor.Piece p, Decor.Text t, int side) {
             model = m; piece = p; text = t; scale = p != null ? p.scale() : 1; pos = p != null ? p.pos() : t.pos(); if (t != null) phases = t.phases();
-            lit = m.lit(scale); pose = at(0, 0); pose.invert(inverse);
+            lit = m.lit(scale); pose = at(0, 0); this.side = side; nx = pose.m20(); ny = pose.m21(); nz = pose.m22(); if (side < 0) pose.rotateY((float) Math.PI); pose.invert(inverse);
             box = moving() ? path() : around(pose, null);
         }
 
@@ -54,7 +58,11 @@ abstract class Item {
         private Sway sway() { return piece != null ? piece.sway() : text.sway(); }
         private Matrix4f at(double seconds, float yaw) { return piece != null ? piece.pose(pos, seconds) : text.pose(pos, seconds, text.billboard() ? yaw : text.yaw()); }
         /** yaw: of a reader who stands where the camera is. */
-        void move(double seconds, Vec3 camera) { pose.set(at(seconds, (float) Math.toDegrees(Math.atan2(-(camera.x - pos.x), camera.z - pos.z)))); pose.invert(inverse); }
+        void move(double seconds, Vec3 camera) { pose.set(at(seconds, (float) Math.toDegrees(Math.atan2(-(camera.x - pos.x), camera.z - pos.z))));
+            if (text != null && text.bothSides() && (camera.x - pos.x) * pose.m20() + (camera.y - pos.y) * pose.m21() + (camera.z - pos.z) * pose.m22() < 0) pose.rotateY((float) Math.PI);
+            pose.invert(inverse);
+        }
+        @Override boolean faces(double x, double y, double z) { return side == 0 || (((x - pos.x) * nx + (y - pos.y) * ny + (z - pos.z) * nz >= 0) == side > 0); }
 
         private AABB around(Matrix4f m, AABB with) {
             Vector3f v = new Vector3f(); float[] l = model.lim; if (l[0] > l[3]) return new AABB(pos, pos);

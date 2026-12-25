@@ -28,6 +28,7 @@ public class ManifestTest {
         bad(o -> obj(o, "doors").getAsJsonObject("motion").remove("direction"), "doors[0].motion.direction is missing"); bad(o -> o.getAsJsonObject("bounds").add("to", arr("[9000,10,10]")), "too large"); bad(o -> o.getAsJsonObject("play").add("to", arr("[80,10,10]")), "reaches outside bounds");
         bad(o -> o.getAsJsonObject("spawns").add("conversions", new JsonArray()), "conversions needs at least one"); bad(o -> o.getAsJsonObject("players").addProperty("min", 40), "min is larger than max"); bad(o -> o.getAsJsonObject("dressing").getAsJsonArray("mobs").get(0).getAsJsonObject().remove("area"), "mobs[0].area is missing");
         bad(o -> o.add("bounds", arr("[1]")), "bounds must be an object"); bad(o -> o.addProperty("wether", 1), "wether is not a known field");
+        scenery();
         for (String s : List.of("", "[]", "{", "null", "{\"format\":1}", "[".repeat(100000))) refuse(s, "");
         // no input may escape as anything but Invalid: replace every value of the sample by junk
         JsonObject root = JsonParser.parseString(Files.readString(ARENA)).getAsJsonObject(); int n = 0;
@@ -36,6 +37,17 @@ public class ManifestTest {
         }
         check(n > 100, "junk refused " + n);
         check(new Manifest.Box(0, 0, 0, 1, 1, 1).volume() == 8 && new Manifest.Box(0, 0, 0, 1, 1, 1).has(new Manifest.Box(1, 1, 1, 1, 1, 1)), "box");
+    }
+
+    static void scenery() throws Exception {
+        JsonObject o = JsonParser.parseString(Files.readString(ARENA)).getAsJsonObject(), x = JsonParser.parseString(Files.readString(Path.of("src/dev/resources/scenery_demo/extra.json"))).getAsJsonObject(); for (String k : x.keySet()) o.add(k, x.get(k));
+        var d = Manifest.parse(o.toString(), false).decor(); check(d.pieces().size() == 10 && d.texts().size() == 4 && d.canvases().size() == 2 && d.ropes().size() == 1, "scenery"); check(!d.pieces().get(9).solid() && d.pieces().get(4).sway().axis() == com.paintedprophunt.scenery.Sway.Axis.Z, "piece fields");
+        check(d.texts().get(3).shown(com.paintedprophunt.core.Phase.HUNT) && !d.texts().get(3).shown(com.paintedprophunt.core.Phase.RELEASE) && d.texts().get(0).outline() == 0xFF2B2440, "text fields"); check(d.canvases().get(0).right().z == 1, "right of a picture that looks west is south");
+        String one = "{\"mesh\":\"a/b\",\"pos\":[1,5,1]%s}", text = "{\"text\":\"Hi\",\"pos\":[1,5,1]%s}", can = "{\"id\":\"p\",\"corner\":[5,5,5],\"facing\":\"north\",\"w\":2,\"h\":2,\"texture\":\"a/b\"%s}";
+        for (String[] t : new String[][]{{"scenery", one.replace("a/b", "../b"), "must look like my_map/name"}, {"scenery", one.replace("a/b", "b"), "must look like"}, {"scenery", String.format(one, ",\"scale\":0"), "scenery[0].scale must be between 0.05 and 32"}, {"scenery", String.format(one, ",\"yaw\":\"x\""), "scenery[0].yaw must be a number"}, {"scenery", one.replace("[1,5,1]", "[900,5,1]"), "more than 48 blocks outside"},
+                {"scenery", String.format(one, ",\"motion\":{\"type\":\"dance\"}"), "must be one of none, spin"}, {"scenery", String.format(one, ",\"motion\":{\"type\":\"spin\",\"speed\":3}"), "motion.speed is not a known field"}, {"scenery", String.format(one, ",\"motion\":{\"type\":\"swing\",\"seconds\":0}"), "motion.seconds must be between"}, {"texts", String.format(text, ",\"color\":\"red\""), "must be a colour"}, {"texts", String.format(text, ",\"phases\":[\"night\"]"), "known are lobby"},
+                {"texts", String.format(text, ",\"style\":\"comic\""), "must be one of hand, bold, marker"}, {"canvases", can.replace("north", "up"), "must be north, south"}, {"canvases", can.replace("\"w\":2", "\"w\":2.03"), "multiple of 1/16"}, {"canvases", can.replace("[5,5,5]", "[0,5,5]"), "reaches outside bounds"}, {"canvases", can.replace("%s", "") + "," + can, "two canvases are called p"}, {"ropes", "{\"from\":[1,1,1],\"to\":[1,2,2]}", "without volume"}, {"ropes", "{\"from\":[1,1,1],\"to\":[99,2,2]}", "outside bounds"}})
+            bad(j -> j.add(t[0], arr("[" + t[1].replace("%s", "") + "]")), t[2]);
     }
 
     static JsonObject obj(JsonObject o, String list) { return o.getAsJsonArray(list).get(0).getAsJsonObject(); }

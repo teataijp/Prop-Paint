@@ -370,24 +370,14 @@
       "depth": 0.14
     },
     {
-      "text": "GARDEN",
-      "pos": [48, 27.45, 21.9],
-      "yaw": 180,
-      "size": 1.0,
-      "style": "bold",
-      "color": "#8ff0dc",
-      "outline": "#2b2440",
-      "glow": true,
-      "depth": 0.14
-    },
-    {
       "text": "THANK YOU, WALK IN AGAIN",
       "pos": [13.5, 9.9, 49.75],
       "yaw": 0,
       "size": 0.55,
       "style": "marker",
       "color": "#ffffff",
-      "outline": "#2f7f4a"
+      "outline": "#2f7f4a",
+      "both_sides": false
     },
     {
       "text": "KITCHENS",
@@ -473,7 +463,8 @@
       "size": 0.55,
       "style": "marker",
       "color": "#ffffff",
-      "outline": "#2f7f4a"
+      "outline": "#2f7f4a",
+      "both_sides": false
     },
     {"text": "HALF A CAKE, FULL PRICE", "pos": [10.5, 9.0, 5.15], "yaw": 0, "size": 0.5, "style": "hand", "color": "#fff3d6", "outline": "#5a2a1a"},
     {"text": "FRESH-ISH FISH", "pos": [20, 9.0, 5.15], "yaw": 0, "size": 0.75, "style": "marker", "color": "#ffffff", "outline": "#1f5f86"},

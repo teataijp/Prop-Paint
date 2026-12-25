@@ -850,11 +850,11 @@ def texts():
     for f, (n, w, e, s) in enumerate(rim): # names on the copper bands round the atrium
         y = (12, 20, 27.45)[f]; c = ('#ffd46b', '#ff9ab8', '#8ff0dc')[f]; k = dict(size=1.25 if f < 2 else 1.0, color=c, glow=True)
         t += [T_(n, 43 if not f else 48, y, 22.12, 0, **k), T_(w, 38.12, y, 37.4 if f < 2 else 32, -90, **k), T_(e, 57.88, y, 26.6 if f < 2 else 32, 90, **k), T_(s, 48 if f != 1 else 43, y, 41.88, 180, **k)]
-    t += [T_('GARDEN', 48, 27.45, 21.9, 180, 1.0, '#8ff0dc', glow=True), T_('THANK YOU, WALK IN AGAIN', 13.5, 9.9, 49.75, 0, .55, '#ffffff', '#2f7f4a', style='marker')]
+    t += [T_('THANK YOU, WALK IN AGAIN', 13.5, 9.9, 49.75, 0, .55, '#ffffff', '#2f7f4a', style='marker', both_sides=False)]
     t += [T_('KITCHENS', 53.4, 12, 22.12, 0, 1.25, glow=True), T_("PUMPERNICKEL'S", 24.6, 29.4, 32, 90, 3.0, '#ff5a8a', '#4a1030', depth=.3, glow=True), T_("PUMPERNICKEL'S", 48, 10.1, 59.6, 180, .95, '#e0a62e', '#5a2a1a'),
           T_('FOOD HALL', 26.15, 9.9, 32.5, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 50, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 15, -90, .8, '#b6f06a', glow=True),
           T_('SALE', 16.5, 9.7, 27.5, 0, 1.5, '#ff4b4b', '#fff3d6', billboard=True, motion=dict(type='bob', height=.15, seconds=3)), T_('WAS 5, NOW 6', 21.5, 9.2, 46.5, 0, .5, '#ffffff', '#c0342c', style='marker', billboard=True),
-          T_('10 ITEMS OR FEWER, ROUGHLY', 13.5, 9.9, 49.6, 180, .55, '#ffffff', '#2f7f4a', style='marker'), T_('HALF A CAKE, FULL PRICE', 10.5, 9.0, 5.15, 0, .5, '#fff3d6', '#5a2a1a', style='hand'), T_('FRESH-ISH FISH', 20, 9.0, 5.15, 0, .75, '#ffffff', '#1f5f86', style='marker'),
+          T_('10 ITEMS OR FEWER, ROUGHLY', 13.5, 9.9, 49.6, 180, .55, '#ffffff', '#2f7f4a', style='marker', both_sides=False), T_('HALF A CAKE, FULL PRICE', 10.5, 9.0, 5.15, 0, .5, '#fff3d6', '#5a2a1a', style='hand'), T_('FRESH-ISH FISH', 20, 9.0, 5.15, 0, .75, '#ffffff', '#1f5f86', style='marker'),
           T_('WE ARE CLOSED', 69.85, 10.05, 32, 90, .9, '#fff3d6', '#a3262e'), T_('STAFF ONLY, MOSTLY', 69.85, 9.3, 18, 90, .5, '#2b2440', None, style='marker'), T_('DO NOT USE THE DISPLAY TOILETS', 69.85, 25.7, 31.5, 90, .62, '#d23b3b', '#ffffff', style='marker'),
           T_("PUMPERNICKEL'S", 79.93, 8.2, 54, 90, .75, '#1f8f8a', None), T_("PUMPERNICKEL'S", 85.07, 8.2, 54, -90, .75, '#1f8f8a', None), T_('PARKING', 24.7, 19.6, 21.5, 90, 1.1, '#ffe27a', '#4a1030', glow=True)]
     for n, x, z in (('THE ADMIRAL', 37, 44.85), ('AUNT DELIA', 50, 44.85), ('THE BACHELOR', 63, 44.85), ('THE TWINS', 36.5, 53.85), ('THE BOTANIST', 49.5, 53.85), ('THE COLLECTOR', 62.5, 53.85)): t.append(T_(n, x, 16.55, z, 180, .6, '#fff3d6', '#2b2440', style='hand'))
