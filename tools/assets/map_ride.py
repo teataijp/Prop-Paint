@@ -191,6 +191,10 @@ def plaza(b):
         for z in (12, 18): b.fill(x, 9, z, x, 12, z, 'stripped_dark_oak_log'); b.set(x, 13, z, 'lantern')
     b.set(37, 11, 28, 'stone_button[face=wall,facing=south]') if False else None
 
+def gates(b):
+    """Beams that carry the area names."""
+    for x in (31, 61): b.fill(x, 13, 12, x, 13, 18, 'stripped_dark_oak_log[axis=z]'); b.fill(x, 14, 13, x, 14, 17, 'dark_oak_slab'); b.set(x, 14, 12, 'lantern'); b.set(x, 14, 18, 'lantern')
+
 def yard(b):
     """Storage yard: the densest cover of the shore, with the painters' workshop."""
     X0, X1, Z0, Z1 = 9, 20, 8, 16
@@ -573,17 +577,19 @@ def trestles(b):
     ok = ('_planks', '_log', 'sandstone', 'gravel', 'stone_bricks', 'smooth_stone', 'andesite', 'packed_mud', 'coarse_dirt', 'grass_block', 'water', 'red_terracotta'); spots = []
     for x, z, top, rx, rz in T.bents(4):
         if top < 15: continue
-        legs = []
-        for s in (-1.5, 1.5):
-            px, pz = math.floor(x + rx * s), math.floor(z + rz * s); y = math.floor(top)
-            while y > 0 and (b.get(px, y, pz)[0] in ('minecraft:air', 'minecraft:water')): y -= 1
-            n = b.get(px, y, pz)[0]; near = sum((px + i, y + 1 + h, pz + j) in b.b for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) for h in (0, 1)); low = y < 8 and z > 32 and 6 <= px <= 92
-            legs.append(None if not n.endswith(ok) or low and x < 92 or y in (9, 10, 11, 12) or y == 13 and not 62 < px < 87 or near > 3 or (px, pz) in KEEP else (px, y + 1, pz))
-        if None in legs: continue
+        for half in (1.5, 3, 4, 2.2):
+            legs = []
+            for s in (-half, half):
+                px, pz = math.floor(x + rx * s), math.floor(z + rz * s); y = math.floor(top)
+                while y > 0 and (b.get(px, y, pz)[0] in ('minecraft:air', 'minecraft:water')): y -= 1
+                n = b.get(px, y, pz)[0]; near = sum((px + i, y + 1 + h, pz + j) in b.b for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) for h in (0, 1)); low = y < 8 and z > 32 and 6 <= px <= 92
+                legs.append(None if not n.endswith(ok) or low or y in (9, 10, 11, 12) or y == 13 and not 62 < px < 87 or near > 3 or inside(STREETS, px, pz) else (px, y + 1, pz))
+            if None not in legs: break
+        else: continue
         for px, y, pz in legs: b.fill(px, y, pz, px, math.floor(top) - 1, pz, 'stripped_birch_log[axis=y]'); b.set(px, y, pz, 'smooth_quartz')
-        spots.append((x, z, top, max(l[1] for l in legs), rx, rz))
+        spots.append((x, z, top, max(l[1] for l in legs), rx, rz, half))
     json.dump([[round(v, 3) for v in q] for q in spots], open(HERE + '/map_ride_posts.json', 'w')); return len(spots)
-KEEP = set()
+STREETS = [(62, 15, 91, 19), (43, 28, 53, 56), (62, 58, 88, 60), (37, 9, 57, 28), (33, 36, 35, 42)]      # no trestle stands in these
 
 def scatter(b):
     """Small life on the quay: tufts along walls. Nothing random stands on a path."""
@@ -593,7 +599,7 @@ def scatter(b):
                 b.set(x, 8, z, 'grass_block'); b.set(x, 9, z, pick('short_grass', 'dandelion', 'short_grass', 'fern'))
 
 def ride():
-    R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); signs(b); trestles(b)
+    R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); gates(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); signs(b); trestles(b)
     below(b); scatter(b); b.connect(); return b
 
 HIDERS = [(46.5, 9, 23.5, 0), (34.5, 9, 28.5, 0), (58.5, 9, 28.5, 0), (32.5, 9, 14.5, 90), (60.5, 9, 14.5, -90), (46.5, 9, 30.5, 0), (48.5, 9, 40.5, 0), (46.5, 9, 48.5, 0), (34.5, 9, 40.5, 90), (61.5, 9, 41.5, -90), (22.5, 9, 47, 90), (75.5, 9, 33.5, 0), (32.5, 9, 48.5, 0), (47.5, 9, 55.5, 0), (64.5, 9, 28.5, 0), (26.5, 9, 23.5, 0)]
@@ -636,16 +642,16 @@ def scenery():
 def TX(t, x, y, z, yaw=0, size=1., color='#f4ead2', outline='#2b2440', style='bold', **k): return dict(text=t, pos=[x, y, z], yaw=yaw, size=size, style=style, color=color, outline=outline, **k)
 def texts():
     l = [TX('TICKETS', 46.5, 16.2, 14.15, 0, 1.3, '#ffd45a') if False else TX('MIRRORS', 20.5, 12.6, 47.85, 180, 1.0, '#ffd45a'), TX('ARCADE', 47.5, 12.55, 57.85, 180, 1.0, '#7fe0dc', glow=True), TX('GHOST TRAIN', 75, 12.6, 60.75, 180, 1.35, '#c9f2a0', style='marker', glow=True), TX('BIG TOP', 76, 14.35, 27.35, 180, 1.4, '#ffd45a'), TX('COME AGAIN', 47.5, 21.2, 61.45, 0, 2.2, '#f4ead2'), TX('BIG TOP', 61.9, 14.35, 41.5, 90, 1.4, '#ffd45a'),
-         TX('EATS', 61.4, 13.3, 15.5, 90, 1.2, '#ffb0a0'), TX('YARD', 31.6, 13.0, 15.5, -90, 1.0), TX('BAIT', 65.5, 12.6, 75.9, 180, .8, '#7fe0dc')]
+         TX('EATS', 60.85, 13.5, 15.5, 90, 1.2, '#ffb0a0'), TX('YARD', 32.15, 13.5, 15.5, -90, 1.0), TX('BAIT', 65.5, 12.6, 75.9, 180, .8, '#7fe0dc')]
     name = dict(wool='CUDDLES', duck='DUCKS', pots='SMASH', target='BULLSEYE', heads='HEADS', tiles='TILES')
     for side, z, c, k in STALLS: x, y = (44.1, -90) if side == 'w' else (52.9, 90); l.append(TX(name[k], x, 13.62, z + 3, y, .95, '#ffd45a' if c == 'red' else '#cf2f2a' if c == 'yellow' else '#f4ead2'))
     return l
 MAP['scenery'] = scenery(); MAP['texts'] = texts()
 
 VIEWS = {'overview': (108, 62, 112, 46, 6, 46, 48), 'overview2': (-14, 58, 104, 46, 6, 46, 48), 'overview3': (46, 60, -30, 46, 6, 44, 55), 'release': (45, 12.5, 11, 46.5, 13.6, 26, 88), 'plaza': (33, 11.4, 21, 56, 11, 12, 75), 'face_back': (45.5, 11.4, 37.5, 46.5, 14, 26, 80), 'yard': (29.5, 11.4, 17.5, 10, 10, 22, 78), 'yard2': (8, 11.4, 26.5, 26, 10, 12, 78), 'workshop': (19.3, 11.4, 14.8, 11, 10, 9, 85),
-         'food': (62.5, 11.4, 16, 85, 11.5, 15, 78), 'terrace': (87, 12.6, 26, 70, 11, 18, 75), 'alley': (62.5, 11.4, 8, 88, 10, 8.5, 70), 'carousel': (31.5, 11.4, 30.2, 19, 12, 41, 82), 'midway': (48.5, 11.4, 57, 47.5, 11.5, 30, 72), 'midway2': (46, 11.4, 29.5, 49, 11, 55, 75), 'stall': (47, 11, 41.5, 57, 10.5, 42, 80), 'lane': (35.3, 11.4, 29.5, 35.5, 10, 55, 75), 'mirrors': (28.5, 11.4, 55.5, 12, 10, 50, 88), 'mirrors2': (12, 11.4, 49.8, 24, 10, 52, 88),
-         'tent': (66, 11.6, 41.5, 84, 12, 41, 85), 'tent2': (80, 12.5, 49, 70, 11, 34, 85), 'ferris': (31, 11.4, 58, 18, 17, 72, 88), 'ferris2': (8, 11.4, 78.5, 28, 14, 62, 80), 'arcade': (55.5, 11.4, 69, 41, 10, 60, 88), 'arcade2': (39, 11.4, 63, 52, 10, 66, 88), 'station': (39.3, 16.5, 61.5, 54, 15, 66, 82), 'ghostfront': (60, 11.4, 56, 78, 12, 63, 78), 'ghost': (69, 11.4, 72.5, 64, 10, 63, 88), 'ghost2': (71.5, 11.4, 72.5, 77, 10, 63, 88), 'ghost3': (80.5, 11.4, 72, 86, 10, 63, 88), 'roof': (64, 16.5, 73, 84, 15, 62, 80),
-         'head': (58.5, 11.4, 88.5, 40, 13, 74, 82), 'sunset': (75, 16.6, 72.5, 20, 17, 66, 70), 'sweep': (44, 11.4, 56.5, 30, 14, 40, 80), 'mid_up': (47, 11.4, 36, 47.5, 17, 62, 80), 'huts': (61, 11.4, 80, 80, 10.5, 76, 78), 'dock': (43, 7.4, 84, 54, 6, 77, 85), 'beach': (8.5, 7.4, 34, 28, 5.6, 40, 80), 'walk': (32, 7.4, 39, 56, 6, 40, 78), 'lost': (52, 7.4, 46, 60, 5.6, 35, 85), 'cellar': (30.5, 7.4, 73, 12, 5.6, 62, 85), 'prone': (48.5, 9.6, 38, 58, 9.6, 41, 75), 'crawl': (46.8, 5.6, 75, 46.9, 5.5, 50, 75)}
+         'food': (62.5, 11.4, 16, 85, 11.5, 15, 78), 'terrace': (87.5, 12.6, 22.5, 68, 12, 25, 78), 'alley': (62.5, 11.4, 8, 88, 10, 8.5, 70), 'carousel': (31.5, 11.4, 30.2, 19, 12, 41, 82), 'midway': (48.5, 11.4, 57, 47.5, 11.5, 30, 72), 'midway2': (46, 11.4, 29.5, 49, 11, 55, 75), 'stall': (47, 11, 41.5, 57, 10.5, 42, 80), 'lane': (35.3, 11.4, 29.5, 35.5, 10, 55, 75), 'mirrors': (28.5, 11.4, 55.5, 12, 10, 50, 88), 'mirrors2': (12, 11.4, 49.8, 24, 10, 52, 88),
+         'tent': (66, 11.6, 41.5, 84, 12, 41, 85), 'tent2': (80, 12.5, 49, 70, 11, 34, 85), 'ferris': (9.5, 11.4, 59.5, 24, 18, 72, 88), 'ferris2': (8, 11.4, 78.5, 28, 14, 62, 80), 'arcade': (55.5, 11.4, 69, 41, 10, 60, 88), 'arcade2': (39, 11.4, 63, 52, 10, 66, 88), 'station': (39.3, 16.5, 61.5, 54, 15, 66, 82), 'ghostfront': (60, 11.4, 56, 78, 12, 63, 78), 'ghost': (69, 11.4, 72.5, 64, 10, 63, 88), 'ghost2': (71.5, 11.4, 72.5, 77, 10, 63, 88), 'ghost3': (80.5, 11.4, 72, 86, 10, 63, 88), 'roof': (64, 16.5, 73, 84, 15, 62, 80),
+         'head': (58.5, 11.4, 88.5, 40, 13, 74, 82), 'sunset': (75, 16.6, 72.5, 20, 17, 66, 70), 'sweep': (44, 11.4, 56.5, 30, 14, 40, 80), 'mid_up': (47, 11.4, 36, 47.5, 17, 62, 80), 'huts': (60.5, 11.4, 74.8, 80, 11, 77.5, 78), 'dock': (43, 7.4, 84, 54, 6, 77, 85), 'beach': (8.5, 7.4, 34, 28, 5.6, 40, 80), 'walk': (32, 7.4, 39, 56, 6, 40, 78), 'lost': (52, 7.4, 46, 60, 5.6, 35, 85), 'cellar': (30.5, 7.4, 73, 12, 5.6, 62, 85), 'prone': (48.5, 9.6, 38, 58, 9.6, 41, 75), 'crawl': (46.8, 5.6, 75, 46.9, 5.5, 50, 75)}
 
 def scene(b, people=True):
     import render; s = render.Scene().add(b); d = MAP.get('dressing', {}); [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for k in ('mobs', 'npcs', 'props') for e in d.get(k, [])]; s.soup.all(MAP)

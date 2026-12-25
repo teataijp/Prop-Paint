@@ -156,8 +156,11 @@ def track(pts, right, ups, i0, i1, o):
 def bents(T_, o_all):
     """Cross beams and braces that sit on the block posts."""
     m = Mesh(); w = P(CREAM)
-    for (x, z, top, bot, rx, rz) in T_: # middle, beam height, ground, right vector
-        r = np.array([rx, 0, rz]); c = np.array([x, 0, z]); a, b = c - r * 1.75, c + r * 1.75; m += sweep([(-.17, -.17), (.17, -.17), (.17, .17), (-.17, .17)], [a + V(0, top, 0), b + V(0, top, 0)], w, up=(0, 1, 0))
+    for (x, z, top, bot, rx, rz, half) in T_: # middle, beam height, ground, right vector
+        r = np.array([rx, 0, rz]); c = np.array([x, 0, z]); a, b = c - r * (half + .25), c + r * (half + .25); m += sweep([(-.17, -.17), (.17, -.17), (.17, .17), (-.17, .17)], [a + V(0, top, 0), b + V(0, top, 0)], w, up=(0, 1, 0))
+        if half > 2:
+            for q in (1, -1): m += tube([c + r * half * q + V(0, top - 2.2, 0), c + r * (half - 1.9) * q + V(0, top - .1, 0)], .1, w, 4)
+            continue
         h_ = top; k = 0
         while h_ - 3.4 > bot + 3.2 and k < 4:
             for s in (1, -1): m += tube([c - r * 1.5 * s + V(0, h_ - .1, 0), c + r * 1.5 * s + V(0, h_ - 3.4, 0)], .07, w, 4)
@@ -292,7 +295,7 @@ def spare_hare(): return hare().at(0, 1.35, 0) + cylinder(.05, 1.4, brass(), 6) 
 def lighthouse():
     m = lathe([(2.0, 11.0), (2.3, 11.0), (2.3, 10.6), (1.9, 10.4), (3.0, 0)], [P(INK), P(INK), P(INK), P(CREAM).stripes(P(RED), 32, axis='v')], 12) + lathe([(1.2, 13.0), (1.2, 11.0)], bulb('#fff0b0'), 8) + lathe([(0, 14.6), (1.6, 13.0), (1.2, 13.0)], P(RED), 10); m += ball(0, -.6, 0, 7.5, stone('#8a8478'), 2.0, 5.0, 10, 5) + ball(5, -.8, 1, 4, stone('#7c776d'), 1.6, 3.0, 8, 4); return m + box(3, 2.4, 2.4, plaster(), .05).at(4, .6, 0) + extrude([(-1.8, 0), (0, 1.4), (1.8, 0)], 2.8, P(RED)).at(4, 3.0, -1.4)
 def sailboat(col): return rowboat(TEAL).scale(1.6, 1.4, 1.8) + tube([(0, .8, .3), (0, 7.0, .3)], .08, wood(), 5) + sheet(lambda s, t: (.35 * sin(s * pi) * (1 - t * .5), 6.7 - 5.0 * t, .2 - s * 3.0 * (t + .04) - .05), 5, 5, fabric(col)) + sheet(lambda s, t: (.25 * sin(s * pi), 5.9 - 4.2 * t, .45 + s * 2.1 * (t + .05)), 4, 4, fabric(CREAM))
-def cloudbank(): return sum((ball(x, y, z, r, cloud('#f2c7a8'), r * .5, r * .6, 9, 6) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
+def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r * .6, 9, 6) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
 
 def coaster():
     """Track in five pieces plus the timber between the posts; each piece knows where it stands."""
