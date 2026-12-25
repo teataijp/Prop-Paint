@@ -1,0 +1,69 @@
+commit 813e590e6e07b157e97313e1ab086eb746f47030  tour/core+shaders  level type paintedprophunt:painted_prop_hunt  2026-12-25T05:23:49Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/core: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/core: /paint start -> 
+[PPTEST]   tour/core: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/core: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot prepare-hider brightness=110 varied=99%
+[PPTEST]   tour/core: shot prepare-seeker brightness=75 varied=99%
+[PPTEST]   tour/core: STEP OK match 14659 ms
+[PPTEST]   tour/core: shot copied-own-view brightness=118 varied=99%
+[PPTEST]   tour/core: shot copied-second-client brightness=118 varied=99%
+[PPTEST]   tour/core: STEP OK copy-furnace 11597 ms
+[PPTEST]   tour/core: shot editor-open brightness=135 varied=99%
+[PPTEST]   tour/core: shot live-0-white brightness=116 varied=99%
+[PPTEST]   tour/core: shot live-1-mid-stroke brightness=114 varied=99%
+[PPTEST]   tour/core: shot editor-first-stroke brightness=125 varied=99%
+[PPTEST]   tour/core: minecraft:block/furnace_front painted with 149 drags in 13 colours, wrong pixels 0
+[PPTEST]   tour/core: shot editor-painted brightness=121 varied=99%
+[PPTEST]   tour/core: shot live-3-done brightness=111 varied=99%
+[PPTEST]   tour/core: shot painted-own-view brightness=109 varied=99%
+[PPTEST]   tour/core: STEP OK paint-front 269035 ms
+[PPTEST]   tour/core: shot walk-0-front brightness=121 varied=99%
+[PPTEST]   tour/core: shot walk-1-45 brightness=118 varied=99%
+[PPTEST]   tour/core: shot walk-2-90 brightness=114 varied=99%
+[PPTEST]   tour/core: shot walk-3-135 brightness=120 varied=99%
+[PPTEST]   tour/core: shot walk-4-white-back brightness=120 varied=99%
+[PPTEST]   tour/core: STEP OK white-back 25312 ms
+[PPTEST]   tour/core: shot lock-progress brightness=116 varied=99%
+[PPTEST]   tour/core: STEP FAIL lock-flush: no lock before two seconds
+[PPTEST]   tour/core: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/core: STEP OK release 4729 ms
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot seeker-aims brightness=109 varied=99%
+[PPTEST]   tour/core: STEP OK shot-blocked-by-wall 22313 ms
+[PPTEST]   tour/core: STEP OK hit 19733 ms
+[PPTEST]   tour/core: body lies (11.600095748901367, 85.845703125, 15.468838691711426), 10.9 blocks from the shooter
+[PPTEST]   tour/core: shot body-5s brightness=110 varied=99%
+[PPTEST]   tour/core: shot eliminated-view brightness=116 varied=99%
+[PPTEST]   tour/core: shot body-seen-by-its-owner brightness=115 varied=99%
+[PPTEST]   tour/core: shot body-20s brightness=110 varied=99%
+[PPTEST]   tour/core: STEP OK body-stays 34863 ms
+[PPTEST]   tour/core: /paint skip -> Skipped to: Results.
+[PPTEST]   tour/core: Actor results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 868 | 671.8125
+[PPTEST]   tour/core: Camera results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 868 | 671.8125
+[PPTEST]   tour/core: shot results-a brightness=209 varied=99%
+[PPTEST]   tour/core: shot results-b brightness=213 varied=99%
+[PPTEST]   tour/core: shot results-turned brightness=212 varied=99%
+[PPTEST]   tour/core: STEP OK results 6003 ms
+[PPTEST]   tour/core: shot gallery brightness=115 varied=99%
+[PPTEST]   tour/core: shot gallery-row brightness=111 varied=99%
+[PPTEST]   tour/core: shot back-in-lobby brightness=118 varied=98%
+[PPTEST]   tour/core: STEP OK gallery 24163 ms
+[PPTEST]   tour/core: STEP OK cleanup 213 ms
+[PPTEST]   tour/core: Actor glErrors={} heapMb=647
+[PPTEST]   tour/core: Camera glErrors={} heapMb=461
+[PPTEST]   tour/core: STEP OK gl-errors 1234 ms
+[PPTEST]   tour/core: TOUR ok=10 skipped=0 failed=[lock-flush]
+[PPTEST] FAIL tour/core : java.lang.AssertionError: tour steps failed: [lock-flush]
+[PPTEST] SUITE FAIL passed=0 skipped=0 failed=1 [tour/core]
+--- errors in server
+155:[05:23:44] [dm-tests/ERROR] [co.pa.PaintedPropHunt/]: fixture failed
+--- errors in client-Actor
+--- errors in client-Camera
