@@ -14,6 +14,7 @@ import com.paintedprophunt.client.Inputs;
 import com.paintedprophunt.core.Phase;
 import com.paintedprophunt.lobby.LobbyNet;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -44,7 +45,8 @@ public final class LobbyClient {
     private static final int[] TAPES = {0xE0FFC52E, 0xE086DCC8, 0xE0FFA3B8, 0xE062B9F5};
     private static final Works WORKS = new Works();
     private static Map<String, Spot> marks = Map.of();
-    private static AABB mat, note, button, left, right;
+    private static AABB mat, note, button, bell;
+    private static Page left, right;
     private static Spot[] pots = {};
     private static int practiceWait, tauntWait, turnWait;
     private static boolean onNote, onMat, byMat;
@@ -59,7 +61,7 @@ public final class LobbyClient {
     // ---- from the server ----
     public static void layout(LobbyNet.Layout l) {
         marks = l.marks();
-        mat = box("practice"); note = box("taunt"); button = box("panel"); left = box("panel_left"); right = box("panel_right");
+        mat = box("practice"); note = box("taunt"); button = box("panel"); bell = box("bell"); left = Page.of(marks, "map_display", 1); right = Page.of(marks, "settings_board", -1);
         int n = 0; while (marks.containsKey("exhibit_" + n)) n++;
         pots = new Spot[n]; for (int i = 0; i < n; i++) pots[i] = marks.get("exhibit_" + i);
         WORKS.pots(n); BOARDS.clear();
@@ -91,9 +93,9 @@ public final class LobbyClient {
         if (step && !onNote) ring();
         onNote = step;
         Spot steam = marks.get("steam");
-        if (steam != null && mc.level.getGameTime() % 14 == 0 && steam.pos().distanceToSqr(at) < 45 * 45) {
+        if (steam != null && mc.level.getGameTime() % 16 == 0 && steam.pos().distanceToSqr(at) < 45 * 45) {
             var r = mc.level.random;
-            mc.level.addParticle(ParticleTypes.WHITE_SMOKE, steam.pos().x + (r.nextDouble() - .5) * 7, steam.pos().y, steam.pos().z + (r.nextDouble() - .5) * 7, 0, .035, 0);
+            mc.level.addParticle(ParticleTypes.WHITE_SMOKE, steam.pos().x + (r.nextDouble() - .5) * 4, steam.pos().y, steam.pos().z + (r.nextDouble() - .5) * 4, 0, .035, 0);
         }
     }
     private static void ring() {
@@ -104,16 +106,19 @@ public final class LobbyClient {
     }
 
     private enum Thing { PANEL, BELL, NEXT, BACK }
+    /** What the crosshair is on. Button, bell and sketchbook are no blocks, so the view line is tried against their outlines; blocks in front of them count. */
     private static Thing aimed() {
-        if (!here() || Minecraft.getInstance().player.isSpectator()) return null;
-        BlockHitResult h = Aim.block(Minecraft.getInstance().player.blockInteractionRange(), 1);
-        if (h == null) return null;
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (!here() || me.isSpectator()) return null;
+        double reach = me.blockInteractionRange(); Aim.Ray ray = Aim.cameraRay(1); BlockHitResult h = Aim.block(reach, 1);
+        double b = near(ray, button), t = near(ray, bell), p = Math.min(leaf(ray, left), leaf(ray, right)), first = Math.min(Math.min(b, p), t), wall = h == null ? Double.POSITIVE_INFINITY : h.getLocation().distanceTo(ray.origin());
+        if (first < wall && ray.at(first).distanceTo(me.getEyePosition()) <= reach) return first == t ? Thing.BELL : Thing.PANEL;
+        if (h == null || WORKS.pages() < 2) return null;
         Vec3 c = Vec3.atCenterOf(h.getBlockPos());
-        for (AABB b : new AABB[]{button, left, right}) if (b != null && b.contains(c)) return Thing.PANEL;
-        if (note != null && note.contains(c)) return Thing.BELL;
-        if (WORKS.pages() > 1) { if (on("page_next", c)) return Thing.NEXT; if (on("page_prev", c)) return Thing.BACK; }
-        return null;
+        return on("page_next", c) ? Thing.NEXT : on("page_prev", c) ? Thing.BACK : null;
     }
+    private static double near(Aim.Ray r, AABB b) { return b == null ? Double.POSITIVE_INFINITY : b.contains(r.origin()) ? 0 : b.clip(r.origin(), r.at(64)).map(v -> v.distanceTo(r.origin())).orElse(Double.POSITIVE_INFINITY); }
+    private static double leaf(Aim.Ray r, Page p) { return p == null ? Double.POSITIVE_INFINITY : p.hit(r.origin(), r.dir()); }
     private static boolean on(String mark, Vec3 c) { Spot s = marks.get(mark); return s != null && Math.abs(s.pos().x - c.x) < .6 && Math.abs(s.pos().z - c.z) < .6 && c.y < s.pos().y + .1 && c.y > s.pos().y - 2.1; }
 
     /** Above the hider's own right click, which would otherwise try to copy the button. */
@@ -167,40 +172,41 @@ public final class LobbyClient {
     private static int light(Vec3 at, float yaw) { return LevelRenderer.getLightColor(Minecraft.getInstance().level, BlockPos.containing(at.x - Math.sin(Math.toRadians(yaw)) * .5, at.y, at.z + Math.cos(Math.toRadians(yaw)) * .5)); }
 
     private static void pages(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f) {
-        Spot s = marks.get("map_display");
-        if (s != null && face(pose, s.pos(), s.yaw(), Boards.PAGE, 10, 160, cam, f)) {
-            int light = light(s.pos(), s.yaw());
-            if (LobbyHooks.mapBoard != null) { buffers.endBatch(); LobbyHooks.mapBoard.draw(pose, light); }
+        if (visible(left, cam, f)) {
+            if (LobbyHooks.mapBoard != null) foreign(LobbyHooks.mapBoard, left, pose, buffers);
             else {
                 String id = ClientState.settings.map(); ClientState.MapCard c = null;
                 for (ClientState.MapCard m : ClientState.maps) if (m.id().equals(id)) c = m;
                 ClientState.MapCard card = c; Picture pic = picture(c);
-                board("map", Objects.requireNonNullElse(c, id), Boards.PAGE, p -> {
+                paper(left, board("map", Objects.requireNonNullElse(c, id), Boards.PAGE, p -> {
                     if (card == null) Boards.map(p, id.isEmpty() ? p.tr("paintedprophunt.lobby.no_map") : id.substring(id.indexOf(':') + 1).replace('_', ' '), "", 2, 64, null, false);
                     else Boards.map(p, card.name(), card.description(), card.minPlayers(), card.maxPlayers(), card.problem(), pic != null);
                     if (pic != null) p.picture(pic.texture, pic.w, pic.h, Boards.PICTURE_X, Boards.PICTURE_Y, Boards.PICTURE_W, Boards.PICTURE_H, 3);
-                }).draw(pose, buffers, light);
+                }), pose, buffers, cam);
             }
-            pose.popPose();
         }
-        s = marks.get("settings_board");
-        if (s != null && face(pose, s.pos(), s.yaw(), Boards.PAGE, 10, 160, cam, f)) {
-            int light = light(s.pos(), s.yaw());
-            if (LobbyHooks.settingsBoard != null) { buffers.endBatch(); LobbyHooks.settingsBoard.draw(pose, light); }
-            else { String key = Inputs.keyName.apply(InputContext.Action.PANEL); board("settings", new Shown(ClientState.settings, key), Boards.PAGE, p -> Boards.settings(p, ClientState.settings, key)).draw(pose, buffers, light); }
-            pose.popPose();
+        if (visible(right, cam, f)) {
+            if (LobbyHooks.settingsBoard != null) foreign(LobbyHooks.settingsBoard, right, pose, buffers);
+            else { String key = Inputs.keyName.apply(InputContext.Action.PANEL); paper(right, board("settings", new Shown(ClientState.settings, key), Boards.PAGE, p -> Boards.settings(p, ClientState.settings, key)), pose, buffers, cam); }
         }
+    }
+    private static boolean visible(Page p, Vec3 cam, Frustum f) { return p != null && p.faces(cam) && p.middle().distanceToSqr(cam) < 160 * 160 && f.isVisible(p.bounds()); }
+    private static int light(Page p) { return LevelRenderer.getLightColor(Minecraft.getInstance().level, BlockPos.containing(p.middle().add(p.normal().scale(2)))); }
+    /** Lettering lies on the paper as if it were drawn there. */
+    private static void paper(Page p, WorldPen pen, PoseStack pose, MultiBufferSource buffers, Vec3 cam) { p.enter(pose, Boards.PAGE); pen.draw(pose, p.curved(buffers, cam), light(p), 12); pose.popPose(); }
+    /** A board of another module is flat; it hovers over the highest place of the paper. */
+    private static void foreign(LobbyHooks.Board b, Page p, PoseStack pose, MultiBufferSource.BufferSource buffers) {
+        buffers.endBatch(); p.enter(pose, Boards.PAGE); pose.translate(0, 0, (Page.CURVE + .05) * Boards.PAGE); b.draw(pose, light(p)); pose.popPose();
     }
     private record Shown(Object settings, String key) {}
 
     private static void cards(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f) {
-        card(pose, buffers, cam, f, "practice", "practice.text", 9, 0xFF6CCB74); card(pose, buffers, cam, f, "taunts", "taunts.text", 7, 0xFFFFA04A);
-        card(pose, buffers, cam, f, "gallery", WORKS.count() == 0 ? "gallery.empty" : "gallery.text", 7, 0xFFFFC52E);
+        card(pose, buffers, cam, f, "practice", "practice", 4.2f); card(pose, buffers, cam, f, "taunts", "taunts", 4.2f);
     }
-    private static void card(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String name, String text, float blocks, int paint) {
+    private static void card(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String name, String text, float blocks) {
         Spot s = marks.get("card_" + name);
-        if (s == null || !face(pose, s.pos(), s.yaw(), Boards.CARD, blocks / 2, 80, cam, f)) return;
-        board("card_" + name, text, Boards.CARD, p -> Boards.card(p, p.tr("paintedprophunt.lobby.card." + name), p.tr("paintedprophunt.lobby.card." + text), blocks, paint)).draw(pose, buffers, light(s.pos(), s.yaw()));
+        if (s == null || !face(pose, s.pos(), s.yaw(), Boards.CARD, blocks / 2, 48, cam, f)) return;
+        board("card_" + name, text, Boards.CARD, p -> Boards.card(p, p.tr("paintedprophunt.lobby.card." + text), blocks)).draw(pose, buffers, light(s.pos(), s.yaw()));
         pose.popPose();
     }
 
@@ -209,8 +215,9 @@ public final class LobbyClient {
         float age = (mc.level.getGameTime() % 24000) + partial, turn = age % 480 * .75f; // a full turn in 24 seconds
         for (int i = 0; i < pots.length; i++) {
             Works.Work w = WORKS.at(i); Spot s = pots[i]; Vec3 at = s.pos();
-            if (w == null || at.distanceToSqr(cam) > 90 * 90 || !f.isVisible(new AABB(at.x - 1.7, at.y - 2, at.z - 1.7, at.x + 1.7, at.y + 2.6, at.z + 1.7))) continue;
+            if (at.distanceToSqr(cam) > 90 * 90 || !f.isVisible(new AABB(at.x - 1.7, at.y - 2, at.z - 1.7, at.x + 1.7, at.y + 2.6, at.z + 1.7))) continue;
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(at.x, at.y + .5, at.z));
+            if (w == null) { if (WORKS.free(i)) waiting(pose, buffers, cam, f, s, i, light); continue; }
             var painting = w.painting();
             if (painting != null && w.fit()) {
                 pose.pushPose(); pose.translate(at.x, at.y, at.z); w.place(pose, turn + i * 40);
@@ -229,6 +236,13 @@ public final class LobbyClient {
         if (a != null && b != null && face(pose, a.pos().add(b.pos()).scale(.5).add(0, .6, 0), a.yaw(), Boards.PLATE, 1, 50, cam, f)) {
             board("page", WORKS.page() * 100 + WORKS.pages(), Boards.PLATE, p -> Boards.pageNumber(p, WORKS.page() + 1, WORKS.pages())).draw(pose, buffers, light(a.pos(), a.yaw())); pose.popPose();
         }
+    }
+    /** A stand nobody has earned yet. */
+    private static void waiting(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, Spot s, int i, int light) {
+        double nx = -Math.sin(Math.toRadians(s.yaw())), nz = Math.cos(Math.toRadians(s.yaw())); int k = i % TAPES.length;
+        WorldPen blank = board("waiting" + k, 0, Boards.PLATE, p -> Boards.waiting(p, TAPES[k]));
+        for (int side = 0; side < 2; side++) if (face(pose, s.pos().add(0, 1.25, 0), s.yaw() + side * 180, Boards.PLATE, 1.8, 90, cam, f)) { blank.draw(pose, buffers, light); pose.popPose(); }
+        if (face(pose, s.pos().add(nx * 1.5, -1, nz * 1.5), s.yaw(), Boards.PLATE, 1.6, 40, cam, f)) { board("reserved", 0, Boards.PLATE, p -> Boards.reserved(p, p.tr("paintedprophunt.lobby.card.gallery"))).draw(pose, buffers, light); pose.popPose(); }
     }
     private static void turner(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String mark, boolean forward) {
         Spot s = marks.get(mark);

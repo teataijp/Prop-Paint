@@ -60,6 +60,7 @@ Numbers are those of the gap list at the time of the review.
 |---|---|---|---|
 | Physical panel and key H open the same panel; map pop-up; start last | `lobby/client/LobbyClient`, `ui/client/HostScreen`, `MapScreen` | U:UiScreens; tour steps host-panel and map-browser fail | client |
 | Practice, trial taunt, map display, settings board, no range | `lobby/`, `game/Engine.practise` | S:scenario practice, S:lobby, S:taunt | done |
+| Lobby V2 (owner's later wish): compact, meshes and floating texts around a table top of blocks; replaces "blocks only" for the lobby | `tools/assets/lobby*.py`, `lobby/client/Page` | S:lobby desk and walk, U:Boards; renders in docs/design/maps/lobby | client |
 | Gallery of final forms with paging, replaced only by a completed match | `lobby/Gallery` | S:lobby, S:scenario, R:core | done |
 | Reset of equipment, paint, bodies, size; belongings returned | `game/Engine.cleanUp`, `game/Baggage` | S:game belongings, S:scenario | done |
 | Versioned manifest, all five groups, multiple pieces, checks, lobby reload | `map/Manifest`, `map/Catalogue` | U:Manifest, S:map | done |

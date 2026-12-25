@@ -34,7 +34,7 @@ interface Pen {
     }
     default float shrink(String s, float cap, float max, boolean marker) { float w = width(s, cap, marker); return w <= max ? cap : Math.max(cap * .6f, cap * max / w); }
     default String cut(String s, float cap, float max, boolean marker) {
-        if (width(s, cap, marker) <= max + .01f) return s;
+        if (width(s, cap, marker) <= max + 1.5f) return s; // widths do not shrink quite evenly with the size
         int n = s.length();
         while (n > 0 && width(s.substring(0, n).stripTrailing() + "…", cap, marker) > max) n--;
         return s.substring(0, n).stripTrailing() + "…";

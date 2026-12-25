@@ -106,7 +106,7 @@ Natural spawning, day and weather changes, fire, flowing water, falling sand, gr
 ## Tools in this repository
 - `tools/preview/render.py out.png --map my_map --cam ex,ey,ez,tx,ty,tz,fov` renders a package offline with the real block models; `--plan 8` gives a floor plan cut at y=8, `--iso` an overview, `--nbt piece.nbt@x,y,z` single pieces. See `--help`. Needs Python with numpy and Pillow, gcc, a JDK and the toolchain folder (`MCDEV`). Signs show no text, and unknown entities appear as white boxes.
 - `tools/preview/build.py` builds structures from Python, with fence, pane, wall and stair connections. `tools/preview/reach.py` lists where a body of a given size can get to. `tools/assets/map.py` uses both for the test arena (`map.py look DIR` renders its views).
-- The desk (`data/paintedprophunt/desk/desk.json`) uses the same format with only `format`, `pieces`, `bounds`, `time`, `weather`, `dressing`, `practice` (regions whose blocks may be copied in the lobby) and `markers` (`spawn` is required; the lobby uses `panel`, `practice`, `trial_taunts`, `map_display`, `settings_board`, `exhibit_0` to `exhibit_11`).
+- The desk (`data/paintedprophunt/desk/desk.json`) uses the same format with only `format`, `pieces`, `bounds`, `time`, `weather`, `dressing`, `practice` (regions whose blocks may be copied in the lobby) and `markers` (`spawn` is required; the lobby uses `panel`, `practice`, `trial_taunts`, `map_display`, `settings_board`, `exhibit_0` to `exhibit_11`). A sketchbook page is three markers: its middle, and with `_right` and `_top` the points one block further along its edges.
 
 ## The three planned maps
 These are separate projects and not part of this repository. Notes for whoever builds them:

@@ -14,7 +14,7 @@ public final class LobbyHooks {
     /** The player stepped onto the practice mat or left it. */
     public static volatile Consumer<Boolean> practice = com.paintedprophunt.client.GameActions::practice;
 
-    /** Draws a board of another module in place of ours. Pose: origin at the middle of the page, x right, y down, 16 points per block; keep to 288 x 288. */
+    /** Draws a board of another module in place of ours. Pose: origin at the middle of the page, x right, y down, 21 points per block; keep to 288 x 288. */
     public interface Board { void draw(PoseStack pose, int light); }
     /** Null = our own drawing. */
     public static volatile Board settingsBoard, mapBoard;

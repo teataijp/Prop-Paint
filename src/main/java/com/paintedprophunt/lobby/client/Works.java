@@ -69,6 +69,9 @@ final class Works {
     /** Work on this pot, or null. */
     Work at(int pot) { int i = page * perPage + pot; return i < works.length ? works[i] : null; }
 
+    /** Beyond the last work; one that is still on its way does not count. */
+    boolean free(int pot) { return page * perPage + pot >= works.length; }
+
     void pots(int n) { if (n > 0 && n != perPage) { rest(); perPage = n; page = Math.min(page, pages() - 1); } }
     void show(LobbyNet.Show s) {
         if (s.serial() != serial || s.works() != works.length) { rest(); works = new Work[Math.max(0, s.works())]; serial = s.serial(); }

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""The artist's desk: a giant's drawing table in the corner of a studio, seen by players the size of a pencil eraser.
-  lobby.py                      writes src/main/resources/data/paintedprophunt/desk (structure pieces and desk.json)
-  lobby.py look DIR [view ...]  renders design views into DIR (all without names). --half = half the size, --sun = with cast shadows, --boards=DIR = with the lettering BoardsTest wrote
-x runs east, z south. The desk top is the block layer y = 20, feet stand at y = 21, the room's floor is y = 0. North and west the desk
-touches the studio walls; south and east it ends in the pencil railing. The walk: book stack (spawn) > ribbon > ruler > gallery, panel, practice."""
-import functools, json, math, os, random, shutil, sys
+"""The artist's desk, second edition: a small table top of real blocks, a handful of large meshes, a studio painted out of focus around it.
+  lobby.py                      writes data/paintedprophunt/desk (structure pieces, desk.json), the meshes and textures under scenery/desk and the boards' marks
+  lobby.py check                walks the desk with two body sizes without writing anything
+  lobby.py look DIR [view ...]  renders eye level views into DIR. --boards=DIR = with the lettering BoardsTest wrote, --crowd = sixteen players, --size=WxH
+x runs east, z south. The table top is the block layer y = 12, feet stand at y = 13. Everybody arrives in the south-west corner and looks north-east: practice mat on the left,
+sketchbook with the red button in the middle, bell on the right, the gallery along the front edge. The shapes are in lobby_things.py."""
+import functools, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, ROOT + '/tools/preview'); sys.path.insert(0, HERE)
 from build import Build, DIR, parse
+import build
+import lobby_things as G
+from lobby_mesh import Mesh, V, rot, yaw, save_textures
 OUT = ROOT + '/src/main/resources/data/paintedprophunt/desk'
-R = random.Random(11)
-X1, Z1, TOP = 103, 69, 20             # last column, row and layer of the desk top
-RX0, RX1, RZ0, RZ1, RY = -3, 124, -3, 100, 72   # room, walls included
+X1, Z1, TOP = 55, 37, 12              # last column, row and layer of the table top
 F = TOP + 1                           # feet level
+CEIL = F + 11                         # top of the invisible edge
 
 # ---------------------------------------------------------------- tools
 class Art(Build):
@@ -38,466 +41,136 @@ def ramp(v, *blocks):
 def dither(v, x, y, z, *blocks, amount=.9):
     """Gradient with broken edges, so tones melt into each other."""
     return ramp(v + (h3(x, y, z, 5) - .5) * amount / len(blocks), *blocks)
-def solid(b, lo, hi, inside, mat, keep=False):
-    for x in range(math.floor(lo[0]), math.ceil(hi[0]) + 1):
-        for y in range(math.floor(lo[1]), math.ceil(hi[1]) + 1):
-            for z in range(math.floor(lo[2]), math.ceil(hi[2]) + 1):
-                if (not keep or (x, y, z) not in b.b) and inside(x, y, z):
-                    m = mat(x, y, z) if callable(mat) else mat
-                    b.set(x, y, z, m)
-def tube(b, p, q, r, mat, r2=None):
-    """Round bar from p to q."""
-    d = [q[i] - p[i] for i in range(3)]; L = sum(v * v for v in d); r2 = r if r2 is None else r2; m = max(r, r2) + 1
-    def ins(x, y, z):
-        t = sum((c - p[i]) * d[i] for i, c in enumerate((x, y, z))) / L
-        if t < -.001 or t > 1.001: return False
-        return sum((c - p[i] - d[i] * t) ** 2 for i, c in enumerate((x, y, z))) <= (r + (r2 - r) * t) ** 2
-    solid(b, [min(p[i], q[i]) - m for i in range(3)], [max(p[i], q[i]) + m for i in range(3)], ins, mat)
-def pixels(b, art, colours, at):
-    """Rows of letters; at(column, row) gives the block position. A blank keeps what is there."""
-    for r, l in enumerate(art):
-        for c, k in enumerate(l):
-            if k in colours: b.set(*at(c, r), colours[k])
-DIGITS = {'0': ['###', '#.#', '#.#', '#.#', '###'], '1': ['.#.', '##.', '.#.', '.#.', '###'], '2': ['###', '..#', '###', '#..', '###'], '3': ['###', '..#', '.##', '..#', '###'], '4': ['#.#', '#.#', '###', '..#', '..#'],
-          '5': ['###', '#..', '###', '..#', '###'], '6': ['###', '#..', '###', '#.#', '###'], '7': ['###', '..#', '.#.', '.#.', '.#.']}
-PAPER = lambda x, y, z: 'smooth_quartz' if h3(x, y, z) > .15 else 'quartz_block'
-CORAL = ['red_concrete', 'red_concrete_powder', 'red_terracotta']
-METAL = lambda x, y, z: ramp(noise(x / 3, y / 3, z / 3, 4), 'light_gray_concrete', 'light_gray_concrete_powder', 'light_gray_wool', 'clay', 'light_gray_concrete_powder')
-
-# ---------------------------------------------------------------- room and desk
-def room(b):
-    def wall(u, y, depth):
-        """Teal wallpaper with pale sprigs over a dark dado, u along the wall."""
-        if y >= RY - 1: return 'stripped_birch_log[axis=x]' if y == RY else 'smooth_sandstone'
-        if y == RY - 2: return 'stripped_birch_log[axis=x]'
-        if y < 3: return 'dark_oak_planks'
-        if y in (16, 17): return 'stripped_spruce_log[axis=x]' if y == 17 else 'dark_oak_planks'
-        if y < 16: return 'spruce_planks' if u % 8 else 'dark_oak_planks'
-        k, r = u % 10, (y + (5 if (u // 10) % 2 else 0)) % 10
-        if (k, r) in ((5, 5),): return 'yellow_terracotta'
-        if (k, r) in ((5, 6), (5, 4), (4, 5), (6, 5)): return 'cyan_concrete_powder'
-        return 'cyan_concrete' if k in (0, 9) or h3(u, y, depth) > .97 else 'cyan_wool'
-    ax = lambda s, a: s.replace('axis=x', 'axis=' + a)
-    for x in range(RX0, RX1 + 1):
-        for y in range(0, RY + 1): b.set(x, y, RZ0 + 1, wall(x + 3, y, 0)); b.set(x, y, RZ1, wall(x + 3, y, 7))
-    for z in range(RZ0 + 1, RZ1 + 1):
-        for y in range(0, RY + 1): b.set(RX0 + 1, y, z, ax(wall(z + 3, y, 11), 'z')); b.set(RX1, y, z, ax(wall(z + 3, y, 19), 'z'))
-    # floor boards run north to south, a round rug under the chair
-    for x in range(RX0 + 1, RX1 + 1):
-        for z in range(RZ0 + 1, RZ1 + 1):
-            if x < X1 - 6 and z < Z1 - 6 and x > 6: continue                       # hidden under the drawers
-            d = math.hypot(x - 52, z - 84); s = 'spruce_planks' if (x // 5) % 2 else 'stripped_spruce_log[axis=z]'
-            if x % 5 == 0: s = 'dark_oak_planks'
-            if d < 34: s = ramp((d % 9) / 9, 'white_terracotta', 'white_terracotta', 'white_terracotta', 'yellow_terracotta', 'orange_terracotta', 'red_terracotta', 'red_terracotta', 'orange_terracotta', 'white_terracotta')
-            b.set(x, 0, z, s)
-
-def roof(b):
-    """Glazing bars of the studio's glass roof; the panes are left out."""
-    for x in range(18, RX1, 21): b.fill(x, RY - 1, RZ0 + 1, x + 1, RY, RZ1, 'stripped_birch_log[axis=z]')
-    for z in range(16, RZ1, 21): b.fill(RX0 + 1, RY, z, RX1, RY, z, 'stripped_birch_log[axis=x]')
-def clock(b, cx=100, cy=46, z=RZ1 - 1):
-    d = lambda x, y: math.hypot(x - cx, y - cy)
-    solid(b, (cx - 12, cy - 12, z), (cx + 12, cy + 12, z), lambda x, y, q: d(x, y) < 11.4, lambda x, y, q: 'red_concrete' if d(x, y) > 9.6 else 'white_concrete' if d(x, y) > 8.9 else 'smooth_quartz')
-    for i in range(12): a = i * math.pi / 6; b.set(round(cx + math.sin(a) * 8), round(cy + math.cos(a) * 8), z, 'gray_concrete')
-    for l, a, c in ((5, -.95, 'gray_concrete'), (7, .1, 'black_concrete')): # hands, as seen from the desk east is on the left
-        for k in range(l * 2): b.set(round(cx - math.sin(a) * k / 2), round(cy + math.cos(a) * k / 2), z - 1, c)
-    b.set(cx, cy, z - 1, 'red_concrete')
-
 def grain(x, z, seed):
     """Tone of the giant's board at a place: long streaks, a few knots."""
     v = noise(x / 17, z / 1.4, seed, 1) * .62 + noise(x / 6, z / 1.1, seed, 2) * .38
     return v
+
+# ---------------------------------------------------------------- table top, all real blocks
 def desk(b):
     W = ('stripped_spruce_log[axis=x]', 'oak_planks', 'stripped_jungle_log[axis=x]', 'stripped_jungle_log[axis=x]', 'stripped_jungle_log[axis=x]', 'stripped_oak_log[axis=x]', 'stripped_oak_log[axis=x]')
     def top(x, y, z):
-        i, f = divmod(z, 14); joint = {0: 41, 1: 77, 2: 25, 3: 63, 4: 90}.get(i, 50)
+        i, f = divmod(z + 3, 13); joint = {0: 41, 1: 22, 2: 47}.get(i, 30)
         if f == 0 or x == joint: return 'spruce_planks'
         v = grain(x + i * 31, z, i * 7) + (.04 if x > joint else -.02)
         return dither((v - .24) / .5, x, 0, z, *W, amount=.25)
     b.fill(0, TOP, 0, X1, TOP, Z1, top)
-    b.fill(0, TOP - 3, Z1, X1, TOP - 1, Z1, 'jungle_planks'); b.fill(X1, TOP - 3, 0, X1, TOP - 1, Z1, 'jungle_planks')
-    b.fill(0, TOP - 1, 0, X1, TOP - 1, Z1, 'spruce_planks', True)
-    b.fill(-1, TOP, -1, X1, TOP, -1, 'spruce_planks'); b.fill(-1, TOP, 0, -1, TOP, Z1, 'spruce_planks')   # up to the walls
-    for x in range(X1 + 1): b.set(x, TOP - 4, Z1, 'spruce_stairs[facing=north,half=top]')
-    for z in range(Z1 + 1): b.set(X1, TOP - 4, z, 'spruce_stairs[facing=west,half=top]')
-    # drawers with brass knobs under the front edge, a leg at the right
-    b.walls(6, 1, 6, X1 - 6, TOP - 4, Z1 - 3, lambda x, y, z: 'spruce_planks')
-    for i in range(3):
-        a = 9 + i * 30; b.fill(a, 5, Z1 - 2, a + 25, 14, Z1 - 2, lambda x, y, z: 'stripped_jungle_log[axis=x]' if (y + x // 9) % 4 else 'jungle_planks')
-        solid(b, (a + 10, 7, Z1 - 1), (a + 15, 12, Z1), lambda x, y, z: math.hypot(x - a - 12.5, y - 9.5) < (2.6 if z == Z1 - 1 else 1.6), 'waxed_copper_block' if False else 'yellow_terracotta')
+    b.walls(0, TOP - 1, 0, X1, TOP - 1, Z1, 'spruce_planks'); b.walls(0, TOP - 2, 0, X1, TOP - 2, Z1, 'jungle_planks')
 
-def window(b):
-    """Tall studio window in the north wall, a deep sill with a plant, sky behind."""
-    x0, x1, y0, y1, z = 6, 45, 34, 66, RZ0 + 1
-    b.fill(x0 - 2, y0 - 2, z, x1 + 2, y1 + 2, z, 'white_concrete'); b.fill(x0, y0, z, x1, y1, z, None)
-    for x in (x0 + 12, x0 + 13, x0 + 26, x0 + 27): b.fill(x, y0, z, x, y1, z, 'white_concrete')
-    for y in (y0 + 11, y0 + 22): b.fill(x0, y, z, x1, y, z, 'white_concrete')
-    b.fill(x0 - 3, y1 + 1, z + 1, x1 + 3, y1 + 2, z + 1, 'smooth_quartz'); b.fill(x0 - 3, y0 - 2, z + 1, x1 + 3, y0 - 2, z + 2, 'smooth_quartz'); b.fill(x0 - 3, y0 - 1, z + 1, x1 + 3, y0 - 1, z + 3, 'smooth_quartz_slab')
-    for i in list(range(x0 - 7, x0 + 2)) + list(range(x1 - 1, x1 + 8)):   # curtains
-        for y in range(y0 - 5, y1 + 4): b.set(i, y, z + 1 + (i // 2) % 2, 'white_wool' if (i % 4) < 2 else 'yellow_terracotta' if False else 'white_terracotta')
-    b.fill(x0 - 9, y1 + 4, z + 2, x1 + 9, y1 + 4, z + 2, 'stripped_dark_oak_log[axis=x]')
-    # outside: hills and the crowns of two trees
-    for x in range(x0 - 14, x1 + 26):
-        t = 37 + 5 * math.sin(x / 9) + 2 * math.sin(x / 3.7); u = 45 + 4 * math.sin(x / 13 + 2)
-        for y in range(28, int(t)): b.set(x, y, z - 6, dither((y - 28) / 14, x, y, 0, 'green_concrete_powder', 'lime_terracotta', 'lime_concrete_powder'))
-        for y in range(28, int(u)): b.set(x, y, z - 10, dither((y - 34) / 12, x, y, 0, 'cyan_concrete_powder', 'light_blue_concrete_powder', 'light_blue_concrete_powder'))
-    for cx, cy, r, i in ((x0 + 5, 47, 7, 1), (x0 + 10, 42, 6, 2), (x1 + 1, 43, 8, 3), (x1 + 8, 50, 8, 4)):
-        solid(b, (cx - r - 1, cy - r - 1, z - 5), (cx + r + 1, cy + r + 1, z - 3), lambda x, y, q: math.hypot(x - cx, y - cy) + (z - 3 - q) * -.8 < r - 1 + noise(x / 2, y / 2, q, i) * 2, lambda x, y, q: 'flowering_azalea_leaves[persistent=true]' if h3(x, y, q) > .86 else 'azalea_leaves[persistent=true]' if noise(x / 2, y / 2, 0, i) > .45 else 'moss_block')
-    # flower pot on the sill
-    px = 39; solid(b, (px - 4, y0, z + 1), (px + 4, y0 + 7, z + 3), lambda x, y, q: abs(x - px) <= 2 + (y - y0) // 3 or y >= y0 + 6 and abs(x - px) <= 4, lambda x, y, q: 'orange_terracotta' if y < y0 + 6 else 'terracotta')
-    for a, l in ((-.9, 11), (-.35, 15), (.2, 13), (.75, 14), (1.2, 9)):
-        for k in range(l * 2):
-            t = k / l / 2; x, y = px + math.sin(a) * l * t * (1 + t * .5), y0 + 8 + math.cos(a * .8) * l * t
-            for w in range(-1 if .2 < t < .85 else 0, 2 if .15 < t < .9 else 1): b.set(round(x + w), round(y), z + 2 + (k // 5) % 2, 'lime_concrete' if w == 0 else 'green_concrete_powder' if w > 0 else 'lime_concrete_powder')
-
-# ---------------------------------------------------------------- props on the desk
-def book(b, x0, y0, z0, x1, z1, h, cover, dark, band=None, spine='west'):
-    """Closed book lying flat: cover boards, page block set in on three sides, a rounded spine."""
+MAT = (2, 11, 19, 25)
+def practice(b):
+    """Green cutting mat: a wall of materials, a pen with animals, three small groups of cubes and a lot of free floor."""
+    x0, z0, x1, z1 = MAT; y = F
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
-            for y in range(y0, y0 + h):
-                edge_n, edge_s, e, w = z == z0, z == z1, x == x1, x == x0
-                board = y in (y0, y0 + h - 1); sp = {'west': w, 'east': e, 'north': edge_n, 'south': edge_s}[spine]
-                if board or sp: b.set(x, y, z, cover if not (band and spine in ('west', 'east') and (z - z0) % 9 in (3, 4) and sp) else band)
-                elif not (edge_n or edge_s or e or w): b.set(x, y, z, 'smooth_quartz' if (y - y0) % 2 else 'quartz_bricks')
-    for x in range(x0 + 2, x1 - 1):
-        for z in range(z0 + 2, z1 - 1):
-            if x in (x0 + 3, x1 - 3) and z0 + 3 <= z <= z1 - 3 or z in (z0 + 3, z1 - 3) and x0 + 3 <= x <= x1 - 3: b.set(x, y0 + h - 1, z, dark)
-
-def books(b):
-    book(b, -1, F, 44, 29, 67, 4, 'blue_concrete', 'blue_concrete_powder', 'yellow_concrete')
-    book(b, -1, F + 4, 48, 23, 67, 4, 'orange_concrete', 'orange_concrete_powder', 'white_concrete')
-    # ribbon: a bookmark hanging out of the stack, the way down
-    for i, (x, y) in enumerate([(24, F + 7), (25, F + 6), (26, F + 5), (27, F + 4), (30, F + 3), (31, F + 2), (32, F + 1), (33, F)]):
-        for z in range(52, 57): b.set(x, y, z, 'mangrove_stairs[facing=west]')
-        if x < 30: b.fill(x, F + 4, 52, x, y - 1, 56, 'red_terracotta')
-        else: b.fill(x, F, 52, x, y - 1, 56, 'red_terracotta')
-    for x in range(16, 24): b.fill(x, F + 7, 52, x, F + 7, 56, 'red_concrete')
-    b.fill(28, F + 3, 52, 29, F + 3, 56, 'red_concrete')
-
-def ruler(b):
-    x0, x1, z0, z1 = 35, 100, 49, 58
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if z in (z0, z1): b.set(x, F, z, 'birch_slab'); continue
-            n = x - x0; s = 'birch_planks' if noise(x / 9, z / 1.5, 2, 6) < .3 else 'stripped_birch_log[axis=x]'
-            if n % 10 == 5 and z >= z1 - 5 or n % 5 == 0 and z >= z1 - 3 or n % 2 == 1 and z == z1 - 1: s = 'dark_oak_planks'
-            b.set(x, F, z, s)
-    for i in range(6): pixels(b, DIGITS[str(i + 1)], {'#': 'black_terracotta'}, lambda c, r, i=i: (x0 + 12 + i * 10 - r, F, z0 + 2 + c))   # read while walking east
-    for z in range(z0 + 1, z1): b.set(x0 - 1, F, z, 'birch_slab'); b.set(x1 + 1, F, z, 'birch_slab')
+            e = x in (x0, x1) or z in (z0, z1); b.set(x, TOP, z, 'lime_concrete' if e else 'lime_concrete_powder' if (x - x0) % 6 == 5 or (z - z0) % 5 == 0 else 'green_concrete_powder' if h3(x, 0, z) > .1 else 'lime_terracotta')
+    # wall of four materials; one cube is missing beside the furnace
+    b.fill(4, y, 12, 6, y + 2, 12, 'oak_planks'); b.fill(7, y, 12, 10, y + 2, 12, 'bricks'); b.fill(11, y, 12, 13, y + 1, 12, 'bookshelf'); b.fill(14, y, 12, 17, y + 1, 12, 'stone_bricks')
+    b.set(8, y, 12, 'furnace[facing=south,lit=true]'); b.set(9, y, 12, None); b.set(9, y, 11, 'bricks')
+    b.fill(4, y + 3, 12, 6, y + 3, 12, 'oak_slab'); b.set(12, y + 2, 12, 'potted_fern'); b.set(13, y + 2, 12, 'candle[candles=3]'); b.set(16, y + 1, 12, 'chiseled_stone_bricks'); b.set(17, y + 2, 12, 'lantern'); b.set(14, y + 2, 12, 'stone_brick_slab')
+    b.set(5, y + 1, 13, 'oak_trapdoor[facing=south,open=true]'); b.set(15, y + 1, 13, 'stone_button[face=wall,facing=south]')
+    # pen
+    b.fill(3, TOP, 17, 9, TOP, 23, lambda x, y, z: ramp(h3(x, 1, z), 'grass_block', 'grass_block', 'grass_block', 'moss_block', 'grass_block')); b.walls(3, y, 17, 9, y, 23, 'oak_fence'); b.set(9, y, 20, 'oak_fence_gate[facing=east]'); b.set(4, y, 18, 'hay_block'); b.set(8, y, 22, 'dandelion')
+    # groups: a stall's worth of furniture, steps, colour cubes
+    b.set(17, y, 16, 'barrel[facing=up]'); b.set(18, y, 16, 'crafting_table'); b.set(18, y + 1, 16, 'cake'); b.set(18, y, 17, 'barrel[facing=west]')
+    b.set(12, y, 17, 'oak_stairs[facing=east]'); b.set(13, y, 17, 'oak_planks'); b.set(13, y + 1, 17, 'pumpkin'); b.set(13, y, 18, 'oak_slab')
+    b.set(16, y, 21, 'red_concrete'); b.set(17, y, 21, 'yellow_concrete'); b.set(17, y, 20, 'light_blue_concrete'); b.set(17, y + 1, 21, 'white_concrete')
+    b.set(12, TOP, 23, 'grass_block'); b.set(13, TOP, 23, 'grass_block'); b.set(12, y, 23, 'poppy'); b.set(13, y, 23, 'oxeye_daisy')
+MOBS = [('pig', 5, 21, 200), ('sheep', 7, 19, 60), ('chicken', 7, 21, 330)]
 
 GALLERY = 12
-LIDS = ['red', 'orange', 'yellow', 'lime', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink', 'red', 'orange']
-def gallery_x(i): return 39 + i * 5
+LIDS = ['red', 'yellow', 'cyan', 'orange', 'lime', 'light_blue']
+def pot(i): return 12 + round(i * 3.4), 32 + 2 * (i % 2), i % 2     # x, z of the middle block, one step higher behind
 def gallery(b):
-    """Paint pots along the edge, one work on every lid."""
+    """Two rows of plinths like a class photograph: every second one stands behind and a step higher."""
+    b.fill(10, F, 34, 51, F, 35, 'smooth_quartz')     # the step the back row stands on; without it there would be holes between the plinths
     for i in range(GALLERY):
-        x = gallery_x(i); b.fill(x - 1, F, 61, x + 1, F, 63, 'smooth_quartz'); b.fill(x - 1, F + 1, 61, x + 1, F + 1, 63, LIDS[i] + '_concrete')
-
-PAGE = {'page_next': (97, 'lime'), 'page_prev': (99, 'light_blue')}   # seen from the ruler, looking south
+        x, z, up = pot(i); b.fill(x - 1, F, z - 1, x + 1, F + up, z + 1, 'smooth_quartz'); b.fill(x - 1, F + 1 + up, z - 1, x + 1, F + 1 + up, z + 1, LIDS[i % 6] + '_concrete')
+PAGE = {'page_next': (52, 'lime'), 'page_prev': (54, 'light_blue')}   # seen from the north, looking south
 def turners(b):
-    for x, c in PAGE.values(): b.set(x, F, 62, 'smooth_quartz'); b.set(x, F + 1, 62, c + '_concrete')
-
-def pencil(b, a, z, n, col, dark, axis='x', flip=False):
-    """Lying pencil, 2 x 2: eraser, ferrule, painted body, cut wood, lead. a..a+n along the axis."""
-    for i in range(n):
-        k = n - 1 - i if flip else i
-        s = 'pink_concrete' if k < 2 else METAL if k < 4 else None if k < n - 4 else 'stripped_birch_log[axis=%s]' % axis if k < n - 1 else 'black_concrete'
-        for u in (0, 1):
-            for y in (0, 1):
-                if k >= n - 2 and (u, y) != (0, 0): continue
-                if k == n - 3 and (u, y) == (1, 1): continue
-                m = s or (col if y else dark); p = (a + i, F + y, z + u) if axis == 'x' else (z + u, F + y, a + i)
-                b.set(*p, m(*p) if callable(m) else m)
-
-def railing(b):
-    for a, n, c, d, f in ((1, 27, 'yellow_concrete', 'yellow_terracotta', False), (30, 24, 'red_concrete', 'red_terracotta', True), (56, 24, 'lime_concrete', 'green_concrete_powder', False), (82, 20, 'light_blue_concrete', 'blue_concrete_powder', True)): pencil(b, a, 67, n, c, d, 'x', f)
-    for a, n, c, d, f in ((2, 21, 'orange_concrete', 'orange_terracotta', True), (24, 21, 'magenta_concrete', 'purple_concrete_powder', False), (46, 20, 'yellow_concrete', 'yellow_terracotta', True)): pencil(b, a, 101, n, c, d, 'z', f)
-
-SX, SZ = 58, 18            # spine of the standing sketchbook
-def sketchbook(b):
-    """Open sketchbook standing like a screen: the left leaf faces south, the right leaf west. The round button at its foot opens the host panel."""
-    h = 23
-    for x in range(SX - 21, SX):
-        for y in range(F, F + h):
-            b.set(x, y, SZ - 1, 'blue_concrete' if (x + y) % 7 else 'blue_concrete_powder')
-            if x > SX - 21 and y < F + h - 1: b.set(x, y, SZ, PAPER if y > F else 'blue_concrete')
-    for z in range(SZ + 1, SZ + 22):
-        for y in range(F, F + h):
-            b.set(SX + 1, y, z, 'blue_concrete' if (z + y) % 7 else 'blue_concrete_powder')
-            if z < SZ + 21 and y < F + h - 1: b.set(SX, y, z, PAPER if y > F else 'blue_concrete')
-    for y in range(F, F + h):
-        b.set(SX, y, SZ, 'gray_concrete' if y % 3 else 'light_gray_concrete')
-        if y % 3 == 1: b.set(SX + 1, y, SZ - 1, 'light_gray_concrete'); b.set(SX, y, SZ - 1, 'light_gray_concrete'); b.set(SX + 1, y, SZ, 'light_gray_concrete'); b.set(SX - 1, y, SZ, 'light_gray_concrete'); b.set(SX, y, SZ + 1, 'light_gray_concrete')
-    # the button
-    cx, cz = 47, 29
-    solid(b, (cx - 5, F, cz - 5), (cx + 5, F, cz + 5), lambda x, y, z: math.hypot(x - cx, z - cz) < 4.7, lambda x, y, z: 'yellow_concrete' if math.hypot(x - cx, z - cz) < 3.6 else 'smooth_stone_slab')
-    solid(b, (cx - 3, F + 1, cz - 3), (cx + 3, F + 1, cz + 3), lambda x, y, z: math.hypot(x - cx, z - cz) < 2.6, 'red_concrete')
-
-def tin(b, cx=22, cz=11):
-    """Open paint tin, pink paint running down the front, a loaded brush across the rim."""
-    r, h = 7.4, 15; d = lambda x, z: math.hypot(x - cx, z - cz)
-    def side(x, y, z):
-        k = y - F
-        if k in (0, h - 1): return 'light_gray_concrete'
-        if k in (1, h - 2): return 'gray_concrete'
-        if 3 <= k <= h - 5: return 'white_concrete' if not 5 <= k <= h - 7 else 'orange_concrete'
-        return METAL(x, y, z)
-    solid(b, (cx - 9, F, cz - 9), (cx + 9, F + h - 1, cz + 9), lambda x, y, z: r - 1.2 < d(x, z) <= r or (y == F or y == F + h - 3) and d(x, z) <= r, lambda x, y, z: side(x, y, z) if d(x, z) > r - 1.2 else 'pink_concrete' if noise(x / 3, z / 3, 0, 8) > .4 else 'pink_concrete_powder')
-    solid(b, (cx - 9, F, cz - 9), (cx + 9, F + h - 4, cz + 9), lambda x, y, z: d(x, z) <= r - 1.2, 'pink_concrete', True)
-    P = lambda x, y, z: 'pink_concrete' if x % 4 != 1 or y > 11 else 'pink_concrete_powder'
-    for x in range(cx - 5, cx + 6):   # the run
-        n = [2, 6, 3, 1, 4, 11, 15, 15, 8, 2, 6][x - cx + 5]; z = max(q for q in range(cz, cz + 9) if d(x, q) <= r)
-        b.set(x, F + h, z, 'pink_carpet'); [b.set(x, F + h - 1 - k, z + (1 if k else 0), P(x, k, z)) for k in range(n)]; b.set(x, F + h - 1, z, P(x, 0, z))
-    solid(b, (cx - 9, TOP, cz + 6), (cx + 9, TOP, cz + 15), lambda x, y, z: ((x - cx - 1) / 7.5) ** 2 + ((z - cz - 9) / 4.6) ** 2 < 1 + noise(x / 2, z / 2, 0, 2) * .7 - .35, lambda x, y, z: 'pink_concrete_powder' if noise(x / 2, z / 1.2, 3, 2) > .72 else 'pink_concrete')
-    # brush
-    y = F + h
-    for x in range(cx - 13, cx + 22):
-        k = x - cx
-        for dy in (0, 1):
-            for dz in (-1, 0, 1):
-                if k < -6:
-                    if abs(dz) + dy < (2.5 if k > -11 else 1.5): b.set(x, y + dy, cz + dz, 'pink_concrete' if k < -8 + dy else 'white_terracotta')
-                elif k < 0: b.set(x, y + dy, cz + dz, METAL(x, y, dz))
-                elif (abs(dz) + dy < 2 if 3 < k < 15 else dz == 0 and dy == 0 or k < 4 and dy == 0): b.set(x, y + dy, cz + dz, 'red_concrete' if k < 17 else 'yellow_concrete')
-
-def mug(b, cx=87, cz=21):
-    r, h = 8.4, 16; d = lambda x, z: math.hypot(x - cx, z - cz)
-    def glaze(x, y, z):
-        k = y - F; a = math.atan2(z - cz, x - cx)
-        if k > h - 5 + 1.3 * math.sin(a * 5) + .8 * math.sin(a * 3 + 1): return 'white_concrete'
-        return dither(k / h, x, y, z, 'light_blue_concrete', 'light_blue_concrete', 'light_blue_concrete', 'light_blue_concrete_powder')
-    solid(b, (cx - 9, F, cz - 9), (cx + 9, F + h - 1, cz + 9), lambda x, y, z: r - 1.4 < d(x, z) <= r - (.5 if y == F else 0) or y == F and d(x, z) < r - .5, glaze)
-    solid(b, (cx - 9, F + h - 4, cz - 9), (cx + 9, F + h - 4, cz + 9), lambda x, y, z: d(x, z) <= r - 1.4, lambda x, y, z: ramp((math.sin(d(x, z) * 1.3 + math.atan2(z - cz, x - cx)) + 1) / 2 * .99, 'brown_terracotta', 'brown_terracotta', 'brown_concrete', 'brown_concrete_powder', 'brown_mushroom_block'))
-    solid(b, (cx - 9, F, cz - 9), (cx + 9, F + h - 5, cz + 9), lambda x, y, z: d(x, z) <= r - 1.4, 'brown_terracotta', True)
-    # handle towards the walk
-    solid(b, (cx - 1, F + 2, cz + 7), (cx + 1, F + 13, cz + 15), lambda x, y, z: 3.1 < math.hypot((y - F - 7.5), (z - cz - 8.2)) <= 5.4 and z > cz + 7.5 and abs(x - cx) <= 1, 'light_blue_concrete')
-    ring(b, 74, 24, 7.6)
-def ring(b, cx, cz, r):
-    for x in range(cx - 9, cx + 10):
-        for z in range(cz - 9, cz + 10):
-            q = abs(math.hypot(x - cx, z - cz) - r); a = noise(x / 3, z / 3, 1, 4)
-            if q < .55 + a * .5 - .2 and a > .18 and 0 <= x <= X1: b.set(x, TOP, z, 'brown_concrete' if q < .4 else 'spruce_planks')
-
-PANS = ['red', 'orange', 'yellow', 'lime', 'cyan', 'blue', 'purple', 'magenta']
-def tray(b):
-    """Watercolour box: black tin, white enamel, eight wells in two rows, the lid open behind with trial strokes."""
-    x0, x1, z0, z1 = 64, 98, 35, 46
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            rim = x in (x0, x1) or z in (z0, z1); b.set(x, F, z, 'gray_concrete' if rim else 'white_concrete')
-            if rim: b.set(x, F + 1, z, 'smooth_stone_slab' if False else 'polished_blackstone_slab')
-    for i, c in enumerate(PANS):
-        a, z = x0 + 2 + (i % 4) * 8, z0 + 2 + (i // 4) * 5
-        for x in range(a, a + 7):
-            for q in range(z, z + 4):
-                e = x in (a, a + 6) or q in (z, z + 3)
-                b.set(x, F, q, 'smooth_quartz' if e else c + ('_concrete' if noise(x / 1.7, q / 1.7, i, 6) > .42 else '_concrete_powder'))
-                if e: b.set(x, F + 1, q, 'smooth_quartz_slab')
-    for x in range(x0, x1 + 1):                        # lid
-        for y in range(F, F + 9):
-            rim = x in (x0, x1) or y == F + 8; b.set(x, y, z0 - 1, 'gray_concrete' if rim else 'white_concrete')
-    for i, c in enumerate(['cyan', 'light_blue', 'magenta', 'orange', 'yellow', 'lime']):
-        px, py = x0 + 4 + i * 5, F + 3 + (i * 2) % 3
-        solid(b, (px - 4, F + 1, z0 - 1), (px + 4, F + 7, z0 - 1), lambda x, y, z: ((x - px) / 2.9) ** 2 + ((y - py) / 1.8) ** 2 < .75 + noise(x / 1.5, y / 1.5, i, 7) * .6 and x0 < x < x1, lambda x, y, z: c + ('_concrete_powder' if h3(x, y, i) > .3 else '_wool'))
-
-def cup(b, cx=73, cz=8):
-    """Pencil cup, a skyline of tall pencils behind the sketchbook."""
-    r, h = 6.4, 14; d = lambda x, z: math.hypot(x - cx, z - cz)
-    solid(b, (cx - 7, F, cz - 7), (cx + 7, F + h - 1, cz + 7), lambda x, y, z: r - 1.3 < d(x, z) <= r or y == F and d(x, z) <= r, lambda x, y, z: 'white_terracotta' if (y - F + (x + z) // 3) % 6 < 2 else 'light_blue_terracotta')
-    solid(b, (cx - 7, F, cz - 7), (cx + 7, F + h - 4, cz + 7), lambda x, y, z: d(x, z) <= r - 1.3, 'gray_concrete', True)
-    for dx, dz, top, c, k in ((-3, -2, 36, 'yellow', 0), (0, 2, 31, 'red', 0), (3, -2, 40, 'lime', 0), (0, -3, 27, 'light_blue', 1), (-3, 2, 24, 'magenta', 1), (3, 2, 29, 'white', 2)):
-        x, z = cx + dx, cz + dz
-        for y in range(F + 1, F + top):
-            q = F + top - 1 - y
-            for u in (0, 1):
-                for v in (0, 1):
-                    if k == 0:
-                        if q == 0 and (u or v): continue
-                        s = 'black_concrete' if q < 2 else 'stripped_birch_log' if q < 5 else c + ('_concrete' if u == v else '_terracotta' if c != 'light_blue' else '_concrete_powder')
-                        if q < 3 and (u and v): continue
-                    elif k == 1: s = 'pink_concrete' if q < 2 else METAL(x, y, z) if q < 4 else c + '_concrete'
-                    else: s = 'white_terracotta' if 0 < q < 6 else 'brown_terracotta' if q == 0 else METAL(x, y, z) if q < 9 else 'oak_planks'
-                    b.set(x + u, y, z + v, s)
-
-def lamp(b):
-    """Red desk lamp in the corner, its head over the sketchbook."""
-    bx, bz = 96, 8; red = lambda x, y, z: 'red_concrete' if noise(x / 4, y / 4, z / 4, 3) > .3 else 'red_concrete_powder'; steel = lambda x, y, z: 'light_gray_concrete' if (x + y + z) % 5 else 'white_concrete'
-    solid(b, (bx - 7, F, bz - 7), (bx + 7, F + 2, bz + 7), lambda x, y, z: math.hypot(x - bx, z - bz) <= (6.6, 6.0, 4.2)[y - F], red)
-    tube(b, (bx, F + 2, bz), (91, 51, 8), 1.1, steel); tube(b, (91, 51, 8), (59, 61, 17), 1.1, steel); solid(b, (89, 49, 6), (93, 53, 10), lambda x, y, z: math.dist((x, y, z), (91, 51, 8)) < 2.4, red)
-    hx, hy, hz = 53, 50, 21
-    def cone(x, y, z):
-        r = 9.2 - (y - hy) * .62; q = math.hypot(x - hx, z - hz); return r - 1.35 < q <= r if y < hy + 11 else q <= r
-    solid(b, (hx - 10, hy, hz - 10), (hx + 10, hy + 12, hz + 10), cone, red)
-    tube(b, (58, 61, 18), (hx, hy + 11, hz), 1.6, steel)
-    solid(b, (hx - 4, hy + 2, hz - 4), (hx + 4, hy + 8, hz + 4), lambda x, y, z: math.dist((x, y, z), (hx, hy + 5, hz)) < 3.3, lambda x, y, z: 'ochre_froglight')
-    for y in (F + 2, F + 8, F + 14, F + 20): b.set(54, y, 22, 'light[level=15]')
-    solid(b, (hx - 2, hy + 8, hz - 2), (hx + 2, hy + 11, hz + 2), lambda x, y, z: math.hypot(x - hx, z - hz) < 1.6, 'light_gray_concrete')
-
-def tape(b, cx=42, cz=8):
-    """Roll of masking tape on its edge, the end stuck to the desk."""
-    r = 7.2
-    solid(b, (cx - 8, F, cz - 2), (cx + 8, F + 15, cz + 2), lambda x, y, z: 4.2 < math.hypot(x - cx, y - F - 6.7) <= r + .3, lambda x, y, z: 'brown_mushroom_block' if math.hypot(x - cx, y - F - 6.7) < 5.3 else 'cyan_concrete' if abs(z - cz) == 1 else 'white_concrete')
-
-def crumple(b, cx, cy, cz, r, s):
-    solid(b, (cx - r - 1, cy, cz - r - 1), (cx + r + 1, cy + 2 * r + 1, cz + r + 1), lambda x, y, z: math.dist((x, y, z), (cx, cy + r - .6, cz)) < r - 1 + noise(x / 1.6, y / 1.6, z / 1.6, s) * 1.9, lambda x, y, z: ramp(noise(x / 1.3, y / 1.3, z / 1.3, s + 1), 'light_gray_wool', 'white_wool', 'white_concrete', 'snow_block', 'white_concrete', 'white_wool'))
-
-def bell(b, cx=38, cz=43):
-    """Reception bell for the trial taunts, on a yellow sticky note."""
-    for x in range(cx - 5, cx + 6):
-        for z in range(cz - 5, cz + 5): b.set(x, TOP, z, 'yellow_concrete' if not (x > cx + 2 and z > cz + 1 and x + z > cx + cz + 8) else 'yellow_terracotta')
-    d = lambda x, z: math.hypot(x - cx, z - cz)
-    solid(b, (cx - 5, F, cz - 5), (cx + 5, F, cz + 5), lambda x, y, z: d(x, z) < 4.3, 'gray_concrete')
-    for y, r in ((F + 1, 3.7), (F + 2, 3.2), (F + 3, 2.3)): solid(b, (cx - 5, y, cz - 5), (cx + 5, y, cz + 5), lambda x, y, z: d(x, z) < r, lambda x, y, z: 'bone_block' if (x, z) == (cx - 2, cz - 2) and y == F + 2 else ('yellow_terracotta', 'yellow_concrete', 'yellow_concrete_powder')[y - F - 1])
-    b.set(cx, F + 4, cz, 'polished_blackstone_slab')
-
-# ---------------------------------------------------------------- practice
-def practice(b):
-    """Green cutting mat with a still life of things to copy and a toy farm."""
-    x0, x1, z0, z1 = 4, 33, 21, 39
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            e = x in (x0, x1) or z in (z0, z1); b.set(x, TOP, z, 'lime_concrete' if e else 'lime_concrete_powder' if (x - x0) % 5 == 0 or (z - z0) % 5 == 0 else 'green_concrete_powder' if h3(x, 0, z) > .12 else 'lime_terracotta')
-    y = F
-    # toy farm
-    b.fill(5, TOP, 22, 13, TOP, 31, lambda x, y, z: ramp(h3(x, 1, z), 'grass_block', 'grass_block', 'grass_block', 'moss_block', 'coarse_dirt', 'grass_block')); b.walls(5, y, 22, 13, y, 31, 'oak_fence'); b.set(13, y, 27, 'oak_fence_gate[facing=east]')
-    b.set(6, y, 23, 'hay_block'); b.set(7, y, 23, 'hay_block[axis=x]'); b.set(6, y + 1, 23, 'hay_block[axis=z]'); b.set(12, y, 23, 'water_cauldron[level=3]'); b.set(6, y, 30, 'short_grass'); b.set(12, y, 30, 'dandelion')
-    # wall of four materials; one cube is missing beside the furnace
-    b.fill(17, y, 22, 20, y + 3, 22, 'oak_planks'); b.fill(21, y, 22, 24, y + 3, 22, 'bricks'); b.fill(25, y, 22, 28, y + 2, 22, 'bookshelf'); b.fill(29, y, 22, 32, y + 2, 22, 'stone_bricks'); b.fill(21, y, 21, 24, y + 1, 21, 'bricks')
-    b.set(22, y, 22, 'furnace[facing=south,lit=true]'); b.set(23, y, 22, None); b.fill(17, y + 4, 22, 20, y + 4, 22, 'oak_slab'); b.fill(25, y + 3, 22, 28, y + 3, 22, 'spruce_slab'); b.set(30, y + 3, 22, 'stone_brick_slab'); b.set(32, y + 3, 22, 'stone_brick_slab')
-    b.set(18, y + 1, 23, 'oak_trapdoor[facing=south,open=true]'); b.set(20, y + 1, 23, 'oak_button[face=wall,facing=south]'); b.set(31, y + 1, 23, 'stone_button[face=wall,facing=south]'); b.set(26, y + 3, 22, 'potted_fern'); b.set(27, y + 3, 22, 'candle[candles=3]'); b.set(30, y + 2, 22, 'chiseled_stone_bricks'); b.set(29, y + 3, 22, 'lantern')
-    # stall
-    for x, z in ((17, 28), (21, 28), (17, 31), (21, 31)): b.fill(x, y, z, x, y + 2, z, 'spruce_fence')
-    for x in range(16, 23):
-        for z, h in ((27, 'bottom'), (28, 'top'), (29, 'top'), (30, 'top'), (31, 'top'), (32, 'bottom')): b.set(x, y + 3, z, ('red_wool' if x % 2 else 'white_wool'))
-    b.set(19, y + 2, 29, 'lantern[hanging=true]'); b.set(18, y, 30, 'barrel[facing=up]'); b.set(19, y, 30, 'barrel[facing=south]'); b.set(18, y + 1, 30, 'potted_red_tulip'); b.set(20, y, 30, 'crafting_table'); b.set(20, y + 1, 30, 'cake')
-    # stairs, slabs and fence, crates and flowers
-    b.set(26, y, 28, 'oak_stairs[facing=east]'); b.set(27, y, 28, 'oak_planks'); b.set(27, y + 1, 28, 'oak_stairs[facing=east]'); b.fill(28, y, 28, 28, y + 1, 28, 'oak_planks'); b.set(28, y, 29, 'oak_planks'); b.set(29, y, 28, 'oak_slab'); b.set(27, y, 29, 'oak_slab'); b.set(28, y + 2, 28, 'pumpkin')
-    b.fill(26, y, 34, 30, y, 34, 'spruce_fence'); b.set(26, y + 1, 34, 'lantern'); b.set(31, y, 34, 'spruce_trapdoor[facing=east,half=bottom]')
-    for i, (x, z, t) in enumerate([(31, 26, 'yellow_concrete'), (32, 26, 'light_blue_concrete'), (32, 27, 'red_concrete'), (16, 36, 'birch_planks'), (17, 36, 'birch_planks'), (16, 35, 'white_wool')]): b.set(x, y, z, t)
-    b.set(32, y + 1, 26, 'white_concrete'); b.set(16, y + 1, 36, 'yellow_wool')
-    b.fill(21, TOP, 35, 24, TOP, 37, 'grass_block')
-    for x, z, t in ((21, 35, 'poppy'), (23, 35, 'cornflower'), (22, 36, 'oxeye_daisy'), (24, 37, 'dandelion'), (21, 37, 'short_grass'), (24, 35, 'allium')): b.set(x, y, z, t)
-MOBS = [('cow', 9, 26, 40), ('sheep', 11, 29, 200), ('pig', 8, 29, 100), ('chicken', 10, 24, 300)]
-
-# ---------------------------------------------------------------- the rest of the studio
-FURNACE = ['################', '#kkkkkkkk      #', '#kkkkkkkk      #', '#kkDDDDDD####  #', '#kDDDDDDD   #  #', '#kDDDDDDD   #  #', '#kDDDDDDD   #  #', '#kkkkkkkk      #', '#kddddddd####  #', '#kkkkkkkk      #', '#kDDDDDDD####  #', '#kDOoOoOo   #  #', '#kDoYOYOo   #  #', '#kDOYYoYO   #  #', '#kkkkkkkk      #', '################']
-HEN = ['                ', '     wwww       ', '    wwwwww      ', '    wKwwKw      ', '    wwYYww      ', '    wwYYww      ', '     wRRw       ', '  wwwwRRwwwww   ', '  wgwwwwwwwgw   ', '  wgwwwwwwwgw   ', '  wggwwwwwggw   ', '   wwwwwwwww    ', '    wwwwwww     ', '     Y   Y      ', '     Y   Y      ', '    YY  YY      ']
-ASK = ['    ######      ', '   ##    ##     ', '   #      ##    ', '          ##    ', '         ##     ', '       ##       ', '      ##        ', '      ##        ', '                ', '      ##        ', '      ##        ']
-CUBE = ['      ##        ', '    ##RR##      ', '  ##RRRRRR##    ', ' #RRRRRRRRRR#   ', ' ##RRRRRRRR##   ', ' #OO##RR##  #   ', ' #OOOO##    #   ', ' #OOOO#     #   ', ' #OOOO#     #   ', ' #OOOO#     #   ', '  #OOO#    #    ', '    #O#  #      ', '      ##        ']
-INK = {'#': 'gray_concrete', 'k': 'light_gray_concrete_powder', 'D': 'gray_concrete_powder', 'd': 'light_gray_concrete', 'O': 'orange_concrete', 'o': 'orange_concrete_powder', 'Y': 'yellow_concrete', 'w': 'white_concrete', 'K': 'black_concrete', 'R': 'red_concrete', 'g': 'light_gray_wool', 'B': 'light_blue_concrete', 'P': 'pink_concrete'}
-def pinned(b, at, w, h, art, ox, oy, pin, paper='smooth_quartz'):
-    """Sheet on a wall; at(column, row) from its upper left corner."""
-    for c in range(w):
-        for r in range(h):
-            if not (c > w - 4 and r > h - 4 and c + r > w + h - 5): b.set(*at(c, r), paper)
-    pixels(b, art, INK, lambda c, r: at(c + ox, r + oy))
-    for c in (w // 2 - 1, w // 2): b.set(*at(c, 0), pin)
-def walls(b):
-    # cork board right of the window
-    z = RZ0 + 2; x0, x1, y0, y1 = 58, 118, 36, 64
-    for x in range(x0, x1 + 1):
-        for y in range(y0, y1 + 1): e = x in (x0, x1) or y in (y0, y1); b.set(x, y, z, 'stripped_birch_log[axis=%s]' % ('y' if x in (x0, x1) else 'x') if e else ramp(noise(x / 1.4, y / 1.4, 1, 12), 'packed_mud', 'terracotta', 'brown_mushroom_block', 'packed_mud', 'brown_mushroom_block'))
-    N = lambda x, y: (lambda c, r: (x + c, y - r, z + 1))
-    pinned(b, N(61, 62), 20, 21, FURNACE, 2, 3, 'red_concrete'); pinned(b, N(83, 60), 16, 19, HEN, 0, 2, 'light_blue_concrete', 'light_blue_concrete_powder'); pinned(b, N(101, 62), 15, 17, CUBE, 1, 2, 'yellow_concrete')
-    pinned(b, N(103, 43), 9, 6, [], 0, 0, 'red_concrete', 'yellow_concrete'); pinned(b, N(84, 40), 11, 3, [], 0, 0, 'lime_concrete', 'pink_concrete')
-    # west wall: a shelf of paint jars, framed pictures below
-    x = RX0 + 2
-    b.fill(x, 44, 6, x + 5, 44, 62, 'stripped_spruce_log[axis=z]'); b.fill(x, 43, 6, x + 5, 43, 62, 'dark_oak_planks')
-    for q in (12, 34, 56): b.fill(x, 39, q, x, 42, q + 1, 'dark_oak_planks'); b.fill(x + 1, 41, q, x + 2, 42, q + 1, 'dark_oak_planks')
-    for i, (q, c, h) in enumerate([(11, 'magenta', 6), (18, 'cyan', 8), (25, 'yellow', 6), (39, 'red', 9), (46, 'lime', 6), (53, 'orange', 7), (59, 'blue', 5)]):
-        solid(b, (x, 45, q - 3), (x + 4, 45 + h, q + 3), lambda X, y, Z: math.hypot(X - x - 2, Z - q) < 2.6 - (y == 45 + h) * .3, lambda X, y, Z: c + '_concrete' if y < 45 + h - 2 and y > 45 else 'white_concrete' if y < 45 + h else 'gray_concrete')
-    W = lambda z_, y: (lambda c, r: (RX0 + 2, y - r, z_ - c))
-    def frame(z_, y, w, h, art, ox, oy, paper):
-        for c in range(-1, w + 1):
-            for r in range(-1, h + 1):
-                if c in (-1, w) or r in (-1, h): b.set(*W(z_, y)(c, r), 'stripped_birch_log[axis=%s]' % ('y' if c in (-1, w) else 'z'))
-        pinned(b, W(z_, y), w, h, [], 0, 0, paper, paper); b.fill(RX0 + 2, y - h + 1, z_ - w + 1, RX0 + 2, y, z_, paper); pixels(b, art, INK, lambda c, r: W(z_, y)(c + ox, r + oy))
-    frame(31, 40, 17, 14, ASK, 2, 1, 'yellow_concrete'); frame(61, 40, 20, 13, [], 0, 0, 'light_blue_concrete')
-    for i in range(20):
-        for r in range(13):
-            y, z_ = 40 - r, 61 - i; t = 6 + 2.5 * math.sin(i / 3.); s = 'yellow_concrete' if math.hypot(i - 14, r - 3.5) < 2.4 else 'lime_concrete' if r > t + 2 else 'green_concrete_powder' if r > t else None
-            if s: b.set(RX0 + 2, y, z_, s)
-
-SPINES = ['red', 'blue', 'yellow', 'cyan', 'orange', 'white', 'purple', 'green', 'light_blue', 'magenta', 'brown', 'lime']
-def far(b):
-    """Beyond the desk: bookcase at the east wall, a chair on the rug, a waste paper basket."""
-    x0, x1, z0, z1, top = RX1 - 9, RX1 - 1, 2, 58, 58
-    b.fill(x1, 0, z0, x1, top, z1, 'spruce_planks')
-    for y in (1, 14, 28, 42, 56): b.fill(x0, y, z0, x1, y + 1, z1, 'stripped_spruce_log[axis=z]')
-    for z in (z0, z0 + 1, 30, 31, z1 - 1, z1): b.fill(x0, 1, z, x1, 57, z, 'stripped_spruce_log')
-    b.fill(x0 - 1, 58, z0 - 1, x1, 58, z1 + 1, 'spruce_planks')
-    q = random.Random(4)
-    for y in (3, 16, 30, 44):
-        for a, e in ((z0 + 2, 29), (32, z1 - 2)):
-            z = a
-            while z <= e:
-                w = min(q.choice((2, 2, 3, 3, 4)), e - z + 1); h = q.randint(7, 10); c = q.choice(SPINES); d = q.choice((0, 0, 1))
-                if q.random() < .1: z += 2; continue
-                for u in range(w):
-                    for k in range(h): b.set(x0 + 1 + d, y + k, z + u, ('yellow_concrete' if c != 'yellow' else 'red_concrete') if k in (2, h - 3) and w > 2 else c + ('_concrete' if h3(z, y, k) > .2 or w == 2 else '_concrete_powder'))
-                    b.fill(x0 + 2 + d, y + h - 1, z + u, x0 + 5, y + h - 1, z + u, 'smooth_quartz')
-                z += w
-    # chair
-    cx, cz = 52, 82; wood = lambda x, y, z: 'stripped_acacia_log' if (x + z) % 5 else 'acacia_planks'
-    for x in (cx - 15, cx + 14):
-        b.fill(x, 1, cz - 9, x + 1, 13, cz - 8, wood); b.fill(x, 1, cz + 10, x + 1, 50, cz + 11, wood)
-    b.fill(cx - 16, 14, cz - 10, cx + 16, 15, cz + 12, 'acacia_planks'); b.fill(cx - 14, 16, cz - 8, cx + 14, 17, cz + 8, lambda x, y, z: 'cyan_wool' if (x + z) % 6 else 'light_blue_wool')
-    for y, h in ((46, 7), (34, 5), (24, 4)):
-        for x in range(cx - 13, cx + 14): b.fill(x, y - (abs(x - cx) > 9 and y == 46), cz + 10 + (abs(x - cx) < 9), x, y + h - (abs(x - cx) > 10), cz + 10 + (abs(x - cx) < 9), 'stripped_acacia_log[axis=x]')
-    solid(b, (cx - 3, 48, cz + 9), (cx + 3, 53, cz + 12), lambda x, y, z: abs(x - cx) + abs(y - 49.5) < 3 and z == cz + 11, 'yellow_concrete')
-    # basket
-    bx, bz = 86, 82
-    solid(b, (bx - 10, 1, bz - 10), (bx + 10, 17, bz + 10), lambda x, y, z: 7.2 + y * .12 - 1.2 < math.hypot(x - bx, z - bz) <= 7.2 + y * .12, lambda x, y, z: 'stripped_birch_log' if (x + z) % 3 and y % 4 else 'birch_planks')
-    for x, y, z, r, i in ((86, 11, 82, 5, 1), (82, 13, 79, 4, 2), (90, 14, 84, 4, 3), (102, 1, 78, 4, 4), (74, 1, 92, 3, 5), (110, 1, 90, 5, 6)): crumple(b, x, y, z, r, i)
-
-CARDS = {'practice': (24, 41, 'south', 9, 'lime'), 'gallery': (36, 63, 'west', 7, 'yellow'), 'taunts': (48, 43, 'south', 7, 'orange')}
-def cards(b):
-    """Folded place cards; the client letters them."""
-    for x, z, f, w, c in CARDS.values():
-        for i in range(w):
-            u = i - w // 2
-            for y in range(4):
-                p = (x + u, F + y, z) if f == 'south' else (x, F + y, z + u); b.set(*p, 'smooth_quartz' if y < 3 else c + '_concrete')
-def eraser(b):
-    x0, x1, z0, z1 = 53, 62, 41, 45
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            for y in range(F, F + 3):
-                if x in (x0, x1) and z in (z0, z1) or x == x0 and y == F + 2: continue
-                b.set(x, y, z, 'pink_concrete' if x < x0 + 5 else 'light_blue_concrete' if x == x0 + 5 or x > x1 - 1 else 'white_concrete' if z not in (z0 + 2,) or y < F + 2 else 'light_blue_concrete')
-    for z in range(z0 + 1, z1): b.set(x0, F + 2, z, 'cherry_slab')
-
+    for x, c in PAGE.values(): b.set(x, F, 32, 'smooth_quartz'); b.set(x, F + 1, 32, c + '_concrete')
 def limits(b):
-    """Invisible walls on the two open edges and in the window."""
-    for y in range(F, F + 34):
-        for x in range(-1, X1 + 1): b.b.setdefault((x, y, Z1), parse('barrier'))
-        for z in range(-1, Z1 + 1): b.b.setdefault((X1, y, z), parse('barrier'))
-    for x in range(6, 46):
-        for y in range(34, 67): b.b.setdefault((x, y, RZ0 + 1), parse('barrier'))
+    """Invisible walls round the table."""
+    for y in range(F, CEIL):
+        for x in range(-1, X1 + 2): b.set(x, y, -1, 'barrier'); b.set(x, y, Z1 + 1, 'barrier')
+        for x, z in ((0, 36), (0, 37), (X1, 0), (X1, 36), (X1, 37)): b.set(x, y, z, 'barrier')
+        for z in range(0, Z1 + 1): b.set(-1, y, z, 'barrier'); b.set(X1 + 1, y, z, 'barrier')
+def table(): b = Art(); desk(b); practice(b); gallery(b); turners(b); limits(b); b.connect(); return b
 
-def studio():
-    b = Art(); room(b); roof(b); clock(b); desk(b); window(b); books(b); ruler(b); gallery(b); railing(b); sketchbook(b); tin(b); mug(b); tray(b); cup(b); lamp(b); tape(b); practice(b); bell(b); turners(b); eraser(b); cards(b); walls(b); far(b)
-    crumple(b, 8, F, 14, 4, 1); [b.set(0, F + (1 if z < 44 else 9), z, 'light[level=15]') for z in (8, 14, 20, 26, 32, 38, 42, 50, 57, 64) if (0, F + (1 if z < 44 else 9), z) not in b.b]; b.set(56, F + 1, 20, 'light[level=15]'); b.set(50, F + 1, 20, 'light[level=14]'); limits(b); b.connect(); return b
+# ---------------------------------------------------------------- meshes and texts
+SPAWN = (6.8, 29.6); BOOK, TURN = (37., 13.5), 43.       # foot of the spine and the way the sketchbook looks
+def before(d, s=0.): a = math.radians(TURN); return BOOK[0] - math.sin(a) * d + math.cos(a) * s, BOOK[1] + math.cos(a) * d + math.sin(a) * s
+BUTTON, BELL, MUG, TIN, LAMP = before(7.6), (44.4, 27.), (20., 4.9), (9.6, 4.8), (50.5, 8.5)
+LAMP_ARM = dict(elbow=(3.2, 15.5, 5.5), head=(-2.6, 17.6, 18.2), aim=(-.2, -1, .06))
+RAIL = [(9.9, 37.05, 0, 'red'), (28., 37.05, 180, 'teal'), (46.1, 37.05, 0, 'sun'), (.95, 9.3, 90, 'sun'), (.95, 27.3, -90, 'red'), (55.05, 9.3, -90, 'teal'), (55.05, 27.3, 90, 'lime'), (45.6, .95, 180, 'red')]
+CARDS = {'practice': (22.6, 18.2, 46, 4.2, G.LIME), 'taunts': (49.7, 27., 66, 4.2, G.ORANGE)}
+def turned(m, deg): o = Mesh(); o.add(m, yaw(deg)); o.boxes = []; return o
+def things():
+    """name -> mesh, and the list of placements for desk.json."""
+    M, P = {}, []; G.base_textures()
+    def place(name, x, z, y=0., deg=0, **k): P.append({'mesh': 'desk/' + name, 'pos': [round(x, 3), round(F + y, 3), round(z, 3)], 'yaw': deg, **k})
+    # turned by an odd angle: baked into the mesh, so its collision boxes stay true to the world's axes
+    bk = G.book(); G.shadow(bk, [(-8, .6, 5.5, 3.6), (0, .6, 6, 3.8), (8, .6, 5.5, 3.6)]); o = turned(bk, TURN); o.boxes = turned_boxes(bk.boxes[:1], TURN, 2.4) + turned_boxes(bk.boxes[1:], TURN, 9); M['sketchbook'] = o; place('sketchbook', *BOOK)
+    M['button'] = G.button(); G.shadow(M['button'], [(.3, .3, 4.6, 4.6)]); place('button', *BUTTON)
+    M['note'] = G.note(6.8); place('note', *BELL, deg=0); M['bell'] = G.bell(); G.shadow(M['bell'], [(.2, .2, 3.3, 3.3)], .07); place('bell', *BELL)
+    M['mug'] = G.mug(handle=205); G.shadow(M['mug'], [(.6, .6, 5.8, 5.8)]); place('mug', *MUG); M['steam'] = G.steam(); place('steam', *MUG, 7.6, motion={'type': 'spin', 'axis': 'y', 'degrees_per_second': 14})
+    M['paint_tin'] = G.tin(front=-24); G.shadow(M['paint_tin'], [(.6, .6, 6.1, 6.1)]); r = Mesh(); r.add(G.brush(13.5), yaw(-16) @ rot('x', 0), (0, 8.2 + .84, .3)); M['paint_tin'].add(r); place('paint_tin', *TIN)
+    l, H, d = G.lamp(**LAMP_ARM); G.shadow(l, [(.5, .5, 5.6, 5.6)]); M['lamp'] = l; place('lamp', *LAMP); c, spot = G.cone(H, d); c.g[('glowpool', 'translucent', False)] = []; q = 11.5; c.quad('glowpool', [(spot[0] - q, .035, spot[2] + q), (spot[0] + q, .035, spot[2] + q), (spot[0] + q, .035, spot[2] - q), (spot[0] - q, .035, spot[2] - q)], [(0, 1), (1, 1), (1, 0), (0, 0)], None, 'translucent'); M['lamp_light'] = c; place('lamp_light', *LAMP)
+    for n, c in (('red', G.RED), ('teal', G.TEAL), ('sun', G.SUN), ('lime', G.LIME)): M['pencil_' + n] = G.pencil(17.6, n, c); m = M['pencil_' + n]; m.quad('shadow', [(-8.9, .02, 1.5), (8.6, .02, 1.5), (8.6, .02, -1.5), (-8.9, .02, -1.5)], [(.12, 1), (.88, 1), (.88, 0), (.12, 0)], None, 'translucent')
+    for x, z, a, n in RAIL: place('pencil_' + n, x, z, deg=a)
+    M['tape'] = turned(G.tape(8., 1.8), 24); place('tape', 26.6, 12.2)
+    M['paper_large'] = G.crumple(1.7, 5); G.shadow(M['paper_large'], [(.2, .2, 2.4, 2.4)]); place('paper_large', 51.3, 19.4); M['paper_small'] = G.crumple(1.15, 9); G.shadow(M['paper_small'], [(.1, .1, 1.7, 1.7)]); place('paper_small', 48.6, 16.6)
+    for n, (x, z, a, w, c) in CARDS.items(): k = G.card(w, 1.55, c); G.shadow(k, [(0, -.5, w * .62, 1.5)]); o = turned(k, a); o.boxes = turned_boxes([(-w / 2 + i * w / 6, 0, -.8, -w / 2 + (i + 1) * w / 6, 1.55, 0) for i in range(6)], a); M['card_' + n] = o; place('card_' + n, x, z)
+    M['studio'] = G.studio(); place('studio', 0, 0); M['sunbeams'] = G.sunbeams(); place('sunbeams', 0, 0)
+    for n, w, s, c, y, dr in (('painted', 'PAINTED', 3.1, G.SUN[1:], 20.5, [(-7.7, .8, .22), (-4.1, 1.5, .25), (-1.9, .6, .2), (2.3, 1.15, .23), (5.7, .7, .2)]), ('prophunt', 'PROP HUNT', 3.0, G.RED[2:] + ['#ffd0b8'], 16.3, [(-9.4, .5, .2), (2.2, .55, .2)])):
+        M['title_' + n] = G.title(w, s, c, n, dr); x, z = before(1.2); place('title_' + n, x, z, y, TURN, motion={'type': 'bob', 'height': .28, 'seconds': 5.5, 'phase': 0 if n == 'painted' else .3})
+    return M, P
+def turned_boxes(l, deg, cell=1.):
+    """Bounds of boxes after a turn. Long ones are cut first, so little air is walled in."""
+    out = []; R = yaw(deg)
+    for b in l:
+        n = [max(1, math.ceil((b[3 + i] - b[i]) / cell)) if i != 1 else 1 for i in range(3)]
+        for i in range(n[0]):
+            for k in range(n[2]):
+                x0, x1 = (b[0] + (b[3] - b[0]) * t / n[0] for t in (i, i + 1)); z0, z1 = (b[2] + (b[5] - b[2]) * t / n[2] for t in (k, k + 1)); c = [R @ V(x, 0, z) for x in (x0, x1) for z in (z0, z1)]; s = .12 * min(1, abs(math.sin(math.radians(2 * deg)))); lo, hi = min(q[0] for q in c) + s, max(q[0] for q in c) - s; za, zb = min(q[2] for q in c) + s, max(q[2] for q in c) - s
+                if hi > lo and zb > za: out.append((lo, b[1], za, hi, b[4], zb))
+    return out
+BOB = lambda p: {'type': 'bob', 'height': .16, 'seconds': 4.5, 'phase': p}
+TEXTS = [('START', (BUTTON[0], F + 2.5, BUTTON[1]), .85, '#fff1cf'), ('PRACTICE', (11.6, F + 5.7, 12.6), 1.2, '#a8e25c'), ('TAUNT', (BELL[0] + 1.5, F + 3.6, BELL[1] + .8), .95, '#ffd34d'), ('GALLERY', (38.5, F + 8.7, 33.5), 1.3, '#6fe0d0')]
+def texts(): return [{'text': t, 'pos': [round(v, 3) for v in p], 'yaw': 0, 'size': s, 'style': 'marker', 'color': c, 'outline': '#2b2140', 'depth': .16, 'billboard': True, 'glow': True, 'motion': BOB(i * .25), 'phases': ['lobby']} for i, (t, p, s, c) in enumerate(TEXTS)]
 
-def manifest(b):
-    """desk.json. A marker's yaw is the way the thing looks: 0 south, 90 west, 180 north. *_from and *_to are opposite corners of a volume."""
-    lo, hi = b.bounds(); spot = lambda x, y, z, yaw=0: {'pos': [x, y, z], 'yaw': yaw}
-    m = {'spawn': spot(22, F + 8, 49.7, -130), 'panel': spot(47.5, F + 2, 29.5), 'practice': spot(24.5, F, 33.5, 180), 'trial_taunts': spot(38.5, F, 47.3, 180),
-         'map_display': spot(47.5, 34.5, SZ + 1, 0), 'settings_board': spot(SX, 34, SZ + 11, 90),
-         'practice_from': spot(4, F - .5, 21), 'practice_to': spot(34, F + 7, 40), 'taunt_from': spot(33, F, 38), 'taunt_to': spot(44, F + 6, 48), 'steam': spot(87.5, F + 13.2, 21.5)}
-    for n, lo_, hi_ in (('panel', (42, F, 24), (53, F + 2, 35)), ('panel_left', (SX - 21, F, SZ - 1), (SX + 2, F + 23, SZ + 1)), ('panel_right', (SX, F, SZ), (SX + 2, F + 23, SZ + 22))): m[n + '_from'] = spot(*lo_); m[n + '_to'] = spot(*hi_)
-    for n, (x, z, f, w, c) in CARDS.items(): m['card_' + n] = spot(x + .5, F + 1.5, z + 1, 0) if f == 'south' else spot(x, F + 1.5, z + .5, 90)
-    for n, (x, c) in PAGE.items(): m[n] = spot(x + .5, F + 2, 62.5, 180)
-    for i in range(GALLERY): m['exhibit_%d' % i] = spot(gallery_x(i) + .5, F + 2, 62.5, 180)
+def world(v, base=BOOK, deg=TURN): p = yaw(deg) @ v; return [round(float(p[0]) + base[0], 4), round(float(p[1]) + F, 4), round(float(p[2]) + base[1], 4)]
+def manifest(b, places):
+    """desk.json. A marker's yaw is the way the thing looks: 0 south, 90 west, 180 north. *_from and *_to are opposite corners of a volume.
+    A page has three marks: its middle on the flat paper, and with _right and _top the points one block further along its own edges."""
+    spot = lambda x, y, z, yaw=0: {'pos': [round(x, 4), round(y, 4), round(z, 4)], 'yaw': yaw}; x0, z0, x1, z1 = MAT; bx, bz = BUTTON; lx, lz = BELL
+    m = {'spawn': spot(SPAWN[0], F, SPAWN[1], -128), 'panel': spot(bx, F + 1.7, bz), 'practice': spot(14.5, F, 20.5, 180), 'trial_taunts': spot(lx, F, lz + .5, 180),
+         'practice_from': spot(x0, F - .5, z0), 'practice_to': spot(x1 + 1, F + 7, z1 + 1), 'taunt_from': spot(lx - 3.4, F, lz - 3.4), 'taunt_to': spot(lx + 3.4, F + 3, lz + 3.4), 'bell_from': spot(lx - 2.3, F, lz - 2.3), 'bell_to': spot(lx + 2.3, F + 2.9, lz + 2.3), 'panel_from': spot(bx - 3.4, F, bz - 3.4), 'panel_to': spot(bx + 3.4, F + 1.9, bz + 3.4), 'steam': spot(MUG[0], F + 7.8, MUG[1])}
+    for n, s in (('map_display', -1), ('settings_board', 1)):
+        o, r, u, k = G.page_frame(s); c = o + r * s * G.PW / 2 + u * G.PH / 2 + k; a = round(TURN - s * G.OPEN, 3)
+        for e, d in (('', V(0, 0, 0)), ('_right', r), ('_top', u)): m[n + e] = {'pos': world(c + d), 'yaw': a}
+    for n, (x, z, a, w, c) in CARDS.items(): m['card_' + n] = spot(x, F + .74, z, a)
+    for n, (x, c) in PAGE.items(): m[n] = spot(x + .5, F + 2, 32.5, 180)
+    for i in range(GALLERY): x, z, up = pot(i); m['exhibit_%d' % i] = spot(x + .5, F + 2 + up, z + .5, 180)
     box = lambda *v: {'from': list(v[:3]), 'to': list(v[3:])}
-    return {'format': 1, 'pieces': [], 'bounds': box(*lo, *hi), 'time': 5000, 'weather': 'clear', 'practice': [{'name': 'still life', 'region': box(4, F - 1, 21, 33, F + 5, 39)}], 'markers': m,
-            'dressing': {'mobs': [{'type': 'minecraft:' + t, 'pos': [x + .5, F, z + .5], 'yaw': w, 'area': box(7, F, 24, 12, F + 1, 29)} for t, x, z, w in MOBS]}, 'generator': 'tools/assets/lobby.py'}
+    return {'format': 1, 'pieces': [], 'bounds': box(-2, 0, -2, X1 + 2, 46, Z1 + 2), 'time': 5000, 'weather': 'clear', 'practice': [{'name': 'cutting mat', 'region': box(x0, F - 1, z0, x1, F + 5, z1)}], 'markers': m,
+            'dressing': {'mobs': [{'type': 'minecraft:' + t, 'pos': [x + .5, F, z + .5], 'yaw': w, 'area': box(4, F, 18, 8, F + 1, 22)} for t, x, z, w in MOBS]}, 'scenery': places, 'texts': texts(), 'generator': 'tools/assets/lobby.py'}
 
 # ---------------------------------------------------------------- checks
-def walk(b, start, size=(.6, 1.8), jump=1.25):
+def solids(M, P):
+    """Collision of the placed meshes, world coordinates. Pencils stand along the axes, everything else is not turned."""
+    out = []
+    for p in P:
+        for q in M[p['mesh'][5:]].boxes:
+            if p['yaw']: R = yaw(p['yaw']); c = [R @ V(x, 0, z) for x in (q[0], q[3]) for z in (q[2], q[5])]; q = (min(v[0] for v in c), q[1], min(v[2] for v in c), max(v[0] for v in c), q[4], max(v[2] for v in c))
+            out.append([q[i] + p['pos'][i % 3] for i in range(6)])
+    return out
+def walk(b, start, size=(.6, 1.8), jump=1.25, extra=()):
     """Places a player can stand on, found by walking, jumping up and across gaps, and dropping. {(x, z, feet): places it is reached from}; feet None = a fall."""
-    import build; solid_ = {}
+    solid_ = {}; near = {}
+    for q in extra:
+        for i in range(math.floor(q[0] - .5), math.floor(q[3] + .5) + 1):
+            for k in range(math.floor(q[2] - .5), math.floor(q[5] + .5) + 1): near.setdefault((i, k), []).append((q[0] - i, q[1], q[2] - k, q[3] - i, q[4], q[5] - k))
     def spans(x, z):
         """Collision boxes that touch a body standing in the middle of a column."""
         if (x, z) not in solid_:
@@ -505,6 +178,7 @@ def walk(b, start, size=(.6, 1.8), jump=1.25):
             for y in range(F - 4, F + 45):
                 v = b.b.get((x, y, z))
                 if v: o += [(y + q[1], y + q[4]) for q in build.boxes(*v) if q[0] < .5 + r and q[3] > .5 - r and q[2] < .5 + r and q[5] > .5 - r]
+            o += [(q[1], q[4]) for q in near.get((x, z), ()) if q[0] < .5 + r and q[3] > .5 - r and q[2] < .5 + r and q[5] > .5 - r]
             solid_[(x, z)] = o
         return solid_[(x, z)]
     def free(x, z, a, e): return not any(p < e - 1e-3 and q > a + 1e-3 for p, q in spans(x, z))
@@ -524,82 +198,33 @@ def walk(b, start, size=(.6, 1.8), jump=1.25):
                 elif not free(X, Z, y + jump, y + jump + size[1]): break
                 elif not spans(X, Z): seen.setdefault((X, Z, None), {n})
     return seen
-def check(b, m):
-    q = m['markers']['spawn']['pos']; start = (int(q[0]), int(q[2]), q[1]); bad = []
+def check(b, m, M, P):
+    q = m['markers']['spawn']['pos']; start = (int(q[0]), int(q[2]), q[1]); bad = []; extra = solids(M, P)
     for size in ((.6, 1.8), (.3, .9)):
-        s = walk(b, start, size); at = {(x, z) for x, z, y in s if y is not None}; tops = [y for x, z, y in s if y is not None]
-        pits = [n for n in s if n[2] is None]; print('body %s: %d places, highest %.1f' % (size, len(at), max(tops)))
+        s = walk(b, start, size, extra=extra); at = {(x, z) for x, z, y in s if y is not None}; tops = [y for x, z, y in s if y is not None]; pits = [n for n in s if n[2] is None]
+        print('body %s: %d places on %d columns, highest %.1f above the table' % (size, len(tops), len(at), max(tops) - F))
         if pits: bad.append('fall at %s from %s' % (pits[0], s[pits[0]]))
-        if min(tops) < F: bad.append('below the desk')
-        if max(tops) > F + 28: bad.append('climbs too high: %s' % max(tops))
-        for n in ('panel', 'practice', 'trial_taunts', 'page_next', 'exhibit_0', 'exhibit_11'):
-            p = m['markers'][n]['pos']
-            if min(math.hypot(x + .5 - p[0], z + .5 - p[2]) for x, z in at) > 3: bad.append('no way to ' + n)
-        # nobody gets stuck: the way back to the panel exists from every place
-        home = next(k for k in s if k[2] == F and (k[0], k[1]) == (44, 38)); back = {home}; todo = [home]
+        if min(tops) < F: bad.append('below the table')
+        if max(tops) + 1.3 > CEIL: bad.append('climbs over the edge: %s' % max(tops))
+        for n in ('panel', 'practice', 'trial_taunts', 'page_next', 'page_prev', 'map_display', 'settings_board', 'exhibit_0', 'exhibit_11'):
+            p = m['markers'][n]['pos']; d = min(math.hypot(x + .5 - p[0], z + .5 - p[2]) for x, z in at)
+            if d > 4: bad.append('no way to %s: %.1f' % (n, d))
+        home = next(k for k in s if k[2] == F and (k[0], k[1]) == (22, 28)); back = {home}; todo = [home]    # nobody gets stuck
         while todo:
             for n in s[todo.pop()]:
                 if n not in back: back.add(n); todo.append(n)
         stuck = sorted(k for k in s if k[2] is not None and k not in back)
         if stuck: bad.append('%d places without a way back: %s' % (len(stuck), stuck[:6]))
-    dark = [k for k in ()]
-    # light: every standing place must be bright by day, without help from a shader
-    import build, collections
-    lo, hi = b.bounds(); L = {}; q = collections.deque(); clear = lambda p: p not in b.b or not build.opaque(*b.b[p])
-    for x in range(lo[0], hi[0] + 1):
-        for z in range(lo[2], hi[2] + 1):
-            y = hi[1]
-            while y >= TOP and clear((x, y, z)): L[(x, y, z)] = 15; y -= 1
-    for p in list(L): q.append(p)
-    for p, v in b.b.items():
-        if build.light(*v): L[p] = max(L.get(p, 0), build.light(*v)); q.append(p)
-    while q:
-        p = q.popleft(); l = L[p] - 1
-        if l < 1: continue
-        for d in DIR.values():
-            n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
-            if n[1] >= TOP and lo[0] <= n[0] <= hi[0] and lo[2] <= n[2] <= hi[2] and L.get(n, 0) < l and clear(n): L[n] = l; q.append(n)
-    dim = sorted((max(L.get((x, math.floor(y) + k, z), 0) for k in (0, 1)), x, y, z) for x, z, y in s if y is not None); print('darkest standing places', dim[:3], 'below 11:', sum(q[0] < 11 for q in dim)); '--dim' in sys.argv and print(sorted({(q[1] // 4 * 4, q[3] // 4 * 4) for q in dim if q[0] < 11}))
-    if dim[0][0] < 9: bad.append('dark spot %s' % (dim[0],))
+    # room for sixteen around the spawn, the way Engine.near spreads them
+    free = 0
+    for i in range(80):
+        r, a = 1.1 * math.sqrt(i), i * 2.39996; x, z = q[0] + math.cos(a) * r, q[2] + math.sin(a) * r; o = (x - .3, F, z - .3, x + .3, F + 1.8, z + .3)
+        hit = any(e[0] < o[3] and e[3] > o[0] and e[1] < o[4] and e[4] > o[1] + .01 and e[2] < o[5] and e[5] > o[2] for e in extra) or any((X, y, Z) in b.b for X in {math.floor(o[0]), math.floor(o[3])} for Z in {math.floor(o[2]), math.floor(o[5])} for y in (F, F + 1))
+        free += not hit
+        if free == 16: print('sixteen seats within %.1f blocks' % r); break
+    quads = {n: k.quads() for n, k in M.items()}; print('%d quads in %d meshes, %d placed' % (sum(quads.values()), len(quads), sum(quads[p['mesh'][5:]] for p in P)))
+    if max(quads.values()) > 3000: bad.append('a mesh is too heavy')
     return bad
-
-EYE = 1.62
-VIEWS = {'spawn': (22, F + 8 + EYE, 49.7, 52, F + 8 + EYE, 24, 70), 'plan': None, 'iso': (150, 105, 135, 52, 22, 34, 38), 'panel': (38.5, F + EYE, 40, 53, 29, 22, 70), 'practice': (31, F + EYE, 41, 14, 24, 22, 70), 'tin': (24, F + EYE, 33, 22, 30, 11, 75), 'gallery': (37, F + 1 + EYE, 56, 70, 23, 62, 70), 'gallery_s': (60, F + 1 + EYE, 54, 60, 23.5, 66, 70),
-         'east': (62, F + EYE, 40.5, 90, 27, 22, 70), 'back': (95, F + 1 + EYE, 54, 30, 34, 20, 70), 'corner': (100, F + EYE, 32, 60, 34, 6, 75), 'south': (30, F + 2.6, 50, 60, 24, 100, 75), 'ramp': (31, F + 4.4 + EYE, 54.5, 60, F + 1, 47, 70), 'cupside': (66, F + EYE, 14, 90, 30, 14, 75), 'west': (56, F + EYE, 47, 12, 30, 36, 70), 'walk': (92, F + EYE, 65.5, 40, 23, 63, 70), 'half': (30, F + .81, 38, 12, 23, 24, 75)}
-
-MOCK = ['furnace', 'white_concrete', 'barrel', 'bricks', 'oak_stairs', 'bookshelf', 'oak_slab', 'crafting_table', 'melon', 'jukebox', 'loom', 'hay_block']
-def scene(b, m, boards=None):
-    """The build with animals and three people. boards = folder written by BoardsTest (-Dlobby.out): the client's lettering, and ordinary blocks standing in for painted works."""
-    import render, numpy as np
-    from PIL import Image
-    class Baker(render.Baker):
-        def entity(self, e):
-            if e['type'] == 'work': return self.item(e['nbt']['id'], (e['pos'][0], e['pos'][1] + 1, e['pos'][2]), e['yaw'], 2)   # full blocks are shown at twice their size
-            if e['type'] != 'minecraft:decal' and e['type'] != 'decal': return super().entity(e)
-            g = e['nbt']; k = g['file']
-            if k not in self.tex.id: self.tex.id[k] = len(self.tex.im); self.tex.im.append(Image.open(k).convert('RGBA') if not g.get('over') else over(k, g['over']))
-            a = math.radians(e['yaw']); r = (math.cos(a), math.sin(a)); n = (-math.sin(a), 0, math.cos(a)); x, y, z = e['pos']; w, h = g['w'] / 2, g['h'] / 2
-            P = [(x + r[0] * u + n[0] * .03, y + v, z + r[1] * u + n[2] * .03) for u, v in ((-w, h), (w, h), (-w, -h))]
-            return [render.quad(P, [(0, 0), (1, 0), (0, 1)], self.tex.id[k], 2 | 4, -1, n)]
-    def over(f, pic):
-        im = Image.open(f).convert('RGBA'); q = Image.open(pic).convert('RGBA').resize((1056, 594)); im.paste(q, (80, 80)); return im
-    render.Baker = Baker; s = render.Scene().add(b); [s.entity(t, x + .5, F, z + .5, w) for t, x, z, w in MOBS]
-    s.entity('player', 44.5, F, 36.5, 200, scale=1); s.entity('player', 28.5, F, 31.5, 60, scale=.5); s.entity('player', 57.5, F + 1, 56.5, 0, scale=1)
-    if boards:
-        k = m['markers']; put = lambda n, f, w, h, dy=0, off=0, turn=0, **g: s.entity('decal', *(lambda q, a: (q['pos'][0] - math.sin(a) * off, q['pos'][1] + dy, q['pos'][2] + math.cos(a) * off))(k[n], math.radians(k[n]['yaw'] + turn)), k[n]['yaw'] + turn, file='%s/%s.png' % (boards, f), w=w, h=h, **g)
-        put('map_display', 'map', 19, 19, over=ROOT + '/src/main/resources/data/paintedprophunt/paintedprophunt_maps/test_arena/preview.png'); put('settings_board', 'settings', 19, 19)
-        for n, w in (('practice', 9), ('taunts', 7), ('gallery', 7)): put('card_' + n, 'card_%s.text' % n, w, 3)
-        for i in range(GALLERY): put('exhibit_%d' % i, 'plate_win' if i == 3 else 'plate', 3, 2.25, -1, 1.5); put('exhibit_%d' % i, 'back', 3, 2.25, -1, 1.5, 180)
-        for i in range(GALLERY):
-            x, y, z = k['exhibit_%d' % i]['pos']; s.entity('work', x, y, z, 180 + i * 40, id=MOCK[i])
-        for n in PAGE: put(n, n[5:], 1, 1, -.5, .5)
-    return s
-def look(b, m, folder, names, size=(1100, 620), sun=False, boards=None):
-    s = scene(b, m, boards)
-    if not sun: os.environ['VANILLA_LIGHT'] = '1'
-    if 'plan' in names or not names: s.plan(folder + '/plan.png', 46, (1300, 1050))
-    l = [(folder + '/%s.png' % n, VIEWS[n], None) for n in (names or VIEWS) if VIEWS.get(n)]
-    if l: s.shoot(l, size, 5000)
 
 def sheet():
     """Marks for the lettered boards: textures/lobby/sheet.png. Places are listed in lobby/client/Pen.java."""
@@ -632,15 +257,17 @@ def sheet():
     f = ROOT + '/src/main/resources/assets/paintedprophunt/textures/lobby/sheet.png'; os.makedirs(os.path.dirname(f), exist_ok=True); out.save(f, optimize=True)
 
 def main():
-    a = [v for v in sys.argv[1:] if not v.startswith('--')]; b = studio(); m = manifest(b)
-    if a and a[0] == 'look': look(b, m, a[1], a[2:], (640, 360) if '--half' in sys.argv else (1100, 620), '--sun' in sys.argv, next((v[9:] for v in sys.argv if v.startswith('--boards=')), None)); return
-    bad = check(b, m)
+    a = [v for v in sys.argv[1:] if not v.startswith('--')]
+    if a and a[0] == 'look': import lobby_look; return lobby_look.look(a[1], a[2:], sys.argv)
+    b = table(); M, P = things(); m = manifest(b, P)
+    bad = check(b, m, M, P)
     if bad: sys.exit('\n'.join(bad))
     if a and a[0] == 'check': return
     sheet()
-    import map as maps
-    os.makedirs(OUT, exist_ok=True); maps.write(maps.pieces(b, m, OUT), OUT + '/desk.json')
-    n = {}
+    for n, k in M.items(): k.save('desk', n)
+    save_textures('desk'); import map as maps
+    os.makedirs(OUT, exist_ok=True); maps.write(maps.pieces(b, m, OUT), OUT + '/desk.json'); n = {}
     for v, _ in b.b.values(): n[v] = n.get(v, 0) + 1
-    print('%d blocks, %d kinds, bounds %s, %d bytes' % (len(b.b), len(n), m['bounds'], sum(os.path.getsize(OUT + '/pieces/' + f) for f in os.listdir(OUT + '/pieces'))))
+    size = lambda d: sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk(d) for f in l); R = ROOT + '/src/main/resources/assets/paintedprophunt/'
+    print('%d blocks (%d of them invisible), %d kinds, %d KB of structures, %d KB of meshes, %d KB of textures' % (len(b.b), n.get('minecraft:barrier', 0), len(n), size(OUT) >> 10, size(R + 'scenery/desk') >> 10, size(R + 'textures/scenery/desk') >> 10))
 if __name__ == '__main__': main()

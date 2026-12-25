@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 /** Records a board once and repeats it every frame until its content changes. */
 final class WorldPen implements Pen {
     private static final ResourceLocation SHEET_TEXTURE = PaintedPropHunt.id("textures/lobby/sheet.png"), MARKER = PaintedPropHunt.id("marker_10"), HAND = PaintedPropHunt.id("hand_bold_10");
-    /** Distance between two layers in points of a page, 16 to the block: enough for the depth buffer from across the desk. */
+    /** Distance between two layers in points at 16 to the block: enough for the depth buffer from across the desk. */
     private static final float STEP = .22f;
     private record Quad(ResourceLocation texture, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int colour, int layer) {}
     private record Line(FormattedCharSequence text, float x, float y, float scale, int colour, int layer) {}
@@ -58,14 +58,20 @@ final class WorldPen implements Pen {
     @Override public String tr(String key, Object... args) { return Component.translatable(key, args).getString(); }
 
     /** pose: origin at the middle of the board, x right, y down, z towards the wall is negative. */
-    void draw(PoseStack pose, MultiBufferSource buffers, int light) {
+    void draw(PoseStack pose, MultiBufferSource buffers, int light) { draw(pose, buffers, light, Float.MAX_VALUE); }
+    /** strip: widest piece of a drawing in points; a curved page needs short ones. Letters are short enough by themselves. */
+    void draw(PoseStack pose, MultiBufferSource buffers, int light, float strip) {
         for (Object o : ops) {
             pose.pushPose();
             if (o instanceof Quad q) {
                 pose.translate(0, 0, q.layer * layerStep);
                 Matrix4f m = pose.last().pose(); VertexConsumer b = buffers.getBuffer(RenderType.textPolygonOffset(q.texture));
-                b.addVertex(m, q.x, q.y, 0).setColor(q.colour).setUv(q.u0, q.v0).setLight(light); b.addVertex(m, q.x, q.y + q.h, 0).setColor(q.colour).setUv(q.u0, q.v1).setLight(light);
-                b.addVertex(m, q.x + q.w, q.y + q.h, 0).setColor(q.colour).setUv(q.u1, q.v1).setLight(light); b.addVertex(m, q.x + q.w, q.y, 0).setColor(q.colour).setUv(q.u1, q.v0).setLight(light);
+                int n = q.w <= strip ? 1 : (int) Math.ceil(q.w / strip);
+                for (int i = 0; i < n; i++) {
+                    float x0 = q.x + q.w * i / n, x1 = q.x + q.w * (i + 1) / n, u0 = q.u0 + (q.u1 - q.u0) * i / n, u1 = q.u0 + (q.u1 - q.u0) * (i + 1) / n;
+                    b.addVertex(m, x0, q.y, 0).setColor(q.colour).setUv(u0, q.v0).setLight(light); b.addVertex(m, x0, q.y + q.h, 0).setColor(q.colour).setUv(u0, q.v1).setLight(light);
+                    b.addVertex(m, x1, q.y + q.h, 0).setColor(q.colour).setUv(u1, q.v1).setLight(light); b.addVertex(m, x1, q.y, 0).setColor(q.colour).setUv(u1, q.v0).setLight(light);
+                }
             } else if (o instanceof Line l) {
                 pose.translate(l.x, l.y, l.layer * layerStep); pose.scale(l.scale, l.scale, 1);
                 font.drawInBatch(l.text, 0, 0, l.colour, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
