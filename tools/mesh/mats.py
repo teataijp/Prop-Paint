@@ -113,12 +113,12 @@ def wood(col='#a9814e', along='v', plank=0, **k):
 def painted(col='#2a9d8f', **k):
     """Painted wood or metal: calm surface, brush marks, tiny chips."""
     def f(c): return (vn(c.u / 1.3, c.v / 9., 3) - .5) * .9 + (vn3(c, .8, 4) - .5) * .9 - 1.4 * (h(c.u, c.v, 9) > .988)
-    return Mat(col, f, **{'rough': .15, **k})
+    return Mat(col, f, **{'rough': .15, 'dith': .35, **k})
 def metal(col='#8d97a3', along='v', **k):
     """Brushed metal with stepped reflections."""
     def f(c): a, l = _ax(c, along); return np.sin((c.nx * 2.1 + c.nz * 1.3 + c.ny * 1.7) * 2.2 + c.y * 1.6) * 1.1 + (h(a, l // 7, 3) - .5) * .8
-    return Mat(ramp(col, 9, .15), f, **{'edge': 2.2, 'rough': .1, **k})
-def brass(**k): return metal('#d9a032', **{'dith': .6, **k})
+    return Mat(ramp(col, 9, .15), f, **{'edge': 2.2, 'rough': .1, 'dith': .35, **k})
+def brass(**k): return metal('#d9a032', **k)
 def gold(**k):
     """Gilded: warm deep shadows, near white lights."""
     r = np.array([rgb(x) for x in ('#5c2f12', '#7f4716', '#a5651a', '#c98622', '#e3a62f', '#f3c548', '#fbdf72', '#fff4b8')]); return Mat(r, lambda c: np.sin(c.nx * 3.1 + c.ny * 4 + c.nz * 2.3 + c.y * 3) * .9 + (vn(c.u / 2., c.v / 2., 3) - .5) * 1.6 - .3, **{'edge': 1.8, 'ao': 4.2, 'rough': .2, **k})
@@ -126,7 +126,7 @@ def iron(**k): return metal('#4a4e5a', **k)
 def copper(**k): return metal('#c26a45', **k)
 def porcelain(col='#f2efe6', **k): return Mat(ramp(col, 8, .07, .5), lambda c: (vn3(c, .5, 2) - .5) * .7 + 1.2 * (np.abs(c.nx * .55 + c.ny * .6 + c.nz * .55) > .93) - .8 * (c.ny < -.3), **{'edge': 1.4, 'rough': 0, 'dith': .6, **k})
 def marble(col='#ece7dd', vein='#a89f9b', **k):
-    def m(c): p = c.x * 1.3 + c.z * 1.1 + c.y * .9; w = np.abs(((p * .8 + (vn3(c, .8, 3) - .5) * 2.2 + (vn3(c, .3, 5) - .5) * .5) % 1) - .5); return (w < .035) & (vn3(c, .5, 9) > .34)
+    def m(c): p = c.x * 1.3 + c.z * 1.1 + c.y * .9; w = np.abs(((p * .8 + (vn3(c, .8, 3) - .5) * 2.2 + (vn3(c, .3, 5) - .5) * .5) % 1) - .5); return (w < .024) & (vn3(c, .5, 9) > .34)
     return Mat(ramp(col, 8, .07), lambda c: (vn3(c, .6, 2) - .5) * 1.8, **{'edge': 1.2, 'rough': .15, **k}).on(m, Mat(vein, edge=0, rough=.6))
 def stone(col='#8b8b90', **k): return Mat(col, lambda c: (vn(c.u / 3.1, c.v / 2.1, 2) - .5) * 2.4 + (h(c.u, c.v, 3) - .5) * 1.5, **{'edge': 1., **k})
 def plaster(col='#e8dcc6', **k): return Mat(ramp(col, 8, .06), lambda c: (vn3(c, .7, 2) - .5) * 1.8 + (h(c.u, c.v // 2, 3) > .9) * .8 - (h(c.u // 2, c.v, 4) > .94) * .9, **{'edge': .8, 'rough': .4, **k})
@@ -150,7 +150,7 @@ def glass(col='#bfe6ee', a=.32, **k):
     """See-through with a frame of light and slanted streaks."""
     def al(c): s = (c.u + c.v) % 16; return np.where(c.e < 1, .72, np.where((s == 3) | (s == 4) | (s == 7), a + .22, a))
     return Mat(ramp(col, 8, .06), lambda c: 1.5 * (c.e < 1), mode='translucent', alpha=al, **{'edge': 0, 'ao': 0, 'rough': 0, **k})
-def neon(col='#ff4d8d', **k): return Mat(np.array([mixc(col, '#ffffff', t) for t in (0, 0, .1, .28, .5, .62, .7, .8)]), lambda c: .4 * (vn(c.u / 3., c.v / 3., 2) - .5), mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, 'dith': .3, **k})
+def neon(col='#ff4d8d', **k): return Mat(np.array([mixc(col, '#ffffff', t) for t in (0, 0, 0, .05, .12, .2, .4, .65)]), lambda c: .4 * (vn(c.u / 3., c.v / 3., 2) - .5), mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, 'dith': .3, **k})
 def bulb(col='#ffd98a', **k): return Mat(np.array([mixc(col, w, t) for w, t in (('#b8601c', .6), ('#d98428', .5), ('#ee9a34', .35), ('#f5ab40', .2), ('#ffd070', .1), ('#ffffff', .15), ('#ffffff', .45), ('#ffffff', .8))]), lambda c: 1.7 * (vn(c.u / 3.3, c.v / 3.3, 1) - .5) - .2, mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, **k})
 def bricks(col='#9c5442', joint='#c9b8a4', w=8, hh=4, **k):
     j = lambda c: (c.v % hh == hh - 1) | ((c.u + (c.v // hh % 2) * (w // 2)) % w == w - 1); return Mat(col, lambda c: (h((c.u + (c.v // hh % 2) * (w // 2)) // w, c.v // hh, 2) - .5) * 1.8 + (h(c.u, c.v, 3) - .5), **k).on(j, stone(joint, edge=0))

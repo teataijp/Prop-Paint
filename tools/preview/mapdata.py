@@ -2,7 +2,7 @@
 import hashlib, json, math, os, pickle
 import numpy as np
 import build as B
-ASSETS = B.ROOT + '/src/main/resources/assets/paintedprophunt'
+ASSETS = os.environ.get('PPH_ASSETS') or B.ROOT + '/src/main/resources/assets/paintedprophunt'
 MAPS = B.ROOT + '/src/main/resources/data/paintedprophunt/paintedprophunt_maps'
 def find(name):
     """Folder and json of 'museum', 'desk', a folder or a json file."""

@@ -12,6 +12,7 @@ if HERE not in sys.path: sys.path.insert(0, HERE)
 from mats import *
 import mats
 ASSETS = ROOT + '/src/main/resources/assets/paintedprophunt'
+OUT = os.environ.get('PPH_ASSETS') or ASSETS   # another folder for experiments
 T = 16          # texels per block
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 _id = [0]
@@ -67,7 +68,7 @@ class Mesh:
             if flip: f.p = f.p[::-1].copy(); f.uv = f.uv[::-1].copy()
         if boxes:
             for i, b in enumerate(m.boxes): c = np.asarray(fn(np.array([[b[j], b[k], b[l]] for j in (0, 3) for k in (1, 4) for l in (2, 5)], float))); m.boxes[i] = (*c.min(0), *c.max(0))
-        return m
+        return _smooth(m, [f.n is not None for f in self.f]) if any(f.n is not None for f in self.f) else m
     def at(self, x=0, y=0, z=0): return self.map(lambda p: p + V(x, y, z))
     def scale(self, x, y=None, z=None, retex=True):
         s = V(x, x if y is None else y, x if z is None else z); m = self.map(lambda p: p * s); return m.retex() if retex and not np.allclose(np.abs(s), 1) else m
@@ -150,12 +151,12 @@ class Mesh:
         t = [np.concatenate([f.p[0], f.p[i], f.p[i + 1]]) for f in self.f if not opaque or f.mat is None or f.mat.mode in ('solid',) for i in range(1, len(f.p) - 1)]; return _f(np.array(t).reshape(-1, 9))
     def contains(self, pts): p = _f(pts).reshape(-1, 3); t = self.arrays(False); o = np.zeros(len(p), np.uint8); lib().inside(len(t), _p(t), len(p), _p(p), _p(o)); return o > 0
 
-def _smooth(m):
+def _smooth(m, which=None):
     g = {}; ns = [f.normal() for f in m.f]; k = lambda f, p: (f.sm, *np.round(p * 1024).astype(int))
     for f, n in zip(m.f, ns):
         a = np.linalg.norm(np.cross(f.p[1] - f.p[0], f.p[-1] - f.p[0])) + 1e-9
         for p in f.p: g[k(f, p)] = g.get(k(f, p), 0) + n * (a if f.sm else 1)
-    for f, n in zip(m.f, ns): f.n = np.array([unit(g[k(f, p)]) for p in f.p]) if f.sm else None
+    for i, f in enumerate(m.f): f.n = np.array([unit(g[k(f, p)]) for p in f.p]) if f.sm and (which is None or which[i]) else None
     return m
 def _split(f, n, w, eps=1e-6):
     s = f.p @ n - w
@@ -498,10 +499,11 @@ def tray(w, hh, d, wall, mat, inner=None, bevel=0):
 def fit(mesh, res=.25, most=16, thin=True):
     """A few boxes around the shape. res: cell size in blocks. thin: also counts surfaces without a volume."""
     lo, hi = mesh.bounds(); n = np.maximum(1, np.ceil((hi - lo) / res - 1e-6)).astype(int); st = (hi - lo) / n; ax = [lo[i] + st[i] * (np.arange(n[i]) + .5) for i in range(3)]; X = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); g = mesh.contains(X).reshape(n)
-    pts = [] # points on the surface, close enough to touch every cell
+    pts, raw = [], [] # points on the surface, close enough to touch every cell
     for f in mesh.f:
-        for i in range(1, len(f.p) - 1): a, u, v = f.p[0], f.p[i] - f.p[0], f.p[i + 1] - f.p[0]; k = max(2, int(math.ceil(max(np.linalg.norm(u), np.linalg.norm(v)) / st.min() * 2)) + 1); s, t = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); o = s + t <= 1.0001; pts.append(a + s[o][:, None] * u + t[o][:, None] * v)
-    P = np.vstack(pts); I_ = np.clip(((P - lo) / st - 1e-4).astype(int), 0, n - 1)
+        inn = f.normal() * st.min() * .02
+        for i in range(1, len(f.p) - 1): a, u, v = f.p[0] - inn, f.p[i] - f.p[0], f.p[i + 1] - f.p[0]; k = max(2, int(math.ceil(max(np.linalg.norm(u), np.linalg.norm(v)) / st.min() * 2)) + 1); s, t = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); o = s + t <= 1.0001; q = a + s[o][:, None] * u + t[o][:, None] * v; pts.append(q + (q.mean(0) - q) * .02); raw.append(q + inn)
+    P, RW = np.vstack(pts), np.vstack(raw); I_ = np.clip(((P - lo) / st).astype(int), 0, n - 1)
     if thin: c = np.zeros(n, int); np.add.at(c, tuple(I_.T), 1); g |= c >= 3
     def grab(g):
         left = g.copy(); out = []
@@ -528,27 +530,40 @@ def fit(mesh, res=.25, most=16, thin=True):
         c = [(vol(np.minimum(a[0], b[0]), np.maximum(a[1], b[1])) - vol(*a) - vol(*b), i, j) for i, a in enumerate(B) for j, b in enumerate(B) if i < j]; _, i, j = min(c); m = (np.minimum(B[i][0], B[j][0]), np.maximum(B[i][1], B[j][1])); B = [x for k, x in enumerate(B) if k not in (i, j) and not ((x[0] >= m[0]).all() and (x[1] <= m[1]).all())] + [m]
     out = []
     for a, b in B: # tighten to the surface inside
-        s = ((I_ >= a) & (I_ < b)).all(1); q = P[s]; l, u = lo + a * st, lo + b * st; l, u = (np.maximum(l, q.min(0)) if len(q) else l), (np.minimum(u, q.max(0)) if len(q) else u); u = np.maximum(u, l + .02); out.append(tuple(round(float(x), 3) for x in (*l, *u)))
+        s = ((I_ >= a) & (I_ < b)).all(1); q = RW[s]; l, u = lo + a * st, lo + b * st; l, u = (np.maximum(l, q.min(0)) if len(q) else l), (np.minimum(u, q.max(0)) if len(q) else u); u = np.maximum(u, l + .02); out.append(tuple(round(float(x), 3) for x in (*l, *u)))
     return out
 
 # ---------------------------------------------------------------- baking and export
 class Ctx: pass
+_grids = {}
+def _grid(W, H):
+    if (W, H) not in _grids: fu, fv = np.meshgrid(np.arange(W), np.arange(H)); fu, fv = fu.ravel(), fv.ravel(); _grids[W, H] = fu, fv, np.column_stack([fu + .5, fv + .5]), np.column_stack([fu + .5, fv + .5, np.ones(W * H)])
+    return _grids[W, H]
+def _affine(t, p):
+    """Texel (x, y, 1) -> position."""
+    if len(t) <= 4:
+        a, b = t[1] - t[0], t[-1] - t[0]; d = a[0] * b[1] - a[1] * b[0]
+        if abs(d) > 1e-6 and (len(t) == 3 or abs(t[2] - t[1] - b).max() < .05):
+            u, v = p[1] - p[0], p[-1] - p[0]
+            if len(t) == 4: u, v = (u + p[2] - p[3]) / 2, (v + p[2] - p[1]) / 2; o = p.mean(0); c = t.mean(0)
+            else: o, c = p[0], t[0]
+            x, y = (u * b[1] - v * a[1]) / d, (v * a[0] - u * b[0]) / d; return np.array([x, y, o - x * c[0] - y * c[1]])
+    return np.linalg.lstsq(np.column_stack([t, np.ones(len(t))]), p, rcond=None)[0]
 def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
     """[(mesh, seed)] -> per mesh a list of (face, chart array (H, W, 4), uv inside the chart in texels). Drops faces nobody can see."""
     L = lib(); F, rows = [], []; per = {}
     for mi, (m, seed) in enumerate(meshes):
-        E = {}; key = lambda q: tuple(np.round(q * 2048).astype(int)); N_ = [f.normal() for f in m.f]
-        for i, f in enumerate(m.f):
-            k = [key(q) for q in f.p]
+        E = {}; N_ = [f.normal() for f in m.f]; KS = list(map(tuple, np.round(np.vstack([f.p for f in m.f]) * 2048).astype(int).tolist())) if m.f else []; ks = []; at = 0; mid = [f.p.mean(0) for f in m.f]
+        for f in m.f: ks.append(KS[at:at + len(f.p)]); at += len(f.p)
+        for i, k in enumerate(ks):
             for j in range(len(k)): E.setdefault((k[j], k[(j + 1) % len(k)]), i)
         for i, f in enumerate(m.f):
-            n = N_[i]; uv = f.uv * f.d; lo, hi = uv.min(0), uv.max(0); rect = all(any(abs(q - c).max() < .02 for c in (lo, hi, V(lo[0], hi[1]), V(hi[0], lo[1]))) for q in uv) and len(uv) == 4
+            n = N_[i]; uv = f.uv * f.d; lo, hi = uv.min(0), uv.max(0); rect = len(uv) == 4 and (np.minimum(np.abs(uv - lo), np.abs(uv - hi)).max() < .02)
             if rect: o = np.round(lo); size = np.maximum(1, np.round(hi - lo)).astype(int); loc = (uv - lo) / np.maximum(hi - lo, 1e-9) * size
             else: o = np.floor(lo + 1e-3); size = np.maximum(1, np.ceil(hi - o - 1e-3)).astype(int); loc = np.minimum(uv - o, size)
             W, H = int(size[0]), int(size[1])
             if W * H > 1 << 20: raise ValueError('a face of %d x %d texels: split it or give it .dense(.5)' % (W, H))
-            fu, fv = np.meshgrid(np.arange(W), np.arange(H)); fu, fv = fu.ravel(), fv.ravel(); q = np.column_stack([fu + .5, fv + .5])
-            A = np.column_stack([loc, np.ones(len(loc))]); M, *_ = np.linalg.lstsq(A, f.p, rcond=None); pos = np.column_stack([q, np.ones(len(q))]) @ M
+            fu, fv, q, q1 = _grid(W, H); M = _affine(loc, f.p); pos = q1 @ M
             if not rect: # texels outside the outline take the nearest inside place, so occlusion and light do not bleed
                 c = loc.mean(0); inn = np.ones(len(q), bool); a = loc; b = np.roll(loc, -1, 0); s = np.sign(sum(a[:, 0] * b[:, 1] - b[:, 0] * a[:, 1])) or 1
                 for x, y in zip(a, b): inn &= s * ((y[0] - x[0]) * (q[:, 1] - x[1]) - (y[1] - x[1]) * (q[:, 0] - x[0])) > 0
@@ -557,7 +572,7 @@ def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
                     for x, y in zip(a, b):
                         nn = s * V(-(y - x)[1], (y - x)[0]); den = (q - c) @ nn; num = (x - c) @ nn; g = den < -1e-9; t[g] = np.minimum(t[g], num / den[g])
                     qq = c + (q - c) * np.clip(t, 0, 1)[:, None] * .98; pos = np.column_stack([qq, np.ones(len(q))]) @ M
-            e = np.full(len(q), 99.); kk = np.full(len(q), 99.); K = [key(p) for p in f.p]
+            e = np.full(len(q), 99.); kk = np.full(len(q), 99.); K = ks[i]
             for j in range(len(K)):
                 o2 = E.get((K[(j + 1) % len(K)], K[j]))
                 if o2 is None or o2 == i or (f.sm and m.f[o2].sm == f.sm): continue
@@ -565,7 +580,7 @@ def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
                 a, b = loc[j], loc[(j + 1) % len(K)]; d = b - a; l = math.hypot(*d)
                 if l < 1e-6: continue
                 r = np.abs((q[:, 0] - a[0]) * d[1] - (q[:, 1] - a[1]) * d[0]) / l + .5 - .02
-                if (m.f[o2].p.mean(0) - (f.p[j] + f.p[(j + 1) % len(K)]) / 2) @ n < 0: e = np.minimum(e, r)
+                if (mid[o2] - (f.p[j] + f.p[(j + 1) % len(K)]) / 2) @ n < 0: e = np.minimum(e, r)
                 else: kk = np.minimum(kk, r)
             F.append((mi, f, W, H, loc, len(q))); rows.append((pos, np.repeat(n[None], len(q), 0), fu, fv, fu + int(o[0]), fv + int(o[1]), e, kk, np.full(len(q), i + seed * 7919), np.full(len(q), W), np.full(len(q), H)))
     if not F: return []
@@ -630,7 +645,7 @@ def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s el
 
 class Kit:
     """Collects the meshes of one map and writes meshes and textures."""
-    def __init__(self, map, out=ASSETS, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
+    def __init__(self, map, out=OUT, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
     def add(self, name, mesh, collision=None, sheet='sheet', budget=3000, ground=True, hidden=True, res=.25, most=16, dist=.7):
         """collision: None = the boxes set with .solid(...), 'fit' = found from the shape, or a list of boxes. sheet: meshes with the same sheet share a texture."""
         b = fit(mesh, res, most) if collision == 'fit' else list(collision) if collision is not None else list(mesh.boxes); self.items[name] = dict(mesh=mesh, col=b, sheet=sheet, budget=budget, ground=ground, hidden=hidden, dist=dist); return mesh
