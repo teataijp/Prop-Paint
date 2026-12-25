@@ -15,8 +15,10 @@ def rail(w, h, sec, mat):
             (r0, z0), (r1, z1) = sec[j], sec[j + 1]; P = np.array([a + (o - d) * r0 + V(0, 0, z0), a + (o - d) * r1 + V(0, 0, z1), b + (o + d) * r1 + V(0, 0, z1), b + (o + d) * r0 + V(0, 0, z0)]); f = Face(P, project(P), mat[j] if isinstance(mat, list) else mat, 0)
             t = (r1 - r0, z1 - z0); want = o * -t[1] + V(0, 0, t[0]); f = f if f.normal() @ want > 0 else Face(P[::-1].copy(), project(P[::-1]), f.mat, 0); m.f.append(f)
     return m
+PLAIN = dict(oak=(.28, lambda: wood('#8a5c34', along='u')), black=(.14, lambda: painted('#2b2735')), white=(.14, lambda: painted('#dcd7cb')))
 KINDS = dict(gold=(lambda: gold(), lambda: gold().tint('#7a4a14', .35)), walnut=(lambda: wood('#7a4a2a', along='u'), lambda: gold()), ebony=(lambda: painted('#2b2735'), lambda: brass()), ivory=(lambda: painted('#f0ece2'), lambda: gold().tint('#fff3d6', .25)), tile=(lambda: painted('#1f6f7a'), lambda: gold()))
 def frame(w, h, kind):
+    if kind in PLAIN: r_, m = PLAIN[kind]; return rail(w, h, [(0, 0), (0, .07), (r_ * .25, .1), (r_, .1), (r_, 0)], m())
     if kind != 'tape': # one carved moulding, five finishes: rosettes in the corners, leaves on the long sides, a crest on top, a title plate below
         g, d = (f() for f in KINDS[kind]); m = rail(w, h, [(0, 0), (0, .05), (.07, .05), (.12, .12), (.24, .12), (.3, .07), (.42, .09), (.46, 0)], [d, d, g, g, d, g, d]); O = [(math.cos(i * tau / 8) * .2, math.sin(i * tau / 8) * .2) for i in range(8)]
         for x in (-1, 1):
@@ -33,7 +35,7 @@ def frame(w, h, kind):
 # ---- ropes: a post at x = 0, the rope runs to x = length
 def post():
     b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 6)
-def swag(l): return post() + tube(sag((.05, .8, 0), (l - .05, .8, 0), .24, 6), .045, velvet('#a01c30'), 4)
+def cord_(l): return tube(sag((.07, .8, 0), (l - .07, .8, 0), .07 * l, 6), .045, velvet('#a01c30'), 5)
 
 # ---- hero pieces
 def whale():
@@ -183,12 +185,15 @@ def picturelamp(): b = brass(); return tube(curve([(0, 0, 0), (0, .25, .1), (0, 
 def bust(): M = marble('#efe9dc'); return box(.7, .12, .5, M, .03) + cylinder(.2, .25, M, 8, .16).at(0, .1, 0) + box(1.0, .45, .5, M, .16).at(0, .3, 0) + box(.24, .25, .24, M, .05).at(0, .7, 0) + box(.44, .52, .46, M, .1).at(0, .88, .02) + box(.1, .16, .12, M, .03).at(0, 1.05, .27) + box(.5, .2, .5, M, .08).at(0, 1.28, -.02) + box(.3, .05, .06, M).at(0, .96, .25)
 
 def main():
-    k = Kit('museum'); done = set(); import map_museum as MM
-    for name, _, _, _, _, w, h_, f in MM.museum().frames:
+    """Only what the map uses. Written in one go, so nothing old stays behind."""
+    import map_museum as MM, glob
+    k = Kit('museum'); done = set(); mm = MM.museum(); used = {q['mesh'].split('/')[1] for q in mm.scenery}
+    for f in glob.glob('%s/scenery/museum/*.json' % ASSETS): os.remove(f)
+    for name, _, _, _, _, w, h_, f in mm.frames:
         if (w, h_, f) not in done: done.add((w, h_, f)); k.add('frame_%s_%dx%d' % (f, w, h_), frame(w, h_, f), [], 'frames', ground=False)
-    k.add('post', post(), []); [k.add('swag_%d' % l, swag(l), []) for l in (2, 3, 4)]
-    for n, m, col in (('whale', whale(), []), ('skeleton', skeleton(), 'skin'), ('head', head(), 'skin'), ('hand', hand(), None), ('mobile', mobile(), []), ('van', van(), None)): k.add(n, m, col, 'heroes', ground=n not in ('whale', 'mobile'), most=200)
-    for n, m in (('chandelier', chandelier()), ('moose', moose()), ('clock', clock()), ('pendant_teal', pendant()), ('pendant_red', pendant(RED)), ('vane', vane()), ('banner_a', banner('ART!', '#8e1b2e', MUST)), ('banner_b', banner('OPEN', '#1f6f7a', MUST)), ('tapestry_teal', tapestry('#1f6f7a', MUST, '#f2ead6')), ('tapestry_red', tapestry('#8e1b2e', MUST, '#f0a878')), ('picture_lamp', picturelamp())): k.add(n, m, [], 'small', ground=False)
-    for n, m in (('globe', globe()), ('easel', easel()), ('parasol_red', parasol()), ('parasol_teal', parasol(TEAL)), ('coat_rack', coatrack()), ('postcards', cards()), ('telescope', telescope()), ('column', column()), ('cat', cat()), ('magnifier', magnifier()), ('frame_stack', framestack()), ('open_crate', opencrate()), ('wrapped', wrapped()), ('bust', bust())): k.add(n, m, {'coat_rack': [(-.3, 0, -.4, .4, 2.2, .4)], 'postcards': [(-.32, 0, -.3, .32, 1.9, .3)], 'telescope': [(-.24, 0, -.3, .24, 1.7, .4)], 'bust': [(-.4, 0, -.24, .4, 1.4, .3)]}.get(n), 'small')
+    k.add('post', post(), []); [k.add('cord_%d' % l, cord_(l / 100), [], ground=False) for l in mm.cords]
+    big = dict(whale=whale, head=head, van=van); small = dict(banner_a=lambda: banner('ART!', '#8e1b2e', MUST), banner_b=lambda: banner('OPEN', '#1f6f7a', MUST), parasol_red=parasol, parasol_teal=lambda: parasol(TEAL), column=column, wrapped=wrapped)
+    for n, f in big.items(): n in used and k.add(n, f(), [] if n == 'whale' else None, 'heroes', ground=n != 'whale')
+    for n, f in small.items(): n in used and k.add(n, f(), [] if n.startswith('banner') else None, 'small', ground=not n.startswith('banner'))
     k.write()
 if __name__ == '__main__': main()
