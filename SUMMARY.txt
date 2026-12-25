@@ -1,0 +1,125 @@
+commit 829a38825cda2f79c4a0542dd87faf0e96a5d258  tour/hud  level type paintedprophunt:painted_prop_hunt  2026-12-25T06:09:08Z
+mod paintedprophunt-neoforge-1.21.1-1.0.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/hud: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/hud: shot lobby-actor brightness=95 varied=99%
+[PPTEST]   tour/hud: shot lobby-camera brightness=84 varied=99%
+[PPTEST]   tour/hud: STEP OK lobby 1808 ms
+[PPTEST]   tour/hud: shot bell brightness=72 varied=99%
+[PPTEST]   tour/hud: shot bell-rung brightness=72 varied=99%
+[PPTEST]   tour/hud: STEP OK bell 2332 ms
+[PPTEST]   tour/hud: panel controls: Close;585,43,18,18;true Change map;37,232,160,18;true Players: 2;37,253,160,18;true Practise here;37,274,160,16;true Back;37,296,58,20;true Start Game;507,296,96,20;true Seekers;314,86,84,16;true Preparation;314,106,84,16;true Hunt;314,126,84,16;true Shots;314,146,84,16;true Forced taunts;211,181,187,20;true Taunt every;314,203,84,16;true Heard within;314,223,84,16;true Found hiders;416,98,187,17;true Hiders recognise each other;416,133,187,17;true Copy and paste paint;416,154,187,20;true Paint each other;416,174,187,20;true 
+[PPTEST]   tour/hud: shot host-panel-1280-gui1 brightness=98 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-1280-gui1: 17 controls, clean
+[PPTEST]   tour/hud: shot host-panel-1280-gui2 brightness=172 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-1280-gui2: 17 controls, clean
+[PPTEST]   tour/hud: shot host-panel-1280-gui3 brightness=196 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-1280-gui3: 13 controls, clean
+[PPTEST]   tour/hud: shot host-panel-1920-gui4 brightness=195 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-1920-gui4: 13 controls, clean
+[PPTEST]   tour/hud: shot host-panel-2560-gui4 brightness=171 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-2560-gui4: 17 controls, clean
+[PPTEST]   tour/hud: shot host-panel-854-gui2 brightness=189 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-854-gui2: 13 controls, clean
+[PPTEST]   tour/hud: shot host-panel-640-guiauto brightness=186 varied=99%
+[PPTEST]   tour/hud: LAYOUT host-panel-640-guiauto: 13 controls, clean
+[PPTEST]   tour/hud: shot panel-as-guest brightness=184 varied=99%
+[PPTEST]   tour/hud: STEP OK host-panel 10613 ms
+[PPTEST]   tour/hud: browser controls: Back;545,95,18,18;true Test Arena;77,120,154,142;true 
+[PPTEST]   tour/hud: shot map-browser-1280-gui1 brightness=86 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-1280-gui1: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-1280-gui2 brightness=131 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-1280-gui2: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-1280-gui3 brightness=176 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-1280-gui3: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-1920-gui4 brightness=164 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-1920-gui4: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-2560-gui4 brightness=128 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-2560-gui4: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-854-gui2 brightness=178 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-854-gui2: 2 controls, clean
+[PPTEST]   tour/hud: shot map-browser-640-guiauto brightness=158 varied=99%
+[PPTEST]   tour/hud: LAYOUT map-browser-640-guiauto: 2 controls, clean
+[PPTEST]   tour/hud: STEP OK map-browser 9894 ms
+[PPTEST]   tour/hud: shot lobby-problems brightness=74 varied=99%
+[PPTEST]   tour/hud: problems: 
+[PPTEST]   tour/hud: STEP OK start-problems 203 ms
+[PPTEST]   tour/hud: /paint start -> 
+[PPTEST]   tour/hud: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/hud: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/hud: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/hud: shot hud-hider-prepare brightness=91 varied=99%
+[PPTEST]   tour/hud: shot hud-seeker-waiting-room brightness=62 varied=99%
+[PPTEST]   tour/hud: STEP OK prepare 5585 ms
+[PPTEST]   tour/hud: shot waiting-room-0 brightness=62 varied=99%
+[PPTEST]   tour/hud: shot waiting-room-90 brightness=66 varied=99%
+[PPTEST]   tour/hud: shot waiting-room-180 brightness=61 varied=99%
+[PPTEST]   tour/hud: shot waiting-room-270 brightness=70 varied=99%
+[PPTEST]   tour/hud: STEP OK waiting-room-closed 1607 ms
+[PPTEST]   tour/hud: shot hud-hider-1280-gui1 brightness=81 varied=99%
+[PPTEST]   tour/hud: shot hud-hider-1280-gui3 brightness=109 varied=99%
+[PPTEST]   tour/hud: shot hud-hider-1920-gui4 brightness=94 varied=99%
+[PPTEST]   tour/hud: shot hud-hider-2560-gui4 brightness=87 varied=99%
+[PPTEST]   tour/hud: shot hud-hider-854-gui2 brightness=98 varied=99%
+[PPTEST]   tour/hud: STEP OK hider-scales 3794 ms
+[PPTEST]   tour/hud: shot hud-hider-minimal brightness=78 varied=99%
+[PPTEST]   tour/hud: STEP OK hider-minimal 543 ms
+[PPTEST]   tour/hud: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/hud: shot hunt-hider brightness=90 varied=99%
+[PPTEST]   tour/hud: shot hunt-seeker brightness=66 varied=99%
+[PPTEST]   tour/hud: STEP OK countdown 4022 ms
+[PPTEST]   tour/hud: shot hud-seeker-1280-gui1 brightness=58 varied=99%
+[PPTEST]   tour/hud: shot hud-seeker-1280-gui3 brightness=72 varied=99%
+[PPTEST]   tour/hud: shot hud-seeker-1920-gui4 brightness=69 varied=99%
+[PPTEST]   tour/hud: shot hud-seeker-2560-gui4 brightness=63 varied=99%
+[PPTEST]   tour/hud: shot hud-seeker-854-gui2 brightness=70 varied=99%
+[PPTEST]   tour/hud: STEP OK seeker-scales 3547 ms
+[PPTEST]   tour/hud: /paint pause -> Match paused.
+[PPTEST]   tour/hud: shot paused-hider brightness=88 varied=99%
+[PPTEST]   tour/hud: shot paused-seeker brightness=64 varied=99%
+[PPTEST]   tour/hud: /paint resume -> Match resumed.
+[PPTEST]   tour/hud: STEP OK pause 2307 ms
+[PPTEST]   tour/hud: shot taunt-warning-hider brightness=89 varied=99%
+[PPTEST]   tour/hud: shot taunt-warning-seeker brightness=62 varied=99%
+[PPTEST]   tour/hud: shot taunt-warning-in-editor brightness=108 varied=99%
+[PPTEST]   tour/hud: STEP OK taunt-warning 48711 ms
+[PPTEST]   tour/hud: /paint host Actor -> Actor is already the host.
+[PPTEST]   tour/hud: shot taunt-warning-in-panel brightness=176 varied=99%
+[PPTEST]   tour/hud: shot taunt-warning-in-panel-2560-gui4 brightness=175 varied=99%
+[PPTEST]   tour/hud: STEP OK taunt-warning-in-panel 3056 ms
+[PPTEST]   tour/hud: shot manual-taunt brightness=89 varied=99%
+[PPTEST]   tour/hud: STEP OK manual-taunt 404 ms
+[PPTEST]   tour/hud: shot hud-spectator brightness=91 varied=99%
+[PPTEST]   tour/hud: shot hud-elimination-note brightness=77 varied=99%
+[PPTEST]   tour/hud: STEP OK eliminated 4320 ms
+[PPTEST]   tour/hud: /paint skip -> Skipped to: Results.
+[PPTEST]   tour/hud: shot results-1280-gui1 brightness=129 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-1280-gui1: 1 controls, clean
+[PPTEST]   tour/hud: shot results-1280-gui2 brightness=211 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-1280-gui2: 1 controls, clean
+[PPTEST]   tour/hud: shot results-1280-gui3 brightness=201 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-1280-gui3: 1 controls, clean
+[PPTEST]   tour/hud: shot results-1920-gui4 brightness=204 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-1920-gui4: 1 controls, clean
+[PPTEST]   tour/hud: shot results-2560-gui4 brightness=209 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-2560-gui4: 1 controls, clean
+[PPTEST]   tour/hud: shot results-854-gui2 brightness=199 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-854-gui2: 1 controls, clean
+[PPTEST]   tour/hud: shot results-640-guiauto brightness=193 varied=99%
+[PPTEST]   tour/hud: LAYOUT results-640-guiauto: 1 controls, clean
+[PPTEST]   tour/hud: shot results-camera brightness=214 varied=99%
+[PPTEST]   tour/hud: STEP OK results 7752 ms
+[PPTEST]   tour/hud: shot lobby-with-gallery brightness=96 varied=99%
+[PPTEST]   tour/hud: STEP OK results-timeout 26835 ms
+[PPTEST]   tour/hud: STEP OK cleanup 246 ms
+[PPTEST]   tour/hud: Actor glErrors={} heapMb=375
+[PPTEST]   tour/hud: Camera glErrors={} heapMb=474
+[PPTEST]   tour/hud: STEP OK gl-errors 146 ms
+[PPTEST]   tour/hud: TOUR ok=18 skipped=0 failed=[]
+[PPTEST] PASS tour/hud (190627 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
