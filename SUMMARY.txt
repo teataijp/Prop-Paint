@@ -1,0 +1,107 @@
+commit 06302b102ed5d8ed3f2453810fc7a9eaa4f1651e  tour/scenery+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T08:19:14Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-1.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/scenery: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/scenery: before: none buffers=0 textures=0 models=0
+[PPTEST]   tour/scenery: /paint set map test:scenery_demo -> map is now test:scenery_demo.
+[PPTEST]   tour/scenery: /paint start -> 
+[PPTEST]   tour/scenery: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/scenery: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/scenery: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/scenery: STEP OK map-from-a-folder 5900 ms
+[PPTEST]   tour/scenery: shot courtyard brightness=108 varied=99%
+[PPTEST]   tour/scenery: SCENERY things=19 quads=3282 calls=9 us=2622 waiting=0 baked=15 buffers=10 textures=9 models=12 clock=1000.00
+[PPTEST]   tour/scenery: shot lamp brightness=88 varied=99%
+[PPTEST]   tour/scenery: shot arch brightness=100 varied=99%
+[PPTEST]   tour/scenery: shot tilted-cube brightness=88 varied=99%
+[PPTEST]   tour/scenery: shot slanted-wall brightness=99 varied=99%
+[PPTEST]   tour/scenery: shot picture brightness=71 varied=99%
+[PPTEST]   tour/scenery: shot picture-askew brightness=67 varied=98%
+[PPTEST]   tour/scenery: shot picture-from-the-side brightness=96 varied=99%
+[PPTEST]   tour/scenery: STEP OK looks 4152 ms
+[PPTEST]   tour/scenery: shot text-front brightness=112 varied=99%
+[PPTEST]   tour/scenery: shot text-behind brightness=108 varied=99%
+[PPTEST]   tour/scenery: shot text-near brightness=104 varied=99%
+[PPTEST]   tour/scenery: shot text-far brightness=120 varied=99%
+[PPTEST]   tour/scenery: shot text-billboard brightness=77 varied=99%
+[PPTEST]   tour/scenery: shot text-glow brightness=108 varied=98%
+[PPTEST]   tour/scenery: STEP OK letters 3374 ms
+[PPTEST]   tour/scenery: shot light-south brightness=98 varied=99%
+[PPTEST]   tour/scenery: LIGHT south -0.44: mesh 101.3, blocks 100.1 101.7
+[PPTEST]   tour/scenery: LIGHT south -0.20: mesh 117.4, blocks 116.2 118.0
+[PPTEST]   tour/scenery: LIGHT south 0.10: mesh 136.9, blocks 135.6 137.6
+[PPTEST]   tour/scenery: LIGHT south 0.44: mesh 159.6, blocks 158.5 160.7
+[PPTEST]   tour/scenery: shot light-north brightness=97 varied=99%
+[PPTEST]   tour/scenery: LIGHT north -0.44: mesh 102.8, blocks 101.7 120.1
+[PPTEST]   tour/scenery: LIGHT north -0.20: mesh 119.2, blocks 118.0 135.3
+[PPTEST]   tour/scenery: LIGHT north 0.10: mesh 138.8, blocks 137.8 151.0
+[PPTEST]   tour/scenery: LIGHT north 0.44: mesh 162.2, blocks 160.9 164.9
+[PPTEST]   tour/scenery: shot light-up brightness=117 varied=99%
+[PPTEST]   tour/scenery: LIGHT up -0.44: mesh 207.4, blocks 206.3 208.6
+[PPTEST]   tour/scenery: LIGHT up -0.20: mesh 207.0, blocks 205.7 208.1
+[PPTEST]   tour/scenery: LIGHT up 0.10: mesh 206.0, blocks 204.6 207.4
+[PPTEST]   tour/scenery: LIGHT up 0.44: mesh 205.7, blocks 203.6 207.3
+[PPTEST]   tour/scenery: STEP OK same-light-as-blocks 5465 ms
+[PPTEST]   tour/scenery: shot picture-beside-the-wall brightness=71 varied=97%
+[PPTEST]   tour/scenery: LIGHT picture at 6.15: 0.485, wall 0.463
+[PPTEST]   tour/scenery: LIGHT picture at 6.50: 0.523, wall 0.505
+[PPTEST]   tour/scenery: LIGHT picture at 6.85: 0.557, wall 0.542
+[PPTEST]   tour/scenery: STEP OK picture-lit-like-the-wall 1955 ms
+[PPTEST]   tour/scenery: shot before-the-lantern brightness=87 varied=99%
+[PPTEST]   tour/scenery: shot with-a-lantern brightness=89 varied=97%
+[PPTEST]   tour/scenery: LIGHT arch foot 81.469 -> 67.023
+[PPTEST]   tour/scenery: STEP OK light-changes 2547 ms
+[PPTEST]   tour/scenery: shot eyedropper-picture brightness=69 varied=97%
+[PPTEST]   tour/scenery: shot eyedropper-cube brightness=97 varied=99%
+[PPTEST]   tour/scenery: shot eyedropper-arch brightness=93 varied=99%
+[PPTEST]   tour/scenery: through the arch: 9b9382
+[PPTEST]   tour/scenery: shot eyedropper-text brightness=111 varied=98%
+[PPTEST]   tour/scenery: shot eyedropper-lamp brightness=67 varied=99%
+[PPTEST]   tour/scenery: bulb behind glass: 82d2e6
+[PPTEST]   tour/scenery: STEP OK eyedropper 6525 ms
+[PPTEST]   tour/scenery: shot motion-a brightness=99 varied=99%
+[PPTEST]   tour/scenery: shot motion-b brightness=100 varied=99%
+[PPTEST]   tour/scenery: CLOCK difference -1.9300000000000637
+[PPTEST]   tour/scenery: /paint pause -> Match paused.
+[PPTEST]   tour/scenery: shot motion-paused-a brightness=99 varied=99%
+[PPTEST]   tour/scenery: shot motion-paused-b brightness=100 varied=99%
+[PPTEST]   tour/scenery: /paint resume -> Match resumed.
+[PPTEST]   tour/scenery: STEP OK motion 5707 ms
+[PPTEST]   tour/scenery: shot against-the-cube brightness=92 varied=99%
+[PPTEST]   tour/scenery: shot camera-behind-the-hider brightness=102 varied=99%
+[PPTEST]   tour/scenery: shot on-the-cube brightness=104 varied=99%
+[PPTEST]   tour/scenery: shot before-the-arch brightness=100 varied=99%
+[PPTEST]   tour/scenery: STEP OK bodies 9815 ms
+[PPTEST]   tour/scenery: shot lock-refused brightness=101 varied=99%
+[PPTEST]   tour/scenery: shot copy-refused brightness=102 varied=99%
+[PPTEST]   tour/scenery: STEP OK no-lock-on-a-mesh 5546 ms
+[PPTEST]   tour/scenery: RELOAD things=19 quads=3343 calls=10 us=1547 waiting=0 baked=117 buffers=10 textures=9 models=12 clock=1891.00 / things=19 quads=3343 calls=10 us=9746 waiting=0 baked=16 buffers=10 textures=9 models=12 clock=2041.00
+[PPTEST]   tour/scenery: shot after-reload brightness=108 varied=99%
+[PPTEST]   tour/scenery: STEP OK reload 8000 ms
+[PPTEST]   tour/scenery: shot hundred-thousand-quads brightness=107 varied=98%
+[PPTEST]   tour/scenery: PERF scenery-off frames=120 avgMs=33.3 p50Ms=33.0 p95Ms=48.4 p99Ms=52.9 maxMs=62.7 | things=19 quads=3343 calls=10 us=1666 waiting=0 baked=22 buffers=10 textures=9 models=12 clock=2148.00
+[PPTEST]   tour/scenery: PERF scenery-100k frames=78 avgMs=59.8 p50Ms=59.0 p95Ms=86.7 p99Ms=114.2 maxMs=114.2 | things=1539 quads=103663 calls=10 us=26127 waiting=0 baked=1534 buffers=10 textures=9 models=12 clock=2174.00 | mean us 26064
+[PPTEST]   tour/scenery: STEP OK cost 12638 ms
+[PPTEST]   tour/scenery: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/scenery: shot text-of-the-hunt brightness=113 varied=99%
+[PPTEST]   tour/scenery: shot shot-at-the-cube brightness=102 varied=99%
+[PPTEST]   tour/scenery: SEEN behind the mesh 71.5
+[PPTEST]   tour/scenery: shot shot-through-the-arch brightness=99 varied=99%
+[PPTEST]   tour/scenery: STEP OK bullets 11580 ms
+[PPTEST]   tour/scenery: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/scenery: STEP OK cleanup 397 ms
+[PPTEST]   tour/scenery: AFTER none buffers=0 textures=0 models=0
+[PPTEST]   tour/scenery: STEP OK nothing-left 2069 ms
+[PPTEST]   tour/scenery: Actor glErrors={} heapMb=395
+[PPTEST]   tour/scenery: Camera glErrors={} heapMb=575
+[PPTEST]   tour/scenery: STEP OK gl-errors 190 ms
+[PPTEST]   tour/scenery: TOUR ok=14 skipped=0 failed=[]
+[PPTEST] PASS tour/scenery (139184 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
