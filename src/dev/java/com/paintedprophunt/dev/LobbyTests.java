@@ -40,7 +40,9 @@ public final class LobbyTests {
 
     public static void register() {
         DevMod.add("lobby/desk", t -> {
-            long t0 = System.nanoTime(); MapService.Desk d = desk(t); long ms = (System.nanoTime() - t0) / 1_000_000; t.log("desk ready in " + ms + " ms"); t.check(ms < 2500, "a small desk is built at once, even on a busy machine");
+            var clock = java.lang.management.ManagementFactory.getThreadMXBean(); long t0 = System.nanoTime();
+            long cpu = t.get(() -> { long c = clock.getCurrentThreadCpuTime(); Services.maps.desk(); return clock.getCurrentThreadCpuTime() - c; }) / 1_000_000; MapService.Desk d = desk(t);
+            t.log("desk ready: " + cpu + " ms of server time, " + (System.nanoTime() - t0) / 1_000_000 + " ms on the clock"); t.check(cpu < 1000, "the first desk costs less than a second of server time");
             t.until(400, "three calm animals", () -> d.level().getEntitiesOfClass(Mob.class, d.bounds()).size() == 3); // a new chunk lists its entities a little later
             t.run(() -> {
                 for (String m : MARKS) t.check(d.markers().containsKey(m) && d.bounds().contains(d.markers().get(m).pos()), "marker " + m);
@@ -162,6 +164,8 @@ public final class LobbyTests {
                     open = true;
                     if (!c.isEmpty()) f = to;
                 }
+                // tops of meshes: pencils, note, button
+                for (AABB q : Services.maps.solids(l, new AABB(nx + .5 - w / 2, top - .5, nz + .5 - w / 2, nx + .5 + w / 2, y + 1.25, nz + .5 + w / 2))) if (q.maxY <= y + 1.25 && (f == null || q.maxY > f) && free(l, nx, q.maxY, nz, w, h)) f = q.maxY;
                 if (f == null) { t.check(!open || !free(l, nx, y, nz, w, h), "a fall at " + nx + " " + nz + " from " + x + " " + y + " " + z); continue; }
                 if (!free(l, x, Math.max(y, f), z, w, h) || !free(l, nx, Math.max(y, f), nz, w, h)) continue;
                 long key = BlockPos.asLong(nx, (int) Math.round(f * 4), nz);
