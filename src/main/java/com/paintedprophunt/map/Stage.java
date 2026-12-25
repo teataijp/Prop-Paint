@@ -26,14 +26,14 @@ import java.util.function.Consumer;
 
 /**
  * Puts one blueprint into a game level and takes it away again, a few milliseconds per tick. Steps: hold chunks, wipe them, place, wait for light,
- * dress, verify. Everything in the held chunks belongs to the stage, so a wipe never depends on what happened during the match.
+ * verify, dress. Everything in the held chunks belongs to the stage, so a wipe never depends on what happened during the match.
  */
 final class Stage {
     static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("paintedprophunt", Comparator.comparingLong(ChunkPos::toLong));
     private static final long BUDGET = 9_000_000L;
     private static final int LOAD_TICKS = 1200;
-    enum Step { LOADING, WIPING, PLACING, SHELL, LIGHT, VERIFY, READY, CLEARING, GONE }
+    enum Step { LOADING, WIPING, PLACING, SHELL, LIGHT, VERIFY, DRESSING, READY, CLEARING, GONE }
 
     final ServerLevel level;
     final LoadedMap map;
@@ -83,7 +83,7 @@ final class Stage {
         }
     }
 
-    void tick() { long t0=System.nanoTime(); Step was=step; tick(t0 + BUDGET); long ms=(System.nanoTime()-t0)/1000000; if(ms>15)System.out.println("STAGE "+was+">"+step+" "+ms); }
+    void tick() { tick(System.nanoTime() + BUDGET); }
 
     private void tick(long until) {
         if (step == Step.LOADING) {
@@ -101,10 +101,11 @@ final class Stage {
             return;
         }
         if (step == Step.LIGHT && (light.isDone() || ++waited > 400)) next(Step.VERIFY);
-        if (step == Step.VERIFY && verify(until)) {
-            dressing = new Dressing(this);
-            String problem = dressing.place();
-            if (problem != null) { fail(problem); return; }
+        if (step == Step.VERIFY && verify(until)) { dressing = new Dressing(this); next(Step.DRESSING); }
+        if (step == Step.DRESSING) {
+            String problem = dressing.place(until);
+            if (problem == null) return;
+            if (!problem.isEmpty()) { fail(problem); return; }
             next(Step.READY); done.accept(null);
         }
         if (step == Step.CLEARING && (missing() || wipe(until))) {
@@ -124,24 +125,23 @@ final class Stage {
         all.forEach(Entity::discard);
     }
 
+    /** Layer by layer; cursor counts the 16x16 layers of all held chunks. */
     private boolean wipe(long until) {
-        BlockState air = Blocks.AIR.defaultBlockState(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        int sections = level.getSectionsCount();
-        while (cursor < chunks.size() * sections) {
-            ChunkPos c = chunks.get(cursor / sections); LevelChunk chunk = level.getChunk(c.x, c.z); int si = cursor % sections; LevelChunkSection s = chunk.getSection(si);
-            if (!s.hasOnlyAir()) {
-                int y0 = level.getSectionYFromSectionIndex(si) << 4;
-                for (int i = 0; i < 4096; i++) { int x = i & 15, z = i >> 4 & 15, y = i >> 8; if (!s.getBlockState(x, y, z).isAir()) level.setBlock(p.set(c.getMinBlockX() + x, y0 + y, c.getMinBlockZ() + z), air, SILENT); }
-            }
+        BlockState air = Blocks.AIR.defaultBlockState(); BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(); int sections = level.getSectionsCount(), n = chunks.size() * sections * 16;
+        while (cursor < n) {
+            ChunkPos c = chunks.get(cursor / 16 / sections); int si = cursor / 16 % sections, y = cursor & 15; LevelChunkSection s = level.getChunk(c.x, c.z).getSection(si);
+            if (s.hasOnlyAir()) { cursor = (cursor | 15) + 1; continue; }
+            int y0 = level.getSectionYFromSectionIndex(si) << 4;
+            for (int i = 0; i < 256; i++) if (!s.getBlockState(i & 15, y, i >> 4).isAir()) level.setBlock(p.set(c.getMinBlockX() + (i & 15), y0 + y, c.getMinBlockZ() + (i >> 4)), air, SILENT);
             cursor++;
-            if (System.nanoTime() > until) return cursor >= chunks.size() * sections;
+            if (System.nanoTime() > until) return cursor >= n;
         }
         return true;
     }
 
     private boolean place(long until) {
         for (int n = print.cells(); cursor < n; cursor++) {
-            if ((cursor & 63) == 0 && System.nanoTime() > until) return false;
+            if ((cursor & 15) == 0 && System.nanoTime() > until) return false;
             BlockState s = print.at(cursor);
             if (s.isAir()) continue;
             BlockPos p = print.pos(cursor).offset(shift);
