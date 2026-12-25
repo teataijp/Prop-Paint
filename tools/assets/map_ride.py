@@ -547,7 +547,7 @@ def below(b):
     L((40, 38, ['barrel[facing=up]']), (47, 38, ['oak_planks', 'oak_planks']), (38, 41, ['spruce_planks']), (20, 46, ['barrel[facing=up]']), (22, 50, ['oak_planks']), (18, 53, ['yellow_concrete', 'red_concrete']), (22, 57, ['barrel[facing=up]', 'barrel[facing=up]']), (33, 71, ['hay_block']), (57, 58, ['oak_planks']), (53, 63, ['barrel[facing=up]']), (57, 68, ['white_wool', 'yellow_wool']), (53, 70, ['oak_planks', 'lantern']), (24, 38, ['oak_planks']), (30, 39, ['barrel[facing=up]', 'barrel[facing=up]']), (20, 41, ['white_concrete']))
     # dock
     L((36, 82, ['barrel[facing=up]', 'barrel[facing=up]']), (36, 81, ['barrel[facing=up]']), (37, 84, ['dried_kelp_block']), (44, 85, ['oak_planks', 'lantern']), (52, 77, ['barrel[facing=up]', 'dried_kelp_block']), (53, 77, ['barrel[facing=up]']), (47, 76, ['white_wool']), (48, 76, ['oak_planks', 'white_wool']), (52, 60, ['spruce_planks']), (58, 62, ['barrel[facing=up]', 'barrel[facing=up]']), (52, 66, ['mossy_cobblestone']), (58, 72, ['oak_planks', 'oak_planks']), (58, 55, ['barrel[facing=up]']), (57, 49, ['mossy_cobblestone']), (59, 56, ['oak_planks']), (52, 73, ['sponge']))
-    for x, z in ((17, 40), (26, 40), (33, 42), (36, 39), (43, 39), (51, 40), (56, 45), (57, 38), (61, 52), (20, 48), (21, 54), (20, 59), (14, 64), (26, 64), (20, 71), (28, 71), (35, 72), (38, 78), (55, 60), (54, 67), (56, 74), (12, 70), (44, 41), (57, 53), (24, 67), (22, 35), (65, 48), (31, 62), (52, 49), (12, 36), (59, 64)):
+    for x, z in ((17, 40), (26, 40), (33, 42), (36, 39), (43, 39), (51, 40), (56, 45), (57, 38), (61, 52), (20, 48), (21, 54), (20, 59), (14, 64), (26, 64), (20, 71), (28, 71), (35, 72), (38, 78), (55, 60), (54, 67), (56, 74), (12, 70), (44, 41), (57, 53), (24, 67), (22, 35), (65, 48), (31, 62), (52, 49), (12, 36), (59, 64), (15, 73), (23, 43), (24, 72), (31, 67), (40, 71), (52, 35), (61, 36), (61, 43)):
         if (x, 8, z) in b.b and (x, 7, z) not in b.b: b.set(x, 7, z, 'lantern[hanging=true]')
 
 def furnish(b):
@@ -611,7 +611,7 @@ STREETS = [(62, 15, 91, 19), (43, 28, 53, 56), (62, 58, 88, 60), (37, 9, 57, 28)
 
 def tunnel_lights(b):
     for z in (49, 55, 66, 73): b.set(46, 6, z, 'waxed_copper_bulb[lit=true]')
-    b.set(78, 12, 63, 'lantern[hanging=true]')
+    for x, z in ((78, 63), (77, 68), (86, 71)): b.set(x, 12, z, 'lantern[hanging=true]')
 
 def scatter(b):
     """Small life on the quay: tufts along walls. Nothing random stands on a path."""
@@ -753,7 +753,7 @@ def report(b):
         for d in DIR.values():
             n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
             if 0 <= n[0] <= W and 0 <= n[1] <= H and 0 <= n[2] <= D and not solid(n) and L.get(n, 0) < l: L[n] = l; q.append(n)
-    dark = sorted({(int(x), int(f + .01), int(z), L.get((int(x), int(f + .01), int(z)), 0)) for x, z, f in r['hider'] if f >= 5 and L.get((int(x), int(f + .01), int(z)), 0) < 5}); print('floors below light 5:', len(dark), dark[:40])
+    dark = sorted({(int(x), int(f + .01), int(z), L.get((int(x), int(f + .01), int(z)), 0)) for x, z, f in r['hider'] if f >= 5 and L.get((int(x), int(f + .01), int(z)), 0) < 7}); print('floors below light 7:', len(dark), dark[:120])
     miss = [(k, s) for k in ('hiders', 'conversions') for s in [q['pos'] for q in MAP['spawns'][k]] if not any(abs(p[0] - s[0]) < .8 and abs(p[1] - s[2]) < .8 for p in r['cube'])]; print('spawns off the network:', miss)
     return r
 
