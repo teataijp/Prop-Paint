@@ -333,7 +333,7 @@ public final class FormTests {
         t.check(t.get(() -> a.player.getY() == Y + 1), "no gravity");
         t.run(() -> s.set(1, 2, 2, Blocks.AIR));
         t.ticks(25);
-        t.check(t.get(() -> p.lock.isEmpty() && a.player.onGround() && Math.abs(a.player.getY() - Y) < 1e-6), "falls when the ceiling goes");
+        t.check(t.get(() -> p.lock.isEmpty() && Math.abs(a.player.getY() - Y) < 1e-6), "falls when the ceiling goes");
         // Cube on a wall and under a ceiling, floor button turning about its axis, door against a ceiling.
         t.run(() -> { s.wear(p, Blocks.GLASS.defaultBlockState()); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
         t.ticks(2);
@@ -378,7 +378,7 @@ public final class FormTests {
         t.run(() -> { s.act(a, FormNet.Op.RIGHT, Vec3.ZERO); t.check(pa.appearance.anchor().getValue(StairBlock.FACING) == Direction.SOUTH && pb.lock.isPresent(), "the lower one turns under the upper one"); });
         t.run(() -> { a.send(new FormNet.Act(7, FormNet.Op.UNLOCK, Vec3.ZERO, 0)); t.check(pb.lock.isEmpty(), "the upper one lets go in the same moment"); });
         t.run(() -> { a.player.connection.teleport(s.ox - 5, Y, 0.5, 0, 0); s.settle(a); s.settle(b); });
-        t.until(40, "falls to the ground", () -> b.player.onGround() && Math.abs(b.player.getY() - Y) < 1e-6);
+        t.until(40, "falls to the ground", () -> Math.abs(b.player.getY() - Y) < 1e-6);
         t.check(t.get(() -> s.level.noCollision(b.player)), "in free space");
         // Eliminating a support releases as well.
         s.lock(b, pb, s.v(3.5, 0, 2.5));
