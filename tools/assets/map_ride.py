@@ -222,7 +222,7 @@ def yard(b):
                 if n and R.random() < .3: b.set(x, 9 + n, z, pick('lantern', 'flower_pot', 'red_wool', 'yellow_wool', 'potted_dead_bush', 'spruce_slab', 'white_carpet', 'light_blue_carpet', 'barrel[facing=up]'))
     b.fill(18, 9, 20, 20, 9, 20, None)
     for x, z, s in ((8, 18, ['hay_block', 'hay_block']), (8, 19, ['hay_block[axis=x]', 'hay_block']), (9, 18, ['hay_block[axis=z]']), (8, 22, ['spruce_log[axis=z]', 'spruce_log[axis=z]']), (9, 22, ['spruce_log[axis=z]']), (8, 23, ['spruce_log[axis=z]', 'spruce_log[axis=z]']), (9, 23, ['spruce_log[axis=z]']),
-                    (28, 19, ['red_concrete', 'white_concrete']), (28, 20, ['white_concrete']), (28, 21, ['red_concrete', 'red_concrete', 'white_concrete']), (28, 25, ['waxed_copper_bulb[lit=true]']), (27, 25, ['waxed_copper_bulb', 'waxed_copper_bulb']), (28, 26, ['waxed_copper_bulb']), (30, 8, ['composter', None]), (29, 8, ['composter[level=6]']), (22, 16, ['red_wool', 'orange_wool']), (21, 7, ['cyan_wool', 'cyan_wool']), (22, 7, ['cyan_wool']), (30, 23, ['jack_o_lantern[facing=west]']), (16, 27, ['yellow_glazed_terracotta']), (11, 25, ['cauldron'])): crate(b, x, 9, z, *[q for q in s if q])
+                    (28, 19, ['red_concrete', 'white_concrete']), (28, 20, ['white_concrete']), (28, 21, ['red_concrete', 'red_concrete', 'white_concrete']), (28, 25, ['waxed_copper_bulb[lit=true]']), (27, 25, ['waxed_copper_bulb', 'waxed_copper_bulb']), (28, 26, ['waxed_copper_bulb']), (30, 8, ['composter', None]), (29, 8, ['composter[level=6]']), (22, 16, ['red_wool', 'orange_wool']), (24, 9, ['cyan_wool', 'cyan_wool']), (24, 10, ['cyan_wool']), (30, 23, ['jack_o_lantern[facing=west]']), (16, 27, ['yellow_glazed_terracotta']), (11, 25, ['cauldron'])): crate(b, x, 9, z, *[q for q in s if q])
     for x in list(range(11, 14)) + list(range(20, 28)): b.fill(x, 9, 28, x, 10, 28, 'spruce_planks'); b.set(x, 11, 28, 'dark_oak_slab')
     for x, z in ((13, 28), (20, 28), (27, 28)): b.fill(x, 9, z, x, 11, z, 'stripped_dark_oak_log'); b.set(x, 12, z, 'lantern')
     b.fill(24, 9, 17, 24, 13, 17, 'spruce_fence'); b.fill(24, 14, 17, 25, 14, 17, 'stripped_spruce_log[axis=x]'); b.set(25, 13, 17, 'chain'); b.set(25, 9, 17, 'barrel[facing=up]')
@@ -412,7 +412,7 @@ def ferris(b):
 
 def arcade(b):
     X0, X1, Z0, Z1 = 37, 57, 58, 70
-    b.fill(X0, 8, Z0, X1, 8, Z1, lambda x, y, z: ('purple_wool', 'blue_wool', 'purple_wool', 'magenta_wool')[(x * 2 + z * 3) % 4] if (x // 2 + z // 2) % 3 == 0 else 'purple_wool')
+    b.fill(X0, 8, Z0, X1, 8, Z1, lambda x, y, z: 'magenta_wool' if (x + z) % 8 == 0 else 'blue_wool' if (x - z) % 8 == 4 else 'purple_wool')
     b.walls(X0, 9, Z0, X1, 12, Z1, lambda x, y, z: 'stripped_dark_oak_log' if (x in (37, 42, 52, 57) and z in (Z0, Z1)) or (z in (58, 62, 66, 70)) and x in (X0, X1) else TEAL if y == 9 else 'white_terracotta' if y < 12 else GOLD)
     b.fill(X0, 13, Z0, X1, 13, Z1, 'dark_oak_planks'); b.fill(X0 + 1, 13, Z0 + 1, X1 - 1, 13, Z1 - 1, lambda x, y, z: ('spruce_planks', 'oak_planks', 'spruce_planks')[z % 3])
     for z in (Z0, Z1): b.fill(45, 9, z, 49, 11, z, None)
@@ -536,9 +536,12 @@ def below(b):
     L((58, 35, ['red_wool', 'yellow_wool']), (59, 35, ['light_blue_wool', 'red_wool', 'white_wool']), (60, 35, ['barrel[facing=up]', 'pink_wool']), (59, 36, ['chest[facing=west]']), (60, 36, ['yellow_concrete', 'red_wool']), (57, 34, ['zombie_head[rotation=8]']), (60, 38, ['decorated_pot']), (56, 34, ['cake']), (60, 41, ['bell[attachment=floor]']), (59, 42, ['jukebox']), (60, 42, ['white_wool', 'lime_wool']), (52, 34, ['pumpkin']), (53, 34, ['oak_planks', 'skeleton_skull[rotation=8]']), (60, 46, ['yellow_glazed_terracotta', 'barrel[facing=up]']), (51, 47, ['barrel[facing=up]', 'barrel[facing=up]']), (52, 48, ['barrel[facing=north]']), (51, 44, ['hay_block']))
     # engine cellar
     L((11, 61, ['waxed_copper_block', 'waxed_copper_grate']), (12, 61, ['waxed_copper_block']), (14, 61, ['blast_furnace[facing=south,lit=true]']), (11, 66, ['barrel[facing=up]', 'barrel[facing=up]']), (11, 67, ['barrel[facing=east]']), (11, 72, ['oak_planks', 'oak_planks']), (12, 73, ['oak_planks']), (11, 74, ['red_concrete']), (17, 74, ['anvil']), (16, 69, ['waxed_copper_bulb[lit=true]']), (17, 69, ['waxed_copper_block', 'waxed_copper_bulb[lit=true]']), (22, 68, ['oak_planks', 'spruce_planks']), (23, 68, ['oak_planks']), (28, 74, ['white_concrete', 'red_concrete']), (29, 74, ['yellow_concrete']), (30, 62, ['coal_block', 'coal_block']), (29, 61, ['coal_block']), (31, 66, ['cauldron']), (25, 61, ['hay_block']), (15, 65, ['dark_oak_planks']))
+    L((13, 66, ['barrel[facing=up]', 'barrel[facing=up]']), (13, 67, ['barrel[facing=south]']), (18, 63, ['oak_planks', 'oak_planks']), (18, 64, ['spruce_planks']), (22, 62, ['barrel[facing=up]', 'lantern']), (24, 71, ['waxed_copper_block']), (25, 71, ['waxed_copper_block', 'waxed_copper_grate']), (30, 69, ['red_wool', 'white_wool']), (30, 70, ['yellow_wool']), (21, 74, ['barrel[facing=up]']), (22, 74, ['barrel[facing=up]', 'barrel[facing=up]']), (13, 70, ['oak_planks']), (28, 65, ['coal_block']), (29, 65, ['coal_block', 'coal_block']), (15, 72, ['spruce_planks', 'spruce_planks']), (16, 72, ['oak_planks']), (26, 74, ['dried_kelp_block']))
+    L((53, 38, ['red_wool', 'white_wool']), (54, 38, ['light_blue_wool']), (54, 43, ['barrel[facing=up]', 'yellow_wool']), (55, 43, ['orange_wool']), (57, 41, ['decorated_pot']), (55, 47, ['oak_planks', 'oak_planks']), (54, 47, ['spruce_planks', 'potted_cactus']), (58, 46, ['chest[facing=north]']), (51, 41, ['pink_wool']), (57, 36, ['oak_planks', 'creeper_head[rotation=6]']), (55, 35, ['white_concrete', 'lime_wool']), (52, 45, ['magenta_wool']), (59, 47, ['skeleton_skull[rotation=2]']))
+    L((40, 38, ['barrel[facing=up]']), (47, 38, ['oak_planks', 'oak_planks']), (38, 41, ['spruce_planks']), (20, 46, ['barrel[facing=up]']), (22, 50, ['oak_planks']), (18, 53, ['yellow_concrete', 'red_concrete']), (22, 57, ['barrel[facing=up]', 'barrel[facing=up]']), (33, 71, ['hay_block']), (57, 58, ['oak_planks']), (53, 63, ['barrel[facing=up]']), (57, 68, ['white_wool', 'yellow_wool']), (53, 70, ['oak_planks', 'lantern']), (24, 38, ['oak_planks']), (30, 39, ['barrel[facing=up]', 'barrel[facing=up]']), (20, 41, ['white_concrete']))
     # dock
     L((36, 82, ['barrel[facing=up]', 'barrel[facing=up]']), (36, 81, ['barrel[facing=up]']), (37, 84, ['dried_kelp_block']), (44, 85, ['oak_planks', 'lantern']), (52, 77, ['barrel[facing=up]', 'dried_kelp_block']), (53, 77, ['barrel[facing=up]']), (47, 76, ['white_wool']), (48, 76, ['oak_planks', 'white_wool']), (52, 60, ['spruce_planks']), (58, 62, ['barrel[facing=up]', 'barrel[facing=up]']), (52, 66, ['mossy_cobblestone']), (58, 72, ['oak_planks', 'oak_planks']), (58, 55, ['barrel[facing=up]']), (57, 49, ['mossy_cobblestone']), (59, 56, ['oak_planks']), (52, 73, ['sponge']))
-    for x, z in ((17, 40), (26, 40), (33, 42), (36, 39), (43, 39), (51, 40), (56, 45), (57, 38), (61, 52), (20, 48), (21, 54), (20, 59), (14, 64), (26, 64), (20, 71), (28, 71), (35, 72), (38, 78), (55, 60), (54, 67), (56, 74), (12, 70), (44, 41), (57, 53), (24, 67)):
+    for x, z in ((17, 40), (26, 40), (33, 42), (36, 39), (43, 39), (51, 40), (56, 45), (57, 38), (61, 52), (20, 48), (21, 54), (20, 59), (14, 64), (26, 64), (20, 71), (28, 71), (35, 72), (38, 78), (55, 60), (54, 67), (56, 74), (12, 70), (44, 41), (57, 53), (24, 67), (22, 35), (65, 48), (31, 62), (52, 49), (12, 36), (59, 64)):
         if (x, 8, z) in b.b and (x, 7, z) not in b.b: b.set(x, 7, z, 'lantern[hanging=true]')
 
 def furnish(b):
@@ -591,6 +594,10 @@ def trestles(b):
     json.dump([[round(v, 3) for v in q] for q in spots], open(HERE + '/map_ride_posts.json', 'w')); return len(spots)
 STREETS = [(62, 15, 91, 19), (43, 28, 53, 56), (62, 58, 88, 60), (37, 9, 57, 28), (33, 36, 35, 42)]      # no trestle stands in these
 
+def tunnel_lights(b):
+    for z in (49, 55, 66, 73): b.set(46, 6, z, 'waxed_copper_bulb[lit=true]')
+    b.set(78, 12, 63, 'lantern[hanging=true]')
+
 def scatter(b):
     """Small life on the quay: tufts along walls. Nothing random stands on a path."""
     for x in range(7, 31):
@@ -600,7 +607,7 @@ def scatter(b):
 
 def ride():
     R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); gates(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); signs(b); trestles(b)
-    below(b); scatter(b); b.connect(); return b
+    below(b); tunnel_lights(b); scatter(b); b.connect(); return b
 
 HIDERS = [(46.5, 9, 23.5, 0), (34.5, 9, 28.5, 0), (58.5, 9, 28.5, 0), (32.5, 9, 14.5, 90), (60.5, 9, 14.5, -90), (46.5, 9, 30.5, 0), (48.5, 9, 40.5, 0), (46.5, 9, 48.5, 0), (34.5, 9, 40.5, 90), (61.5, 9, 41.5, -90), (22.5, 9, 47, 90), (75.5, 9, 33.5, 0), (32.5, 9, 48.5, 0), (47.5, 9, 55.5, 0), (64.5, 9, 28.5, 0), (26.5, 9, 23.5, 0)]
 MAP = {
@@ -623,12 +630,11 @@ MAP = {
 def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}))
 def scenery():
     l = [M('face', 46.5, 9, 26.5, 180), M('tent_roof', 76.5, 9, 41.5), M('legs', 21, 9, 70), M('wheel', 21, 27, 70, type='spin', axis='z', degrees_per_second=5), M('carousel_ride', 21.5, 9.5, 38.5, type='spin', axis='y', degrees_per_second=14), M('carousel_top', 21.5, 9.1, 38.5, type='spin', axis='y', degrees_per_second=14),
-         M('balloon', 38, 9, 87, type='bob', height=.18, seconds=7), M('train', 47, 14.55, 64.5), M('title', 47.5, 19, 61.2, 180), M('sea', 0, 3.86, 0)]
-    for i in range(12):
-        a = 2 * math.pi * i / 12; l.append(dict(M('gondola_' + ('red', 'gold', 'teal')[i % 3], round(21 + 13 * math.cos(a), 3), round(27 + 13 * math.sin(a), 3), 70), motion=dict(type='orbit', axis='z', degrees_per_second=5, center=[21, 27, 70])))
+         M('balloon', 38, 9, 87, type='bob', height=.18, seconds=7), M('train', 47, 14.55, 64.5), M('title', 47.5, 19, 61.2, 180), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4)]
+    for i in range(12): l.append(M('gondola_' + ('red', 'gold', 'teal')[i % 3], 21, 27, 70, type='orbit', axis='z', degrees_per_second=5, radius=13, phase=round(i / 12, 4)))
     for n, o in json.load(open(HERE + '/map_ride_pieces.json')).items(): l.append(M(n, *o))
     icon = dict(wool='bear', duck='duck', pots='pot', target='target', heads='head', tiles='tile')
-    for side, z, c, k in STALLS: x, y = (44, -90) if side == 'w' else (53, 90); l.append(M('awning_' + dict(red='red', cyan='teal', yellow='gold')[c], x, 13, z + 3, y)); l.append(M('icon_' + icon[k], 41.5 if side == 'w' else 55.5, 14, z + 3, y, type='swing', axis='y', degrees=14, seconds=6, phase=z % 7))
+    for side, z, c, k in STALLS: x, y = (44, -90) if side == 'w' else (53, 90); l.append(M('awning_' + dict(red='red', cyan='teal', yellow='gold')[c], x, 13, z + 3, y)); l.append(M('icon_' + icon[k], 41.5 if side == 'w' else 55.5, 14, z + 3, y, **(dict(type='swing', axis='y', degrees=14, seconds=6) if k in ('duck', 'wool') else {})))
     l += [M('striker', 48.5, 9.5, 43.5, 0), M('cannon', 82.5, 9, 41.5, 90), M('telescope', 46.5, 9, 87.3, 180), M('icecream', 66, 14, 11.5, type='swing', axis='y', degrees=20, seconds=8), M('popcorn', 84, 14, 11.5), M('fishsign', 65.5, 14.2, 75.4, 0, type='swing', axis='y', degrees=12, seconds=5), M('anchor', 73.7, 9, 80.2, 90) if False else M('anchor', 88.4, 9, 78.3, 180)]
     l += [M('ghost', 69, 15.4, 62.5, 180, 1.3, type='bob', height=.35, seconds=4), M('ghost', 78.5, 9.4, 72.2, 135, type='bob', height=.12, seconds=3), M('ghostcart', 69.5, 9.05, 65.5, 90), M('ghostcart', 80, 9.05, 60.5, -90), M('ghostcart', 77.5, 9.05, 65.5, 90)]
     l += [M('mirror_wide', 12.5, 9.2, 48.05 + .95, 0), M('mirror_wave', 28.5, 9.2, 48.05 + .95, 0), M('mirror_wide', 20.5, 9.2, 57, 180), M('mirror_wave', 12.5, 9.2, 57, 180), M('mirror_wide', 16.5, 9.2, 57.98, 0), M('mirror_wave', 28, 9.2, 57.98, 0)]
@@ -637,7 +643,9 @@ def scenery():
     for (x, z), c in zip(((69, 24), (75, 24), (79, 26), (86, 24)), ('red', 'teal', 'red', 'teal')): l.append(M('parasol_' + c, x, 11.5, z))
     l += [M('wagonwheel', x, 9, 14.02) for x in (39.9, 53.1)] + [M('misprint', 25, 9, 7.5), M('spare_hare', 15.5, 9.06, 12.5, 30), M('rowboat_red', 48.5, 3.4, 80.5, 80, type='bob', height=.07, seconds=5), M('rowboat_teal', 11.5, 4.9, 38, 25), M('rowboat_teal', 28, 3.4, 83.5, 100, type='bob', height=.08, seconds=6), M('rowboat_red', 64.5, 3.4, 84, 60, type='bob', height=.08, seconds=5)]
     l += [M('gull', x, y, z, w) for x, y, z, w in ((59.5, 10, 89.6 + .9, 20), (24.5, 10, 80.5, 160), (6.5, 10, 55.5, 70), (92.5, 10, 45.5, -80), (65.5, 14.5, 79.5, 200), (41.5, 18.5, 60.5, 150), (12.5, 18, 12.5, 40))]
-    l += [M('lighthouse', -70, 4.4, 128, 30), M('sailboat', -26, 3.6, 62, 110, 1.6, type='bob', height=.25, seconds=7), M('sailboat', 58, 3.6, 134, 60, 1.6, type='bob', height=.25, seconds=8), M('cloudbank', -190, 26, 40, 90, 2), M('cloudbank', -150, 40, 190, 50, 1.6), M('cloudbank', 120, 38, 240, 0, 1.8), M('cloudbank', 260, 32, 60, 90, 2)]
+    l += [M('lighthouse', -46, 4.4, 118, 30), M('sailboat', -34, 3.6, 62, 110, 1.6), M('sailboat', 58, 3.6, 136, 60, 1.6)]
+    l += [M('gear', x, y, 59.25, 0, k, type='spin', axis='z', degrees_per_second=v, phase=f) for x, y, k, v, f in ((12.1, 6.2, 1, 16, 0), (14.95, 6.45, 1, -16, .042), (17.3, 6.0, .72, 22.2, 0), (24.0, 6.3, 1, 16, 0), (26.85, 6.1, 1, -16, .042))]
+    l += [M('claw', 44, 9, 65.2, 90), M('claw', 51.3, 9, 65.2, -90), M('neonstar_pink', 41, 11.6, 58.95 + .1, 0), M('neonstar_blue', 53.6, 11.7, 69.9, 180), M('neonstar_pink', 47.5, 12.1, 69.6, 180, .7)]
     return l
 def TX(t, x, y, z, yaw=0, size=1., color='#f4ead2', outline='#2b2440', style='bold', **k): return dict(text=t, pos=[x, y, z], yaw=yaw, size=size, style=style, color=color, outline=outline, **k)
 def texts():
@@ -653,8 +661,14 @@ VIEWS = {'overview': (108, 62, 112, 46, 6, 46, 48), 'overview2': (-14, 58, 104, 
          'tent': (66, 11.6, 41.5, 84, 12, 41, 85), 'tent2': (80, 12.5, 49, 70, 11, 34, 85), 'ferris': (9.5, 11.4, 59.5, 24, 18, 72, 88), 'ferris2': (8, 11.4, 78.5, 28, 14, 62, 80), 'arcade': (55.5, 11.4, 69, 41, 10, 60, 88), 'arcade2': (39, 11.4, 63, 52, 10, 66, 88), 'station': (39.3, 16.5, 61.5, 54, 15, 66, 82), 'ghostfront': (60, 11.4, 56, 78, 12, 63, 78), 'ghost': (69, 11.4, 72.5, 64, 10, 63, 88), 'ghost2': (71.5, 11.4, 72.5, 77, 10, 63, 88), 'ghost3': (80.5, 11.4, 72, 86, 10, 63, 88), 'roof': (64, 16.5, 73, 84, 15, 62, 80),
          'head': (58.5, 11.4, 88.5, 40, 13, 74, 82), 'sunset': (75, 16.6, 72.5, 20, 17, 66, 70), 'sweep': (44, 11.4, 56.5, 30, 14, 40, 80), 'mid_up': (47, 11.4, 36, 47.5, 17, 62, 80), 'huts': (60.5, 11.4, 74.8, 80, 11, 77.5, 78), 'dock': (43, 7.4, 84, 54, 6, 77, 85), 'beach': (8.5, 7.4, 34, 28, 5.6, 40, 80), 'walk': (32, 7.4, 39, 56, 6, 40, 78), 'lost': (52, 7.4, 46, 60, 5.6, 35, 85), 'cellar': (30.5, 7.4, 73, 12, 5.6, 62, 85), 'prone': (48.5, 9.6, 38, 58, 9.6, 41, 75), 'crawl': (46.8, 5.6, 75, 46.9, 5.5, 50, 75)}
 
+def posed(q):
+    """The preview shows motions at rest; the cabins are put where the engine has them at time 0."""
+    m = q.get('motion', {})
+    if m.get('type') != 'orbit': return q
+    a = 2 * math.pi * m['phase']; x, y, z = q['pos']; return dict(q, pos=[x + m['radius'] * math.sin(a), y + m['radius'] * math.cos(a), z])
+
 def scene(b, people=True):
-    import render; s = render.Scene().add(b); d = MAP.get('dressing', {}); [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for k in ('mobs', 'npcs', 'props') for e in d.get(k, [])]; s.soup.all(MAP)
+    import render; s = render.Scene().add(b); d = MAP.get('dressing', {}); [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for k in ('mobs', 'npcs', 'props') for e in d.get(k, [])]; s.soup.all(dict(MAP, scenery=[posed(q) for q in MAP['scenery']]))
     if people:
         for p in ((49, 9, 45.5, 160, 1.5), (43, 9, 24, 20, .5), (24, 9, 23, 60, 1.5), (64, 9, 58.5, 90, 1.5), (22, 5, 40, 90, 1.5), (71, 9, 17, 90, 1.5)): s.entity('player', *p[:4], scale=p[4])
     return s

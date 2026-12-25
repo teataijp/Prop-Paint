@@ -100,7 +100,7 @@ def whale():
     for s in (-1, 1): m += ball(-1.25, .72, .24 * s, .26, b, .07, .2, 7, 4) + ball(.62, .1, .47 * s, .06, P(INK), seg=6, rings=4) + ball(.1, -.25, .6 * s, .32, b, .06, .16, 7, 4)
     return m + saddle(GOLD).at(-.05, .38, 0) + tube([(.45, .5, 0), (.45, .75, 0)], .04, P(SKY), 4) + ball(.45, .85, 0, .16, cloud('#dff4ff'), .1, seg=7, rings=4)
 def carousel_ride():
-    kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .8
+    kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .72
     for i in range(10):
         a = 36 * i; r = 5.55 if i % 2 == 0 else 4.0; h_ = 1.55 + .45 * (i % 3) / 2; an = (kinds[i % 5]() if i < 5 else kinds[(i * 2 + 1) % 5]()).at(0, h_, r) + tube([(0, .02, r), (0, 5.0, r)], .055, brass().stripes(P(CREAM), 3, axis='v'), 6); m += an.rot('y', a)
     LOW[0] = 1.; return m
@@ -297,6 +297,25 @@ def lighthouse():
 def sailboat(col): return rowboat(TEAL).scale(1.6, 1.4, 1.8) + tube([(0, .8, .3), (0, 7.0, .3)], .08, wood(), 5) + sheet(lambda s, t: (.35 * sin(s * pi) * (1 - t * .5), 6.7 - 5.0 * t, .2 - s * 3.0 * (t + .04) - .05), 5, 5, fabric(col)) + sheet(lambda s, t: (.25 * sin(s * pi), 5.9 - 4.2 * t, .45 + s * 2.1 * (t + .05)), 4, 4, fabric(CREAM))
 def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r * .6, 9, 6) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
 
+def horizon():
+    """Sunset clouds, stored at a quarter of their size round the middle of the map."""
+    return sum((cloudbank().scale(k / 4, k / 4, k / 4, False).yaw(w).at((x - 48) / 4, y / 4, (z - 48) / 4) for x, y, z, w, k in ((-190, 26, 40, -90, 2), (-160, 44, 190, -45, 1.6), (120, 38, 260, 0, 1.8), (-230, 60, 110, -80, 1.2))), Mesh()).paint(cloud('#f6c3a0', rough=.05).glow())
+def gear(n=12, r=1.3, col=GOLD):
+    o = []
+    for i in range(n):
+        a = tau * i / n; d = tau / n; o += [((r + q) * cos(a + d * f), (r + q) * sin(a + d * f)) for f, q in ((0, 0), (.12, .24), (.42, .24), (.54, 0))]
+    h_ = [ell(.62 * r * cos(tau * i / 5), .62 * r * sin(tau * i / 5), .22 * r, .22 * r, 2) for i in range(5)]; m = extrude(Polygon(o).difference(unary_union(h_)), .3, metal(col), bevel=.05); return (m + extrude(ell(0, 0, .3, .3, 2), .5, iron(), bevel=.06).at(0, 0, -.05)).at(0, 0, -.15)
+def claw():
+    """Prize machine, 1.9 x 1.6 x 3.1, everything inside is out of reach."""
+    c = P(PLUM); m = box(1.9, .95, 1.5, c, .05) + box(1.94, .12, 1.54, P(GOLD), .03).at(0, .93, 0) + box(1.9, .5, 1.5, c, .05).at(0, 2.45, 0) + sum((box(.12, 1.42, .12, P(GOLD)).at(x, 1.04, z) for x in (-.88, .88) for z in (-.68, .68)), Mesh()) + box(1.7, 1.4, .05, P(SKY)).at(0, 1.05, -.66)
+    for z in (.7,): m += quad([(-.82, 2.45, z), (-.82, 1.05, z), (.82, 1.05, z), (.82, 2.45, z)], glass('#dff4ff', .16))
+    for i, k in enumerate((RED, GOLD, TEAL, CREAM, PINK, LEAF, ORANGE, SKY, RED, GOLD)): m += ball(-.6 + .3 * (i % 5), 1.2 + .16 * (i // 5), -.3 + .34 * (i // 5) + .08 * (i % 2), .2, plush(k), seg=6, rings=5)
+    m += tube([(.1, 2.45, 0), (.1, 2.05, 0)], .035, iron(), 4) + ball(.1, 2.0, 0, .11, metal(), seg=6, rings=4) + sum((tube([(.1, 2.0, 0), (.1 + .22 * sin(a), 1.88, .22 * cos(a)), (.1 + .1 * sin(a), 1.68, .1 * cos(a))], .025, metal(), 4) for a in (0, tau / 3, 2 * tau / 3)), Mesh())
+    m += box(.62, .1, .3, iron(), .02).at(-.35, .88, .85) + tube([(-.45, .95, .86), (-.45, 1.2, .9)], .03, iron(), 4) + ball(-.45, 1.24, .9, .08, plastic(RED), seg=6, rings=4) + box(.5, .4, .06, P(INK)).at(.45, .25, .74) + letters('PRIZES', .3, .06, neon('#ffd45a'), font='bold').at(-.62, 2.55, .75) if False else m + box(.62, .1, .3, iron(), .02).at(-.35, .88, .85) + tube([(-.45, .95, .86), (-.45, 1.2, .9)], .03, iron(), 4) + ball(-.45, 1.24, .9, .08, plastic(RED), seg=6, rings=4) + box(.5, .4, .06, P(INK)).at(.45, .25, .74)
+    return (m + dots([(x, y, .78) for x in np.linspace(-.8, .8, 6) for y in (2.53, 2.87)], .05, bulb('#ffb0d0'))).solid((-.95, 0, -.75, .95, 2.95, .75))
+def neonstar(col): 
+    s = [((1.1 if i % 2 == 0 else .48) * sin(tau * i / 10), (1.1 if i % 2 == 0 else .48) * cos(tau * i / 10), 0) for i in range(10)]; return tube(s, .06, neon(col), 4, closed=True) + tube([(x * .55, y * .55, 0) for x, y, _ in s], .04, neon('#ffffff'), 4, closed=True)
+
 def coaster():
     """Track in five pieces plus the timber between the posts; each piece knows where it stands."""
     t = coaster_path(); p, R, U = t.path(); n = len(p); out = {}; k = 5
@@ -305,19 +324,19 @@ def coaster():
     for j in range(2): l = spots[len(spots) * j // 2:len(spots) * (j + 1) // 2]; o = np.round([l[len(l) // 2][0], 9, l[len(l) // 2][1]]); out['timber_%d' % j] = (bents(l, o), o)
     return out
 
-HERO = dict(face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs, 'wheel', 1500), gondola_red=(lambda: gondola(RED), 'gondola', 600), gondola_teal=(lambda: gondola(TEAL), 'gondola', 600), gondola_gold=(lambda: gondola(GOLD), 'gondola', 600), carousel_ride=(carousel_ride, 'carousel', 3300), carousel_top=(carousel_top, 'carousel_top', 2000), tent_roof=(tent_roof, 'tent', 2500), balloon=(balloon, 'balloon', 2000), train=(train, 'train', 1500),
+HERO = dict(face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs, 'wheel', 1500), gondola_red=(lambda: gondola(RED), 'gondola', 600), gondola_teal=(lambda: gondola(TEAL), 'gondola', 600), gondola_gold=(lambda: gondola(GOLD), 'gondola', 600), carousel_ride=(carousel_ride, 'carousel', 3000), carousel_top=(carousel_top, 'carousel_top', 2000), tent_roof=(tent_roof, 'tent', 2500), balloon=(balloon, 'balloon', 2000), train=(train, 'train', 1500),
             title=(title, 'title', 3000), striker=(striker, 'props', 900), awning_red=(lambda: awning(RED), 'cloth', 300), awning_teal=(lambda: awning(TEAL), 'cloth', 300), awning_gold=(lambda: awning(GOLD), 'cloth', 300), parasol_red=(lambda: parasol(RED), 'cloth', 300), parasol_teal=(lambda: parasol(TEAL), 'cloth', 300),
             garland_9=(lambda: garland(9.), 'cloth', 500), garland_14=(lambda: garland(14.), 'cloth', 500), icon_duck=(icon_duck, 'icons', 900), icon_bear=(icon_bear, 'icons', 1200), icon_pot=(icon_pot, 'icons', 500), icon_target=(icon_target, 'icons', 500), icon_head=(icon_head, 'icons', 700), icon_tile=(icon_tile, 'icons', 300),
             mirror_wide=(lambda: mirror(0), 'props', 300), mirror_wave=(lambda: mirror(1), 'props', 300), cannon=(cannon, 'props', 700), telescope=(telescope, 'props', 300), gull=(gull, 'props', 400), rowboat_red=(lambda: rowboat(RED), 'props', 400), rowboat_teal=(lambda: rowboat(TEAL), 'props', 400), icecream=(icecream, 'icons', 700),
             ghost=(ghost, 'ghosts', 500), ghostcart=(ghostcart, 'ghosts', 500), fishsign=(fishsign, 'props', 500), wagonwheel=(wagonwheel, 'props', 400), popcorn=(popcorn, 'icons', 900), misprint=(misprint, 'props', 500), anchor=(anchor, 'props', 300), spare_hare=(spare_hare, 'props', 600),
-            lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), cloudbank=(cloudbank, 'far', 500))
+            lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), horizon=(horizon, 'sky', 2000), gear=(gear, 'props', 500), claw=(claw, 'icons', 1000), neonstar_pink=(lambda: neonstar('#ff5fa8'), 'cloth', 200), neonstar_blue=(lambda: neonstar('#58d8ff'), 'cloth', 200))
 BASED = {'face', 'train', 'striker', 'cannon', 'icon_duck'}
 def sea():
     """Open water beyond the blocks to the horizon: a ring of large quads with its own coarse texture. Map coordinates, y 0 is the surface."""
     n = 128; yy, xx = np.mgrid[0:n, 0:n]; f = lambda s, q: mats.vn((xx % n) / s, (yy % n) / (s * .45), q); w = (f(8., 1) + f(4., 2)) / 2; w = (w + np.roll(w, n // 2, 1)[:, ::-1]) / 2; r = np.array([rgb(c) for c in ('#3c5fae', '#4167b5', '#486fbc', '#527ac4', '#7196d2', '#e9b98c')]); i = np.clip(((w - .3) * 9).astype(int), 0, 4); i[(w > .69) & ((xx + yy) % 2 == 0)] = 5
     im = np.dstack([(r[i] * 255).astype(np.uint8), np.full((n, n), 255, np.uint8)]); Image.fromarray(im).save(ASSETS + '/textures/scenery/last_ride/sea.png'); v = []; s = 32
     for a in range(-256, 352, s):
-        for b in range(-256, 352, s):
+        for b in range(-128, 352, s):
             if 0 <= a < 96 and 0 <= b < 96 or b < 0 and -160 <= a < 256 and b >= -128: continue
             v += [a, 0, b, 0, 0, 0, 1, 0, a, 0, b + s, 0, 1, 0, 1, 0, a + s, 0, b + s, 1, 1, 0, 1, 0, a + s, 0, b, 1, 0, 0, 1, 0]
     # the coast behind the houses: meadows and low hills, one texel per half block
@@ -327,6 +346,8 @@ def sea():
         for b in range(-128, 0, 16):
             q = [(a, H_(a, b), b), (a, H_(a, b + 16), b + 16), (a + 16, H_(a + 16, b + 16), b + 16), (a + 16, H_(a + 16, b), b)]; nn = unit(np.cross(np.array(q[1], float) - q[0], np.array(q[3], float) - q[0])); w += [round(float(t), 4) for i, r_ in enumerate(q) for t in (*r_, (0, 0, 1, 1)[i], (0, 1, 1, 0)[i], *nn)]
         if a + 16 <= 0 or a >= 96: w += [a, -1, 0, 0, 0, 0, 0, 1, a + 16, -1, 0, 1, 0, 0, 0, 1, a + 16, 4.9, 0, 1, .3, 0, 0, 1, a, 4.9, 0, 0, .3, 0, 0, 1]
+    for q in (v, w): # stored at a quarter of its size round the middle of the map
+        for i in range(0, len(q), 8): q[i] = (q[i] - 48) / 4; q[i + 1] = round(q[i + 1] / 4, 4); q[i + 2] = (q[i + 2] - 48) / 4
     json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/sea', mode='solid', smooth=False, vertices=v), dict(texture='paintedprophunt:scenery/last_ride/land', mode='solid', smooth=False, vertices=w)], collision=[]), open(ASSETS + '/scenery/last_ride/sea.json', 'w')); print('sea', len(v) // 32, 'quads')
 def main():
     k = Kit('last_ride'); want = set(sys.argv[1:]); sheets = {v[1] for n, v in HERO.items() if n in want}
@@ -335,5 +356,9 @@ def main():
     if not want or 'track' in want:
         c = coaster(); [k.add(n, m, sheet='track' if n[1] == 'r' else 'timber', budget=3000, ground=False) for n, (m, o) in c.items()]; json.dump({n: [float(v) for v in o] for n, (m, o) in c.items()}, open(ROOT + '/tools/assets/map_ride_pieces.json', 'w'))
     k.write()
+    for n in k.items: # a thousandth of a block and a hundredth of a texel are enough, and a third less to load
+        p = ASSETS + '/scenery/last_ride/%s.json' % n; d = json.load(open(p)); f = lambda v, q: int(v) if float(v).is_integer() else round(v, q)
+        for g in d['groups']: g['vertices'] = [f(v, (3, 3, 3, 5, 5, 2, 2, 2)[i % 8]) for i, v in enumerate(g['vertices'])]
+        json.dump(d, open(p, 'w'), separators=(',', ':'))
     if not want or 'sea' in want: sea()
 if __name__ == '__main__': main()
