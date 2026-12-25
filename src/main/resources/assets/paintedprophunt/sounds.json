@@ -1,0 +1,9 @@
+{
+  "rifle.shot": { "subtitle": "subtitles.paintedprophunt.rifle.shot", "sounds": [{ "name": "paintedprophunt:rifle/shot1", "attenuation_distance": 80 }, { "name": "paintedprophunt:rifle/shot2", "attenuation_distance": 80 }, { "name": "paintedprophunt:rifle/shot3", "attenuation_distance": 80 }] },
+  "rifle.bolt_open": { "subtitle": "subtitles.paintedprophunt.rifle.bolt", "sounds": [{ "name": "paintedprophunt:rifle/bolt_open", "attenuation_distance": 24 }] },
+  "rifle.bolt_close": { "subtitle": "subtitles.paintedprophunt.rifle.bolt", "sounds": [{ "name": "paintedprophunt:rifle/bolt_close", "attenuation_distance": 24 }] },
+  "rifle.chamber": { "subtitle": "subtitles.paintedprophunt.rifle.bolt", "sounds": [{ "name": "paintedprophunt:rifle/chamber", "attenuation_distance": 20 }] },
+  "rifle.casing": { "subtitle": "subtitles.paintedprophunt.rifle.casing", "sounds": [{ "name": "paintedprophunt:rifle/casing1", "attenuation_distance": 16 }, { "name": "paintedprophunt:rifle/casing2", "attenuation_distance": 16 }, { "name": "paintedprophunt:rifle/casing3", "attenuation_distance": 16 }] },
+  "rifle.dry": { "subtitle": "subtitles.paintedprophunt.rifle.dry", "sounds": [{ "name": "paintedprophunt:rifle/dry", "attenuation_distance": 12 }] },
+  "rifle.equip": { "subtitle": "subtitles.paintedprophunt.rifle.equip", "sounds": [{ "name": "paintedprophunt:rifle/equip", "attenuation_distance": 16 }] }
+}
