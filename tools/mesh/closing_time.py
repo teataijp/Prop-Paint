@@ -70,15 +70,15 @@ def escalator():
     # glowing strip along the outer skirt, the line one follows with the eye through the hall
     o += tube([pt(R1 + .03, a, H(a) + .28) for a in pa if 10 <= a <= 80], .06, neon('#ffd46b'), 4)
     return o
-def escalator_boxes(cell=.5):
-    """Steps as boxes: cells of the ring with the height of the step they mostly lie on, merged along x."""
+def escalator_boxes(cell=.4):
+    """The way as boxes: small cells in steps of an eighth, so neighbours differ by less than a stride (.6) and bodies of every size glide up and down. Merged along x."""
     out, rows = [], {}
     n = int(R1 / cell) + 1
     for j in range(n):
         for i in range(n):
             x, z = (i + .5) * cell, (j + .5) * cell; r = math.hypot(x, z); a = math.degrees(math.atan2(z, x))
             if not R0 - .05 < r < R1 + .05: continue
-            y = .01 if a > 80 else 8 if a < 10 else (int((80 - a) / 70 * N) + 1) * .5
+            y = .01 if a > 80 else 8 if a < 10 else max(.125, math.floor((80 - a) / 70 * RISE * 8 + 1) / 8)
             if y: rows.setdefault(j, []).append((i, y))
     flat = []
     for j, l in rows.items():

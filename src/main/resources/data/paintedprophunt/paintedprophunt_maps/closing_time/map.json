@@ -208,6 +208,18 @@
     {"mesh": "closing_time/screen_news", "pos": [58.0, 22.1, 53.94], "yaw": 180},
     {"mesh": "closing_time/screen_sea", "pos": [61.199999999999996, 22.1, 49.06]},
     {"mesh": "closing_time/screen_snow", "pos": [61.199999999999996, 22.1, 53.94], "yaw": 180},
+    {"mesh": "closing_time/screen_test", "pos": [69.93, 21.9, 45.4], "yaw": 90},
+    {"mesh": "closing_time/screen_sea", "pos": [69.93, 23.849999999999998, 45.4], "yaw": 90},
+    {"mesh": "closing_time/screen_sea", "pos": [69.93, 21.9, 48.7], "yaw": 90},
+    {"mesh": "closing_time/screen_news", "pos": [69.93, 23.849999999999998, 48.7], "yaw": 90},
+    {"mesh": "closing_time/screen_news", "pos": [69.93, 21.9, 52.0], "yaw": 90},
+    {"mesh": "closing_time/screen_snow", "pos": [69.93, 23.849999999999998, 52.0], "yaw": 90},
+    {"mesh": "closing_time/screen_snow", "pos": [69.93, 21.9, 55.3], "yaw": 90},
+    {"mesh": "closing_time/screen_test", "pos": [69.93, 23.849999999999998, 55.3], "yaw": 90},
+    {"mesh": "closing_time/screen_test", "pos": [34.8, 24.9, 48.95], "yaw": 180, "scale": 0.95},
+    {"mesh": "closing_time/screen_sea", "pos": [41.0, 24.9, 48.95], "yaw": 180, "scale": 0.95},
+    {"mesh": "closing_time/screen_news", "pos": [54.8, 24.9, 48.95], "yaw": 180, "scale": 0.95},
+    {"mesh": "closing_time/screen_snow", "pos": [61.2, 24.9, 48.95], "yaw": 180, "scale": 0.95},
     {"mesh": "closing_time/screen_news", "pos": [26.2, 22.4, 56.5], "yaw": -90, "scale": 0.8},
     {"mesh": "closing_time/screen_sea", "pos": [59.4, 14.3, 46.95], "scale": 0.55},
     {"mesh": "closing_time/bath", "pos": [66.4, 21, 29.0], "yaw": 90},
@@ -358,6 +370,26 @@
       "depth": 0.14
     },
     {
+      "text": "GARDEN",
+      "pos": [48, 27.45, 21.9],
+      "yaw": 180,
+      "size": 1.0,
+      "style": "bold",
+      "color": "#8ff0dc",
+      "outline": "#2b2440",
+      "glow": true,
+      "depth": 0.14
+    },
+    {
+      "text": "THANK YOU, WALK IN AGAIN",
+      "pos": [13.5, 9.9, 49.75],
+      "yaw": 0,
+      "size": 0.55,
+      "style": "marker",
+      "color": "#ffffff",
+      "outline": "#2f7f4a"
+    },
+    {
       "text": "KITCHENS",
       "pos": [53.4, 12, 22.12],
       "yaw": 0,
@@ -421,7 +453,8 @@
       "style": "bold",
       "color": "#ff4b4b",
       "outline": "#fff3d6",
-      "motion": {"type": "spin", "axis": "y", "degrees_per_second": 25}
+      "billboard": true,
+      "motion": {"type": "bob", "height": 0.15, "seconds": 3}
     },
     {
       "text": "WAS 5, NOW 6",

@@ -4,6 +4,7 @@ import com.paintedprophunt.api.MapService;
 import com.paintedprophunt.api.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -46,16 +47,27 @@ public final class MapClosingTimeTests {
             t.check(t.get(() -> b.player.getX()) < wall - 3, "the hunter walked out to the luggage: " + t.get(() -> b.player.getX()));
             t.run(Services.maps::discard);
         });
-        DevMod.add("map/closing_escalator", t -> { // from the ground floor round Gerald up to the first gallery
+        DevMod.add("map/closing_escalator", t -> { // round Gerald, both storeys, up and down, as a hunter (1.5) and as a hider (0.5)
             Bot b = t.bot("Rola"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 o = a.seekers().get(0).pos().subtract(73.5, 5, 29.5).add(48, 5, 32);
-            t.run(() -> MapTests.tp(b, a.level(), o.add(-.2, 0, 7.6)));
-            t.ticks(20);
-            for (int i = 0; i < 260 && t.get(() -> b.player.getY()) < o.y + 7.9; i++) {
-                t.run(() -> { Vec3 p = b.player.position().subtract(o); double w = Math.atan2(p.z, p.x) - .22, r = 7.6; b.walk = new Vec3(Math.cos(w) * r - p.x, 0, Math.sin(w) * r - p.z).normalize().scale(.13); });
-                t.ticks(1);
+            for (double scale : new double[]{1.5, .5}) {
+                t.run(() -> b.player.getAttribute(Attributes.SCALE).setBaseValue(scale));
+                for (int storey = 0; storey < 2; storey++) for (int dir : new int[]{1, -1}) {
+                    double from = (storey == 0 ? 0 : -90) + (dir > 0 ? 86 : 4), to = (storey == 0 ? 0 : -90) + (dir > 0 ? 6 : 84), y0 = o.y + 8 * storey, goal = y0 + (dir > 0 ? 8 : 0);
+                    t.run(() -> { b.walk = Vec3.ZERO; MapTests.tp(b, a.level(), new Vec3(o.x + 7.6 * Math.cos(Math.toRadians(from)), y0 + (dir > 0 ? .1 : 8.1), o.z + 7.6 * Math.sin(Math.toRadians(from)))); });
+                    t.ticks(15); int n = 0; double stuck = 0, last = from;
+                    for (; n < 240; n++) {
+                        double now = t.get(() -> { Vec3 p = b.player.position().subtract(o); return Math.toDegrees(Math.atan2(p.z, p.x)); });
+                        if (dir > 0 ? now <= to : now >= to) break;
+                        stuck = Math.abs(now - last) < .2 && n > 3 ? stuck + 1 : 0; last = now;
+                        if (stuck > 12) break;
+                        t.run(() -> { Vec3 p = b.player.position().subtract(o); double w = Math.toRadians(now - 9 * dir), r = 7.6; b.walk = new Vec3(Math.cos(w) * r - p.x, 0, Math.sin(w) * r - p.z).normalize().scale(.13); });
+                        t.ticks(1);
+                    }
+                    double end = t.get(() -> b.player.getY()), turn = last;
+                    t.check(stuck <= 12 && Math.abs(end - goal) < .4, "scale " + scale + ", storey " + storey + ", dir " + dir + ": height " + (end - o.y) + " at " + turn + " degrees after " + n + " ticks");
+                }
             }
-            t.check(t.get(() -> b.player.getY()) > o.y + 7.9, "carried up to the first floor: " + t.get(() -> b.player.position().subtract(o)));
-            t.run(Services.maps::discard);
+            t.run(() -> { b.walk = Vec3.ZERO; b.player.getAttribute(Attributes.SCALE).setBaseValue(1); Services.maps.discard(); });
         });
     }
 

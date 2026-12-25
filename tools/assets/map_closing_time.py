@@ -2,7 +2,7 @@
 """Generates the map Closing Time: structure files, scenery, manifest, preview.
   map_closing_time.py [preview]       writes the package, and the preview picture if it is missing or asked for
   map_closing_time.py look DIR [v..]  renders the named views (default all) into DIR
-  map_closing_time.py check           size, reach, light and family report
+  map_closing_time.py check           writes the package and runs tools/preview/audit.py on it
 x runs east, z south (the street). Rooms are drawn on a grid of seven per storey (feet 5, 12, 19); lift() then slips a ceiling layer below each
 slab, so in the world the feet levels are 5, 13 and 21. Stairs, scenery and the manifest use world heights (up() converts)."""
 import json, math, os, random, shutil, sys
@@ -115,7 +115,7 @@ def shell(b):
     b.walls(25, 4, 3, 70, 25, 60, wall)
     # storey slabs
     b.fill(26, 11, 4, 69, 11, 59, 'birch_planks'); b.fill(26, 18, 4, 69, 18, 59, 'smooth_quartz'); b.fill(26, 25, 4, 69, 25, 59, 'smooth_sandstone')
-    b.fill(26, 25, 43, 69, 25, 59, lambda x, y, z: 'sea_lantern' if z % 6 == 3 and x % 6 < 3 else 'cyan_terracotta' if x % 6 == 5 else 'gray_concrete')
+    b.fill(26, 25, 43, 69, 25, 59, lambda x, y, z: 'pearlescent_froglight' if z % 3 == 0 and x % 6 < 3 else 'cyan_terracotta' if x % 6 == 5 else 'gray_concrete')
     b.fill(26, 25, 22, 36, 25, 41, lambda x, y, z: 'stripped_birch_log[axis=z]' if x % 3 else 'birch_planks'); b.fill(59, 25, 22, 69, 25, 41, lambda x, y, z: 'light_blue_concrete' if (x - 59) % 5 == 0 or (z - 22) % 5 == 0 else 'smooth_quartz')
     b.fill(3, 11, 3, 24, 11, 60, 'gray_concrete'); b.fill(71, 11, 3, 88, 11, 60, 'stone_bricks')
     for y in (11, 18, 25): b.fill(38, y, 22, 57, y, 41, None)
@@ -133,7 +133,7 @@ def openings(b):
     for z0, z1 in ((13, 16), (30, 34), (47, 52)):
         hole(25, 5, z0, 25, 8, z1)
         for z in (z0 - 1, z1 + 1): b.fill(25, 5, z, 25, 9, z, 'quartz_pillar')
-        b.fill(25, 9, z0, 25, 9, z1, COP)
+        b.fill(25, 9, z0, 25, 9, z1, COP); b.set(25, 9, (z0 + z1) // 2, 'sea_lantern')
     # middle to the staff wing
     for z0, z1 in ((16, 19), (47, 50)):
         hole(70, 5, z0, 70, 7, z1); b.fill(70, 8, z0, 70, 8, z1, 'yellow_concrete')
@@ -258,6 +258,9 @@ def rugs(b):
     for i, x in enumerate(range(27, 47)):
         c = RAINBOW[2 + i * 12 // 20]; b.set(x, 5, 5, c + '_wool'); b.set(x, 6, 5, 'spruce_slab[type=top]'); b.set(x, 7, 5, c + '_wool') if R.random() < .85 else None; b.set(x, 8, 5, 'spruce_trapdoor[half=top,facing=north]'); b.set(x, 9, 5, RAINBOW[2 + (i + 3) * 12 // 20 % 12] + '_wool') if R.random() < .7 else None
     for x in (29, 36, 43): b.set(x, 5, 5, None) # ways in behind the wall
+    shelf(b, line(26, 5, 26, 11), 5, ['white_wool', 'light_gray_wool', 'loom[facing=east]', 'brown_wool'], [candle('white'), 'flower_pot', candle('brown', 2), 'lantern'], ['white_wool', 'barrel[facing=east]', 'yellow_wool'], 'spruce_slab[type=top]', 'spruce_trapdoor[half=top]')
+    shelf(b, line(47, 13, 47, 19), 5, ['loom[facing=west]', 'loom[facing=west]', 'orange_wool', 'barrel[facing=west]'], ['decorated_pot', candle('red'), 'flower_pot'], ['red_wool', 'orange_wool', 'magenta_wool'], 'spruce_slab[type=top]', 'spruce_trapdoor[half=top]')
+    for x, c in ((29, 'red'), (32, 'blue'), (39, 'green'), (42, 'purple'), (45, 'orange')): b.set(x, 5, 19 if x < 40 else 20, c + '_banner[rotation=0]')
     # rug stacks: a carpet on wool
     for k, (x, z) in enumerate(((29, 9), (33, 9), (37, 9), (41, 9))):
         c, d = RAINBOW[(k * 3 + 4) % 13], RAINBOW[(k * 5 + 1) % 13]
@@ -325,6 +328,8 @@ def luggage(b):
     b.fill(59, 4, 22, 69, 4, 41, lambda x, y, z: 'red_terracotta' if 29 <= z <= 34 and (z in (29, 34) or (x + z) % 2) else 'white_terracotta' if (x + z) % 2 else 'smooth_sandstone')
     ch = lambda f: pick('chest[facing=%s]' % f, 'chest[facing=%s]' % f, 'trapped_chest[facing=%s]' % f, 'barrel[facing=%s]' % f, 'barrel[facing=up]')
     for z0, z1 in ((22, 26), (38, 41)): shelf(b, line(69, z0, 69, z1), G, [ch('west') for _ in range(5)], ['chest[facing=west]', 'barrel[facing=west]', 'brown_shulker_box', 'red_shulker_box'], ['barrel[facing=west]', 'chest[facing=west]'], 'spruce_slab[type=top]', 'spruce_trapdoor[half=top]')
+    tr = ['chest[facing=%s]', 'trapped_chest[facing=%s]', 'barrel[facing=%s]', 'chest[facing=%s]']
+    for cells, f in ((line(59, 22, 59, 25), 'east'), (line(59, 38, 59, 41), 'east'), (line(62, 41, 66, 41), 'north')): shelf(b, cells, G, [q % f for q in tr], ['red_shulker_box', 'brown_shulker_box', 'cyan_shulker_box', 'orange_shulker_box'], ['barrel[facing=%s]' % f, 'chest[facing=%s]' % f], 'spruce_slab[type=top]', 'spruce_trapdoor[half=top]')
     # suitcase mountains left and right of the release lane
     for x, z, h in ((61, 24, 2), (62, 24, 3), (63, 24, 2), (62, 25, 1), (61, 25, 1), (65, 26, 2), (66, 26, 1), (62, 38, 2), (63, 38, 3), (64, 38, 1), (63, 39, 2), (62, 39, 1), (66, 37, 2), (66, 38, 1), (60, 40, 1)):
         for y in range(h): b.set(x, 5 + y, z, ch('south' if z < 30 else 'north') if y else pick('barrel[facing=up]', 'barrel[facing=south]', 'spruce_planks', 'barrel[facing=up]'))
@@ -596,6 +601,9 @@ def fashion(b):
     for x, z, s in ((64, 40, 'chest[facing=north]'), (63, 40, 'chest[facing=north]'), (60, 41, 'pink_wool'), (61, 41, 'white_wool'), (65, 36, 'birch_stairs[facing=south]'), (65, 28, 'white_concrete'), (65, 24, 'white_concrete')): b.set(x, Y, z, s)
     for x in (61, 64):
         for z in (24, 29, 34, 39): coffer(b, x, 17, z, 'pearlescent_froglight')
+    box_ = ['white_shulker_box', 'pink_shulker_box', 'red_shulker_box']
+    for cells in (line(60, 22, 63, 22), line(60, 41, 64, 41)): shelf(b, cells, Y, ['red_wool', 'white_wool', 'pink_wool', 'black_wool'], box_, ['white_wool', 'red_wool', 'pink_wool'])
+    for i, z in enumerate((29, 30, 32, 33)): b.set(65, Y, z, ('red', 'white', 'black', 'pink')[i] + '_banner[rotation=4]')
     # stairs lobby
     for x, z, s in ((69, 20, 'barrel[facing=up]'), (69, 19, 'chest[facing=west]'), (64, 21, 'white_wool'), (64, 16, 'potted_fern'), (65, 21, 'red_wool')): b.set(x, Y, z, s)
 
@@ -640,7 +648,7 @@ def garden(b):
         for x in range(26, 63):
             rib = (x - 26) % 6 == 0 or i == 8
             for z in (4 + i, 21 - i):
-                b.set(x, y, z, COP if rib else 'glass')
+                b.set(x, y, z, ('ochre_froglight' if i in (2, 5) else COP) if rib else 'glass')
                 if rib and i % 2 and i < 8: b.set(x, y - 1, z, COP)
     for x in (25, 63):
         for i in range(9): b.fill(x, 25, 4 + i, x, 25 + (i + 1) // 2, 21 - i, 'glass')
@@ -655,6 +663,9 @@ def garden(b):
                 if x == x0 + 2 and z == z0 + (z0 > 9): b.set(x, Y + 2, z, 'lantern')
                 elif R.random() < .84: b.set(x, Y + 2, z, a if z == z0 else c)
     for x0, z0 in ((28, 9), (40, 18), (56, 7)): planter(b, x0, z0, x0 + 3, z0, Y, ['azalea', 'flowering_azalea', 'fern', 'rose_bush', 'peony', 'lilac', 'oxeye_daisy'])
+    fl = pot('poppy', 'dandelion', 'fern', 'azalea_bush', 'cactus', 'oak_sapling', 'blue_orchid')
+    for cells, bg in ((line(43, 9, 48, 9), ['moss_block', 'barrel[facing=up]', 'composter[level=8]', 'coarse_dirt']), (line(28, 19, 33, 19), ['hay_block', 'melon', 'pumpkin', 'moss_block']), (line(50, 19, 53, 19), ['composter', 'podzol', 'barrel[facing=up]'])): shelf(b, cells, Y, bg, fl, None, 'spruce_slab[type=top]')
+    for x, z in line(55, 9, 61, 9)[::2] + line(35, 9, 37, 9): b.set(x, Y, z, 'flowering_azalea')
     # hedge corner and trees in tubs, sacks, hives
     for x, z, h in ((56, 15, 2), (57, 15, 1), (58, 15, 2), (58, 16, 1), (58, 17, 2), (56, 18, 1), (55, 18, 2), (45, 7, 2), (46, 7, 1)): b.fill(x, Y, z, x, Y + h - 1, z, pick('oak_leaves', 'azalea_leaves', 'flowering_azalea_leaves', 'birch_leaves') + '[persistent=true]')
     for x, z in ((32, 13), (47, 16), (60, 11)):
@@ -703,7 +714,7 @@ def baths(b):
 
 def screens(b):
     Y = F2
-    b.fill(26, 18, 43, 69, 18, 59, lambda x, y, z: 'cyan_terracotta' if (x + z) % 5 == 0 else 'gray_concrete' if (x // 2 + z // 2) % 2 else 'light_gray_concrete')
+    b.fill(26, 18, 43, 69, 18, 59, lambda x, y, z: 'cyan_concrete' if (x + z) % 6 == 0 else 'magenta_concrete' if (x - z) % 12 == 0 else 'gray_concrete' if (x // 2 + z // 2) % 2 else 'light_gray_concrete')
     b.fill(26, 18, 46, 28, 18, 52, None)
     dev = ['observer[facing=%s]', 'dispenser[facing=%s]', 'dropper[facing=%s]', 'observer[facing=%s]', 'jukebox', 'note_block']
     sm = ['daylight_detector', 'comparator', 'repeater', 'lever[face=floor]', 'lightning_rod', 'daylight_detector', 'stone_button[face=floor]']
@@ -717,13 +728,16 @@ def screens(b):
             for y in range(5): b.set(x, Y + y, z, ['black_concrete', 'cyan_concrete', 'redstone_lamp[lit=true]', 'cyan_concrete', 'black_concrete'][y]); b.fill(x0, Y + 4, z, x1, Y + 4, z, 'cyan_concrete')
     for x in range(33, 69):
         if x % 9 not in (0, 5) and (x, Y, 59) not in b.b: b.set(x, Y, 59, ['jukebox', 'note_block', 'observer[facing=north]', 'dropper[facing=north]'][x // 3 % 4])
+    for x0 in (34, 54): shelf(b, line(x0, 45, x0 + 7, 45), Y, ['note_block', 'jukebox', 'redstone_lamp[lit=true]', 'target'], ['skeleton_skull', 'daylight_detector', 'lightning_rod', 'comparator', 'end_rod'], None, 'polished_blackstone_slab[type=top]')
+    shelf(b, line(45, 56, 50, 56), Y, ['dropper[facing=south]', 'redstone_lamp[lit=true]', 'observer[facing=south]', 'dispenser[facing=south]'], ['daylight_detector', 'lightning_rod', 'end_rod', 'repeater'], None, 'polished_blackstone_slab[type=top]')
+    for x, z in ((46, 48), (49, 48), (46, 51), (49, 51)): b.set(x, Y, z, 'verdant_froglight'); b.set(x, Y + 1, z, 'redstone_lamp[lit=true]'); b.set(x, Y + 2, z, 'daylight_detector')
     # tables of gadgets
     for x0, z0 in ((31, 51), (38, 51), (54, 51), (61, 51)):
         b.fill(x0, Y, z0, x0 + 3, Y, z0, 'polished_blackstone'); b.set(x0 + 1, Y, z0, 'dispenser[facing=north]')
         for i in range(4): R.random() < .85 and b.set(x0 + i, Y + 1, z0, sm[(x0 + i) % 7])
     b.fill(46, Y, 47, 49, Y, 47, 'jukebox') if False else None
-    for x, z, s in ((47, 49, 'note_block'), (48, 49, 'jukebox'), (47, 50, 'jukebox'), (48, 50, 'note_block'), (47, 54, 'redstone_lamp[lit=true]'), (48, 54, 'redstone_block'), (69, 45, 'redstone_block'), (69, 46, 'lapis_block'), (69, 47, 'iron_block'), (69, 48, 'redstone_block'), (69, 54, 'iron_block'), (69, 55, 'iron_block'), (30, 58, 'dropper[facing=north]'), (31, 58, 'dropper[facing=north]'), (32, 58, 'dispenser[facing=north]'), (36, 58, 'black_concrete'), (37, 58, 'black_concrete'), (44, 57, 'jukebox'), (52, 57, 'jukebox'), (57, 58, 'dispenser[facing=north]'), (58, 58, 'dropper[facing=north]'), (63, 57, 'white_concrete'), (64, 57, 'white_concrete'), (26, 58, 'cyan_concrete'), (26, 59, 'black_concrete'), (27, 59, 'cyan_concrete'), (32, 44, 'note_block'), (33, 44, 'note_block'), (62, 44, 'note_block'), (45, 51, 'black_concrete'), (51, 52, 'black_concrete')): b.set(x, Y, z, s)
-    for x, z, s in ((48, 49, 'note_block'), (69, 46, 'redstone_block'), (69, 55, 'comparator'), (31, 58, 'observer[facing=north]'), (37, 58, 'daylight_detector'), (58, 58, 'lever[face=floor]'), (64, 57, 'white_concrete'), (32, 44, 'jukebox')): b.set(x, Y + 1, z, s)
+    for x, z, s in ((47, 49, 'note_block'), (48, 49, 'jukebox'), (47, 50, 'jukebox'), (48, 50, 'note_block'), (47, 54, 'redstone_lamp[lit=true]'), (48, 54, 'redstone_block'), (69, 45, 'redstone_block'), (69, 46, 'lapis_block'), (69, 47, 'iron_block'), (69, 48, 'redstone_block'), (69, 54, 'iron_block'), (69, 55, 'iron_block'), (30, 58, 'dropper[facing=north]'), (31, 58, 'dropper[facing=north]'), (32, 58, 'dispenser[facing=north]'), (36, 58, 'black_concrete'), (37, 58, 'black_concrete'), (44, 57, 'jukebox'), (52, 57, 'jukebox'), (57, 58, 'dispenser[facing=north]'), (58, 58, 'dropper[facing=north]'), (63, 57, 'iron_block'), (64, 57, 'iron_block'), (26, 58, 'cyan_concrete'), (26, 59, 'black_concrete'), (27, 59, 'cyan_concrete'), (32, 44, 'note_block'), (33, 44, 'note_block'), (62, 44, 'note_block'), (45, 51, 'black_concrete'), (51, 52, 'black_concrete')): b.set(x, Y, z, s)
+    for x, z, s in ((48, 49, 'note_block'), (69, 46, 'redstone_block'), (69, 55, 'comparator'), (31, 58, 'observer[facing=north]'), (37, 58, 'daylight_detector'), (58, 58, 'lever[face=floor]'), (64, 57, 'redstone_lamp[lit=true]'), (32, 44, 'jukebox')): b.set(x, Y + 1, z, s)
 
 # ---- what one sees outside ----
 def street(b):
@@ -750,7 +764,7 @@ def street(b):
     b.fill(26, 26, 43, 69, 26, 43, 'smooth_sandstone_slab'); b.walls(25, 26, 43, 70, 26, 60, COP)
 
 up = lambda y: y + (y >= 11) + (y >= 18)
-LAMPS = {(56, 12, 1), (61, 10, 1), (68, 28, 0), (68, 35, 0), (62, 28, 0), (35, 36, 0), (28, 31, 0), (28, 39, 0), (44, 51, 0), (69, 45, 1), (58, 45, 1), (27, 14, 0), (54, 12, 1)}
+LAMPS = {(49, 8, 1), (56, 12, 1), (61, 10, 1), (68, 28, 0), (68, 35, 0), (62, 28, 0), (35, 36, 0), (28, 31, 0), (28, 39, 0), (44, 51, 0), (69, 45, 1), (58, 45, 1), (27, 14, 0), (54, 12, 1)}
 def ceiling(x, z, f):
     """Plaster with recessed lamps, per department."""
     if (x, z, f) in LAMPS: return 'ochre_froglight'
@@ -824,6 +838,8 @@ def scenery():
     k = ['screen_test', 'screen_sea', 'screen_news', 'screen_snow']; i = 0
     for x0 in (34.8, 54.8):
         for n in range(3): s += [M_(k[i % 4], x0 + n * 3.2, 22.1, 49.06), M_(k[(i + 2) % 4], x0 + n * 3.2, 22.1, 53.94, 180)]; i += 1
+    for n, z in enumerate((45.4, 48.7, 52.0, 55.3)): s += [M_(k[(n + r) % 4], 69.93, 21.9 + 1.95 * r, z, 90) for r in (0, 1)]
+    s += [M_(k[n % 4], x, 24.9, 48.95 if n < 4 else 47.94, 180, .95) for n, x in enumerate((34.8, 41.0, 54.8, 61.2))]
     s += [M_('screen_news', 26.2, 22.4, 56.5, -90, .8), M_('screen_sea', 59.4, 14.3, 46.95 + 50 - 50, 0, .55)]
     # baths and the famous display toilets, cafe parasols, car park neon
     s += [M_('bath', 66.4, 21, 29.0, 90), M_('bath', 66.4, 21, 38.9, 90), M_('bath', 62.6, 21, 32.4)] + [M_('toilet', 60.1, 21, z, -90) for z in (30.6, 32.0, 33.4)]
@@ -834,9 +850,10 @@ def texts():
     for f, (n, w, e, s) in enumerate(rim): # names on the copper bands round the atrium
         y = (12, 20, 27.45)[f]; c = ('#ffd46b', '#ff9ab8', '#8ff0dc')[f]; k = dict(size=1.25 if f < 2 else 1.0, color=c, glow=True)
         t += [T_(n, 43 if not f else 48, y, 22.12, 0, **k), T_(w, 38.12, y, 37.4 if f < 2 else 32, -90, **k), T_(e, 57.88, y, 26.6 if f < 2 else 32, 90, **k), T_(s, 48 if f != 1 else 43, y, 41.88, 180, **k)]
+    t += [T_('GARDEN', 48, 27.45, 21.9, 180, 1.0, '#8ff0dc', glow=True), T_('THANK YOU, WALK IN AGAIN', 13.5, 9.9, 49.75, 0, .55, '#ffffff', '#2f7f4a', style='marker')]
     t += [T_('KITCHENS', 53.4, 12, 22.12, 0, 1.25, glow=True), T_("PUMPERNICKEL'S", 24.6, 29.4, 32, 90, 3.0, '#ff5a8a', '#4a1030', depth=.3, glow=True), T_("PUMPERNICKEL'S", 48, 10.1, 59.6, 180, .95, '#e0a62e', '#5a2a1a'),
           T_('FOOD HALL', 26.15, 9.9, 32.5, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 50, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 15, -90, .8, '#b6f06a', glow=True),
-          T_('SALE', 16.5, 9.7, 27.5, 0, 1.5, '#ff4b4b', '#fff3d6', motion=dict(type='spin', axis='y', degrees_per_second=25)), T_('WAS 5, NOW 6', 21.5, 9.2, 46.5, 0, .5, '#ffffff', '#c0342c', style='marker', billboard=True),
+          T_('SALE', 16.5, 9.7, 27.5, 0, 1.5, '#ff4b4b', '#fff3d6', billboard=True, motion=dict(type='bob', height=.15, seconds=3)), T_('WAS 5, NOW 6', 21.5, 9.2, 46.5, 0, .5, '#ffffff', '#c0342c', style='marker', billboard=True),
           T_('10 ITEMS OR FEWER, ROUGHLY', 13.5, 9.9, 49.6, 180, .55, '#ffffff', '#2f7f4a', style='marker'), T_('HALF A CAKE, FULL PRICE', 10.5, 9.0, 5.15, 0, .5, '#fff3d6', '#5a2a1a', style='hand'), T_('FRESH-ISH FISH', 20, 9.0, 5.15, 0, .75, '#ffffff', '#1f5f86', style='marker'),
           T_('WE ARE CLOSED', 69.85, 10.05, 32, 90, .9, '#fff3d6', '#a3262e'), T_('STAFF ONLY, MOSTLY', 69.85, 9.3, 18, 90, .5, '#2b2440', None, style='marker'), T_('DO NOT USE THE DISPLAY TOILETS', 69.85, 25.7, 31.5, 90, .62, '#d23b3b', '#ffffff', style='marker'),
           T_("PUMPERNICKEL'S", 79.93, 8.2, 54, 90, .75, '#1f8f8a', None), T_("PUMPERNICKEL'S", 85.07, 8.2, 54, -90, .75, '#1f8f8a', None), T_('PARKING', 24.7, 19.6, 21.5, 90, 1.1, '#ffe27a', '#4a1030', glow=True)]
@@ -848,48 +865,15 @@ def texts():
 MAP['scenery'], MAP['texts'] = scenery(), texts()
 
 VIEWS = {
+    'rabbit': (52, 14.4, 19.5, 60, 15.5, 13.4, 80), 'castle': (47.4, 14.4, 8, 40, 13.4, 15, 85), 'fashion2': (59.6, 14.4, 23.6, 66, 13.2, 36, 88), 'gardenback': (45, 21.4, 14, 49, 24, 22, 85), 'exit': (12.5, 7.4, 57.5, 14, 7.5, 44, 90), 'lorry': (74, 7.4, 57, 83, 6.4, 52, 85),
     'preview': (56.8, 15.6, 41.4, 45.5, 13.6, 27, 92), 'p2': (39.2, 7.2, 34.5, 50, 12.5, 30, 95), 'p3': (39, 23, 40.8, 51, 15.5, 27, 88), 'p4': (47.2, 8.6, 41.6, 48.4, 14, 30, 95), 'cut': (62, 78, 118, 46, 8, 34, 48, 34), 'entrance': (52.6, 7.4, 57.5, 47, 9.5, 36, 85), 'atrium': (38.6, 7.4, 41.4, 50, 12, 29, 92), 'release': (68.5, 7.4, 32, 48, 11, 32, 88), 'gallery1': (57, 14.4, 43.5, 46, 16, 28, 90), 'gallery2': (36, 21.4, 36, 52, 15, 29, 90), 'food1': (11.2, 7.4, 38.5, 11, 6.2, 18, 80), 'food2': (24.3, 7.4, 48.8, 8, 6, 38, 85), 'cross': (5.5, 7.4, 28.2, 20, 6.5, 26, 80), 'checkout': (4.8, 7.4, 48.2, 20, 5.8, 57, 85),
     'bakery': (12.5, 7.4, 13.5, 9, 6.2, 5, 85), 'fish': (18.5, 7.4, 13, 19.5, 6.0, 6, 80), 'rugs': (46.5, 7.4, 18.5, 30, 6, 6, 85), 'kitchens': (50, 7.4, 19.5, 58, 6, 6, 85), 'words': (27.5, 7.4, 33, 34, 6.5, 24, 88), 'luggage': (59.5, 7.4, 36, 68, 6.6, 26, 90), 'beauty': (28, 7.4, 43.5, 44, 6, 54, 85), 'windows': (45.5, 7.4, 53, 34, 7, 59, 80),
     'security': (72, 7.4, 36, 80, 6.4, 28, 88), 'stock': (74.5, 7.4, 24, 81, 5.8, 13, 90), 'loading': (72.5, 7.4, 43.5, 84, 5.6, 54, 85), 'toys': (41, 14.4, 11, 60, 14.2, 13.5, 80), 'toys2': (47, 14.4, 19.5, 32, 13.5, 8, 90), 'living1': (36.5, 14.4, 44, 38, 13, 49, 95), 'living2': (45, 14.4, 58.4, 55, 12.8, 55, 95), 'living3': (57.6, 14.4, 55.6, 68, 12.8, 59, 95), 'corridor': (30, 14.4, 52.4, 60, 13, 52.6, 85), 'delia': (55, 14.4, 49, 45, 12.6, 46, 95), 'lamps': (36, 14.4, 33, 28, 14, 24, 88), 'fashion': (60, 14.4, 41, 65, 13, 26, 88),
     'carpark': (12, 14.4, 56, 16, 15, 24, 88), 'carpark2': (8.6, 14.4, 11.5, 22, 15, 32, 88), 'garden': (27, 21.4, 12, 60, 20.5, 12, 85), 'garden2': (60, 21.4, 19, 40, 20, 8, 85), 'cafe': (35.5, 21.4, 40, 28, 20, 25, 85), 'baths': (60, 21.4, 25, 67, 19.6, 36, 90), 'screens': (31.5, 21.4, 50, 45, 20.5, 51.5, 88), 'screens2': (68, 21.4, 58, 45, 20, 50, 80), 'stairs': (66, 7.4, 19, 65.5, 9, 6, 80), 'tunnel': (34, 3.5, 24.5, 50, 3.5, 24.5, 80)}
 VIEWS = {k: (v[0], up(v[1]) if k != 'cut' else v[1], v[2], v[3], up(v[4]), *v[5:]) for k, v in VIEWS.items()}
-class Body:
-    """Blocks plus the bodies of the scenery, cut into cells, for reach.py."""
-    def __init__(self, b):
-        import mapdata; self.b, self.c = b, {}
-        for q in mapdata.solids(MAP):
-            for x in range(math.floor(q[0]), math.ceil(q[3])):
-                for y in range(math.floor(q[1]), math.ceil(q[4])):
-                    for z in range(math.floor(q[2]), math.ceil(q[5])): self.c.setdefault((x, y, z), []).append((max(q[0], x) - x, max(q[1], y) - y, max(q[2], z) - z, min(q[3], x + 1) - x, min(q[4], y + 1) - y, min(q[5], z + 1) - z))
-    def get(self, x, y, z): return 'cell', (x, y, z)
-    def boxes(self, _, at):
-        import build as B; n, p = self.b.get(*at); return ([] if n == 'minecraft:air' else list(B.boxes(n, p))) + self.c.get(at, [])
-def check(b, quiet=False):
-    import numpy as np, build as B, reach
-    s = Body(b); reach.B = s; p = MAP['play']; bx = (p['from'][0], p['from'][2], p['to'][0] + 1, p['to'][2] + 1); out = {}
-    for w, h in ((.45, .9), (.9, .9), (.9, 2.7)):
-        r = reach.reach(s, (47.5, 5, 44.5), w, h, bx); fl = lambda a, c: sum(a <= y < c for _, _, y in r); out[(w, h)] = r
-        print('body %.2f x %.1f: %d spots (tunnel %d, ground %d, first %d, second %d)' % (w, h, len(r), fl(0, 4), fl(4, 11), fl(11, 19), fl(19, 40)))
-    cells = lambda x, y, z, w, h: [(X + c[0], Y + c[1], Z + c[2], X + c[3], Y + c[4], Z + c[5]) for X in range(math.floor(x - w / 2), math.floor(x + w / 2) + 1) for Y in range(math.floor(y) - 1, math.floor(y + h) + 1) for Z in range(math.floor(z - w / 2), math.floor(z + w / 2) + 1) for c in s.boxes(0, (X, Y, Z))]
-    hits = lambda x, y, z, w, h: any(c[0] < x + w / 2 - .001 and c[3] > x - w / 2 + .001 and c[1] < y + h - .001 and c[4] > y + .001 and c[2] < z + w / 2 - .001 and c[5] > z - w / 2 + .001 for c in cells(x, y, z, w, h))
-    for k, l, w, h in [(k, l, *((.45, .9) if k == 'hiders' else (.9, 2.7))) for k, l in MAP['spawns'].items()] + [('safe', [MAP['safe']], .9, 2.7)]:
-        for q in l:
-            if hits(*q['pos'], w, h): print('  BLOCKED', k, q['pos'])
-    lo, hi = b.bounds(); n = [hi[i] - lo[i] + 3 for i in range(3)]; op = np.zeros(n, bool); L = np.zeros(n, np.int8); fam = {}
-    for (x, y, z), (s, q) in b.b.items():
-        i = (x - lo[0] + 1, y - lo[1] + 1, z - lo[2] + 1); op[i] = B.opaque(s, q); L[i] = B.light(s, q)
-        if 4 <= x <= 87 and 4 <= z <= 59 and 4 < y < 27: fam[s] = fam.get(s, 0) + 1
-    for _ in range(14):
-        m = L.copy()
-        for a in range(3):
-            for d in (1, -1): m = np.maximum(m, np.roll(L, d, a) - 1)
-        L = np.where(op & (L < 14), L, m)
-    dark = {}
-    for x, z, y in out[(.45, .9)]:
-        v = int(L[int(x) - lo[0] + 1, int(math.ceil(y - .01)) - lo[1] + 1, int(z) - lo[2] + 1])
-        if v < 5 and not (x < 25 and y >= 13): dark[(int(x), int(y), int(z))] = v
-    print('dark spots (block light below 5):', len(dark), dark)
-    f = [(s, c) for s, c in fam.items() if c >= 6]; print('blocks:', len(b.b), ' kinds inside:', len(fam), ' kinds with 6 or more:', len(f)); return out, fam
+def check():
+    """Everything Maps-V2 asks for, on the written package."""
+    import subprocess; subprocess.run([sys.executable, ROOT + '/tools/preview/audit.py', '--map', NAME, '--strict'], check=True)
 
 def scene(b, man):
     import render; s = render.Scene().add(b); d = man['dressing']; s.soup.all(man)
@@ -910,6 +894,6 @@ def main():
         s = scene(b, MAP)
         for y in (9, 17, 25): s.plan('%s/cut_%d.png' % (a[1], y), y, (1100, 940))
         return
-    if a and a[0] == 'check': return check(b)
+    if a and a[0] == 'check': package(b); return check()
     package(b, 'preview' in a)
 if __name__ == '__main__': main()
