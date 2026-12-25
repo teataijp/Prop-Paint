@@ -70,7 +70,7 @@ final class Bake {
 
     /** Everything a box passes while it turns around y, standing still: nobody is ever pushed or caught. */
     private static void ring(Decor.Piece p, AABB b, List<AABB> out) {
-        Matrix4f m = p.pose(Vec3.ZERO, 0); Vector3f v = new Vector3f(); Vector3f mid = new Vector3f(p.sway().px(), 0, p.sway().pz());
+        Matrix4f m = p.pose(p.pos(), 0); Vector3f v = new Vector3f(), mid = new Vector3f(p.sway().px(), 0, p.sway().pz());
         // the axis runs through the pivot, before the motion moved anything
         new Matrix4f().rotateY((float) -Math.toRadians(p.yaw())).transformPosition(mid);
         double far = 0, near = 9e9; double[] px = new double[4], pz = new double[4];
@@ -81,9 +81,10 @@ final class Bake {
             near = Math.min(near, Math.hypot(px[i] + ex * t, pz[i] + ez * t)); if (sign == 0) sign = Math.signum(cross); else if (Math.signum(cross) != sign) inside = false;
         }
         if (inside) near = 0;
-        double x = p.pos().x + mid.x, z = p.pos().z + mid.z, y0 = p.pos().y + b.minY * p.scale(), y1 = p.pos().y + b.maxY * p.scale(); int k = Math.clamp((int) Math.ceil(far * 2 / STRIP), 2, 256);
+        double x = p.pos().x + mid.x, z = p.pos().z + mid.z, y0 = p.pos().y + b.minY * p.scale(), y1 = p.pos().y + b.maxY * p.scale(); // even steps around the circle, so the strips get narrow where it is steep
+        int k = Math.clamp((int) Math.ceil(far * 2 / STRIP * 1.3), 4, 256);
         for (int i = 0; i < k; i++) {
-            double from = -far + 2 * far * i / k, to = from + 2 * far / k, c = (from + to) / 2, w = Math.sqrt(Math.max(0, far * far - c * c)), hole = near > Math.abs(c) ? Math.sqrt(near * near - c * c) : 0;
+            double from = -far * Math.cos(Math.PI * i / k), to = -far * Math.cos(Math.PI * (i + 1) / k), c = (from + to) / 2, w = Math.sqrt(Math.max(0, far * far - c * c)), hole = near > Math.abs(c) ? Math.sqrt(near * near - c * c) : 0;
             if (hole < .05) out.add(new AABB(x + from, y0, z - w, x + to, y1, z + w)); else { out.add(new AABB(x + from, y0, z - w, x + to, y1, z - hole)); out.add(new AABB(x + from, y0, z + hole, x + to, y1, z + w)); }
         }
     }
