@@ -48,7 +48,7 @@ STRING, TOO SHORT TO USE. The mouse behind the skirting has its own knitted rug 
 - **Generator.** `tools/assets/map_grandma.py` (shell, package), `grandma_rooms.py` (furniture and stories), `grandma_props.py` (where meshes and letters go), `tools/mesh/grandma.py` (44 meshes), `grandma_check.py` (light placement), `grandma_plan.py` (plans).
   Rebuild: `tools/mesh/grandma.py`, then `map_grandma.py`. `map_grandma.py look DIR [view]` renders named views of the written package.
 - **Release view.** The sofa faces north, so the back door of the clock looks across the whole living room to the hearth.
-- **Light.** Main rooms 8 to 15, attic and skirting board from 5. Lamps are meshes; invisible light blocks carry their light.
+- **Light.** Main rooms 8 to 15, attic and skirting board from 5. Lamps are meshes; invisible light blocks carry their light. They keep off surfaces where there is room, because the lock code counts them as occupied cells.
 - **True size.** Every room has something everybody knows beside the giants: furnace, crafting table, chest, bed, door, table with chairs.
 - **Moving.** Cat breathes, pendulum and rocking chair swing, duck bobs, train circles. None of them has a moving body.
 
@@ -60,7 +60,7 @@ PASS floor         5522 m2 for standing seekers, 4.5 x the test arena (rule: 3);
 PASS spawns        all connected with open doors
 PASS hiders only   9 spots no seeker comes near: 2 @ 31.5,11,14.5; 2 @ 101.5,11,52.5; 2 @ 68.5,11,14.5; 2 @ 41.5,11,59.5; 1 @ 38.5,8,34.5
 INFO crawlspaces   714 spots only on hands and knees: 112 @ 32.5,8.1,59.5; 104 @ 79.5,24,25.5; 78 @ 92.5,28,46.5; 56 @ 89.5,24,58.5; 51 @ 46.5,8,35.5; 50 @ 15.5,13.5,32.5 ...
-PASS light         darkest floor 5, spots per level 0-4:0 5-7:20 8-11:995 12-15:5508
+PASS light         darkest floor 5, spots per level 0-4:0 5-7:14 8-11:1629 12-15:4880
 PASS dead ends     no part of 20 spots or more hangs on a single passage
 PASS empty walk    longest 1.9 s without props around (rule: 6) around 32.5,11,59.5; empty floor 6%
 PASS families      3466 props of 181 kinds, 75 kinds with 8 or more; most: red_carpet 301, white_carpet 234, yellow_carpet 170, cyan_carpet 123, stripped_oak_log 123, dark_oak_stairs 117, white_wool 113, orange_carpet 96

@@ -22,21 +22,33 @@ def flood(op, em):
     return L
 def lit(b, man, zones, cap=1500):
     """Adds invisible lights high above the darkest walkable cells until each zone ((x0,y0,z0,x1,y1,z1), wanted level, strength) is served."""
-    lo, op, em, so = grids(b, man); used = 0; air = ~so & ~op
+    def touching(so):
+        n = np.zeros_like(so); n[1:] |= so[:-1]; n[:-1] |= so[1:]; n[:, 1:] |= so[:, :-1]; n[:, :-1] |= so[:, 1:]; n[:, :, 1:] |= so[:, :, :-1]; n[:, :, :-1] |= so[:, :, 1:]; return n
+    # a disguise may lock onto any surface, and a light block counts as an occupied cell: lights keep off every surface where there is room
+    lo, op, em, so = grids(b, man); near = touching(so)
+    for q in [q for q, v in b.b.items() if v[0] == 'minecraft:light' and near[tuple(q[i] - lo[i] for i in range(3))]]: b.set(*q, None)
+    lo, op, em, so = grids(b, man); used = 0; air = ~so & ~op; filled = np.zeros_like(so)
+    for q in b.b:
+        i = tuple(q[k] - lo[k] for k in range(3))
+        if min(i) >= 0 and all(i[k] < so.shape[k] for k in range(3)): filled[i] = b.b[q][0] != 'minecraft:light'
+    near = touching(filled)
     stand = np.zeros_like(op); stand[:, 1:, :] = air[:, 1:, :] & so[:, :-1, :]
     for (x0, y0, z0, x1, y1, z1), want, power in zones:
         z = np.zeros_like(op); z[x0 - lo[0]:x1 - lo[0] + 1, y0 - lo[1]:y1 - lo[1] + 1, z0 - lo[2]:z1 - lo[2] + 1] = True; todo = stand & z; dead = np.zeros_like(op)
         while used < cap:
             L = flood(op, em); d = np.where(todo & ~dead, L, 99); i = np.unravel_index(d.argmin(), d.shape)
             if d[i] >= want: break
+            touches = lambda i, o: bool(near[min(i[0] + o[0], near.shape[0] - 1), min(i[1] + o[2], near.shape[1] - 1), min(i[2] + o[1], near.shape[2] - 1)])
             p = None; budget = power - want             # as far along +x and +z as still serves this cell, two up when there is room
-            for dx, dz, h in sorted(((dx, dz, h) for dx in range(-1, 5) for dz in range(-1, 5) for h in range(3)), key=lambda o: (-(o[0] + o[1]), abs(o[0] - o[1]), -o[2])):
+            for dx, dz, h in sorted(((dx, dz, h) for dx in range(-1, 5) for dz in range(-1, 5) for h in range(3)), key=lambda o: (touches(i, o), -(o[0] + o[1]), abs(o[0] - o[1]), -o[2])):
                 if abs(dx) + abs(dz) + h > budget: continue
                 q = (i[0] + dx, i[1] + h, i[2] + dz)
                 if q[0] >= op.shape[0] or q[2] >= op.shape[2] or not air[q] or not air[i[0], q[1], i[2]] or not air[i[0] + dx, q[1], i[2]] or (q := (q[0] + lo[0], q[1] + lo[1], q[2] + lo[2])) in b.b: continue
                 p = q; break
+            if p and near[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] and L[i] >= min(want, 8): p = None      # bright enough, leave the surface free
             if not p: dead[i] = True; continue
             b.set(*map(int, p), 'light[level=%d]' % power); em[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = power; used += 1; dead[i] = True
+    print('light blocks beside a surface:', sum(v[0] == 'minecraft:light' and bool(near[tuple(q[i] - lo[i] for i in range(3))]) for q, v in b.b.items()), 'of', sum(v[0] == 'minecraft:light' for v in b.b.values()))
     return used
 SRC = r'''
 #include <stdio.h>
