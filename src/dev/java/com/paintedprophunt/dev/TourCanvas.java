@@ -96,9 +96,10 @@ final class TourCanvas implements Tour.Scenario {
             view(far.equals("near") ? 3 : 6); b.op("keep", name + "-" + far); o.shot(b, "painted-" + name + "-" + far);
             String r = b.op("diff", "alone-" + far, name + "-" + far, num(art.corner().add(0, .02, .02)) + ";" + num(art.corner().add(0, art.h() - .02, art.w() - .02)), "difference-" + name + "-" + far);
             t.log("DIFF " + name + " " + far + " " + r); all += far + " " + r + "; ";
-            // Paint up to 0.9 pixels before the picture is seen a screen pixel beside it, so rows along the borders of texels differ and nothing else may. A block's texels fit the picture's, those of limbs do not quite.
-            String[] f = r.split("[= ]"); double over = Double.parseDouble(f[5]); int near = Integer.parseInt(f[7]); good &= over < .01 && (!name.equals("block") || near <= 3);
+            // Paint up to 0.9 pixels before the picture is seen a screen pixel beside it, so rows along the borders of texels differ and nothing else may.
+            String[] f = r.split("[= ]"); double over = Double.parseDouble(f[5]); int near = Integer.parseInt(f[7]); good &= over < .01 && near <= 3;
         }
+        String white = b.op("white", t.get(() -> o.p(a).getId()), num(art.corner()), "0,1"); t.check(white.startsWith("0 "), "no texel is left white, sides included: " + white);
         t.check(good || pack, "a painted hider is the picture: " + all);
     }
 

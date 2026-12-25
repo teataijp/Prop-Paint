@@ -759,7 +759,7 @@ def lights(b, want=9):
     b.lit = (n, min(int(L[x - lo[0], y - lo[1], z - lo[2]]) for x, y, z in spots if y - lo[1] < S[1]))
 
 MAN = {
-    'format': 1, 'id': 'paintedprophunt:museum', 'name': 'Do Not Touch', 'description': 'The museum is closed, the pictures are not empty. Sink into a painting, stand on a plinth, be art. Mind the ropes.', 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:museum', 'name': 'Do Not Touch', 'description': "The museum is closed. The pictures are not empty.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(-14, 0, -8, 101, 41, 88), 'time': 10500, 'weather': 'clear', 'safe': spot(44.5, 4, 27.5, 180),
     'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(51.5, 4, 8.5, 90), spot(57.5, 4, 10.5, 90)]},
     'waiting': box(64, 3, 0, 87, 11, 17),

@@ -109,8 +109,13 @@ public final class ClientRunner {
         });
     }
 
+    /** The free camera sees the same light every time: no flicker of lamps, no dark corners that follow the light slowly. */
+    private void calm() {
+        mc.gui.vignetteBrightness = 0;
+        try { Field f = net.minecraft.client.renderer.LightTexture.class.getDeclaredField("blockLightRedFlicker"); f.setAccessible(true); f.setFloat(mc.gameRenderer.lightTexture(), 0); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
     private void tick() {
-        clientTicks++;
+        clientTicks++; if (Film.on()) calm();
         if (Boolean.getBoolean("paintedprophunt.solo") && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { creating = true; createWorld(); return; }
         String wait = System.getProperty("paintedprophunt.wait");
         if (wait != null && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { // a second process of a player, loaded and waiting for its turn
@@ -357,7 +362,7 @@ public final class ClientRunner {
                 try (var in = mc.getResourceManager().open(id.withPath("textures/" + id.getPath() + ".png"))) { tex = NativeImage.read(in); }
                 List<Runnable> all = new ArrayList<>(); int[] refused = {0};
                 for (FormMesh.Surface s : mesh(a[0]).surfaces) {
-                    if (s.normal().x * -r[1] + s.normal().z * r[0] < -.01) continue; // out of the wall is right turned by a quarter; the thin sides count as well
+                    if (s.normal().x * -r[1] + s.normal().z * r[0] < .2) continue; // out of the wall is right turned by a quarter; the thin sides take their colours by themselves
                     for (int y = 0; y < s.h(); y++) for (int x = 0, from = 0, was = -2; x <= s.w(); x++) {
                         int now = -1;
                         if (x < s.w() && s.opaque(x, y)) { Vec3 p = point(s, (x + .5) / s.w(), (y + .5) / s.h()); int u = (int) (((p.x - c[0]) * r[0] + (p.z - c[2]) * r[1]) / size[0] * tex.getWidth()), v = (int) ((1 - (p.y - c[1]) / size[1]) * tex.getHeight());
@@ -370,6 +375,18 @@ public final class ClientRunner {
                 }
                 tex.close(); int[] i = {0};
                 return () -> { for (int k = 0; k < 60 && i[0] < all.size(); k++) all.get(i[0]++).run(); return i[0] < all.size() ? null : all.size() + " strokes, " + refused[0] + " refused"; };
+            }
+            case "white" -> { // entity | corner x,y,z | right x,z: faces of a body in a picture that are drawn, sides and backs of parts with two sides included, with texels that show plain white: how many, then each with its place in pixels of the picture and out of it
+                double[] c = points(a[1])[0], r = points(a[2])[0]; Entity e = mc.level.getEntity(n(a[0])); BodyView v = BodyView.of(e); StringBuilder o = new StringBuilder(); int faces = 0;
+                for (FormMesh.Surface s : mesh(a[0]).surfaces) {
+                    double out = s.normal().x * -r[1] + s.normal().z * r[0]; int white = 0; String first = "";
+                    for (int y = 0; y < s.h(); y++) for (int x = 0; x < s.w(); x++) if (s.opaque(x, y) && ClientServices.forms.colour(e, v, s, x, y) == 0xFFFFFF) { if (white++ == 0) first = x + "/" + y; }
+                    if (white == 0 || out < -1e-3 && !s.twoSided()) continue;
+                    faces++;
+                    o.append(String.format(Locale.ROOT, "\n%s %dx%d white=%d first=%s two=%s out=%.4f", s.name(), s.w(), s.h(), white, first, s.twoSided(), out));
+                    for (Vector3f q : new Vector3f[]{s.a(), s.b(), s.c(), s.d()}) o.append(String.format(Locale.ROOT, " (%.2f %.2f %.4f)", ((q.x - c[0]) * r[0] + (q.z - c[2]) * r[1]) * 16, (q.y - c[1]) * 16, ((q.x - c[0]) * -r[1] + (q.z - c[2]) * r[0]) * 16));
+                }
+                return done(faces + " faces" + o);
             }
             case "keep" -> { long at = frameNo + 3; return () -> { if (frameNo < at) return null; NativeImage old = kept.put(a[0], Screenshot.takeScreenshot(mc.getMainRenderTarget())); if (old != null) old.close(); return "ok"; }; } // name: remembers the screen
             case "diff" -> { // name | name | world points around the part to compare | picture: largest, mean, share above 3, and near: the largest when the same colour may be found up to two pixels away (parallax of paint before a picture); the picture shows the difference 20 times stronger

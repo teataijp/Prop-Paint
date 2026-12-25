@@ -85,9 +85,9 @@
   "texts": [
     {
       "text": "START",
-      "pos": [31.817, 15.5, 19.058],
+      "pos": [31.817, 15.24, 19.058],
       "yaw": 0,
-      "size": 0.85,
+      "size": 0.7,
       "style": "marker",
       "color": "#fff1cf",
       "outline": "#2b2140",
@@ -113,7 +113,7 @@
     },
     {
       "text": "TAUNT",
-      "pos": [45.9, 16.6, 27.8],
+      "pos": [45.9, 16.85, 27.8],
       "yaw": 0,
       "size": 0.95,
       "style": "marker",

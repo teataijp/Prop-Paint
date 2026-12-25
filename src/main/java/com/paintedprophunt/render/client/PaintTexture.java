@@ -23,7 +23,7 @@ final class PaintTexture extends AbstractTexture {
     static { for (int i = 0; i < 256; i++) TO_LINEAR[i] = (float) Math.pow(i / 255f, 2.2); for (int i = 0; i <= 4096; i++) FROM_LINEAR[i] = (byte) (Math.pow(i / 4096.0, 1 / 2.2) * 255 + .5); }
 
     private final int slot; private int[][] px = new int[0][]; private int w, h;
-    private Shape shape; private int version = -1, revision; private Painting painting; private boolean live;
+    private Shape shape; private int version = -1, revision; private Painting painting; private boolean live; private Hem hem;
     private final Int2ObjectOpenHashMap<int[]> dirty = new Int2ObjectOpenHashMap<>();
     long lastUse;
 
@@ -42,11 +42,18 @@ final class PaintTexture extends AbstractTexture {
     }
 
     /** Brings the texture up to date with the painting. Render thread, before drawing. */
-    void prepare(Shape s, Painting p, long now) {
+    void prepare(Shape s, Painting p, long now) { prepare(s, p, null, now); }
+    /** sides: for a body in a picture, else null. */
+    void prepare(Shape s, Painting p, Hem sides, long now) {
         lastUse = now; s.settle();
-        if (shape != s || version != s.version || painting != p || p != null && !live && revision != p.revision) { rebuild(s, p); return; }
+        boolean other = hem != sides; hem = sides;
+        if (other || shape != s || version != s.version || painting != p || p != null && !live && revision != p.revision) { rebuild(s, p); return; }
         if (p != null) revision = p.revision;
         if (dirty.isEmpty()) return;
+        if (hem != null) {
+            BitSet along = new BitSet(); for (var e : dirty.int2ObjectEntrySet()) hem.follow(e.getIntKey(), e.getValue(), along);
+            for (int f = along.nextSetBit(0); f >= 0; f = along.nextSetBit(f + 1)) dirty.put(f, new int[]{0, 0, s.faces.get(f).w, s.faces.get(f).h});
+        }
         for (var e : dirty.int2ObjectEntrySet()) {
             Shape.Face f = s.faces.get(e.getIntKey()); int[] r = e.getValue();
             int x0 = Math.max(0, r[0]), y0 = Math.max(0, r[1]), x1 = Math.min(f.w, r[2]), y1 = Math.min(f.h, r[3]);
@@ -84,9 +91,15 @@ final class PaintTexture extends AbstractTexture {
         if (v == 0) v = f.base != null ? f.base[i] : -1;
         return v & 0xFFFFFF | (f.alpha != null ? f.alpha[i] & 255 : 255) << 24;
     }
+    private int shown(Shape.Face f, Canvas c, int x, int y) {
+        int v = colour(f, c, x, y);
+        if (hem == null || v >>> 24 == 0 || c != null && c.w == f.w && c.h == f.h && c.px[y * f.w + x] != 0) return v;
+        int o = hem.colour(shape, painting, shape.index(f.id), y * f.w + x);
+        return o < 0 ? v : v & 0xFF000000 | o;
+    }
     private void fill(Shape.Face f, Canvas c, int x0, int y0, int x1, int y1) {
         for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++)
-            px[0][(f.y + y) * w + f.x + x] = colour(f, c, Math.max(0, Math.min(f.w - 1, x)), Math.max(0, Math.min(f.h - 1, y)));
+            px[0][(f.y + y) * w + f.x + x] = shown(f, c, Math.max(0, Math.min(f.w - 1, x)), Math.max(0, Math.min(f.h - 1, y)));
     }
 
     private void upload(int x0, int y0, int x1, int y1) {

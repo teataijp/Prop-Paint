@@ -801,7 +801,7 @@ def build():
 spot = lambda x, y, z, yaw=0: {'pos': [x, up(y), z], 'yaw': yaw}
 box = lambda *a: {'from': list(a[:3]), 'to': list(a[3:])}
 MAP = {
-    'format': 1, 'id': 'paintedprophunt:closing_time', 'name': 'Closing Time', 'description': "Pumpernickel's, the grandest store in town, eight minutes after the last customer. Three floors, fourteen departments, one balloon giraffe. Everything has its place on the shelf. One thing too many does not.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:closing_time', 'name': 'Closing Time', 'description': "The store is shut. One thing too many is on the shelf.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(*LO, *HI), 'time': 13000, 'weather': 'clear', 'safe': spot(43.5, 5, 44.5, 180),
     'spawns': {
         'hiders': [spot(43.5, 5, 45.5, 180), spot(51.5, 5, 46.5, 180), spot(40.5, 5, 33.5, -90), spot(41.5, 5, 26.5, -45), spot(44.5, 5, 20.5, 180), spot(50.5, 5, 20.5, 180), spot(54.5, 5, 38.5, 135), spot(35.5, 5, 43.5, 90), spot(56.5, 5, 43.5, -90), spot(33.5, 5, 27.5, 90), spot(39.5, 12, 43.5, 0), spot(47.5, 12, 43.5, 0), spot(56.5, 12, 43.5, 0), spot(39.5, 12, 20.5, 180), spot(47.5, 12, 20.5, 180), spot(56.5, 12, 20.5, 180)],

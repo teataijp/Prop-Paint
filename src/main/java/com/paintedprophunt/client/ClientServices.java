@@ -35,6 +35,8 @@ public final class ClientServices {
         default void dirty(UUID player, String formKey, int surface, int x, int y, int w, int h) {}
         /** Unlit colour 0xRRGGBB of the visible surface under this ray: world blocks, entities, painted forms. Or -1. */
         default int sample(Vec3 from, Vec3 dir, double reach, float partial) { return -1; }
+        /** Colour 0xRRGGBB everybody sees on this pixel of a body in the world, without light: its paint, else its skin or white, or, for the sides of a body in a picture, what its front has there. */
+        default int colour(Entity body, BodyView view, FormMesh.Surface surface, int x, int y) { return 0xFFFFFF; }
         /** Hide the world rendering of this body for the local viewer (editor inspection view). */
         default void suppress(UUID player, boolean hidden) {}
     }

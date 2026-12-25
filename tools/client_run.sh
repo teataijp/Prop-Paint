@@ -9,7 +9,7 @@
 set -uo pipefail; cd "$(dirname "$0")/.." || exit 1; ROOT=$PWD
 WANT=${1:-tour/smoke}; MAX=$((${2:-18} * 60)); TOUR=${WANT%+*}; FLAVOUR=; [ "$TOUR" = "$WANT" ] || FLAVOUR=${WANT##*+}
 W=${WIDTH:-1280}; H=${HEIGHT:-720}; RD=${RD:-8}; NAMES=(Actor Camera Third); CLIENTS=${CLIENTS:-2}
-case "$TOUR" in tour/spectate) CLIENTS=3;; tour/solo) CLIENTS=1;; tour/reconnect) HEAP=1300m;; esac
+case "$TOUR" in tour/spectate|tour/museum-play) CLIENTS=3;; tour/solo) CLIENTS=1;; tour/reconnect) HEAP=1300m;; esac
 R=$ROOT/build/clientrun; OUT=$ROOT/out-ci; rm -rf ./build/clientrun ./out-ci; mkdir -p "$R" "$OUT"
 PIDS=(); cleanup() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; sleep 2; for p in "${PIDS[@]}"; do kill -9 "$p" 2>/dev/null; done; }; trap cleanup EXIT
 

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "paintedprophunt:detention",
   "name": "Detention",
-  "description": "An old school, ten minutes after the last bell. A papier-mache dinosaur, a dry pool, a tree house, and a headmaster who counts the chairs.",
+  "description": "The bell has rung. The headmaster counts the chairs.",
   "players": {"min": 4, "max": 16},
   "preview": "preview.png",
   "pieces": [

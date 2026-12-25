@@ -54,7 +54,7 @@ public final class LobbyClient {
     public static void init() {
         Inputs.register(new Buttons());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
-        NeoForge.EVENT_BUS.addListener(LobbyClient::render);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, LobbyClient::render); // before the scenery's sunbeams and shadows, which then fall on boards and works too
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { marks = Map.of(); pots = new Spot[0]; WORKS.clear(); BOARDS.clear(); dropPicture(); onNote = onMat = byMat = false; });
     }
 
@@ -105,14 +105,14 @@ public final class LobbyClient {
         LobbyHooks.trialTaunt.run();
     }
 
-    private enum Thing { PANEL, BELL, NEXT, BACK }
+    private enum Thing { BUTTON, PANEL, BELL, NEXT, BACK }
     /** What the crosshair is on. Button, bell and sketchbook are no blocks, so the view line is tried against their outlines; blocks in front of them count. */
     private static Thing aimed() {
         LocalPlayer me = Minecraft.getInstance().player;
         if (!here() || me.isSpectator()) return null;
         double reach = me.blockInteractionRange(); Aim.Ray ray = Aim.cameraRay(1); BlockHitResult h = Aim.block(reach, 1);
         double b = near(ray, button), t = near(ray, bell), p = Math.min(leaf(ray, left), leaf(ray, right)), first = Math.min(Math.min(b, p), t), wall = h == null ? Double.POSITIVE_INFINITY : h.getLocation().distanceTo(ray.origin());
-        if (first < wall && ray.at(first).distanceTo(me.getEyePosition()) <= reach) return first == t ? Thing.BELL : Thing.PANEL;
+        if (first < wall && ray.at(first).distanceTo(me.getEyePosition()) <= reach) return first == t ? Thing.BELL : first == b ? Thing.BUTTON : Thing.PANEL;
         if (h == null || WORKS.pages() < 2) return null;
         Vec3 c = Vec3.atCenterOf(h.getBlockPos());
         return on("page_next", c) ? Thing.NEXT : on("page_prev", c) ? Thing.BACK : null;
@@ -129,6 +129,7 @@ public final class LobbyClient {
             Thing t = a == Action.USE ? aimed() : null;
             if (t == null) return false;
             switch (t) {
+                case BUTTON -> { Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_PICKUP, .55f, .5f)); LobbyHooks.openPanel.run(); } // a soft pop
                 case PANEL -> { click(); LobbyHooks.openPanel.run(); }
                 case BELL -> ring();
                 case NEXT, BACK -> { if (turnWait == 0) { turnWait = 8; click(); PacketDistributor.sendToServer(new LobbyNet.Turn(WORKS.serial(), t == Thing.NEXT)); } }
@@ -242,7 +243,7 @@ public final class LobbyClient {
         double nx = -Math.sin(Math.toRadians(s.yaw())), nz = Math.cos(Math.toRadians(s.yaw())); int k = i % TAPES.length;
         WorldPen blank = board("waiting" + k, 0, Boards.PLATE, p -> Boards.waiting(p, TAPES[k]));
         for (int side = 0; side < 2; side++) if (face(pose, s.pos().add(0, 1.25, 0), s.yaw() + side * 180, Boards.PLATE, 1.8, 90, cam, f)) { blank.draw(pose, buffers, light); pose.popPose(); }
-        if (face(pose, s.pos().add(nx * 1.5, -1, nz * 1.5), s.yaw(), Boards.PLATE, 1.6, 40, cam, f)) { board("reserved", 0, Boards.PLATE, p -> Boards.reserved(p, p.tr("paintedprophunt.lobby.card.gallery"))).draw(pose, buffers, light); pose.popPose(); }
+        if (face(pose, s.pos().add(nx * 1.5, -1, nz * 1.5), s.yaw(), Boards.PLATE, 1.6, 40, cam, f)) { board("reserved", 0, Boards.PLATE, p -> Boards.reserved(p)).draw(pose, buffers, light); pose.popPose(); }
     }
     private static void turner(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String mark, boolean forward) {
         Spot s = marks.get(mark);

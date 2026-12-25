@@ -2,7 +2,7 @@
   "format": 1,
   "id": "paintedprophunt:grandmas_house",
   "name": "Grandma's House",
-  "description": "You are as tall as a teacup. It rains, the fire is lit, the cat is asleep and everything has been knitted, labelled and dusted. Mind the clock.",
+  "description": "You are as tall as a teacup. Grandma dusts everything.",
   "players": {"min": 4, "max": 16},
   "preview": "preview.png",
   "pieces": [
