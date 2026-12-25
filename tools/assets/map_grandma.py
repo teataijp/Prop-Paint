@@ -12,7 +12,7 @@ ROOMS = {'kitchen': (12, 12, 57, 39), 'living': (12, 42, 57, 75), 'sewing': (60,
 DOORS = [(39, 40, 47, 41), (58, 60, 59, 68), (58, 22, 59, 30), (67, 38, 75, 39), (84, 20, 85, 28), (103, 38, 111, 39), (84, 54, 85, 62)]   # nine wide, twenty high
 HOLES = [(36, 40, 36, 41), (84, 72, 85, 72)]                # mouse holes
 WALL = {'kitchen': 'smooth_sandstone', 'living': 'stripped_warped_hyphae', 'sewing': 'cherry_planks', 'hall': 'yellow_terracotta', 'bathroom': 'waxed_oxidized_copper', 'bedroom': 'light_blue_terracotta'}
-FLOOR = 'oak_planks'
+FLOOR = 'oak_planks'; TIME = 10800      # a wet late afternoon: bright windows, warm lamps
 
 def shell(b):
     b.fill(0, 5, 0, W, 6, D, 'dirt'); b.fill(0, 7, 0, W, 7, D, 'grass_block')
@@ -45,14 +45,21 @@ def garden(b):
 
 LIGHT = 'light[level=15]'
 def light(b):
-    """Hidden light in a regular grid, off every surface, so nothing a disguise could lock to is taken."""
+    """Hidden light in an even grid, one block off every surface so nothing a disguise could lock to is taken; low light below the big furniture."""
+    free = lambda x, y, z, r: all((x + a, y + c, z + e) not in b.b for a in range(-r, r + 1) for c in range(-r, r + 1) for e in range(-r, r + 1))
     for x0, z0, x1, z1 in list(ROOMS.values()) + DOORS:
-        nx, nz = max(1, (x1 - x0 + 1) // 7), max(1, (z1 - z0 + 1) // 7)
+        nx, nz = max(1, round((x1 - x0 + 1) / 4)), max(1, round((z1 - z0 + 1) / 4))
         for i in range(nx):
             for k in range(nz):
-                for y in (12, 19, 27):
-                    x, z = int(x0 + (x1 - x0 + 1) * (i + .5) / nx), int(z0 + (z1 - z0 + 1) * (k + .5) / nz)
-                    if all((x + a, y + c, z + e) not in b.b for a in (-1, 0, 1) for c in (-1, 0, 1) for e in (-1, 0, 1)): b.set(x, y, z, LIGHT)
+                x, z = int(x0 + (x1 - x0 + 1) * (i + .5) / nx), int(z0 + (z1 - z0 + 1) * (k + .5) / nz)
+                for y in (10, 14, 18, 22, 26, 30):
+                    if free(x, y, z, 1): b.set(x, y, z, LIGHT)
+                    elif y == 10 and free(x, 9, z, 0): b.set(x, 9, z, 'light[level=11]')
+    import grandma_rooms as G
+    for x0, z0, x1, z1 in G.SHADE:
+        for x in range(x0, x1 + 1, 4):
+            for z in range(z0, z1 + 1, 4):
+                if free(x, F, z, 0): b.set(x, F, z, 'light[level=9]')
 
 def house():
     import grandma_rooms as G
@@ -72,7 +79,7 @@ def settle(b, spots, w, h):
 def manifest(b):
     import grandma_rooms as G
     return {'format': 1, 'id': 'paintedprophunt:grandmas_house', 'name': "Grandma's House", 'description': "You are as tall as a teacup. Grandma dusts everything.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
-            'pieces': [], 'bounds': box(0, 5, 0, W, H, D), 'time': 13200, 'weather': 'rain', 'safe': settle(b, [spot(71.5, F, 60.5, 180)], .9, 2.7)[0], 'spawns': {k: settle(b, v, *((.45, .9) if k == 'hiders' else (.9, 2.7))) for k, v in G.SPAWNS.items()},
+            'pieces': [], 'bounds': box(0, 5, 0, W, H, D), 'time': TIME, 'weather': 'rain', 'safe': settle(b, [spot(71.5, F, 60.5, 180)], .9, 2.7)[0], 'spawns': {k: settle(b, v, *((.45, .9) if k == 'hiders' else (.9, 2.7))) for k, v in G.SPAWNS.items()},
             'waiting': box(54, 7, 46, 63, 17, 54), 'doors': G.RELEASE, 'play': box(11, 7, 11, 120, 31, 76), 'spectate': box(11, 7, 11, 120, 31, 76),
             'protected': [{'name': 'clockwork', 'region': box(60, 18, 47, 63, 31, 53)}], 'dressing': G.DRESSING}
 
@@ -94,7 +101,7 @@ def main():
     if a[:1] == ['plan']: import grandma_plan; return grandma_plan.draw(a[1])
     if a[:1] == ['look']:                                      # draws what was written last
         s = scene(); want = a[2:] or list(G.VIEWS); sz = tuple(map(int, os.environ.get('SIZE', '720x405').split('x')))
-        s.shoot([('%s/%s.png' % (a[1], v), G.VIEWS[v], G.CUTS.get(v)) for v in want if v in G.VIEWS], sz, 13200); return
+        s.shoot([('%s/%s.png' % (a[1], v), G.VIEWS[v], G.CUTS.get(v)) for v in want if v in G.VIEWS], sz, TIME); return
     b = house()
     from map import write
     os.makedirs(OUT, exist_ok=True); m = pieces(b, manifest(b), OUT)
@@ -103,5 +110,5 @@ def main():
     from PIL import Image
     p = OUT + '/preview.png'
     if a[:1] == ['fast'] and os.path.exists(p): return
-    scene(False).shoot([(p, G.VIEWS['preview'], G.CUTS.get('preview'))], (1280, 720), 13200); Image.open(p).resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
+    scene(False).shoot([(p, G.VIEWS['preview'], G.CUTS.get('preview'))], (1280, 720), TIME); Image.open(p).resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
 if __name__ == '__main__': main()
