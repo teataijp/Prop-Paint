@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -98,6 +99,7 @@ public final class ClientRunner {
         DevNet.clientHandler = op -> mc.execute(() -> begin(op));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> frame());
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RenderPlayerEvent.Pre e) -> { if (Film.hides(e.getEntity().getId())) e.setCanceled(true); });
         NeoForge.EVENT_BUS.addListener((RenderHandEvent e) -> { if (Film.on()) e.setCanceled(true); });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ViewportEvent.ComputeFov e) -> { if (fov > 0 && e.usedConfiguredFov()) e.setFOV(fov); });
         NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent e) -> {

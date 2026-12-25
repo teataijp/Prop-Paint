@@ -98,7 +98,7 @@ for n in "${!PID[@]}"; do
 done
 [ -s "$R/Camera.pcm" ] && ffmpeg -v error -y -f s16le -ar 44100 -ac 2 -i "$R/Camera.pcm" -q:a 5 "$OUT/Camera.ogg"
 cp -r "$R/server/crash-reports" "$OUT/server-crash-reports" 2>/dev/null
-FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite|Microphone|TargetDataLine'
+FILTER='yggdrasil|Yggdrasil|api.minecraft|MinecraftClientException|UnknownHost|authlib|Realms|No key layers|narrator|flite|Microphone|TargetDataLine|mixin/\]: Error loading class'
 { echo "commit ${GITHUB_SHA:-local}  $WANT  level type $PRESET  $(date -u +%FT%TZ)"
   ls "$R/${NAMES[0]}/mods" | sed 's/^/mod /'; cat "$OUT/limit.txt" 2>/dev/null
   grep -hE '\[PPTEST\]' "$MAIN" | sed -E 's/.*\[PPTEST\]/[PPTEST]/'

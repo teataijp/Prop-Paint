@@ -28,6 +28,18 @@ final class TourSpectate implements Tour.Scenario {
         });
         o.step("target-disappears", () -> { dead(o); for (int i = 0; i < 4 && !a.state("followed").equals(o.bots.getFirst().id().toString()); i++) { a.op("mouse", 1, "hold", 1); t.ticks(8); } o.cmd(a, "paint role Bot0 spectator"); t.ticks(10); t.check(!a.state("followed").equals("null") && !a.state("followed").equals(o.bots.getFirst().id().toString()), "the camera moved on to " + a.state("followed")); o.shot(a, "target-gone"); });
         o.step("cleanup", o::end);
+        o.step("free", () -> {
+            o.lobby(); o.cmd(a, "paint set elimination free"); t.check(t.get(() -> Services.game.settings().elimination()) == ElimMode.FREE, "free spectating chosen");
+            o.match(b, 1); o.hunt(); o.need(Services.seekers, "seeker"); o.shoot(b, o.opposite(b, a, 4)); t.until(20, "Actor eliminated", () -> !o.of(a).alive); t.ticks(30);
+            String cam = a.state("camera"); a.op("look", 0, -30); a.op("key", "key.keyboard.w", "hold", 60); t.ticks(5); t.check(!a.state("camera").equals(cam), "flies"); o.shot(a, "free-flying");
+            a.op("key", "key.keyboard.w", "hold", 300); t.ticks(5); t.check(t.get(() -> Services.maps.arena().spectate().inflate(1).contains(o.p(a).position())), "stays inside the spectator bounds"); o.shot(a, "free-at-the-limit");
+        });
+        o.step("infection", () -> {
+            o.end(); o.lobby(); o.cmd(a, "paint set elimination infection"); o.cmd(a, "paint set ammo 3"); o.match(b, 1); o.hunt(); o.need(Services.seekers, "seeker");
+            o.shoot(b, o.opposite(b, a, 4)); t.until(60, "Actor becomes a seeker", () -> o.of(a).livingSeeker()); t.ticks(20);
+            t.check(t.get(() -> o.of(a).ammo) == 3, "a full allowance of its own"); t.check(t.get(() -> o.of(b).ammo) == 2, "the shooter paid one round"); t.check(t.get(() -> Services.remains.count()) == 1, "the body stays behind"); o.shot(a, "infected"); o.track(b, t.get(() -> o.p(a)), 4, 1, 20); t.ticks(4); o.shot(b, "infected-outside");
+        });
+        o.step("cleanup", () -> { o.end(); if (!Tour.inert(Services.game)) { o.cmd(a, "paint set elimination follow"); o.cmd(a, "paint set ammo 0"); } });
     }
     private static void dead(Tour o) { o.needPhase(Phase.HUNT); if (o.t.get(() -> o.of(o.a).alive)) throw new DevMod.Skip("Actor is alive"); }
 }

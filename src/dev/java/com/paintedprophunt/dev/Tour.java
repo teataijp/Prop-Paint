@@ -59,7 +59,7 @@ public final class Tour {
 
     void step(String name, Body body) throws InterruptedException {
         long t0 = System.nanoTime();
-        try { body.run(); ok++; t.log("STEP OK " + name + " " + (System.nanoTime() - t0) / 1_000_000 + " ms"); }
+        try { body.run(); if (!name.equals("cleanup") && !name.equals("gl-errors")) ok++; t.log("STEP OK " + name + " " + (System.nanoTime() - t0) / 1_000_000 + " ms"); }
         catch (DevMod.Skip s) { skipped++; t.log("STEP SKIP " + name + ": " + s.getMessage()); }
         catch (InterruptedException e) { throw e; }
         catch (Throwable e) { failed.add(name); t.log("STEP FAIL " + name + ": " + e.getMessage()); PaintedPropHunt.LOG.info("tour step {}", name, e); }
@@ -81,12 +81,11 @@ public final class Tour {
             s.run(this);
             step("gl-errors", () -> { for (RealClient x : clients()) { var m = x.state(); t.log(x.name() + " glErrors=" + m.get("glErrors") + " heapMb=" + m.get("heapMb")); t.check("{}".equals(m.get("glErrors")), "OpenGL errors: " + m.get("glErrors")); } });
         } finally {
-            for (RealClient x : clients()) x.quit();
-            Thread.sleep(4000);
+            if (!solo) { for (RealClient x : clients()) x.quit(); Thread.sleep(4000); } // an integrated server ends with its client, see DevMod
         }
         t.log("TOUR ok=" + ok + " skipped=" + skipped + " failed=" + failed);
         t.check(failed.isEmpty(), "tour steps failed: " + failed);
-        if (ok <= 1) throw new DevMod.Skip("nothing to see yet");
+        if (skipped > 0) throw new DevMod.Skip(skipped + " of " + (ok + skipped) + " steps skipped, " + ok + " fine");
     }
 
     private static RealClient client(String name) { return DevNet.CLIENTS.values().stream().filter(x -> x.name().equals(name)).findFirst().orElse(null); }

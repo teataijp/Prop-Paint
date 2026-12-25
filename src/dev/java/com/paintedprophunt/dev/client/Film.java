@@ -12,20 +12,24 @@ public final class Film {
     public record Shot(Vec3 eye, float yaw, float pitch) {}
     private interface Source { Shot at(float partial); }
     private static Source source;
+    private static int inside = -1;
     private Film() {}
 
     public static boolean on() { return source != null; }
-    static void off() { source = null; }
+    static void off() { source = null; inside = -1; }
+    /** This entity must not be drawn, because the camera is in its head. */
+    static boolean hides(int entity) { return entity == inside; }
 
     static Shot aim(Vec3 eye, Vec3 target) {
         Vec3 v = target.subtract(eye);
         return new Shot(eye, (float) Math.toDegrees(Mth.atan2(-v.x, v.z)), (float) -Math.toDegrees(Mth.atan2(v.y, Math.hypot(v.x, v.z))));
     }
 
-    static void fixed(Vec3 eye, Vec3 target) { Shot s = aim(eye, target); source = p -> s; }
+    static void fixed(Vec3 eye, Vec3 target) { inside = -1; Shot s = aim(eye, target); source = p -> s; }
 
     /** side: degrees around the entity's body, 0 = in front of it. */
     static void track(int entity, double dist, double height, double side) {
+        inside = -1;
         source = p -> {
             var mc = Minecraft.getInstance(); Entity t = mc.level == null ? null : mc.level.getEntity(entity);
             if (t == null) return null;
@@ -40,6 +44,7 @@ public final class Film {
 
     /** Looks out of another entity's eyes, as this client knows them. */
     static void eyes(int entity) {
+        inside = entity;
         source = p -> { var l = Minecraft.getInstance().level; Entity t = l == null ? null : l.getEntity(entity); return t == null ? null : new Shot(t.getEyePosition(p), t.getViewYRot(p), t.getViewXRot(p)); };
     }
 
