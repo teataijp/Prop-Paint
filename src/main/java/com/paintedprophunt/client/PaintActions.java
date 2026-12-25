@@ -46,6 +46,8 @@ public final class PaintActions {
         if (tool == Tool.PENCIL) RecentColors.use(rgb);
         return true;
     }
+    /** The brush is off the face for a moment: the next stroke call starts a new line, still in the same undo step. */
+    public static void liftBrush() { PaintClient.REPLICA.lift(); }
     /** Mouse released or face left. Everything since the first stroke becomes one undo step. */
     public static void endGesture() { PaintClient.REPLICA.endGesture(); }
     /** First pixel a square brush of this size covers around pixel c, along one axis; for the cursor. */
