@@ -721,15 +721,19 @@ MAN = {
     'doors': [{'id': 'south_shutter', 'region': box(72, 4, 16, 77, 7, 17), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'},
               {'id': 'west_shutter', 'region': box(64, 4, 6, 65, 7, 9), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'}],
     'play': box(1, 3, 1, 86, 24, 69), 'spectate': box(-4, 3, -4, 91, 34, 74), 'protected': []}
-HSPAWN = [(44.5, 4, 49.5, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44.5, 4, 28.5, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 9.5, 90), (16.5, 4, 55.5, 90), (66.5, 4, 48.5, -90), (70.5, 4, 28.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 20.5, 90), (62.5, 13, 43.5, -90), (44.5, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
+HSPAWN = [(44.5, 4, 49.5, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44.5, 4, 28.5, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 9.5, 90), (16.5, 4, 55.5, 90), (66.5, 4, 48.5, -90), (73.5, 4, 31.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 20.5, 90), (62.5, 13, 43.5, -90), (44.5, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
 
 def museum():
     R.seed(11); b = Museum(); shell(b); ground(b); upper(b); roofs(b); windows(b); fronts(b); doors(b); pictures(b)
     for f in (hall, court, teal, oxblood, masters, shop, cafe, history, workshop, depot, dock, mustard, modern, terrace, forecourt, city, labels, names): f(b)
     b.connect(); lights(b); return b
 
+def standing(b, s):
+    """A spot lifted onto the carpet that may lie there."""
+    import build as B
+    x, y, z = s['pos']; n, p = b.get(math.floor(x), math.floor(y), math.floor(z)); t = max((c[4] for c in B.boxes(n, p)), default=0) if n != 'minecraft:air' else 0; assert t < .2, 'spawn in a block: %s %s' % (s, n); return dict(s, pos=[x, y + t, z])
 def manifest(b):
-    m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [spot(*s) for s in HSPAWN]; m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
+    m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [standing(b, spot(*s)) for s in HSPAWN]; m['spawns']['seekers'] = [standing(b, s) for s in m['spawns']['seekers']]; m['spawns']['conversions'] = [standing(b, s) for s in m['spawns']['conversions']]; m['safe'] = standing(b, m['safe']); m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
     m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
 
 VIEWS = {'preview': (54.4, 16.1, 47.4, 39.5, 15.4, 42.2, 92), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
