@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,14 +33,13 @@ public final class MapDetentionTests {
             t.ticks(60);
             t.run(() -> {
                 ServerLevel l = a.level();
-                int pool = l.getEntitiesOfClass(Mob.class, a.spectate(), m -> true).size(); t.check(pool >= 10, "villagers, cats and hens are there: " + pool);
-                for (Chicken c : l.getEntitiesOfClass(Chicken.class, a.spectate())) t.check(a.play().contains(c.position()), "hen in its pen " + c.position());
+                int pool = l.getEntitiesOfClass(Mob.class, a.spectate(), m -> true).size(); t.check(pool == 5, "four villagers and the cat are there: " + pool);
                 t.check(!free(l, door(a), .9, 2.7) && closed(l, a), "doors shut before the bell");
                 Services.maps.openDoors();
             });
             t.until(200, "the double doors are open", () -> free(a.level(), door(a), .9, 2.7));
             t.ticks(50); // the wings glide for 34 ticks
-            t.run(() -> { ServerLevel l = a.level(); BlockPos d = BlockPos.containing(door(a)); for (int y = 0; y < 4; y++) for (int z = -2; z < 2; z++) t.check(l.getBlockState(d.offset(0, y, z)).isAir(), "doorway clear at " + y + "," + z); Services.maps.discard(); });
+            t.run(() -> { ServerLevel l = a.level(); BlockPos d = BlockPos.containing(door(a)); for (int y = 0; y < 5; y++) for (int z = -2; z < 2; z++) t.check(l.getBlockState(d.offset(0, y, z)).isAir(), "doorway clear at " + y + "," + z); Services.maps.discard(); });
             t.until(200, "arena empties", () -> { for (var e : a.level().getAllEntities()) if (!(e instanceof ServerPlayer)) return false; return true; });
         });
     }

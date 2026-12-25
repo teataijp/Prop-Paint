@@ -52,8 +52,8 @@ WIN = [('x', X0, ((7, 10), (13, 16), (22, 25), (28, 31)), 11, 14), ('x', X0, ((3
        ('z', Z0, ((8, 11), (16, 19), (75, 78), (84, 87)), 11, 14), ('z', Z0, ((27, 29), (66, 68)), 10, 13), ('z', Z1, ((7, 9), (18, 21)), 13, 18), ('z', Z1, ((27, 30), (32, 35), (74, 77), (85, 88)), 11, 14), ('z', Z1, ((40, 43), (52, 55)), 10, 18), ('z', Z1, ((46, 49),), 16, 18),
        ('z', 46, ((39, 44), (51, 56)), 10, 18), ('z', 46, ((46, 49),), 15, 18), ('z', 46, ((32, 35), (60, 63)), 10, 13), ('z', 25, ((33, 37), (39, 43), (52, 56), (58, 62)), 10, 13), ('x', 31, ((28, 32), (38, 42)), 10, 13), ('x', 64, ((28, 32), (38, 42)), 10, 13)]
 # doors: walls and claddings they go through (x0, z0, x1, z1), height
-DOORS = [(23, 10, 24, 13, 4), (12, 18, 15, 20, 4), (23, 25, 24, 28, 4), (12, 33, 15, 35, 4), (23, 39, 24, 42, 4), (23, 48, 24, 51, 4), (23, 59, 25, 62, 4), (36, 58, 38, 61, 5), (28, 53, 31, 54, 4), (31, 9, 32, 12, 4), (34, 17, 37, 18, 4), (46, 17, 49, 18, 4),
-         (71, 9, 72, 12, 4), (79, 18, 82, 20, 4), (71, 30, 72, 34, 4), (79, 45, 82, 47, 4), (71, 48, 72, 51, 4), (57, 56, 59, 59, 4), (64, 53, 67, 54, 4)]
+DOORS = [(23, 10, 24, 13, 4), (19, 18, 22, 20, 4), (23, 25, 24, 28, 4), (12, 33, 15, 35, 4), (23, 39, 24, 42, 4), (23, 48, 24, 51, 4), (23, 59, 25, 62, 4), (36, 58, 38, 61, 5), (28, 53, 31, 54, 4), (31, 9, 32, 12, 4), (34, 17, 37, 18, 4), (46, 17, 49, 18, 4),
+         (71, 9, 72, 12, 4), (79, 18, 82, 20, 4), (71, 30, 72, 34, 4), (79, 45, 82, 47, 4), (71, 48, 72, 51, 4), (57, 56, 59, 59, 5), (64, 53, 67, 54, 4)]
 OUT = [(46, 67, 49, 67, 0, 1, 5), (12, 66, 15, 67, 0, 1, 4), (79, 66, 82, 67, 0, 1, 4), (46, 46, 49, 47, 0, -1, 4), (46, 24, 49, 25, 0, 1, 4), (30, 34, 31, 36, 1, 0, 4), (64, 34, 65, 36, -1, 0, 4)]
 def clad(b):
     """Inner face of every room: skirting, dado three high, plain wall, wooden cornice. Rooms get a layer of their own, corridors take over the shared wall."""
@@ -66,7 +66,10 @@ def clad(b):
             for y in range(9, c):
                 s = b.get(w[0], y, w[1])[0]
                 if s == 'minecraft:air' or 'glass' in s: continue
-                b.set(at[0], y, at[1], WOOD + '[axis=%s]' % ('x' if d[2] else 'z') if y == c - 1 else ROOMS[n][3] if y < 12 else WALL)
+                b.set(at[0], y, at[1], WOOD + '[axis=%s]' % ('x' if d[2] else 'z') if y == c - 1 else ROOMS[n][3] if y < (11 if n in ('corridor', 'hall') else 12) else WALL)
+    for x, dx in ((30, 1), (65, -1)): # clean corners round the lawn
+        for z, dz in ((24, 1), (47, -1)):
+            for i, j in ((x, z), (x, z + dz), (x + dx, z)): b.fill(i, 9, j, i, 14, j, WALL); b.fill(i, 9, j, i, 10, j, 'warped_planks'); b.set(i, 14, j, WOOD)
 def openings(b):
     for a, l, spans, y0, y1 in WIN:
         for p, q in spans: b.fill(*((p, y0, l, q, y1, l) if a == 'z' else (l, y0, p, l, y1, q)), 'glass_pane')
@@ -74,7 +77,7 @@ def openings(b):
     for x0, z0, x1, z1, dx, dz, h in OUT: b.fill(x0, 9, z0, x1, 8 + h, z1, None)
 def frames(b):
     for x0, z0, x1, z1, h in DOORS + [(*o[:4], o[6]) for o in OUT]:
-        ax = 'x' if min((x1 - x0), 9) >= 3 and z1 - z0 < 3 else 'z'; b.fill(x0, 9, z0, x1, 8 + h, z1, None); b.fill(x0, 9 + h, z0, x1, 9 + h, z1, WOOD + '[axis=%s]' % ax)
+        ax = 'x' if min((x1 - x0), 9) >= 3 and z1 - z0 < 3 else 'z'; b.fill(x0, 8, z0, x1, 8, z1, 'smooth_sandstone'); b.fill(x0, 9, z0, x1, 8 + h, z1, None); b.fill(x0, 9 + h, z0, x1, 9 + h, z1, WOOD + '[axis=%s]' % ax)
         for q in (-1, 1):
             if ax == 'x': u = x0 - 1 if q < 0 else x1 + 1; b.fill(u, 9, z0, u, 9 + h, z1, WOOD)
             else: u = z0 - 1 if q < 0 else z1 + 1; b.fill(x0, 9, u, x1, 9 + h, u, WOOD)
@@ -82,7 +85,6 @@ def frames(b):
         f = {(1, 0): 'west', (-1, 0): 'east', (0, 1): 'north', (0, -1): 'south'}[(dx, dz)]; a = (x0, z1 + 1, x1, z1 + 1) if dz > 0 else (x0, z0 - 1, x1, z0 - 1) if dz < 0 else (x1 + 1, z0, x1 + 1, z1) if dx > 0 else (x0 - 1, z0, x0 - 1, z1)
         b.fill(a[0], 8, a[1], a[2], 8, a[3], 'stone_brick_stairs[facing=%s]' % f)
 def roofs(b):
-    for x, o in ((37, 36), (58, 59)): b.fill(x, 16, 46, x, 21, 53, WALL); b.fill(o, 17, 46, o, 21, 53, 'bricks') # hall walls above the corridor
     SL = 'dark_prismarine'
     for n, (rects, c, _f, _d, kind) in ROOMS.items():
         if n == 'corridor':
@@ -103,6 +105,7 @@ def roofs(b):
                 l = [('east', x - x0), ('west', x1 - x), ('south', z - z0), ('north', z1 - z)]; f, d = min(l, key=lambda q: q[1]); y = c + 1 + min(d, top)
                 b.set(x, y, z, SL + '_stairs[facing=%s]' % f if d < top else SL + '_slab')
                 if 0 < d < top: b.set(x, y - 1, z, SL)
+    for x, o in ((37, 36), (58, 59)): b.fill(x, 16, 46, x, 21, 53, WALL); b.fill(o, 17, 46, o, 21, 53, 'bricks') # hall walls above the corridor
     for (x, z) in {(x, z) for x in range(X0 - 1, X1 + 2) for z in range(Z0 - 1, Z1 + 2) if not built(x, z) and not (LAWN[0] < x < LAWN[2] and LAWN[1] < z < LAWN[3])}: # cornice outside
         f = next((f for f in HOR if built(x + DIR[f][0], z + DIR[f][2])), None)
         if f: h = height(x + DIR[f][0], z + DIR[f][2]); b.set(x, h, z, 'smooth_sandstone_stairs[facing=%s,half=top]' % f) if (x, h, z) not in b.b else None
@@ -133,15 +136,17 @@ def corridors(b):
 def hall(b):
     for x, f in ((39, 'west'), (56, 'east')): row(b, [(x, z) for z in ((62, 63, 64, 65) if x == 39 else (62, 63, 64, 65))], 9, 'oak_stairs[facing=%s]' % f)
     b.fill(44, 9, 56, 51, 9, 59, 'smooth_quartz_slab')
-    for x0 in (39, 53): b.fill(x0, 9, 47, x0 + 3, 9, 47, 'smooth_quartz'); b.fill(x0, 10, 47, x0 + 3, 10, 47, 'flowering_azalea')
+    for x0 in (39, 51): b.fill(x0, 9, 47, x0 + 5, 9, 47, 'smooth_quartz'); b.fill(x0, 10, 47, x0 + 5, 10, 47, 'flowering_azalea')
     for z in (52, 57, 62): b.fill(38, 20, z, 57, 20, z, WOOD + '[axis=x]')
 def office(b):
-    for z in range(56, 60): b.fill(58, 9, z, 58, 12, z, 'mangrove_planks')
+    for z in range(56, 60): b.fill(58, 9, z, 58, 13, z, 'mangrove_planks')
     for x in range(64, 68): b.fill(x, 9, 53, x, 12, 53, 'mangrove_planks')
     b.fill(66, 9, 56, 66, 9, 59, 'dark_oak_planks'); b.set(66, 10, 59, 'bell[attachment=floor]'); b.set(66, 10, 56, 'lantern'); b.set(68, 9, 58, 'dark_oak_stairs[facing=east]')
     b.fill(61, 9, 65, 68, 11, 65, 'bookshelf'); b.fill(61, 9, 57, 63, 9, 58, None)
     for x in (62, 66):
         for z in (56, 61): b.set(x, 15, z, 'lantern[hanging=true]')
+    for x in (61, 65, 69):
+        for z in (55, 60, 64): b.set(x, 12, z, 'light[level=14]')
 def gym(b):
     cx, cz = 14.5, 50.5
     for x in range(6, 23):
@@ -150,7 +155,7 @@ def gym(b):
             if 3.6 < r < 4.6 or z == 50 and r > 4.5 and x > 7: b.set(x, 8, z, 'blue_concrete')
     border(b, 7, 37, 21, 64, 'white_concrete')
     for i in range(3): b.fill(20 + i, 9, 53, 20 + i, 9 + i, 57, 'spruce_planks')           # the stand
-    b.fill(20, 9, 37, 22, 10, 37, 'blue_wool'); b.fill(20, 11, 37, 21, 11, 37, 'blue_wool'); b.fill(6, 9, 36, 9, 9, 36, 'hay_block')
+    b.fill(19, 9, 36, 22, 10, 36, 'blue_wool'); b.fill(6, 9, 36, 9, 9, 36, 'hay_block'); row(b, [(6, z) for z in range(47, 53)], 9, 'spruce_stairs[facing=west]')
     for z in (42, 50, 58): b.fill(5, 19, z, 23, 19, z, WOOD + '[axis=x]')
 def canteen(b):
     b.fill(27, 9, 64, 34, 9, 64, 'birch_planks')
@@ -161,12 +166,12 @@ def geography(b):
         for x in (13, 17, 20): desk(b, x, z, 'west')
     art = ['BBGGBBBBGGGB', 'BGGGBBGBGGGG', 'BBGYBBGYYGGB', 'BBBGBBBYBBBG']
     for r, l in enumerate(art):
-        for i, c in enumerate(l): b.set(8 + i, 14 - r, 18, {'B': 'light_blue_concrete', 'G': 'lime_concrete', 'Y': 'yellow_concrete'}[c]) if not 11 <= 8 + i <= 16 or 14 - r > 13 else None
+        for i, c in enumerate(l): b.set(6 + i, 14 - r, 18, {'B': 'light_blue_concrete', 'G': 'lime_concrete', 'Y': 'yellow_concrete'}[c])
     b.fill(17, 9, 6, 20, 10, 6, 'bookshelf')
 def detention(b):
     for z in (26, 30):
         for x in (8, 11, 17, 20): desk(b, x, z, 'north')
-    b.fill(8, 9, 23, 10, 9, 23, 'spruce_planks'); b.set(8, 10, 23, 'bell[attachment=floor]'); b.fill(18, 9, 32, 21, 10, 32, 'bookshelf')
+    b.fill(11, 9, 23, 13, 9, 23, 'spruce_planks'); b.set(11, 10, 23, 'bell[attachment=floor]'); b.fill(18, 9, 32, 21, 10, 32, 'bookshelf')
 def theatre(b):
     b.fill(52, 9, 6, 61, 9, 16, None); b.fill(51, 10, 6, 62, 10, 16, 'spruce_planks'); b.fill(51, 9, 6, 51, 9, 16, 'spruce_planks'); b.fill(62, 9, 5, 62, 9, 17, 'spruce_planks')
     for z in (8, 9, 13, 14): b.set(51, 9, z, None)                                              # into the crawlspace
@@ -199,8 +204,8 @@ def art(b):
 # ---------------------------------------------------------------- outside
 TREE = (40, 33)                                       # north west corner of the 3 x 3 trunk
 def lawn(b):
-    x, z = TREE; b.fill(x, 8, z, x + 2, 21, z + 2, 'dark_oak_wood')
-    b.fill(x - 3, 14, z - 3, x + 5, 14, z + 5, 'spruce_planks'); b.fill(x, 14, z, x + 2, 14, z + 2, 'dark_oak_wood')
+    x, z = TREE; b.fill(x, 8, z, x + 2, 18, z + 2, 'oak_wood')
+    b.fill(x - 3, 14, z - 3, x + 5, 14, z + 5, 'spruce_planks'); b.fill(x, 14, z, x + 2, 14, z + 2, 'oak_wood')
     b.walls(x - 3, 15, z - 3, x + 5, 15, z + 5, 'spruce_fence')
     for i, j in ((-3, -3), (5, -3), (-3, 5), (5, 5)): b.fill(x + i, 8, z + j, x + i, 13, z + j, 'stripped_spruce_log')
     # stair along the south side, slide to the east on the north side
@@ -217,7 +222,7 @@ def yard(b):
     for q in (3, 92): b.fill(q, 8, 68, q, 10, 80, 'bricks'); b.fill(q, 11, 68, q, 11, 80, 'smooth_sandstone_slab')
     for q in (45, 50): b.fill(q, 8, 80, q, 11, 80, 'bricks'); b.set(q, 12, 80, 'lantern')
     b.fill(8, 8, 72, 8, 10, 72, 'white_concrete'); b.fill(8, 8, 77, 8, 10, 77, 'white_concrete'); b.fill(8, 10, 72, 8, 10, 77, 'white_concrete')
-    b.fill(34, 8, 78, 41, 8, 78, 'hay_block'); b.fill(36, 9, 78, 39, 9, 78, 'hay_block'); row(b, [(q, 68) for q in range(26, 31)], 8, 'oak_stairs[facing=north]'); row(b, [(q, 68) for q in range(32, 37)], 8, 'pumpkin'); row(b, [(q, 68) for q in range(84, 90)], 8, 'oak_planks')
+    b.fill(34, 8, 78, 41, 8, 78, 'hay_block'); b.fill(36, 9, 78, 39, 9, 78, 'hay_block'); row(b, [(q, 68) for q in range(26, 31)], 8, 'oak_stairs[facing=north]'); row(b, [(q, 68) for q in range(32, 37)], 8, 'pumpkin'); row(b, [(q, 68) for q in range(84, 90)], 8, 'oak_planks'); row(b, [(q, 79) for q in range(84, 90)], 8, 'oak_stairs[facing=south]'); row(b, [(q, 79) for q in range(64, 70)], 8, 'oak_stairs[facing=south]')
 OUTER = [(-3, 2, 8), (-3, 18, 10), (-3, 34, 8), (-3, 50, 9), (-3, 68, 8), (14, -3, 9), (36, -3, 8), (58, -3, 10), (80, -3, 8), (97, 4, 9), (97, 22, 8), (97, 40, 10), (97, 58, 8), (97, 74, 9), (12, 86, 9), (32, 86, 8), (64, 86, 9), (84, 86, 8)]
 INNER = [(22, 76, 6)]
 def surroundings(b):
@@ -231,7 +236,7 @@ def surroundings(b):
 def school(lit=True):
     b = Build(); R.seed(11); shell(b); openings(b); clad(b); roofs(b); tower(b); frames(b)
     for f in (corridors, hall, office, gym, canteen, geography, detention, theatre, pool, library, art, lawn, yard, surroundings): f(b)
-    if lit: brighten(b)
+    if lit: glowing(b); brighten(b)
     b.connect(); return b
 
 def scenery():
@@ -240,19 +245,19 @@ def scenery():
     def m(n, x, y, z, yaw=0, scale=1, **k): s.append({'mesh': 'detention/' + n, 'pos': [round(x, 3), round(y, 3), round(z, 3)], 'yaw': yaw, **({'scale': scale} if scale != 1 else {}), **k})
     def w(text, x, y, z, yaw, size=.6, color='#f6ecd2', outline='#2b2440', style='hand', depth=.06, **k): t.append({'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': style, 'color': color, 'outline': outline, 'depth': depth, **k})
     spin = lambda d: {'type': 'spin', 'axis': 'y', 'degrees_per_second': d}
-    m('dino', 47.8, 9.51, 58, -90)
+    m('dino', 47.8, 9.54, 58, -90)
     m('globe_stand', 9, 11.65, 11.5, 90, 1.4); m('globe_ball', 9, 11.65, 11.5, 90, 1.4, motion=spin(8))
-    m('duck', 81.5, 7.01, 11.5, 65); m('solar', 81.5, 18.98, 32, motion=spin(5)); m('board_lines', 14.5, 10.4, 22.02)
-    m('hoop', 14.5, 12.4, 37.02); m('hoop', 14.5, 12.4, 65.98 - 1, 180)
+    m('duck', 81.5, 7.01, 11.5, 65); m('solar', 81.5, 18.98, 32, motion=spin(5)); m('board_lines', 11.85, 10.6, 21.02)
+    m('hoop', 14, 14.3, 36.03); m('hoop', 14, 14.3, 65.97, 180)
     m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 8.01, 69.4) for i in range(4)]
-    for x, z, a in ((48, 68.02, 0), (48, 59.98, 180), (52.02, 64, -90), (43.98, 64, 90)): m('clock_face', x, 32.2, z, a)
-    x, z = TREE; m('crown_great', x + 1.5, 22.02, z + 1.5); m('slide', x + 6.02, 7.95, z - .5, -90)
+    for x, z, a in ((48, 68.05, 0), (48, 59.95, 180), (52.05, 64, -90), (43.95, 64, 90)): m('clock_face', x, 32.2, z, a)
+    x, z = TREE; m('crown_great', x + 1.5, 19.02, z + 1.5); m('slide', x + 6.09, 8.03, z - 1, -90)
     for i, (x, z, h) in enumerate(OUTER + INNER): m('crown_' + ('orange', 'yellow', 'red')[(i * 7 + i // 3) % 3], x + .5, 8.02 + h, z + .5, 90 * (i % 4), 1.3)
-    for z in (28, 38): m('beam', 65.06, 14, z + 2.5, -90)
-    for z in (40, 46, 52, 58): m('beam_gym', 6.06, 19, z, -90)
+    for z in (30.5, 40.5): m('beam', 66.05, 13.97, z, -90)
+    for z in (40, 46, 52, 58): m('beam_gym', 6.06, 18.97, z, -90)
     w('OLD OAK SCHOOL', 48, 15.05, 68.14, 0, 1.05, '#2c7a72', '#f8ecc8', 'bold', .18)
-    for n, x, z, yaw in (('GEOGRAPHY', 25.06, 12, -90), ('DETENTION', 25.06, 27, -90), ('GYM', 25.06, 50, -90), ('THEATRE', 48, 19.06, 0), ('POOL', 69.94, 11, 90), ('LIBRARY', 69.94, 32.5, 90), ('ART', 69.94, 50, 90), ('CANTEEN', 30, 52.94, 180), ('HEADMASTER', 56.94, 58, 90)): w(n, x, 14.0, z, yaw, .5)
-    w('CLOSED SINCE 1987', 81.5, 14.6, 17.94 - 1, 180, .7, '#2f8f86', '#f6ecd2', 'marker')
+    for n, x, z, yaw in (('GEOGRAPHY', 25.06, 12, -90), ('DETENTION', 25.06, 27, -90), ('GYM', 25.06, 50, -90), ('THEATRE', 48, 19.06, 0), ('POOL', 70.94, 11, 90), ('LIBRARY', 70.94, 32.5, 90), ('ART', 70.94, 50, 90), ('CANTEEN', 30, 52.94, 180), ('HEADMASTER', 56.94, 58, 90)): w(n, x, 14.5 if n == 'HEADMASTER' else 13.5, z, yaw, .5)
+    w('CLOSED SINCE 1987', 81, 14.6, 17.94, 180, .7, '#2f8f86', '#f6ecd2', 'marker')
     return s, t
 SCENERY, TEXTS = scenery()
 def pt(x, y, z, yaw=0): return {'pos': [x, y, z], 'yaw': yaw}
@@ -264,7 +269,7 @@ MAN = {
                'seekers': [pt(x + .5, 9, z + .5, 90) for x in (60, 61, 63) for z in (57, 59)] + [pt(61.5, 9, 61.5, 90), pt(63.5, 9, 61.5, 90)],
                'conversions': [pt(41.5, 9, 54.5, 180), pt(53.5, 9, 61.5), pt(48.5, 8, 71.5), pt(33.5, 9, 49.5, -90), pt(62.5, 9, 49.5, 90)]},
     'waiting': box(58, 8, 53, 71, 16, 67),
-    'doors': [{'id': 'door_north', 'region': box(58, 9, 56, 58, 12, 57), 'motion': {'type': 'slide', 'direction': 'north', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.bell.use'}, {'id': 'door_south', 'region': box(58, 9, 58, 58, 12, 59), 'motion': {'type': 'slide', 'direction': 'south', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.wooden_door.open'},
+    'doors': [{'id': 'door_north', 'region': box(58, 9, 56, 58, 13, 57), 'motion': {'type': 'slide', 'direction': 'north', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.bell.use'}, {'id': 'door_south', 'region': box(58, 9, 58, 58, 13, 59), 'motion': {'type': 'slide', 'direction': 'south', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.wooden_door.open'},
               {'id': 'side_west', 'region': box(64, 9, 53, 65, 12, 53), 'motion': {'type': 'slide', 'direction': 'west', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.wooden_door.open'}, {'id': 'side_east', 'region': box(66, 9, 53, 67, 12, 53), 'motion': {'type': 'slide', 'direction': 'east', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.wooden_door.open'}],
     'play': box(4, 5, 4, 91, 35, 79), 'spectate': box(-4, 5, -4, 99, 45, 87),
     'protected': [{'name': n + ' roof', 'region': box(r[0][0][0] - 1, r[1] + 1, (47 if n == 'hall' else r[0][0][1]) - 1, r[0][0][2] + 1, 35, r[0][0][3] + 1)} for n, r in ROOMS.items() if n != 'corridor'] + [{'name': 'corridor roof', 'region': box(a, 16, c, d, 35, e)} for a, c, d, e in ((24, 4, 31, 53), (64, 4, 71, 53), (24, 18, 71, 25), (24, 46, 37, 53), (58, 46, 71, 53))] + [{'name': 'maple', 'region': box(32, 20, 26, 63, 35, 45)}],
@@ -272,8 +277,8 @@ MAN = {
     'dressing': {'mobs': [{'type': 'minecraft:cat', 'pos': [82.5, 10, 31.5], 'yaw': 60, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:british_shorthair'}}],
                  'npcs': [npc('butcher', 30.5, 9, 65.5, 180, 'The cook'), npc('librarian', 87.5, 9, 32.5, 90, 'The librarian'), npc('cartographer', 11.5, 9, 16.5, -130, 'Geography', 'savanna'), npc('fletcher', 79.5, 9, 61.5, 150, 'Art', 'desert')], 'props': []}}
 
-VIEWS = {'preview': (24, 34, 116, 50, 17, 56, 45), 'over_sw': (4, 62, 126, 46, 8, 40, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'gate': (47.5, 10.4, 78.6, 48, 18, 64, 85), 'release': (60.3, 11.4, 58, 46, 12.8, 58, 85),
-         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (59.9, 11.4, 64, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 40.5, 8, 11.5, 60, 85), 'gym_back': (13.5, 11.4, 65, 14, 11.5, 38, 80), 'canteen': (35.3, 11.4, 56, 28, 10.5, 64, 80), 'geography': (22.5, 11.4, 11.5, 8, 11, 11.5, 85), 'detention': (22.4, 11.4, 31.5, 11, 10.8, 23, 85),
+VIEWS = {'preview': (26, 32, 114, 50, 17, 56, 45), 'over_sw': (4, 62, 126, 46, 8, 40, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'gate': (47.5, 10.4, 78.6, 48, 18, 64, 85), 'release': (60.3, 11.4, 58, 46, 12.8, 58, 85),
+         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 40.5, 8, 11.5, 60, 85), 'gym_back': (13.5, 11.4, 65, 14, 11.5, 38, 80), 'canteen': (35.3, 11.4, 56, 28, 10.5, 64, 80), 'geography': (22.5, 11.4, 11.5, 8, 11, 11.5, 85), 'detention': (22.3, 11.4, 26, 10, 11, 23, 85),
          'theatre': (33.5, 11.4, 11, 60, 13.5, 11.3, 80), 'stage': (54, 13.4, 11, 36, 11, 11, 85), 'pool': (73.4, 11.4, 16.6, 85, 9, 9, 85), 'library': (74.6, 11.4, 29.2, 86, 13, 40, 85), 'library_north': (81, 11.4, 43.4, 81, 12.5, 24, 85), 'art': (74, 11.4, 48.4, 85, 11, 62, 85), 'art_back': (88.6, 11.4, 63.6, 73, 11, 53, 85),
          'cor_n': (26.5, 11.4, 21.8, 64, 11, 21.8, 80), 'cor_w': (28, 11.4, 5.8, 27.6, 11, 45, 80), 'cor_e': (68, 11.4, 46, 67, 11, 20, 80), 'cor_s': (68, 11.4, 49.5, 34, 11.5, 50, 80), 'court': (62, 10.4, 44.5, 41, 13, 32, 85), 'court_n': (47.5, 10.6, 26.4, 47.5, 12, 50, 80), 'treehouse': (38.2, 17.4, 31.4, 50, 14, 38, 85), 'yard': (6, 10.4, 70, 60, 11, 74, 80), 'bus': (52, 10.4, 70, 68, 10, 74, 78), 'understage': (52.6, 9.6, 15.5, 60, 9.5, 8, 90)}
 def scene(b, man, people=()):
@@ -282,6 +287,11 @@ def scene(b, man, people=()):
     return s
 START = (47.5, 9.0, 50.5)
 def floors(b, w=.9, h=2.7, start=START): import reach; return reach.reach(b, start, w, h, (4.5, 4.5, 91.5, 79.5))
+def glowing(b):
+    """Hidden light under every ceiling, so that white looks white."""
+    for (x, z), n in CELL.items():
+        c = ROOMS[n][1]
+        if x % 4 == 2 and z % 4 == 2 and (x, c - 2, z) not in b.b: b.set(x, c - 2, z, 'light[level=15]')
 def brighten(b):
     """Soft fill light three blocks above every route that would stay below level 11."""
     ban = [(q['region']['from'], q['region']['to']) for q in MAN['protected']]; n = 0
@@ -317,7 +327,7 @@ def main():
         os.makedirs(a[1], exist_ok=True); s = scene(b, MAN); want = a[2:] or list(VIEWS); size = (900, 506)
         s.shoot([('%s/%s.png' % (a[1], v), VIEWS[v], None) for v in want if v in VIEWS and v != 'release'], size, MAN['time'])
         if 'release' in want:
-            for x in (58,): b.fill(x, 9, 56, x, 12, 59, None)
+            for x in (58,): b.fill(x, 9, 56, x, 13, 59, None)
             scene(b, MAN).shoot([(a[1] + '/release.png', VIEWS['release'], None)], size, MAN['time'])
         for v, y in (('plan', 13),):
             if v in want: s.plan('%s/%s.png' % (a[1], v), y, (1100, 940))

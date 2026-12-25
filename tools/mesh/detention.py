@@ -144,12 +144,15 @@ def crown(col, dark, seed):
     for i in range(5): t = tau * i / 5 + q.rand() * .5; m += lump(.85 + .25 * q.rand(), col, hole, q).at(cos(t) * .95, 1.2 + .5 * q.rand(), sin(t) * .95)
     m += lump(1.05, col, hole, q).at(.1, 2.15, 0); return m.at(0, .02 - min(0, m.bounds()[0][1]), 0)
 def crown_great():
-    """The old maple: forked branches and seven clouds of leaves, 15 wide, 9 high, stands on a trunk three blocks wide."""
-    q = np.random.RandomState(7); hole = lambda c: (h(c.u // 2, c.v // 2, 7) > .24) + .008; bark = Block('dark_oak_log'); m = cylinder(1.35, 1.6, bark, 8, .8)
-    for i in range(6):
-        a = tau * i / 6 + .3; r = 4.3 + .5 * (i % 2); y = 3.2 + 1.1 * (i % 3) / 2; m += tube(curve([(0, .5, 0), (cos(a) * 1.6, 1.7, sin(a) * 1.6), (cos(a) * r, y, sin(a) * r)], 3), 1, bark, 6, radii=[float(v) for v in np.linspace(.6, .2, len(curve([(0, 0, 0), (1, 1, 1), (2, 2, 2)], 3)))])
-        m += lump(2.5 + .4 * q.rand(), ('#dd7a28', '#d9642a', '#e8a23c')[i % 3], hole, q, .72).at(cos(a) * r, y + .4, sin(a) * r)
-    m += lump(3.2, '#c8552a', hole, q, .75).at(0, 5.2, 0) + lump(2.4, '#e8a23c', hole, q, .75).at(.6, 7.0, -.4); return m
+    """The old maple: forked branches under one wide dome of leaves, 15 wide, 9 high, stands on a trunk three blocks wide."""
+    q = np.random.RandomState(7); hole = lambda c: (h(c.u // 2, c.v // 2, 7) > .13) + .008; bark = Block('oak_log'); m = cylinder(1.35, 1.6, bark, 8, .8); C = ('#ec8f34', '#e2762c', '#f0b045', '#d85c2e')
+    def l(r, col, ry): return sphere(r, leaf(col, mode='cutout', alpha=hole, rough=.9, ao=.6, edge=.5), 9, 6, r * ry).jitter(.32, int(r * 100)).rot('y', q.rand() * 50)
+    n = len(curve([(0, 0, 0), (1, 1, 1), (2, 2, 2)], 3))
+    for i in range(5):
+        a = tau * i / 5 + .3; m += tube(curve([(0, .5, 0), (cos(a) * 1.6, 1.8, sin(a) * 1.6), (cos(a) * 3.6, 3.4, sin(a) * 3.6)], 3), 1, bark, 6, radii=[float(v) for v in np.linspace(.6, .25, n)])
+    for i in range(8): a = tau * i / 8 + .2 * q.rand(); r = 4.4 + .5 * (i % 2); m += l(2.5 + .3 * (i % 2), C[i % 4], .62).at(cos(a) * r, 3.7 + .7 * (i % 3) / 2, sin(a) * r)
+    for i in range(5): a = tau * i / 5 + .5; m += l(2.6, C[(i + 1) % 4], .7).at(cos(a) * 2.6, 5.7, sin(a) * 2.6)
+    return m + l(3., C[0], .62).at(0, 7.1, 0) + l(3.4, C[1], .5).at(0, 4.6, 0)
 def beam(w, hh, run, drop):
     """Dusty light falling through a window: starts at its top edge on z = 0, ends just above the floor, hh is the window's height."""
     al = lambda c: np.clip(.17 - .13 * (c.z / run), .02, .2) * np.where(h(c.u // 5, 0, 3) > .35, 1, .6); g = Mat(np.array([[1, .86, .56]] * 4), mode='translucent', alpha=al, edge=0, ao=0, rough=0, dith=0); m = Mesh(); k = run / drop
