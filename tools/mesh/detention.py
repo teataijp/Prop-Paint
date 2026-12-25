@@ -206,6 +206,13 @@ def drift(seed=1):
     for r, y, col in ((1., .3, '#c8612a'), (.72, .42, '#e0a02e'), (.4, .5, '#b5382a')): m += sphere(r, leaf(col, mode='cutout', alpha=hole, ao=1, edge=0), 9, 4, y, .5).jitter(.07, seed + int(y * 10))
     for i in range(12): a, r = q.rand() * tau, 1 + q.rand() * .6; m += box(.16, .02, .12, leaf(('#d97a2b', '#e6b23a', '#b5382a')[i % 3])).rot('y', q.rand() * 90).at(cos(a) * r, .01, sin(a) * r)
     return m
+def scatter(seed=2):
+    """Single leaves on the ground, no body."""
+    q = np.random.RandomState(seed); m = Mesh()
+    for i in range(46):
+        a, r, k, w = q.rand() * tau, 2.6 * q.rand() ** .6, q.rand() * tau, .09 + .07 * q.rand(); x, z, y = cos(a) * r, sin(a) * r, .012 + .0006 * i; c, d = cos(k) * w, sin(k) * w
+        m += quad([(x + c, y, z + d), (x + d, y + .02, z - c), (x - c, y, z - d), (x - d, y + .03 * q.rand(), z + c)], leaf(('#d97a2b', '#e6b23a', '#b5382a', '#a8552a')[i % 4], edge=0, ao=0))
+    return m
 def planes():
     """Paper planes on threads, origin at the ceiling."""
     m = Mesh(); p = paper()
@@ -237,6 +244,7 @@ if __name__ == '__main__':
     A('bus', bus(), sheet='yard'); A('duck', duck(), sheet='yard'); A('slide', slide(), sheet='yard')
     for n, c, d, s in (('crown_orange', '#dd7a28', '#8f3f22', 3), ('crown_yellow', '#e8b23c', '#a8652a', 8), ('crown_red', '#c4452f', '#74262c', 14)): A(n, crown(c, d, s), sheet='leaves', ground=False, hidden=False, ao=False) if False else A(n, crown(c, d, s), sheet='leaves', ground=False, hidden=False)
     A('drift', drift(), sheet='leaves', hidden=False)
+    A('scatter', scatter(), sheet='leaves', ground=False, hidden=False)
     A('flasks', flasks()); A('piano', piano().solid((-.95, .72, -1.5, .95, 1.2, 1.2))); A('tuba', tuba(), hidden=False); A('drums', drums()); A('bass', bass()); A('skeleton', skeleton().solid((-.35, 0, -.25, .35, 1.9, .25))); A('microscope', microscope())
     A('bike', bike(), sheet='yard'); A('bike_teal', bike(TEAL), sheet='yard'); A('swing', swing(), sheet='yard'); A('swing_seat', swing_seat(), sheet='yard', ground=False); A('hoop', hoop(), ground=False)
     A('cup_gold', cup(0)); A('cup_silver', cup(1)); A('cup_copper', cup(2)); A('beam', beam(), sheet='light', ground=False, hidden=False); A('beam_low', beam(3, 3, 4.2, 1.), sheet='light', ground=False, hidden=False); A('planes', planes(), ground=False); A('solar', solar(), ground=False); A('wallclock', wallclock(), ground=False); A('extinguisher', extinguisher(), ground=False); A('pendant', pendant(), ground=False); A('pendant_red', pendant(RED), ground=False)
