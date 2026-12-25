@@ -46,9 +46,9 @@ class Piece:
     def __str__(s): return '%s %s @ %s' % (s.what, s.name, ','.join('%g' % round(v, 2) for v in s.pos))
     @property
     def moving(s): return s.m.get('type', 'none') != 'none'
-    def pose(s, t):
-        """The engine's Sway.apply."""
-        P = s.T.reshape(-1, 3) * s.scale; m = s.m; ty = m.get('type')
+    def pose(s, t, sel=None):
+        """The engine's Sway.apply, for some triangles or all."""
+        P = (s.T if sel is None else s.T[sel]).reshape(-1, 3) * s.scale; m = s.m; ty = m.get('type')
         if ty and ty != 'none':
             wave = math.sin(math.tau * (t / m.get('seconds', 4) + m.get('phase', 0))); turn = ((t * m.get('degrees_per_second', 20) / 360 + m.get('phase', 0)) % 1 * 360) if ty in ('spin', 'orbit') else m.get('degrees', 15) * wave if ty == 'swing' else 0; ax = m.get('axis', 'z' if ty == 'swing' else 'y'); R = np.eye(3)
             if ty != 'bob':
@@ -94,8 +94,12 @@ class Fit:
             if p.moving or not len(l): continue
             t = p.rest[l].reshape(-1, 3, 3); n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); v = (t + (t.mean(1, keepdims=True) - t) * .02).reshape(-1, 3); ok = np.zeros(len(v), bool); e = .001; ok[self.touch(np.concatenate([v, v + (e, 0, 0), v + (0, e, e)], 1), .06, True)[0][:, 0]] = True; p.decal[l] = ok.reshape(-1, 3).all(1) & (np.abs(n).max(1) > .999)
     def name(self, h): x, y, z, k = h; return self.ents[k] if x < 0 else '%s at %d,%d,%d' % (self.names[self.g[y, z, x]], *(np.array((x, y, z)) + self.lo.astype(int)))
+    bix, bv = np.zeros((20000, 5), np.int32), np.zeros((20000, 5))
     def touch(self, T, grow, first=False, most=20000):
-        ix, v = np.zeros((most, 5), np.int32), np.zeros((most, 5)); T = d64(T - self.o); n = L.touch(self.G, len(T), p_(T), p_(d64(np.broadcast_to(grow, len(T)))), int(first), most, p_(ix), p_(v)); v[:n, 2:] += self.lo; return ix[:n], v[:n]
+        T = np.ascontiguousarray(T - self.o, np.float64)
+        if first: most = len(T) + 1
+        if len(self.bix) < most: self.bix, self.bv = np.zeros((most, 5), np.int32), np.zeros((most, 5))
+        ix, v = self.bix, self.bv; n = L.touch(self.G, len(T), p_(T), p_(d64(np.broadcast_to(grow, len(T)))), int(first), most, p_(ix), p_(v)); ix, v = ix[:n].copy(), v[:n].copy(); v[:, 2:] += self.lo; return ix, v
     def add(self, p, kind_, text, at, size=0.): p.found.append((kind_, text, tuple(at), float(size)))
     def blocks(self, p):
         area = lambda T: np.linalg.norm(np.cross(T[:, 3:6] - T[:, :3], T[:, 6:] - T[:, :3]), axis=1).sum() / 2; hits = collections.defaultdict(lambda: [0., 0., None]); bodies = set()
@@ -107,9 +111,9 @@ class Fit:
         if p.moving:
             st = [(0., p.cycle)]; ns = max(1, math.ceil(p.v.max() * p.cycle / .5)); st = [(p.cycle * i / ns, p.cycle * (i + 1) / ns, None) for i in range(ns)]; n = 0
             while st and n < 6000:
-                a, b, sel = st.pop(); n += 1; T = p.pose((a + b) / 2); sel = np.arange(len(T)) if sel is None else sel; g = p.v[sel] * (b - a) / 2; ix, _ = self.touch(T[sel], g - TOL, True)
+                a, b, sel = st.pop(); n += 1; sel = np.arange(len(p.T)) if sel is None else sel; T = p.pose((a + b) / 2, sel); g = p.v[sel] * (b - a) / 2; ix, _ = self.touch(T, g - TOL, True)
                 if not len(ix): continue
-                sel = sel[np.unique(ix[:, 0])]; ix, v = self.touch(T[sel], -TOL); take(ix, v, 0)
+                k = np.unique(ix[:, 0]); sel = sel[k]; ix, v = self.touch(T[k], -TOL); take(ix, v, 0)
                 if p.v[sel].max() * (b - a) / 2 > .004 and len(hits) < 30: st += [(a, (a + b) / 2, sel), ((a + b) / 2, b, sel)]
         else: ix, v = self.touch(p.rest, -TOL); take(ix, v)
         # whole blocks inside a shape
@@ -134,9 +138,9 @@ class Fit:
         # flicker
         T = d64(p.rest - self.o); ix, v = np.zeros((4000, 4), np.int32), np.zeros(4000); n = L.flush(self.G, p_(self.qoff), p_(self.quad), p_(self.cull), p_(self.opq), p_(self.glass), len(T), p_(T), D_(PLANE), 4000, p_(ix), p_(v))
         if n and not (p.moving and p.m['type'] != 'spin'): k = int(np.argmax(v[:n])); self.add(p, 'FLUSH', '%.3f m2 in one plane with %s' % (v[:n].sum(), self.name((*ix[k, 1:4], 0))), p.rest[ix[k, 0]].reshape(3, 3).mean(0), v[:n].sum() / 10)
-    def beyond(self, at): b = self.m.get('play') or self.m['bounds']; return ((np.array(at) < np.minimum(b['from'], b['to']) - 8) | (np.array(at) > np.maximum(b['from'], b['to']) + 9)).any()
+    def beyond(self, at): b = self.m.get('play') or self.m['bounds']; return ((np.array(at) < np.minimum(b['from'], b['to']) - 8) | (np.array(at) > np.maximum(b['from'], b['to']) + 9))[[0, 2]].any()
     def half(self, a): b = (self.ent if a[1] < 0 else self.box)[a[4]][12:]; return min(b)
-    def pairs(self):
+    def pairs(self, first=None):
         P = self.P; self.near = collections.defaultdict(set); r = np.zeros(10)
         def pair(A, C, far):
             """A, C: triangles and sort (0 body, 1 light, 2 laid-on shading). Light may not run into bodies; laid-on shading may run under them; light in light is only brighter."""
@@ -150,15 +154,25 @@ class Fit:
                     if i * j == 0 and r[5]: o[3] += r[5]; o[4] = r[6:9].copy()
                     o[2] = min(o[2], r[4])
             return o
-        for i, p in enumerate(P):
+        memo = {}
+        def near_(s, a, b):
+            n = 64; e = s.v * s.cycle / n / 2 + .01; k = np.zeros(len(s.T), bool)
+            for j in range(n): X = s.pose(s.cycle * (j + .5) / n).reshape(-1, 3, 3); k |= ((X.max(1) + e[:, None] >= a) & (X.min(1) - e[:, None] <= b)).all(1)
+            return k
+        for i, p in enumerate(P[:first]):
             for iq in range(i + 1, len(P)):
                 q = P[iq]
                 if (p.a > q.b + NEAR).any() or (q.a > p.b + NEAR).any(): continue
                 a, b = np.maximum(p.a, q.a) - .5, np.minimum(p.b, q.b) + .5; sort = lambda s: s.light * 1 + s.decal
-                def cut(s, T): k = ((T.reshape(-1, 3, 3).max(1) >= a) & (T.reshape(-1, 3, 3).min(1) <= b)).all(1); return T[k], sort(s)[k]
+                def cut(s, t):
+                    if s.moving: # only what comes near at any time
+                        if (id(s), iq, i) not in memo: memo[id(s), iq, i] = np.nonzero(near_(s, a, b))[0]
+                        sel = memo[id(s), iq, i]; T = s.pose(t, sel)
+                    else: sel = None; T = s.rest
+                    k = ((T.reshape(-1, 3, 3).max(1) >= a) & (T.reshape(-1, 3, 3).min(1) <= b)).all(1); return T[k], (sort(s) if sel is None else sort(s)[sel])[k]
                 worst = (0., None); same = p.moving and q.moving and p.m == q.m and p.yaw == q.yaw and p.pitch == q.pitch and (p.m['type'] == 'bob' or np.allclose(p.pos[[0, 2]], q.pos[[0, 2]]) and p.m.get('axis', 'y') == 'y')
                 if not (p.moving or q.moving) or same:
-                    o = pair(cut(p, p.rest), cut(q, q.rest), NEAR)
+                    o = pair(cut(p, 0), cut(q, 0), NEAR)
                     if o[2] <= NEAR: self.near[i].add(iq); self.near[iq].add(i)
                     if o[1] is not None: worst = (o[0], o[1])
                     if o[3] > 2e-3: self.add(p, 'FLUSH', '%.3f m2 in one plane with %s' % (o[3], q), o[4], o[3] / 10)
@@ -166,7 +180,7 @@ class Fit:
                     v = (p.v.max() if p.moving else 0) + (q.v.max() if q.moving else 0); end = max(p.cycle if p.moving else 0, q.cycle if q.moving else 0) * (2 if p.moving and q.moving and abs(p.cycle - q.cycle) > 1e-6 else 1); t, n, bad = 0., 0, 0
                     if p.moving and q.moving and {p.m['type'], q.m['type']} == {'spin', 'orbit'} and p.m.get('degrees_per_second', 20) == q.m.get('degrees_per_second', 20) and np.allclose(p.pos, q.pos) and p.m.get('axis', 'y') == q.m.get('axis', 'y') != 'y' and p.yaw == q.yaw: o_ = p if p.m['type'] == 'orbit' else q; v = math.radians(abs(o_.m['degrees_per_second'])) * np.linalg.norm(o_.T.reshape(-1, 3) * o_.scale, axis=1).max() # a cabin only turns against its wheel
                     while t < end and n < 5000 and bad < 12:
-                        n += 1; o = pair(cut(p, p.pose(t) if p.moving else p.rest), cut(q, q.pose(t) if q.moving else q.rest), .5); dist = min(o[2], .5)
+                        n += 1; o = pair(cut(p, t), cut(q, t), .5); dist = min(o[2], .5)
                         if t == 0 and dist <= NEAR: self.near[i].add(iq); self.near[iq].add(i)
                         if o[1] is not None:
                             bad += 1
@@ -186,7 +200,7 @@ class Fit:
             L.pair(1, p_(d64(t[None])), len(y.rest), p_(y.rest), D_(.02), D_(0), D_(TOL), 0, p_(r))
             if r[4] > TOL: return False
         return True
-    def stand(self):
+    def stand(self, first=None):
         P = self.P; held = set()
         for i, p in enumerate(P):
             if len(self.touch(p.rest, NEAR, True)[0]): held.add(i)
@@ -194,7 +208,7 @@ class Fit:
         while st:
             for j in self.near[st.pop()]:
                 if j not in held: held.add(j); st.append(j)
-        for i, p in enumerate(P):
+        for i, p in enumerate(P[:first]):
             if p.what == 'text': continue
             if i not in held and p.m.get('type') not in ('bob', 'orbit'):
                 far = next((g for g in (.05, .1, .2, .5, 1, 2, 3) if len(self.touch(p.rest, g, True, 200000)[0])), None)
@@ -203,10 +217,10 @@ class Fit:
             elif i in held and not p.moving and p.pitch == 0:
                 V_ = p.rest[~p.light].reshape(-1, 3)
                 if not len(V_): continue
-                V_ = V_[V_[:, 1] < V_[:, 1].min() + .03]; k = {tuple(np.floor(v[[0, 2]] / .3).astype(int)): v for v in V_}; F = np.array(list(k.values())); c = (p.lo + p.hi) / 2; F = F + np.sign(c - F) * (1, 0, 1) * .01; e = .001; T = d64(np.concatenate([F, F + (e, 0, 0), F + (0, 0, e)], 1)); ok = np.zeros(len(F), bool); ok[self.touch(T, NEAR, True)[0][:, 0]] = True; r = np.zeros(10)
+                V_ = V_[V_[:, 1] < V_[:, 1].min() + .03]; k = {tuple(np.floor(v[[0, 2]] / .3).astype(int)): v for v in V_[np.argsort(-V_[:, 1], kind='stable')]}; F = np.array(list(k.values())); c = (p.lo + p.hi) / 2; F = F + np.clip(c - F, -.04, .04) * (1, 0, 1) - (0, .02, 0); e = .001; T = d64(np.concatenate([F, F + (e, 0, 0), F + (0, 0, e)], 1)); ok = np.zeros(len(F), bool); ok[self.touch(T, .012, True)[0][:, 0]] = True; r = np.zeros(10)
                 for j in self.near[i]:
-                    for a in np.nonzero(~ok)[0]: L.pair(1, p_(d64(T[a:a + 1])), len(P[j].rest), p_(P[j].rest), D_(NEAR), D_(0), D_(TOL), 0, p_(r)); ok[a] |= r[4] <= NEAR
-                if ok.any() and not ok.all(): below = d64(T - np.tile((0, .06, 0), 3)); bl = np.zeros(len(F), bool); bl[self.touch(below, .0301, True)[0][:, 0]] = True; self.add(p, 'FEET', '%d of %d lowest points hang in the air' % ((~ok).sum(), len(ok)), F[np.argmin(ok)], .02 * (~ok).mean())
+                    for a in np.nonzero(~ok)[0]: L.pair(1, p_(d64(T[a:a + 1])), len(P[j].rest), p_(P[j].rest), D_(.015), D_(0), D_(TOL), 0, p_(r)); ok[a] |= r[4] <= .012
+                if ok.any() and not ok.all(): self.add(p, 'FEET', '%d of %d lowest points hang in the air' % ((~ok).sum(), len(ok)), F[np.argmin(ok)], .02 * (~ok).mean())
     def pictures(self):
         C = []; full = {}
         for c in self.m.get('canvases', []):
@@ -228,7 +242,9 @@ class Fit:
         """Faces of one mesh in one plane, once per kind."""
         out = []
         for k in sorted({p.name for p in self.P if p.what == 'mesh'}):
-            T, li = kind(k); T = T[~li]; T = d64(T[~((np.ptp(T[:, 1::3], axis=1) < 1e-4) & (T[:, 1] < T[:, 1::3].min() + .02))]) # what lies on the ground is never seen
+            T, li = kind(k); T = T[~li]
+            if not len(T): continue
+            T = d64(T[~((np.ptp(T[:, 1::3], axis=1) < 1e-4) & (T[:, 1] < T[:, 1::3].min() + .02))]) # what lies on the ground is never seen
             r = np.zeros(10)
             if not len(T): continue
             r = np.zeros(10); L.pair(len(T), p_(T), len(T), p_(T), D_(0), D_(.001), D_(TOL), 1, p_(r))
@@ -238,7 +254,7 @@ class Fit:
         if want: self.P = [p for p in self.P if want in p.name] + [p for p in self.P if want not in p.name]
         n = len([p for p in self.P if not want or want in p.name])
         for p in self.P[:n]: self.blocks(p)
-        self.pairs(); self.stand(); pics = self.pictures(); return self.P[:n] + (pics if not want else []) + [k for k in self.kinds() if not want or want in k.name]
+        self.pairs(n); self.stand(n); pics = self.pictures(); return self.P[:n] + (pics if not want else []) + [k for k in self.kinds() if not want or want in k.name]
     def sizes(self):
         by = collections.defaultdict(list); [by[p.name].append(p) for p in self.P if p.what == 'mesh']; print('\nReal sizes in blocks, width x height x depth (scale 1; other scales behind)')
         for k, l in sorted(by.items()): t = kind(k)[0].reshape(-1, 3); s = t.max(0) - t.min(0); sc = sorted({round(p.scale, 3) for p in l}); print('  %-34s %6.2f x %5.2f x %5.2f  %3d placed%s%s' % (k, *s, len(l), '' if sc == [1] else '  scale ' + ' '.join('%g (%.2f high)' % (c, c * s[1]) for c in sc[:5]), '  moves' if any(p.moving for p in l) else ''))
