@@ -44,6 +44,11 @@ final class TourHud implements Tour.Scenario {
             t.until((int) period + 40, "the last ten seconds before the forced taunt", () -> { long k = Services.game.huntTicks() % period; return k > period - 140 && k < period - 60; });
             o.both("taunt-warning-hider", "taunt-warning-seeker"); o.editor(a, true); t.ticks(3); o.shot(a, "taunt-warning-in-editor"); o.editor(a, false);
         });
+        o.step("taunt-warning-in-panel", () -> {
+            o.needPhase(Phase.HUNT); long period = t.get(() -> Services.game.settings().tauntInterval()) * 20L; RealClient h = a.state("host").equals("true") ? a : b;
+            t.until((int) period + 40, "the next warning", () -> { long k = Services.game.huntTicks() % period; return k > period - 150 && k < period - 90; });
+            o.tap(h, "h"); t.ticks(6); o.shot(h, "taunt-warning-in-panel"); if (!h.state("screen").equals("none")) o.tap(h, "escape");
+        });
         o.step("manual-taunt", () -> { o.needPhase(Phase.HUNT); o.tap(a, "g"); o.shot(a, "manual-taunt"); });
         o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.eliminate(b, a); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
         o.step("results", () -> { o.needPhase(Phase.HUNT); o.cmd(a, "paint skip"); t.until(200, "results", () -> Services.game.phase() == Phase.RESULTS); t.ticks(10); o.scales(a, "results"); o.shot(b, "results-camera"); });
@@ -52,7 +57,7 @@ final class TourHud implements Tour.Scenario {
     }
 
     private void hud(RealClient x, String name) throws InterruptedException {
-        try { for (int[] v : new int[][]{{1, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {2, 854, 480}}) { x.op("size", v[1], v[2]); x.op("gui", v[0]); t.ticks(5); o.shot(x, name + "-" + v[1] + "-gui" + v[0]); } }
+        try { for (int[] v : new int[][]{{1, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {4, 2560, 1440}, {2, 854, 480}}) { x.op("size", v[1], v[2]); x.op("gui", v[0]); t.ticks(5); o.shot(x, name + "-" + v[1] + "-gui" + v[0]); } }
         finally { x.op("size", 1280, 720); x.op("gui", 2); t.ticks(3); }
     }
 }

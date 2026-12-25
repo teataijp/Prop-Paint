@@ -97,8 +97,9 @@ final class TourCore implements Tour.Scenario {
         BlockPos cell = BlockPos.containing(w.target()).relative(w.face()); // target is the middle of the wall block
         if (a.state("editor").equals("true")) o.editor(a, false);
         o.place(a, Vec3.atBottomCenterOf(cell.relative(w.face(), 2)), w.target()); o.aim(a, w.target().relative(w.face(), .5));
-        a.op("key", "key.keyboard.left.shift", "down"); t.ticks(25); o.shot(a, "lock-progress");
-        t.check(!o.locked(a) || t.get(() -> t.server.tickRateManager().tickrate()) != 20, "no lock before two seconds");
+        long pressed = t.get(() -> (long) t.server.getTickCount()); a.op("key", "key.keyboard.left.shift", "down"); t.ticks(12); o.shot(a, "lock-progress");
+        long held = t.get(() -> t.server.getTickCount() - pressed); boolean early = o.locked(a); // a slow picture may take longer than the lock itself
+        if (held < 38) t.check(!early, "no lock after only " + held + " ticks"); else { t.log("the picture took " + held + " ticks, early release not tested here"); if (early) { a.op("key", "key.keyboard.left.shift", "up"); o.tap(a, "w"); o.place(a, Vec3.atBottomCenterOf(cell.relative(w.face(), 2)), w.target()); o.aim(a, w.target().relative(w.face(), .5)); } }
         a.op("key", "key.keyboard.left.shift", "up"); t.ticks(5); t.check(!o.locked(a), "an early release cancels");
         o.lock(a, "lock on the wall after 2 seconds");
         var lock = t.get(() -> o.of(a).lock.orElseThrow());

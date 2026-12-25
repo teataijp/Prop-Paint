@@ -97,10 +97,12 @@ final class TourForms implements Tour.Scenario {
 
     /** A white locked cube beside real snow: every side must be shaded alike. Snow's own colour is divided out. */
     private void light(String kind, Predicate<BlockState> what) throws Exception {
-        ready(); t.check(o.copy(a, o.find(kind, (l, p) -> what.test(l.getBlockState(p)))).contains(kind), "copied a " + kind);
+        ready(); boolean pack = System.getProperty("paintedprophunt.flavour", "").equals("shaders"); // tone mapping: colours cannot be divided out, so only nearly white snow is a fair reference
+        if (pack && kind.equals("furnace")) { t.log("lit blocks are not compared under a shader pack"); return; }
+        t.check(o.copy(a, o.find(kind, (l, p) -> what.test(l.getBlockState(p)))).contains(kind), "copied a " + kind);
         BlockPos c = o.open(6, 6).offset(2, 0, 2); Vec3 at = Vec3.atBottomCenterOf(c); o.place(a, Vec3.atBottomCenterOf(c.offset(0, 0, 2)), at); o.aim(a, at); o.lock(a, "lock on open floor");
         t.check(t.get(() -> o.of(a).lock.orElseThrow().cell()).equals(c), "in the cell aimed at");
-        Map<BlockPos, net.minecraft.world.level.block.Block> real = kind.equals("furnace") ? Map.of(c.east(), Blocks.GLOWSTONE) : Map.of(c.east(), Blocks.SNOW_BLOCK, c.west(), Blocks.WHITE_CONCRETE); // blocks that give light have no soft corner shadows
+        Map<BlockPos, net.minecraft.world.level.block.Block> real = kind.equals("furnace") ? Map.of(c.east(), Blocks.GLOWSTONE) : pack ? Map.of(c.east(), Blocks.SNOW_BLOCK) : Map.of(c.east(), Blocks.SNOW_BLOCK, c.west(), Blocks.WHITE_CONCRETE); // blocks that give light have no soft corner shadows
         Map<BlockPos, Double> own = new LinkedHashMap<>(); real.forEach((q, k) -> own.put(q, java.util.Arrays.stream(o.texels(b, k == Blocks.SNOW_BLOCK ? "minecraft:block/snow" : k == Blocks.GLOWSTONE ? "minecraft:block/glowstone" : "minecraft:block/white_concrete")).skip(2).mapToDouble(Tour::luma).average().orElseThrow() / 255));
         t.run(() -> real.forEach((q, k) -> o.level().setBlockAndUpdate(q, k.defaultBlockState())));
         try {

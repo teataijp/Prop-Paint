@@ -8,7 +8,7 @@ on:
     paths: ['.github/client-run']
   workflow_dispatch:
     inputs:
-      tour: { description: 'Comma separated: tour/smoke tour/core tour/forms tour/editor tour/hud tour/seeker tour/spectate tour/solo, each also with +sodium; or one server:<fixture prefixes>', default: 'tour/smoke' }
+      tour: { description: 'Comma separated: tour/smoke tour/core tour/forms tour/editor tour/hud tour/seeker tour/spectate tour/solo tour/play tour/reconnect, each also with +sodium or +shaders; or one server:<fixture prefixes>', default: 'tour/smoke' }
 concurrency: { group: 'client-${{ github.ref }}-${{ inputs.tour }}', cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
@@ -49,8 +49,11 @@ jobs:
             gradle-v2-
       - run: tools/fetch_deps.sh
         env: { URL_RAGDOLLIFIED: '${{ vars.URL_RAGDOLLIFIED }}', URL_ZARITH: '${{ vars.URL_ZARITH }}' }
-      - if: contains(matrix.tour, '+sodium')
+      - if: contains(matrix.tour, '+')
         run: tools/fetch_deps.sh tools/test-mods.lock test-mods
+      - if: contains(matrix.tour, '+shaders')
+        run: |
+          tools/fetch_deps.sh tools/test-shaders.lock test-shaders || { echo "hashes Modrinth lists for this version, for tools/test-shaders.lock:"; curl -fsS -A paintedprophunt-build/1.0 https://api.modrinth.com/v2/version/KkGY3RTO | python3 -I -c 'import json,sys; [print(f["filename"], f["size"], f["hashes"]["sha512"]) for f in json.load(sys.stdin)["files"]]'; exit 1; }
       - name: Packages
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 imagemagick libxrandr2 libxinerama1 libxcursor1 libxi6 libopenal1 pulseaudio pulseaudio-utils ffmpeg > /dev/null
       - name: Build and prepare launch scripts

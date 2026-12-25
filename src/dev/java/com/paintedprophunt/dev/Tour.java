@@ -53,11 +53,13 @@ public final class Tour {
 
     public static void register() {
         TOURS.put("smoke", new TourSmoke()); TOURS.put("core", new TourCore()); TOURS.put("forms", new TourForms()); TOURS.put("editor", new TourEditor());
-        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo());
+        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo()); TOURS.put("play", new TourPlay()); TOURS.put("reconnect", new TourReconnect());
         TOURS.forEach((name, s) -> DevMod.addManual("tour/" + name, t -> new Tour(t).run(s)));
     }
 
-    List<RealClient> clients() { return java.util.stream.Stream.of(a, b, c).filter(java.util.Objects::nonNull).toList(); }
+    /** Those who are connected right now. */
+    List<RealClient> clients() { return java.util.stream.Stream.of(a, b, c).filter(x -> x != null && DevNet.CLIENTS.containsValue(x)).distinct().toList(); }
+    private ServerPlayer anyone() { return p(clients().getFirst()); }
 
     void step(String name, Body body) throws InterruptedException {
         long t0 = System.nanoTime();
@@ -90,6 +92,22 @@ public final class Tour {
         if (skipped > 0) throw new DevMod.Skip(skipped + " of " + (ok + skipped) + " steps skipped, " + ok + " fine");
     }
 
+    // ---- client processes, started and killed by tools/client_run.sh on request
+
+    private void ctl(String what, String label) { PaintedPropHunt.LOG.info("[PPCTL] {} {}", what, label); }
+    private static java.io.File file(String label, String end) { return new java.io.File(System.getProperty("paintedprophunt.control", "."), label + end); }
+    /** Loads another process of a player ("Actor2") up to the title screen; it joins on enter(). */
+    void prepare(String label) throws Exception { ctl("prepare", label); long end = System.nanoTime() + 240_000_000_000L; while (!file(label, ".ready").exists()) { if (System.nanoTime() > end) throw new AssertionError(label + " did not reach the title screen"); Thread.sleep(500); } }
+    RealClient enter(String label) throws Exception {
+        String name = label.replaceAll("[0-9]", ""); file(label, ".go").createNewFile(); long end = System.nanoTime() + 60_000_000_000L; RealClient x;
+        while ((x = client(name)) == null) { if (System.nanoTime() > end) throw new AssertionError(label + " did not join"); Thread.sleep(200); }
+        t.ticks(10); x.op("settle", 40000); return x;
+    }
+    /** The process dies on the spot, without a goodbye. */
+    void kill(String label, RealClient x) throws Exception { java.util.UUID id = x.player.getUUID(); ctl("kill", label); long end = System.nanoTime() + 60_000_000_000L; while (t.get(() -> t.server.getPlayerList().getPlayer(id) != null)) { if (System.nanoTime() > end) throw new AssertionError(label + " is still online"); Thread.sleep(200); } t.ticks(3); }
+    /** The player quits the game normally. */
+    void leave(String label, RealClient x) throws Exception { java.util.UUID id = x.player.getUUID(); ctl("expect", label); x.quit(); long end = System.nanoTime() + 60_000_000_000L; while (t.get(() -> t.server.getPlayerList().getPlayer(id) != null)) { if (System.nanoTime() > end) throw new AssertionError(label + " is still online"); Thread.sleep(200); } t.ticks(3); }
+
     private static RealClient client(String name) { return DevNet.CLIENTS.values().stream().filter(x -> x.name().equals(name)).findFirst().orElse(null); }
 
     // ---- filming
@@ -120,7 +138,7 @@ public final class Tour {
                 @Override public boolean acceptsFailure() { return true; }
                 @Override public boolean shouldInformAdmins() { return false; }
             };
-            t.server.getCommands().performPrefixedCommand(x.player.createCommandSourceStack().withSource(out).withPermission(4), line);
+            t.server.getCommands().performPrefixedCommand((t.server.getPlayerList().getPlayer(x.player.getUUID()) == null ? anyone() : p(x)).createCommandSourceStack().withSource(out).withPermission(4), line);
             t.log("/" + line + " -> " + s.toString().trim());
             return s.toString().trim();
         });
@@ -141,7 +159,7 @@ public final class Tour {
     /** Participant record; the server object of a client is replaced when it changes dimension, so always ask by id. Server thread. */
     Participant of(RealClient x) { return Services.game.get(x.player.getUUID()); }
     ServerPlayer p(RealClient x) { ServerPlayer p = t.server.getPlayerList().getPlayer(x.player.getUUID()); if (p == null) throw new AssertionError(x.name() + " left"); return p; }
-    ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : p(a).serverLevel(); }
+    ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : anyone().serverLevel(); }
 
     /** Starts a match and gives these clients their roles while preparing. Bots are the remaining hiders. */
     /* With seeker null every client hides and the first bot seeks. */
@@ -232,7 +250,7 @@ public final class Tour {
         for (BlockPos q : spots) {
             Vec3 feet = Vec3.atBottomCenterOf(q), eye = feet.add(0, eyes, 0);
             if (eye.distanceTo(mid) > 3.6 || !free(l, q, 2)) continue;
-            var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p(a)));
+            var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, anyone()));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(target) && (only == null || hit.getDirection() == only)) return new View(feet, mid, hit.getDirection());
         }
         return null;
@@ -265,7 +283,7 @@ public final class Tour {
                 Vec3 d = new Vec3(dir.x, 0, dir.z).normalize().yRot((float) Math.toRadians(turn * side)).add(0, up, 0).normalize();
                 Vec3 from = target.add(d.scale(.9)), to = target.add(d.scale(dist + .3));
                 if (!level().getBlockState(BlockPos.containing(from)).getVisualShape(level(), BlockPos.containing(from), net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty()) continue;
-                double free = level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p(a))).getLocation().distanceTo(target) - .3, v = free * 1.5 - turn / 25.0;
+                double free = level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, anyone())).getLocation().distanceTo(target) - .3, v = free * 1.5 - turn / 25.0;
                 if (v > score) { score = v; best = target.add(d.scale(free)); }
             }
             return best;
@@ -356,7 +374,7 @@ public final class Tour {
     void scales(RealClient x, String name) throws InterruptedException {
         List<String> bad = new ArrayList<>();
         try {
-            for (int[] v : new int[][]{{1, 1280, 720}, {2, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {2, 854, 480}, {0, 640, 480}}) {
+            for (int[] v : new int[][]{{1, 1280, 720}, {2, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {4, 2560, 1440}, {2, 854, 480}, {0, 640, 480}}) {
                 x.op("size", v[1], v[2]); x.op("gui", v[0]); t.ticks(6);
                 String n = name + "-" + v[1] + "-gui" + (v[0] == 0 ? "auto" : v[0]); shot(x, n);
                 try { layout(x, n); } catch (AssertionError e) { bad.add(e.getMessage()); }
@@ -406,8 +424,12 @@ public final class Tour {
     int[] texels(RealClient x, String texture) { String[] s = x.op("texels", texture).split(" "); int[] r = new int[s.length]; for (int i = 0; i < s.length; i++) r[i] = i < 2 ? Integer.parseInt(s[i]) : Integer.parseInt(s[i], 16); return r; }
     /** Screen colours at world points, -1 outside the window. */
     int[] pixels(RealClient x, List<Vec3> at) {
-        StringBuilder s = new StringBuilder(); for (Vec3 p : at) s.append(s.isEmpty() ? "" : ";").append(p.x).append(',').append(p.y).append(',').append(p.z);
-        return java.util.Arrays.stream(x.op("pixels", s).split(" ")).mapToInt(v -> v.equals("none") ? -1 : Integer.parseInt(v, 16)).toArray();
+        int[] out = new int[at.size()];
+        for (int from = 0; from < at.size(); from += 600) { // one request has to fit into a 32 KB string
+            StringBuilder s = new StringBuilder(); for (Vec3 p : at.subList(from, Math.min(at.size(), from + 600))) s.append(s.isEmpty() ? "" : ";").append(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", p.x, p.y, p.z));
+            int i = from; for (String v : x.op("pixels", s).split(" ")) out[i++] = v.equals("none") ? -1 : Integer.parseInt(v, 16);
+        }
+        return out;
     }
     static double luma(int c) { return .299 * (c >> 16 & 255) + .587 * (c >> 8 & 255) + .114 * (c & 255); }
 
