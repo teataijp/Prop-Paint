@@ -11,7 +11,7 @@ public final class PressedTest {
     static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
 
     public static void main(String[] args) {
-        hem();
+        hem(); covered();
         Random r = new Random(4);
         for (Direction f : Direction.Plane.HORIZONTAL) for (int round = 0; round < 200; round++) {
             Shape.Pose p = new Shape.Pose(); int n = 1 + r.nextInt(40); p.size(n); float[] before = new float[n * 12];
@@ -66,6 +66,31 @@ public final class PressedTest {
             check(h.colour(f.shape, art, 0, 70) == -1 && h.colour(f.shape, null, 2, 0) == -1, "a front is only itself, a blank body is white");
             java.util.BitSet s = new java.util.BitSet(); h.follow(0, new int[]{10, 10, 20, 20}, s); check(s.isEmpty(), "the middle touches no side"); h.follow(0, new int[]{0, 30, 4, 34}, s); check(s.cardinality() == 1 && s.get(2), "the left edge its side");
         }
+    }
+
+    /** The hind legs and the udder of a cow from the side, x and y in pixels: the far leg stands behind the udder, whose faces have two sides. What is seen there is the udder. */
+    static void covered() {
+        for (boolean udderFirst : new boolean[]{true, false}) {
+            Shape s = new Shape(1); Shape.Pose p = new Shape.Pose(); p.size(8);
+            if (udderFirst) udder(s, p);
+            for (float z : new float[]{.1f, .6334f}) { String leg = z < .2f ? "far" : "near"; face(s, p, leg + " side", 4, 12, false, -1, 0, 31, 24, z, 31, 12, z, 31, 24, z + .2666f); face(s, p, leg + " front", 4, 12, false, 0, 1, 31, 24, z + .2666f, 31, 12, z + .2666f, 35, 24, z + .2666f); }
+            if (!udderFirst) udder(s, p);
+            Hem h = Hem.of(s, p.n.clone(), p, Direction.SOUTH); var art = new com.paintedprophunt.core.paint.Painting();
+            for (String seen : new String[]{"udder front", "near front"}) { Shape.Face f = s.faces.get(s.byName.get(seen)); int[] px = new int[f.w * f.h]; for (int i = 0; i < px.length; i++) px[i] = 0xFF000000 | (seen.startsWith("u") ? 0x100 : 0x200) + i; art.faces().put(f.id, new com.paintedprophunt.core.paint.Canvas(f.w, f.h, px)); }
+            for (int y = 0; y < 12; y++) for (int x = 0; x < 4; x++) {
+                int far = h.colour(s, art, s.byName.get("far side"), y * 4 + x), near = h.colour(s, art, s.byName.get("near side"), y * 4 + x);
+                check(near == 0x200 + y * 4, "the near leg carries its own front, row " + y + ": " + near); check(far == 0x200 + y * 4, "the far leg lies behind the near one, row " + y + ": " + far);
+            }
+            // without the near leg the udder covers its first row, below it is its own, blank
+            p.on.clear(s.byName.get("near side")); p.on.clear(s.byName.get("near front")); h = Hem.of(s, p.n.clone(), p, Direction.SOUTH);
+            for (int y = 0; y < 12; y++) check(y == 0 ? (h.colour(s, art, s.byName.get("far side"), 0) & ~1) == 0x100 : h.colour(s, art, s.byName.get("far side"), y * 4) == -1, "row " + y + " of the far leg: " + h.colour(s, art, s.byName.get("far side"), y * 4));
+        }
+    }
+    private static void udder(Shape s, Shape.Pose p) { face(s, p, "udder back", 6, 1, true, 0, -1, 36, 24, .3666f, 36, 23, .3666f, 30, 24, .3666f); face(s, p, "udder front", 6, 1, true, 0, 1, 30, 24, .6334f, 30, 23, .6334f, 36, 24, .6334f); }
+    /** Corners a, b, d in pixels. */
+    private static void face(Shape s, Shape.Pose p, String name, int w, int h, boolean both, float nx, float nz, float... c) {
+        Shape.Face f = new Shape.Face(name, w, h, Shape.ENTITY); f.twoSided = both; int i = s.add(f); float[] q = c.clone(); for (int k = 0; k < 9; k++) q[k] /= 16;
+        p.set(i, 0, q[0], q[1], q[2]); p.set(i, 1, q[3], q[4], q[5]); p.set(i, 3, q[6], q[7], q[8]); p.set(i, 2, q[3] + q[6] - q[0], q[4] + q[7] - q[1], q[5] + q[8] - q[2]); p.normal(i, nx, 0, nz);
     }
 
     private static double area(double[] q, int n) { double s = 0; for (int i = 0; i < n; i++) { int j = (i + 1) % n * 5; s += q[i * 5] * q[j + 1] - q[j] * q[i * 5 + 1]; } return Math.abs(s) / 2; }

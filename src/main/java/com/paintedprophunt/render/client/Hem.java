@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * The thin sides of a body in a picture carry the front around the edge: a side pixel nobody has painted shows the nearest pixel of the front it belongs
- * to. Only which pixel that is stands here, so it follows every stroke; it depends on the form and the side it shows, not on its place in the picture.
+ * to, or of the part that stands before it. Only which pixel that is stands here, so it follows every stroke; it depends on the form and the side it shows, not on its place in the picture.
  */
 final class Hem {
     /** A side face, the front face some of its pixels look at, and the part of that front they look at. */
@@ -42,7 +42,7 @@ final class Hem {
             // The front it is joined to ends where the side begins, at the side's edge nearest to the room.
             double edge = a[2] + Math.max(0, a[5]) + Math.max(0, a[8]);
             for (int y = 0; y < face.h; y++) for (int x = 0; x < face.w; x++) {
-                double u = (x + .5) / face.w, v = (y + .5) / face.h, px = a[0] + a[3] * u + a[6] * v, py = a[1] + a[4] * u + a[7] * v, best = 9e9; int hit = -1, hu = 0, hv = 0;
+                double u = (x + .5) / face.w, v = (y + .5) / face.h, px = a[0] + a[3] * u + a[6] * v, py = a[1] + a[4] * u + a[7] * v, best = 9e9, top = -9e9; int hit = -1, hu = 0, hv = 0;
                 // One way along a side leads straight into the picture and changes nothing.
                 if (x > 0 && Math.abs(a[3]) + Math.abs(a[4]) < 1e-9) { map[y * face.w + x] = map[y * face.w + x - 1]; continue; }
                 if (y > 0 && Math.abs(a[6]) + Math.abs(a[7]) < 1e-9) { map[y * face.w + x] = map[(y - 1) * face.w + x]; continue; }
@@ -50,10 +50,13 @@ final class Hem {
                     double[] b = q[i]; double wx = px - b[0], wy = py - b[1], uu = b[3] * b[3] + b[4] * b[4], vv = b[6] * b[6] + b[7] * b[7], uv = b[3] * b[6] + b[4] * b[7], wu = wx * b[3] + wy * b[4], wv = wx * b[6] + wy * b[7], det = uu * vv - uv * uv;
                     if (det < 1e-12) continue;
                     double g = Math.clamp((wu * vv - wv * uv) / det, 0, 1), h = Math.clamp((wv * uu - wu * uv) / det, 0, 1), dx = wx - b[3] * g - b[6] * h, dy = wy - b[4] * g - b[7] * h, dz = b[2] + b[5] * g + b[8] * h - edge, cost = dx * dx + dy * dy + dz * dz;
-                    if (cost >= best - 1e-12) continue;
+                    // Paint is less than a pixel deep, so the sides of a part behind another one shine through its edge: there the part in front is what
+                    // is seen, and the hidden one may be blank because nobody can paint it. Its own front is the same case, with nothing between.
+                    boolean covers = dx * dx + dy * dy < 1e-10 && dz > -1e-5;
+                    if (covers ? dz <= top + 1e-7 : top > -1 || cost >= best - 1e-12) continue;
                     Shape.Face o = s.faces.get(id[i]); int[] at = opaque(o, Math.min(o.w - 1, (int) (g * o.w)), Math.min(o.h - 1, (int) (h * o.h)));
                     if (at == null) continue;
-                    best = cost; hit = i; hu = at[0]; hv = at[1];
+                    if (covers) top = dz; best = cost; hit = i; hu = at[0]; hv = at[1];
                 }
                 map[y * face.w + x] = hit < 0 ? -1 : id[hit] * SPAN + hv * s.faces.get(id[hit]).w + hu;
                 if (hit < 0) continue;

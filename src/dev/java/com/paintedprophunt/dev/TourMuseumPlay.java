@@ -102,6 +102,7 @@ final class TourMuseumPlay implements Tour.Scenario {
             t.log("DIFF " + name + " " + far + " " + s); all += s + "; "; String[] f = s.split("[= ]"); good &= Integer.parseInt(f[7]) <= 4;
         }
         t.check(good || pack, "no more than parallax: " + all);
+        String white = c.op("white", t.get(() -> o.p(a).getId()), p(m.corner()), m.right().x + "," + m.right().z); t.check(white.startsWith("0 "), "no texel is left white, sides included: " + white);
     }
     private static String p(Vec3 p) { return String.format(Locale.ROOT, "%.3f,%.3f,%.3f", p.x, p.y, p.z); }
 
