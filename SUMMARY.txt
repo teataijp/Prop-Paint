@@ -1,0 +1,94 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/map-museum  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:16:47Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/map-museum: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/map-museum: /paint set map paintedprophunt:museum -> map is now paintedprophunt:museum.
+[PPTEST]   tour/map-museum: /paint start -> 
+[PPTEST]   tour/map-museum: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/map-museum: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/map-museum: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/map-museum: from the desk to the spawns 10106 ms
+[PPTEST]   tour/map-museum: STEP OK prepare 10142 ms
+[PPTEST]   tour/map-museum: offset (14.0, 80.0, 8.0)
+[PPTEST]   tour/map-museum: shot hider-0 brightness=128 varied=99%
+[PPTEST]   tour/map-museum: shot hider-3 brightness=136 varied=99%
+[PPTEST]   tour/map-museum: shot hider-6 brightness=114 varied=99%
+[PPTEST]   tour/map-museum: shot hider-9 brightness=114 varied=99%
+[PPTEST]   tour/map-museum: shot hider-12 brightness=137 varied=99%
+[PPTEST]   tour/map-museum: shot hider-15 brightness=111 varied=99%
+[PPTEST]   tour/map-museum: STEP OK spawns 9515 ms
+[PPTEST]   tour/map-museum: shot preview brightness=108 varied=99%
+[PPTEST]   tour/map-museum: VIEW preview things=202 quads=3668 calls=20 us=1088 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1252.00
+[PPTEST]   tour/map-museum: shot hall brightness=128 varied=99%
+[PPTEST]   tour/map-museum: VIEW hall things=202 quads=14629 calls=47 us=3628 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1276.00
+[PPTEST]   tour/map-museum: shot hall_back brightness=128 varied=99%
+[PPTEST]   tour/map-museum: VIEW hall_back things=202 quads=7139 calls=16 us=4968 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1296.00
+[PPTEST]   tour/map-museum: shot axis brightness=131 varied=99%
+[PPTEST]   tour/map-museum: VIEW axis things=202 quads=20067 calls=45 us=15330 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1315.00
+[PPTEST]   tour/map-museum: shot teal brightness=111 varied=99%
+[PPTEST]   tour/map-museum: VIEW teal things=202 quads=3902 calls=24 us=1487 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1333.00
+[PPTEST]   tour/map-museum: shot teal_back brightness=110 varied=97%
+[PPTEST]   tour/map-museum: VIEW teal_back things=202 quads=19712 calls=50 us=6143 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1352.00
+[PPTEST]   tour/map-museum: shot teal_side brightness=117 varied=99%
+[PPTEST]   tour/map-museum: VIEW teal_side things=202 quads=4076 calls=17 us=4275 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1366.00
+[PPTEST]   tour/map-museum: shot oxblood brightness=107 varied=99%
+[PPTEST]   tour/map-museum: VIEW oxblood things=202 quads=3894 calls=22 us=1140 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1381.00
+[PPTEST]   tour/map-museum: shot oxblood_back brightness=110 varied=99%
+[PPTEST]   tour/map-museum: VIEW oxblood_back things=202 quads=16624 calls=38 us=5979 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1398.00
+[PPTEST]   tour/map-museum: shot mustard brightness=117 varied=99%
+[PPTEST]   tour/map-museum: VIEW mustard things=202 quads=3336 calls=20 us=1027 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1411.31
+[PPTEST]   tour/map-museum: shot mustard_back brightness=110 varied=99%
+[PPTEST]   tour/map-museum: VIEW mustard_back things=202 quads=12408 calls=38 us=6861 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1427.06
+[PPTEST]   tour/map-museum: shot white brightness=136 varied=99%
+[PPTEST]   tour/map-museum: VIEW white things=202 quads=3648 calls=18 us=1120 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1444.01
+[PPTEST]   tour/map-museum: shot white_back brightness=130 varied=99%
+[PPTEST]   tour/map-museum: VIEW white_back things=202 quads=19745 calls=48 us=10518 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1462.00
+[PPTEST]   tour/map-museum: shot court brightness=144 varied=96%
+[PPTEST]   tour/map-museum: VIEW court things=202 quads=9450 calls=29 us=4039 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1476.00
+[PPTEST]   tour/map-museum: shot court_back brightness=147 varied=95%
+[PPTEST]   tour/map-museum: VIEW court_back things=202 quads=11925 calls=33 us=2824 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1492.00
+[PPTEST]   tour/map-museum: shot cafe brightness=114 varied=99%
+[PPTEST]   tour/map-museum: VIEW cafe things=202 quads=2714 calls=15 us=3860 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1508.00
+[PPTEST]   tour/map-museum: shot cafe_back brightness=123 varied=99%
+[PPTEST]   tour/map-museum: VIEW cafe_back things=202 quads=17614 calls=46 us=8269 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1525.00
+[PPTEST]   tour/map-museum: shot depot brightness=111 varied=99%
+[PPTEST]   tour/map-museum: VIEW depot things=202 quads=7139 calls=28 us=5656 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1540.00
+[PPTEST]   tour/map-museum: shot depot_back brightness=115 varied=99%
+[PPTEST]   tour/map-museum: VIEW depot_back things=202 quads=12965 calls=32 us=3101 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1557.00
+[PPTEST]   tour/map-museum: shot dock brightness=115 varied=94%
+[PPTEST]   tour/map-museum: VIEW dock things=202 quads=3648 calls=18 us=1102 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1571.00
+[PPTEST]   tour/map-museum: shot terrace brightness=157 varied=99%
+[PPTEST]   tour/map-museum: VIEW terrace things=202 quads=20738 calls=47 us=16057 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1586.00
+[PPTEST]   tour/map-museum: shot forecourt brightness=124 varied=99%
+[PPTEST]   tour/map-museum: VIEW forecourt things=202 quads=16571 calls=36 us=15826 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1604.41
+[PPTEST]   tour/map-museum: shot front brightness=145 varied=99%
+[PPTEST]   tour/map-museum: VIEW front things=202 quads=22174 calls=47 us=5445 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1622.91
+[PPTEST]   tour/map-museum: shot overview brightness=171 varied=43%
+[PPTEST]   tour/map-museum: VIEW overview things=202 quads=22487 calls=45 us=4823 waiting=0 baked=234 buffers=39 textures=37 models=83 clock=1639.99
+[PPTEST]   tour/map-museum: STEP OK views 20207 ms
+[PPTEST]   tour/map-museum: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/map-museum: shot seeker-released brightness=121 varied=99%
+[PPTEST]   tour/map-museum: shot hider-during-hunt brightness=105 varied=99%
+[PPTEST]   tour/map-museum: STEP OK hunt 9011 ms
+[PPTEST]   tour/map-museum: PERF preview frames=66 avgMs=45.8 p50Ms=44.5 p95Ms=57.8 p99Ms=68.3 maxMs=68.3
+[PPTEST]   tour/map-museum: PERF hall frames=59 avgMs=52.4 p50Ms=51.2 p95Ms=62.2 p99Ms=73.0 maxMs=73.0
+[PPTEST]   tour/map-museum: PERF hall_back frames=58 avgMs=52.3 p50Ms=49.6 p95Ms=68.8 p99Ms=76.0 maxMs=76.0
+[PPTEST]   tour/map-museum: PERF axis frames=53 avgMs=56.8 p50Ms=56.0 p95Ms=70.0 p99Ms=73.7 maxMs=73.7
+[PPTEST]   tour/map-museum: PERF teal frames=67 avgMs=44.7 p50Ms=43.8 p95Ms=54.2 p99Ms=67.2 maxMs=67.2
+[PPTEST]   tour/map-museum: PERF teal_back frames=52 avgMs=59.4 p50Ms=58.1 p95Ms=70.9 p99Ms=97.4 maxMs=97.4
+[PPTEST]   tour/map-museum: STEP OK cost 22133 ms
+[PPTEST]   tour/map-museum: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/map-museum: STEP OK cleanup 470 ms
+[PPTEST]   tour/map-museum: AFTER things=30 quads=16566 calls=66 us=7362 waiting=0 baked=54 buffers=49 textures=57 models=26 clock=2371.93
+[PPTEST]   tour/map-museum: STEP OK nothing-left 2065 ms
+[PPTEST]   tour/map-museum: Actor glErrors={} heapMb=557
+[PPTEST]   tour/map-museum: Camera glErrors={} heapMb=651
+[PPTEST]   tour/map-museum: STEP OK gl-errors 108 ms
+[PPTEST]   tour/map-museum: TOUR ok=6 skipped=0 failed=[]
+[PPTEST] PASS tour/map-museum (123450 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
