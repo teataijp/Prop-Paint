@@ -73,6 +73,9 @@ public final class Rag {
     static boolean exists(int id) {
         try { return RagdollifiedApi.hasRagdoll(id); } catch (Throwable t) { fail("lookup", t); return false; }
     }
+    @SuppressWarnings("OptionalAssignedToNull") static boolean queued(int id) {
+        try { var h = RagdollifiedApi.getHandle(id); return h != null && h.isPresent(); } catch (Throwable t) { fail("lookup", t); return false; }
+    }
     static void remove(int id) {
         try { RagdollifiedApi.remove(id); } catch (Throwable t) { fail("removal", t); }
     }

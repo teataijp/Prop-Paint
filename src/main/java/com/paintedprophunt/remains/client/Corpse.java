@@ -49,7 +49,8 @@ final class Corpse {
             return;
         }
         if (!Rag.exists(id)) {
-            if (++waiting > WAIT) { spawned = false; tries++; }
+            // still queued: the engine may be starting. Neither queued nor there: it was refused or lost.
+            if (++waiting > (Rag.queued(id) ? 200 : 3)) { Rag.remove(id); spawned = false; tries++; }
             return;
         }
         waiting = 0; stray = 0;
@@ -77,6 +78,7 @@ final class Corpse {
 
     private void tumble(ClientLevel level) {
         if (tumble == null) {
+            if (spawned) { Rag.remove(id); spawned = false; } // never two pictures of one body
             Rest at = rest != null ? rest : last;
             tumble = new Tumble(at == null ? body.torso() : at.torso(), at == null ? body.velocity() : Vec3.ZERO, (box, v) -> Entity.collideBoundingBox(null, v, box, level, List.of()));
             if (at != null) { tumble.tilt = tumble.tiltBefore = 90; tumble.still = true; }
