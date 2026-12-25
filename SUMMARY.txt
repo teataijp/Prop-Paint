@@ -1,0 +1,61 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/spectate  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:26:05Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/spectate: 3 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/spectate: /paint role Third hider -> Third is now a hider.
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: STEP OK match 13598 ms
+[PPTEST]   tour/spectate: shot spectating brightness=102 varied=99%
+[PPTEST]   tour/spectate: STEP OK eliminate 16611 ms
+[PPTEST]   tour/spectate: shot follow-forward-1 brightness=107 varied=99%
+[PPTEST]   tour/spectate: shot follow-forward-2 brightness=76 varied=99%
+[PPTEST]   tour/spectate: shot follow-forward-3 brightness=102 varied=99%
+[PPTEST]   tour/spectate: followed: [ee2337bd-ef1b-3585-94ad-53fcd1977dd2, a0649c04-1b3b-37ee-9972-ff17a6e1af19, 95eedeaa-1230-3662-a6d6-25839a3dbedc, ee2337bd-ef1b-3585-94ad-53fcd1977dd2]
+[PPTEST]   tour/spectate: STEP OK cycle 2855 ms
+[PPTEST]   tour/spectate: shot orbit brightness=64 varied=98%
+[PPTEST]   tour/spectate: STEP OK orbit 1724 ms
+[PPTEST]   tour/spectate: shot where-the-spectator-is brightness=109 varied=99%
+[PPTEST]   tour/spectate: STEP OK no-actions 2103 ms
+[PPTEST]   tour/spectate: /paint role Bot0 spectator -> Bot0 is now a spectator.
+[PPTEST]   tour/spectate: shot target-gone brightness=95 varied=99%
+[PPTEST]   tour/spectate: STEP OK target-disappears 1460 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: STEP OK cleanup 425 ms
+[PPTEST]   tour/spectate: /paint set elimination free -> elimination is now free.
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/spectate: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: shot free-flying brightness=186 varied=99%
+[PPTEST]   tour/spectate: shot free-at-the-limit brightness=78 varied=99%
+[PPTEST]   tour/spectate: STEP OK free 35113 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: /paint set elimination infection -> elimination is now infection.
+[PPTEST]   tour/spectate: /paint set ammo 3 -> ammo is now 3.
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: shot infected brightness=97 varied=99%
+[PPTEST]   tour/spectate: shot infected-outside brightness=85 varied=99%
+[PPTEST]   tour/spectate: STEP OK infection 16354 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: /paint set elimination follow -> elimination is now follow.
+[PPTEST]   tour/spectate: /paint set ammo 0 -> ammo is now 0.
+[PPTEST]   tour/spectate: STEP OK cleanup 348 ms
+[PPTEST]   tour/spectate: Actor glErrors={} heapMb=426
+[PPTEST]   tour/spectate: Camera glErrors={} heapMb=422
+[PPTEST]   tour/spectate: Third glErrors={} heapMb=620
+[PPTEST]   tour/spectate: STEP OK gl-errors 372 ms
+[PPTEST]   tour/spectate: TOUR ok=8 skipped=0 failed=[]
+[PPTEST] PASS tour/spectate (185537 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
+--- errors in client-Third
