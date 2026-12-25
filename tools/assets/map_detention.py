@@ -131,8 +131,8 @@ def lockers(b, x0, z0, x1, z1, f):
 def border(b, x0, z0, x1, z1, s): b.walls(x0, 8, z0, x1, 8, z1, s)
 def corridors(b):
     """Lockers stand in niches of the wall, eight at a time, so the way stays free."""
-    for x, z0, f in ((24, 15, 'east'), (24, 30, 'east'), (71, 15, 'west'), (71, 37, 'west')): b.fill(x, 9, z0, x, 10, z0 + 7, None); lockers(b, x, z0, x, z0 + 7, f)
-    b.fill(52, 9, 18, 59, 10, 18, None); lockers(b, 52, 18, 59, 18, 'south'); b.fill(37, 9, 18, 44, 10, 18, None); lockers(b, 37, 18, 44, 18, 'south')
+    for x, z0, f in ((24, 15, 'east'), (24, 30, 'east'), (71, 15, 'west'), (71, 37, 'west')): b.fill(x, 8, z0, x, 8, z0 + 7, 'smooth_sandstone'); b.fill(x, 9, z0, x, 10, z0 + 7, None); lockers(b, x, z0, x, z0 + 7, f)
+    b.fill(52, 8, 18, 59, 8, 18, 'smooth_sandstone'); b.fill(52, 9, 18, 59, 10, 18, None); lockers(b, 52, 18, 59, 18, 'south'); b.fill(37, 8, 18, 44, 8, 18, 'smooth_sandstone'); b.fill(37, 9, 18, 44, 10, 18, None); lockers(b, 37, 18, 44, 18, 'south')
 def hall(b):
     b.fill(44, 9, 56, 51, 9, 59, 'smooth_quartz_slab')
     for x0 in (39, 51): b.fill(x0, 9, 47, x0 + 5, 9, 47, 'smooth_quartz'); b.fill(x0, 10, 47, x0 + 5, 10, 47, 'flowering_azalea')
@@ -161,9 +161,9 @@ def canteen(b):
     for x in range(27, 35): b.set(x, 10, 64, 'cake')
     row(b, [(x, 55) for x in range(32, 36)], 9, 'birch_stairs[facing=north]')
 def detention(b):
-    for z in (25, 28):
+    for z in (27, 29):
         for x in (8, 10, 12, 14): desk(b, x, z, 'south')
-    b.fill(10, 9, 31, 12, 9, 31, 'spruce_planks'); b.set(10, 10, 31, 'bell[attachment=floor]'); b.fill(12, 9, 6, 15, 10, 6, 'bookshelf')
+    b.fill(10, 9, 32, 12, 9, 32, 'spruce_planks'); b.set(10, 10, 32, 'bell[attachment=floor]')
 def theatre(b):
     b.fill(52, 9, 6, 61, 9, 16, None); b.fill(51, 10, 6, 62, 10, 16, 'spruce_planks'); b.fill(51, 9, 6, 51, 9, 16, 'spruce_planks'); b.fill(62, 9, 5, 62, 9, 17, 'spruce_planks')
     for z in (8, 9, 13, 14): b.set(51, 9, z, None)                                              # into the crawlspace
@@ -234,8 +234,8 @@ def scenery():
     def m(n, x, y, z, yaw=0, scale=1, **k): s.append({'mesh': 'detention/' + n, 'pos': [round(x, 3), round(y, 3), round(z, 3)], 'yaw': yaw, **({'scale': scale} if scale != 1 else {}), **k})
     def w(text, x, y, z, yaw, size=.6, color='#f6ecd2', outline='#2b2440', style='hand', depth=.06, **k): t.append({'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': style, 'color': color, 'outline': outline, 'depth': depth, **k})
     spin = lambda d: {'type': 'spin', 'axis': 'y', 'degrees_per_second': d}
-    m('dino', 47.9, 9.51, 58, -90, .9)
-    m('globe_stand', 8.6, 11.65, 11.5, 90, 1.4); m('globe_ball', 8.6, 11.65, 11.5, 90, 1.4, motion=spin(8))
+    m('dino', 47.35, 9.51, 57.5, -90, .9)
+    m('globe_stand', 7.4, 11.65, 8.6, 90, 1.4); m('globe_ball', 7.4, 11.65, 8.6, 90, 1.4, motion=spin(8))
     m('duck', 85.4, 7.01, 14, 90); m('solar', 81.5, 18.98, 35, motion=spin(5)); m('board_lines', 11.9, 10.6, 32.975, 180)
     m('hoop', 14, 14.3, 36.03); m('hoop', 14, 14.3, 65.97, 180)
     m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 8.01, 69.4) for i in range(4)]
@@ -266,10 +266,10 @@ MAN = {
                'corridor north': {'box': [30, 9, 19, 65, 14, 23], 'kind': 'corridor'}, 'lawn': {'box': [32, 8, 26, 63, 14, 45], 'kind': 'outdoor'}, 'yard': {'box': [4, 8, 68, 91, 14, 79], 'kind': 'outdoor'}},
     'scenery': SCENERY, 'texts': TEXTS,
     'dressing': {'mobs': [{'type': 'minecraft:cat', 'pos': [81.5, 10, 34.5], 'yaw': 60, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:british_shorthair'}}],
-                 'npcs': [npc('butcher', 30.5, 9, 65.5, 180, 'The cook'), npc('librarian', 87.5, 9, 32.5, 90, 'The librarian'), npc('cartographer', 8.5, 9, 31.5, 180, 'Detention', 'savanna'), npc('fletcher', 76.5, 9, 50.5, -60, 'Art', 'desert')], 'props': []}}
+                 'npcs': [npc('butcher', 30.5, 9, 65.5, 180, 'The cook'), npc('librarian', 87.5, 9, 32.5, 90, 'The librarian'), npc('cartographer', 14.5, 9, 31.8, 180, 'Detention', 'savanna'), npc('fletcher', 76.5, 9, 50.5, -60, 'Art', 'desert')], 'props': []}}
 
 VIEWS = {'preview': (26, 32, 114, 50, 17, 56, 45), 'over_sw': (4, 62, 126, 46, 8, 40, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'gate': (47.5, 10.4, 78.6, 48, 18, 64, 85), 'release': (60.3, 11.4, 58, 46, 12.8, 58, 85),
-         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 40.5, 8, 11.5, 60, 85), 'gym_back': (13.5, 11.4, 65, 14, 11.5, 38, 80), 'canteen': (35.3, 11.4, 56, 28, 10.5, 64, 80), 'detention': (22.3, 11.4, 11.5, 11, 11, 27, 85), 'globe': (22.4, 11.4, 21, 9, 11.5, 9, 80),
+         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 40.5, 8, 11.5, 60, 85), 'gym_back': (13.5, 11.4, 65, 14, 11.5, 38, 80), 'canteen': (35.3, 11.4, 56, 28, 10.5, 64, 80), 'detention': (22.3, 11.4, 11.5, 11, 11, 27, 85), 'globe': (21, 11.4, 20, 9, 11.5, 9, 80),
          'theatre': (33.4, 11.4, 11, 60, 13.5, 11.3, 80), 'stage': (54, 13.4, 11, 36, 11, 11, 85), 'pool': (73.4, 11.4, 20.6, 86, 9, 12, 85), 'library': (73.6, 11.4, 31.2, 87, 13, 39, 85), 'library_north': (81, 11.4, 43.4, 81, 12.5, 24, 85), 'art': (74, 11.4, 48.4, 85, 11, 62, 85), 'art_back': (88.6, 11.4, 63.6, 73, 11, 53, 85),
          'cor_n': (26.5, 11.4, 21.8, 64, 11, 21.8, 80), 'cor_w': (28, 11.4, 5.8, 27.6, 11, 45, 80), 'cor_e': (68, 11.4, 46, 67, 11, 20, 80), 'cor_s': (68, 11.4, 49.5, 34, 11.5, 50, 80), 'court': (62, 10.4, 44.5, 41, 13, 32, 85), 'court_n': (47.5, 10.6, 26.4, 47.5, 12, 50, 80), 'treehouse': (38.2, 17.4, 31.4, 50, 14, 38, 85), 'yard': (6, 10.4, 70, 60, 11, 74, 80), 'bus': (52, 10.4, 70, 68, 10, 74, 78), 'understage': (52.6, 9.6, 15.5, 60, 9.5, 8, 90)}
 def scene(b, man, people=()):

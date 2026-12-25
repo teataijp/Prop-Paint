@@ -120,11 +120,11 @@
     "yard": {"box": [4, 8, 68, 91, 14, 79], "kind": "outdoor"}
   },
   "scenery": [
-    {"mesh": "detention/dino", "pos": [47.9, 9.51, 58], "yaw": -90, "scale": 0.9},
-    {"mesh": "detention/globe_stand", "pos": [8.6, 11.65, 11.5], "yaw": 90, "scale": 1.4},
+    {"mesh": "detention/dino", "pos": [47.35, 9.51, 57.5], "yaw": -90, "scale": 0.9},
+    {"mesh": "detention/globe_stand", "pos": [7.4, 11.65, 8.6], "yaw": 90, "scale": 1.4},
     {
       "mesh": "detention/globe_ball",
-      "pos": [8.6, 11.65, 11.5],
+      "pos": [7.4, 11.65, 8.6],
       "yaw": 90,
       "scale": 1.4,
       "motion": {"type": "spin", "axis": "y", "degrees_per_second": 8}
@@ -239,7 +239,7 @@
       {
         "type": "minecraft:villager",
         "name": "Detention",
-        "pos": [8.5, 9, 31.5],
+        "pos": [14.5, 9, 31.8],
         "yaw": 180,
         "nbt": {"VillagerData": {"type": "minecraft:savanna", "profession": "minecraft:cartographer", "level": 1}}
       },
