@@ -10,3 +10,5 @@ libs/
 out-ci/
 tools/assets/source/
 test-mods/
+logs/
+debug.log
