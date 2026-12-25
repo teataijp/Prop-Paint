@@ -175,6 +175,10 @@ final class Hud {
         kx += Ui.key(g, Inputs.keyName.apply(Action.ATTACK), kx, y) + 4; Ui.text(g, tr("key.previous"), kx, y + 4, Type.HAND, Ui.INK); kx += (int) Ui.width(tr("key.previous"), Type.HAND) + 10;
         kx += Ui.key(g, Inputs.keyName.apply(Action.USE), kx, y) + 4; Ui.text(g, tr("key.next"), kx, y + 4, Type.HAND, Ui.INK);
     }
+    /** The countdown to the forced taunt over a sheet of the mod, which hides the HUD's own. */
+    static void warning(GuiGraphics g, int w, int h, float partial, UiBox sheet) {
+        if (!taunt.isEmpty()) taunt(g, HudLayout.warning(w, h, (int) Ui.width(taunt, Type.BOLD) + 62, sheet), partial);
+    }
     private static void taunt(GuiGraphics g, UiBox b, float partial) {
         float left = Math.max(0, ClientState.tauntTicks - partial); int s = (int) Math.ceil(left / 20);
         Ui.tag(g, b, Ui.NOTE);

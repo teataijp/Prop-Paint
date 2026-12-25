@@ -83,6 +83,8 @@ public final class Previews {
         put(m, "panel-problem", () -> { lobby(1, true); ClientState.startProblems = List.of("At least 2 players are needed, 1 here now."); ClientState.settings = new MatchSettings(MatchSettings.DEFAULT.map(), 2, 185, 900, 5, false, 45, 48, ElimMode.INFECTION, IdentMode.NAMES, true, true); }, paper(new HostScreen(), .1, .1));
         put(m, "panel-guest", () -> lobby(9, false), paper(new HostScreen(), .1, .1));
         put(m, "panel-running", () -> { match(Phase.HUNT, Role.SEEKER, false); maps(6); ClientState.host = true; }, paper(new HostScreen(), .1, .1));
+        put(m, "panel-taunt", () -> { match(Phase.HUNT, Role.HIDER, false); maps(6); ClientState.host = true; ClientState.tauntTicks = 131; }, paper(new HostScreen(), .1, .1));
+        put(m, "players-taunt", () -> { match(Phase.HUNT, Role.HIDER, false); ClientState.tauntTicks = 60; }, paper(new PlayersScreen(), .1, .4));
         put(m, "maps", () -> { lobby(5, true); maps(6); }, paper(new MapScreen(), .5, .4));
         put(m, "maps-many", () -> { lobby(5, true); maps(17); }, paper(new MapScreen(), .1, .4));
         put(m, "players", () -> lobby(7, true), paper(new PlayersScreen(), .1, .4));

@@ -175,7 +175,7 @@ public final class ScenarioTests {
     private static List<Pal> open(Play g, MatchSettings s, String... names) throws Exception {
         List<Pal> l = new ArrayList<>(); for (String n : names) l.add(g.join(n));
         g.t.run(() -> g.t.server.getPlayerList().op(l.getFirst().sp().getGameProfile()));
-        g.cmd(l.getFirst(), "paint lobby"); g.t.check(Services.game.open(), "the desk is open"); g.t.ticks(3); g.set(l.getFirst(), s); g.t.ticks(25);
+        g.cmd(l.getFirst(), "paint lobby"); g.t.until(1500, "the desk is open", () -> Services.game.open()); g.t.ticks(3); g.set(l.getFirst(), s); g.t.ticks(25);
         return l;
     }
 
@@ -194,6 +194,8 @@ public final class ScenarioTests {
         add("remains", ScenarioTests::remains);
         add("dead", ScenarioTests::dead);
         add("taunts", ScenarioTests::taunts);
+        add("pose", ScenarioTests::pose);
+        add("config", ScenarioTests::config);
     }
 
     /** Copy, paint the front, lock, blocked shot, hit in the middle of a stroke, results, gallery, and a clean second match. */
@@ -243,7 +245,7 @@ public final class ScenarioTests {
             Map<UUID, Snapshot> r = g.results(p); Snapshot a = r.get(h.bot.id()), b = r.get(o.bot.id());
             t.check(r.size() == 2 && !a.survivor() && b.survivor() && p.state.winner().get() == Role.HIDER, "both hiders, hiders won");
             t.check(a.painting().faces().equals(last[0].faces()) && a.appearance().equals(look), "exactly the last accepted paint and shape"); t.check(a.survivedTicks() == at[0] && b.survivedTicks() == g.game().huntTicks(), "survival " + a.survivedTicks() + " / " + at[0]);
-            t.near(a.viewTicks(), seen[0], .01, "time in view"); t.near(b.viewTicks(), 0, 0, "never seen");
+            t.check(a.pose().equals(FinalPose.NONE), "a locked block has no head or legs"); t.near(a.viewTicks(), seen[0], .01, "time in view"); t.near(b.viewTicks(), 0, 0, "never seen");
         }
         t.ticks(480); t.check(g.game().phase() == Phase.RESULTS, "results stay up"); t.until(200, "30 s fallback", () -> g.game().phase() == Phase.LOBBY);
         t.until(200, "gallery", () -> Lobby.INSTANCE.gallery().serial == shows + 1);
@@ -407,7 +409,7 @@ public final class ScenarioTests {
     /** On the death screen when the desk opens. */
     private static void dead(TestCtx t, Play g) throws Exception {
         Pal a = g.join("Ada"), b = g.join("Ben"); t.ticks(5); t.run(() -> { t.server.getPlayerList().op(a.sp().getGameProfile()); b.sp().kill(); }); t.ticks(30); t.check(!b.sp().isAlive(), "dead");
-        g.cmd(a, "paint lobby"); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
+        g.cmd(a, "paint lobby"); t.until(1500, "the desk is open", () -> Services.game.open()); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
     }
 
     /** One body per hit, whatever its owner does afterwards; everybody is told once, latecomers too. */
@@ -437,6 +439,37 @@ public final class ScenarioTests {
         });
         t.run(() -> t.check(a.got(TauntNet.Warn.class).getLast().ticks() < 0 || a.got(TauntNet.Warn.class).getLast().ticks() > 200 || g.game().huntTicks() <= 302, "warning ends"));
         g.console("paint time set 1"); g.phase(Phase.RESULTS); int n = t.get(() -> s.got(TauntNet.Play.class).size()); t.ticks(320); t.check(t.get(() -> s.got(TauntNet.Play.class).size()) == n, "silence after the end");
+    }
+
+    /** Shot in the middle of a step while looking aside: that is how the results and the gallery show it. */
+    private static void pose(TestCtx t, Play g) throws Exception {
+        List<Pal> all = open(g, rules(1, 0, ElimMode.FOLLOW), "Ada", "Ben", "Cid"); g.start(all.getFirst()); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0); g.console("paint time set 1"); g.phase(Phase.HUNT);
+        g.put(s, 18.5, 5, 8.5); g.put(h, 16.3, 5, 12.5); t.run(() -> h.bot.walk = new Vec3(.18, 0, 0)); t.ticks(12);
+        t.run(() -> { h.sp().setYHeadRot(h.sp().yBodyRot + 40); h.sp().setXRot(-25); s.fire(h.sp().position().add(0, .45, 0), .5); }); t.ticks(2); t.check(!h.me().alive, "hit while walking: " + h.sp().position() + " by " + s.rifle);
+        g.console("paint time set 1"); g.phase(Phase.RESULTS); FinalPose p = g.results(s).get(h.bot.id()).pose(); t.near(p.headTurn(), 40, .1, "head turned"); t.near(p.pitch(), -25, .1, "looking up"); t.check(p.stride() > .4 && p.limb() > 2, "in the middle of a step: " + p);
+        int shows = t.get(() -> Lobby.INSTANCE.gallery().serial); g.console("paint skip"); g.phase(Phase.LOBBY); t.until(200, "gallery", () -> Lobby.INSTANCE.gallery().serial == shows + 1);
+        t.run(() -> {
+            var gallery = Lobby.INSTANCE.gallery(); t.check(gallery.works.stream().anyMatch(w -> w.pose().equals(p)), "the gallery keeps it");
+            net.minecraft.nbt.CompoundTag tag = gallery.save(new net.minecraft.nbt.CompoundTag(), t.server.registryAccess()); t.check(Gallery.read(tag, t.server.registryAccess()).works.stream().anyMatch(w -> w.pose().equals(p)), "through its file");
+            for (var w : tag.getList("works", 10)) for (String k : List.of("head", "pitch", "limb", "stride")) ((net.minecraft.nbt.CompoundTag) w).remove(k);
+            var old = Gallery.read(tag, t.server.registryAccess()).works; t.check(old.size() == gallery.works.size() && old.stream().allMatch(w -> w.pose().equals(FinalPose.NONE)), "a file from before still opens");
+        });
+    }
+
+    /** config/paintedprophunt.toml: new sessions, grace, results, arrival, taunt gap; read in the lobby only; bad values explained. */
+    private static void config(TestCtx t, Play g) throws Exception {
+        Path f = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve(Config.FILE); t.check(Files.isRegularFile(f), "the file exists"); String before = Files.readString(f); t.check(before.contains("Seconds a disconnected player keeps their place"), "with comments");
+        t.check(Config.now().equals(Config.Values.DEFAULT), "as shipped it says what the rules say: " + Config.now());
+        try {
+            String mine = before; for (String[] x : new String[][]{{"disconnect_grace", "10"}, {"results", "5"}, {"preparation", "240"}, {"elimination", "\"INFECTION\""}, {"arrive_at_login", "false"}, {"manual_gap", "5.0"}}) { String next = mine.replaceAll("(?m)^(\\s*" + x[0] + " = ).*", "$1 " + x[1]); t.check(!next.equals(mine), x[0] + " is in the file"); mine = next; }
+            Files.writeString(f, mine);
+            Pal a = g.join("Ada"), b = g.join("Ben"); t.run(() -> t.server.getPlayerList().op(a.sp().getGameProfile())); t.check(Config.now().equals(Config.Values.DEFAULT), "nothing changes by itself"); g.cmd(a, "paint reload");
+            t.check(Config.now().graceTicks() == 200 && Config.now().resultSeconds() == 5 && Config.now().tauntGapTicks() == 100 && Config.now().lobby().prepareSeconds() == 240, "read: " + Config.now());
+            g.cmd(a, "paint lobby"); t.ticks(3); t.check(g.game().settings().prepareSeconds() == 240 && g.game().settings().elimination() == ElimMode.INFECTION, "a new session starts with it"); t.check(a.me() != null && b.me() == null && b.sp().level() == t.server.overworld(), "nobody else is fetched");
+            g.cmd(b, "paint join"); t.ticks(3); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); Pal h = g.hiders().get(0); Files.writeString(f, before); g.console("paint reload"); t.check(Config.now().graceTicks() == 200, "not during a match"); g.console("paint time set 1"); g.phase(Phase.HUNT);
+            String n = h.me().name; g.quit(h); t.ticks(150); t.check(g.game().get(h.bot.id()) != null, "still kept"); t.until(80, "ten seconds of grace", () -> g.game().phase() == Phase.RESULTS); int r = g.game().remainingTicks(); t.check(r <= 100 && r > 60, "five seconds of results: " + r); t.until(130, "back at the desk", () -> g.game().phase() == Phase.LOBBY);
+            t.check(g.game().settings().equals(rules(1, 0, ElimMode.FOLLOW)), "the host's choices stay"); g.console("paint reload"); t.check(Config.now().equals(Config.Values.DEFAULT), "back to the defaults"); Pal back = g.join(n); t.ticks(3); t.check(back.me() != null, "arrives at login again");
+        } finally { Files.writeString(f, before); t.run(Config::reload); }
     }
 
     /** Ordinary sounds of moving are heard, a locked hider is silent, and nothing else shows: everything one seeker's connection carries while a hider runs, falls, swims, burns breath, paints and is refused things, compared with what the roster says anyway. */

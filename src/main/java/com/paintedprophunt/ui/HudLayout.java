@@ -50,6 +50,13 @@ public final class HudLayout {
         reason = below.overlaps(keys) ? box(Math.max(M, keys.x() - 4 - rw), below.y(), Math.min(rw, keys.x() - 4 - M), rh) : below;
         announceY = Math.max(74, h / 4 + 14);
     }
+    /** Taunt warning while a sheet is open: below it if there is room, else on its upper edge between title and cross. */
+    public static UiBox warning(int w, int h, int tauntW, UiBox sheet) {
+        int below = h - sheet.bottom();
+        // A narrow sheet's title reaches the middle, so there the note moves towards the cross.
+        int x = below < 28 && sheet.w() < 380 ? sheet.right() - 36 - tauntW : w / 2 - tauntW / 2;
+        return new UiBox(x, below >= 28 ? sheet.bottom() + (below - 24) / 2 : 1, tauntW, 24);
+    }
     /** Greatest text width of a refusal. */
     public static int reasonText(int w) { return Math.min(220, w * 44 / 100); }
     private static int taunt(In i, int h) { return h - 48; }

@@ -78,4 +78,5 @@ final class MapScreen extends PaperScreen {
         @Override public void onClick(double mx, double my) { HostScreen.edit(SettingsEdit.withMap(HostScreen.settings(), map.id())); HostScreen.sync(true); onClose(); }
         @Override public boolean keyPressed(int key, int scan, int mods) { if (!active || !net.minecraft.client.gui.navigation.CommonInputs.selected(key)) return false; onClick(0, 0); return true; }
     }
+    @Override UiBox sheet() { return at.panel; }
 }

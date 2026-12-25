@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.api.FinalPose;
 import com.paintedprophunt.api.Lock;
 import com.paintedprophunt.api.Services;
 import com.paintedprophunt.client.ClientServices;
@@ -122,7 +123,7 @@ final class FormsImpl implements ClientServices.Forms {
         else if (e instanceof LivingEntity l) {
             m.yaw = Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot); m.headYaw = Mth.rotLerp(partial, l.yHeadRotO, l.yHeadRot); m.pitch = Mth.lerp(partial, l.xRotO, l.getXRot());
             m.stride = Math.min(1, l.walkAnimation.speed(m.partial)); m.limb = l.walkAnimation.position(m.partial);
-        } else { m.yaw = m.headYaw = yaw; m.pitch = 0; m.limb = m.stride = 0; }
+        } else { m.yaw = yaw; m.headYaw = e.getYHeadRot(); m.pitch = Mth.lerp(partial, e.xRotO, e.getXRot()); m.limb = m.stride = 0; } // a stand-in keeps looking where its player looked
         if (placed()) { // the form module's word on where and how far turned, shared with its hit tests
             Vec3 o = Services.forms.origin(e, v, partial); float turn = Services.forms.yaw(e, v, partial);
             if (!block && lock != null) m.headYaw = turn;
@@ -214,10 +215,11 @@ final class FormsImpl implements ClientServices.Forms {
     }
 
     private final Shape.Pose picture = new Shape.Pose(); private final Form.Motion still = new Form.Motion();
-    @Override public void draw(Object key, Appearance a, UUID owner, Painting painting, PoseStack pose, MultiBufferSource buffers, int light, float yaw, float age) {
+    @Override public void draw(Object key, Appearance a, UUID owner, Painting painting, PoseStack pose, MultiBufferSource buffers, int light, float yaw, float age) { draw(key, a, owner, painting, pose, buffers, light, yaw, age, FinalPose.NONE); }
+    @Override public void draw(Object key, Appearance a, UUID owner, Painting painting, PoseStack pose, MultiBufferSource buffers, int light, float yaw, float age, FinalPose end) {
         Form f = form(a, owner);
         if (f.shape.faces.isEmpty()) return;
-        still.level = Minecraft.getInstance().level; still.yaw = still.headYaw = yaw; still.age = age; still.partial = a.kind() == Appearance.Kind.ENTITY ? age - (int) age : 1;
+        still.level = Minecraft.getInstance().level; still.yaw = yaw; still.headYaw = yaw + end.headTurn(); still.pitch = end.pitch(); still.limb = end.limb(); still.stride = end.stride(); still.age = age; still.partial = a.kind() == Appearance.Kind.ENTITY ? age - (int) age : 1;
         f.pose(picture, still);
         emit(f.shape, picture, texture(key, f.shape, painting), pose, buffers, light, 0);
     }

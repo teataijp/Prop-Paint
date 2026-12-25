@@ -34,7 +34,7 @@ Positions are `[x, y, z]`. Regions are block boxes `{ "from": [x,y,z], "to": [x,
 | `id` | `author:my_map`. Never change it later, the host's choice is stored with it |
 | `name`, `description` | Up to 48 and 400 characters |
 | `players` | Recommended `{ "min": 2, "max": 12 }` |
-| `preview` | Path of the picture, optional |
+| `preview` | Path of the picture, required. A PNG of 16 to 1024 pixels per side |
 | `pieces` | `[{ "file": "pieces/west.nbt", "origin": [0,64,0] }]`, up to 256. Later pieces win where they overlap |
 | `bounds` | Box around every block. At most 256 x 240 x 256 and 6 million blocks |
 | `time` | Fixed time of day, 0 to 23999 (noon 6000, sunset 12500, midnight 18000) |

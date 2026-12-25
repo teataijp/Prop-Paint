@@ -67,7 +67,8 @@ final class PaintCommand {
                 }))))
                 .then(literal("reload").executes(run(Who.HOST, c -> {
                     if (E.phase() != Phase.LOBBY || E.isLoading()) return text("lobby_only");
-                    List<String> bad = new java.util.ArrayList<>(Services.maps.reload());
+                    List<String> bad = new java.util.ArrayList<>(com.paintedprophunt.api.Config.reload());
+                    bad.addAll(Services.maps.reload());
                     bad.addAll(com.paintedprophunt.taunt.TauntModule.reload());
                     E.reload();
                     E.change(E.settings());
@@ -78,7 +79,9 @@ final class PaintCommand {
                 .then(test)
                 .then(literal("lobby").executes(run(Who.ANYONE, c -> {
                     if (E.open()) return !admin(c, Who.HOST) ? text("not_host") : E.stop() ? done(c, text("lobby_back")) : text("lobby_already");
-                    return !admin(c, Who.OPERATOR) ? text("not_operator") : answer(c, E.open(c.getSource().getPlayer()), text("opened"));
+                    if (!admin(c, Who.OPERATOR)) return text("not_operator");
+                    Component no = E.open(c.getSource().getPlayer());
+                    return no != null && E.opening() ? done(c, no) : answer(c, no, text("opened"));
                 })))
                 .then(literal("close").executes(run(Who.OPERATOR, c -> answer(c, E.close(), text("closed_now")))))
                 .then(time)

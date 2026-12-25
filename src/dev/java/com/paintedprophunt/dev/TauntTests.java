@@ -118,9 +118,9 @@ public final class TauntTests {
                 // switched off by the host
                 t.run(() -> { m.settings = Match.settings(false, 60, 32); m.go(Phase.HUNT); }); clear(t, m);
                 t.run(() -> m.hunt(2500)); t.check(plays(t, h1).isEmpty() && t.get(() -> h1.bot.received(TauntNet.Warn.class)).isEmpty(), "no forced taunts, no warning");
-                t.ticks(TauntServer.MANUAL_GAP);
+                t.ticks(TauntServer.manualGap());
                 send(t, h1, new TauntNet.Ask(3, false), TauntNet.Ask.CODEC); t.check(plays(t, h1).size() == 1, "by hand still works"); clear(t, m);
-                t.ticks(TauntServer.MANUAL_GAP);
+                t.ticks(TauntServer.manualGap());
                 send(t, seeker, new TauntNet.Ask(3, false), TauntNet.Ask.CODEC); send(t, h2, new TauntNet.Ask(3, false), TauntNet.Ask.CODEC); send(t, h1, new TauntNet.Ask(2, false), TauntNet.Ask.CODEC); send(t, h1, new TauntNet.Ask(3, true), TauntNet.Ask.CODEC);
                 t.run(() -> m.paused = true); send(t, h1, new TauntNet.Ask(3, false), TauntNet.Ask.CODEC); t.run(() -> m.paused = false);
                 t.check(plays(t, h1).isEmpty(), "seeker, eliminated, old match, trial in a match, paused: all refused");

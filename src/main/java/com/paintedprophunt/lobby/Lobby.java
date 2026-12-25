@@ -90,13 +90,14 @@ public final class Lobby implements LobbyService, GameListener {
             var e = it.next();
             if (e.getKey().hasDisconnected()) it.remove(); else feed(e.getKey(), e.getValue());
         }
-        if ((server.getTickCount() & 3) == 0) rescue();
+        // Asking for the desk builds it: a world that never opens a session must not get one.
+        if ((server.getTickCount() & 3) == 0 && server.getPlayerList().getPlayers().stream().anyMatch(p -> Services.maps.isGameLevel(p.level()))) rescue();
     }
 
     private void feed(ServerPlayer p, Feed f) {
         for (int n = 0; n < SLICES_PER_TICK && f.index < gallery.works.size(); n++) {
             Gallery.Work w = gallery.works.get(f.index); int len = w.paint().length;
-            if (f.offset < 0) { Net.to(p, new LobbyNet.Entry(f.serial, f.index, w.player(), w.name(), w.look(), w.survived(), w.view(), w.survivor(), len)); f.offset = 0; }
+            if (f.offset < 0) { Net.to(p, new LobbyNet.Entry(f.serial, f.index, w.player(), w.name(), w.look(), w.survived(), w.view(), w.survivor(), len, w.pose())); f.offset = 0; }
             int end = Math.min(len, f.offset + LobbyNet.SLICE);
             Net.to(p, new LobbyNet.Paint(f.serial, f.index, f.offset, Arrays.copyOfRange(w.paint(), f.offset, end)));
             if ((f.offset = end) >= len) { f.index++; f.offset = -1; }

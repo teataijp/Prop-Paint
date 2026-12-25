@@ -27,7 +27,9 @@ public final class Match {
         void paused(boolean paused);
     }
 
-    public static final int RELEASE_TICKS = 60, RESULT_SECONDS = 30;
+    public static final int RELEASE_TICKS = 60;
+    /** Set before begin(). */
+    int resultSeconds = 30;
     private final World world;
     private final EnumSet<Pause> pauses = EnumSet.noneOf(Pause.class);
     private Phase phase = Phase.LOBBY;
@@ -112,7 +114,7 @@ public final class Match {
         if (phase != Phase.HUNT) return;
         winner = testing ? null : by;
         unpause();
-        go(Phase.RESULTS, RESULT_SECONDS * 20);
+        go(Phase.RESULTS, resultSeconds * 20);
     }
 
     /** Safe to call at any time. winner() and testing() still describe the old match while the world cleans up. */
@@ -137,7 +139,7 @@ public final class Match {
 
     /** Longest the current clock may show, in seconds. 0 = this phase has no adjustable clock. */
     public int limit() {
-        return switch (phase) { case PREPARE -> MatchSettings.MAX_PREPARE; case HUNT -> MatchSettings.MAX_HUNT; case RESULTS -> RESULT_SECONDS; default -> 0; };
+        return switch (phase) { case PREPARE -> MatchSettings.MAX_PREPARE; case HUNT -> MatchSettings.MAX_HUNT; case RESULTS -> resultSeconds; default -> 0; };
     }
 
     public TimeChange time(long seconds, boolean add) {

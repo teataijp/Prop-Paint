@@ -214,7 +214,7 @@ public final class LobbyClient {
             var painting = w.painting();
             if (painting != null && w.fit()) {
                 pose.pushPose(); pose.translate(at.x, at.y, at.z); w.place(pose, turn + i * 40);
-                ClientServices.forms.draw(w.key, w.look(), w.entry.player(), painting, pose, buffers, light, 0, age);
+                ClientServices.forms.draw(w.key, w.look(), w.entry.player(), painting, pose, buffers, light, 0, age, w.entry.pose());
                 pose.popPose();
             }
             LobbyNet.Entry e = w.entry; int tape = TAPES[i % TAPES.length];

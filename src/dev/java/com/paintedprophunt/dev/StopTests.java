@@ -30,7 +30,7 @@ public final class StopTests {
         DevMod.addManual("stop/desk", t -> { Bot a = t.bot("Ada"); t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint lobby")); t.check(a.player != null, "joined"); });
         DevMod.addManual("stop/match", t -> {
             for (String s : new String[]{"Ada", "Ben", "Cid"}) t.bot(s);
-            t.run(() -> { t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint lobby"); Services.game.startMatch(); });
+            t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint lobby")); t.until(1500, "the desk is open", () -> Services.game.open()); t.run(() -> Services.game.startMatch());
             t.until(1200, "match", () -> Services.game.phase() == Phase.PREPARE);
         });
     }

@@ -281,7 +281,7 @@ public final class SeekerTests {
         // Everything real: match engine, arena, forms. Skipped until those modules are there.
         DevMod.add("seeker/real-match", t -> {
             Bot a = t.bot("Ada"), b = t.bot("Ben");
-            t.run(() -> { t.server.getPlayerList().op(a.player.getGameProfile()); command(a, "paint lobby"); }); t.ticks(5);
+            t.run(() -> { t.server.getPlayerList().op(a.player.getGameProfile()); command(a, "paint lobby"); }); t.until(1500, "the desk is open", () -> Services.game.open()); t.ticks(5);
             if (!t.get(() -> Services.game.open())) throw new DevMod.Skip("no match engine");
             if (t.get(() -> Services.maps.catalogue().isEmpty())) throw new DevMod.Skip("no arenas");
             t.until(1200, "both at the desk", () -> Services.maps.isGameLevel(a.player.level()) && Services.maps.isGameLevel(b.player.level()));
