@@ -135,8 +135,8 @@ def duck():
     m.boxes = [(-1.3, 0, -1.4, 1.3, 1.95, 1.4), (-.75, 1.95, -.2, .75, 3.35, 1.3)]; return m.smooth()
 def crown(col, dark, seed, n=6, r=2.0):
     """Autumn leaves: lumps of cut-out foliage round a darker core."""
-    q = np.random.RandomState(seed); hole = lambda c: ((h(c.u // 2, c.v // 2, seed) * .7 + h(c.u, c.v, seed + 1) * .3) > .33).astype(float)
-    a = leaf(col, mode='cutout', alpha=hole, rough=.9, ao=1.2, edge=0); d = leaf(dark, mode='cutout', alpha=lambda c: ((h(c.u // 2, c.v // 2, seed + 5)) > .22).astype(float), ao=1., edge=0); m = sphere(r * .72, d, 8, 5, r * .55).at(0, 0, 0)
+    q = np.random.RandomState(seed); hole = lambda c: ((h(c.u // 2, c.v // 2, seed) * .7 + h(c.u, c.v, seed + 1) * .3) > .33) + .008
+    a = leaf(col, mode='cutout', alpha=hole, rough=.9, ao=1.2, edge=0); d = leaf(dark, mode='cutout', alpha=lambda c: ((h(c.u // 2, c.v // 2, seed + 5)) > .22) + .008, ao=1., edge=0); m = sphere(r * .72, d, 8, 5, r * .55).at(0, 0, 0)
     for i in range(n): t = tau * i / n + q.rand() * .5; m += sphere(r * (.5 + .16 * q.rand()), a, 7, 5, r * .46).rot('y', q.rand() * 50).at(cos(t) * r * .55, (q.rand() - .45) * r * .55, sin(t) * r * .55)
     m += sphere(r * .58, a, 7, 5, r * .5).at(0, r * .42, 0); return m.jitter(.09 * r, seed)
 def slide():
@@ -192,17 +192,17 @@ def swing(): return sum((tube([(s * 1.5, 0, z), (s * 1.35, 2.9, 0)], .07, painte
 def swing_seat(): # origin at the bar
     return sum((box(.025, 2.2, .025, metal('#b8bec6')).at(s * .27, -2.2, 0) for s in (-1, 1)), Mesh()) + box(.66, .06, .3, plastic(MUSTARD), .02).at(0, -2.26, 0)
 def hoop(): # back on z = 0
-    bd = painted('#f3ead4').on(lambda c: ((np.abs(c.x) < .36) & (c.y < .75) & (c.y > .15)) & ~((np.abs(c.x) < .29) & (c.y < .68) & (c.y > .22)), painted(RED)); m = box(1.9, 1.2, .08, bd, .02).at(0, 0, .5) + torus(.36, .035, plastic('#e4672c'), 14, 5).at(0, .12, .96); net = Mat(CREAM, mode='cutout', alpha=lambda c: (((c.u + c.v) % 4 == 0) | ((c.u - c.v) % 4 == 0)).astype(float), edge=0, ao=0); m += lathe([(.35, .1), (.27, -.15), (.23, -.42)], net, 12).twosided().at(0, .02, .96)
+    bd = painted('#f3ead4').on(lambda c: ((np.abs(c.x) < .36) & (c.y < .75) & (c.y > .15)) & ~((np.abs(c.x) < .29) & (c.y < .68) & (c.y > .22)), painted(RED)); m = box(1.9, 1.2, .08, bd, .02).at(0, 0, .5) + torus(.36, .035, plastic('#e4672c'), 14, 5).at(0, .12, .96); net = Mat(CREAM, mode='cutout', alpha=lambda c: (((c.u + c.v) % 4 == 0) | ((c.u - c.v) % 4 == 0)) + .008, edge=0, ao=0); m += lathe([(.35, .1), (.27, -.15), (.23, -.42)], net, 12).twosided().at(0, .02, .96)
     return m + sum((tube([(s * .5, .6, 0), (s * .3, .6, .48)], .04, iron(), 5) for s in (-1, 1)), Mesh())
 def cup(col=0): g = [gold(), metal('#b8bec6'), copper()][col]; return lathe([(0, .5), (.2, .62), (.22, .6), (.2, .4), (.08, .28), (.045, .22), (.05, .14), (.13, .1)], g, 10) + box(.3, .1, .3, wood('#4a2c22'), .02) + sum((tube(curve([(s * .19, .56, 0), (s * .32, .54, 0), (s * .3, .4, 0), (s * .15, .36, 0)], 2), .022, g, 5) for s in (-1, 1)), Mesh())
 def beam(w=3, hh=7, run=5.5, drop=6):
     """Dusty light falling through a tall window (window on z = 0, light runs to +z and down)."""
-    al = lambda c: np.clip(.135 - .115 * (c.z / run), .01, .2) * np.where(h(c.u // 5, 0, 3) > .35, 1, .6); g = Mat(np.array([[1, .86, .56]] * 4), mode='translucent', alpha=al, edge=0, ao=0, rough=0, dith=0); m = Mesh()
+    al = lambda c: np.clip(.21 - .17 * (c.z / run), .01, .3) * np.where(h(c.u // 5, 0, 3) > .35, 1, .6); g = Mat(np.array([[1, .86, .56]] * 4), mode='translucent', alpha=al, edge=0, ao=0, rough=0, dith=0); m = Mesh()
     for i in range(4): x = -w / 2 + w * i / 3; m += quad([(x, hh, 0), (x, 0, 0), (x, -drop + .1, run), (x, hh - drop, run)], g)
     return m.twosided()
 def drift(seed=1):
     """A heap of fallen leaves, half a block high, no body."""
-    q = np.random.RandomState(seed); hole = lambda c: (h(c.u // 2, c.v // 2, seed) > .2).astype(float); m = Mesh()
+    q = np.random.RandomState(seed); hole = lambda c: (h(c.u // 2, c.v // 2, seed) > .2) + .008; m = Mesh()
     for r, y, col in ((1., .3, '#c8612a'), (.72, .42, '#e0a02e'), (.4, .5, '#b5382a')): m += sphere(r, leaf(col, mode='cutout', alpha=hole, ao=1, edge=0), 9, 4, y, .5).jitter(.07, seed + int(y * 10))
     for i in range(12): a, r = q.rand() * tau, 1 + q.rand() * .6; m += box(.16, .02, .12, leaf(('#d97a2b', '#e6b23a', '#b5382a')[i % 3])).rot('y', q.rand() * 90).at(cos(a) * r, .01, sin(a) * r)
     return m
