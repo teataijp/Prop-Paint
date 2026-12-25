@@ -16,7 +16,7 @@ run; it is never a pass, but it does not turn a job red. Read `SUMMARY.txt`, not
 `tools/server.sh all 1500` runs everything except fixtures registered with `addManual` (tours, `perf/`, `restart/`). Log: `run/out.log`.
 A second boot of the same world: `tools/server.sh restart/a 200`, then `KEEP=1 tools/server.sh restart/b 200`.
 
-`perf/painting-16` lets 16 bots join, measures idle and painting ticks, and prints `PERF` lines for `docs/PERFORMANCE.md`: tick time of all
+`harness/places` tests the helpers with which tours find their places. `perf/painting-16` lets 16 bots join, measures idle and painting ticks, and prints `PERF` lines for `docs/PERFORMANCE.md`: tick time of all
 modules without the bots' own cost, time spent handling the payloads, allocation per tick, heap after GC, and network bytes encoded with the
 real codec (plain, and compressed above 256 bytes like a vanilla server). Painting needs the paint module's payloads: its `PaintTests.register()` sets
 `PerfTests.painter`. Without it the fixture reports idle cost and ends as SKIP. Measure on an otherwise idle machine, or on GitHub with `server:perf`.
@@ -32,7 +32,7 @@ preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, other
 | `tour/smoke` | `TourSmoke` | `ci-smoke` | joining, desk; self-check of the remote control (projection, keys, mouse, widgets, window, GUI scale) |
 | `tour/core` | `TourCore` | `ci-core` | milestone 2: copy a furnace, paint the front, live on the second client, white back, flush lock, shot stopped by a wall, hit, body stays, results, gallery |
 | `tour/forms` | `TourForms` | `ci-forms` | twelve kinds of blocks, cow and villager: copied by click, locked beside the original, photographed as a pair |
-| `tour/editor` | `TourEditor` | `ci-editor` | every tool, shortcuts, orbit, model rotation, scales 1 to 4 and small windows, limbs, seeker in the waiting room |
+| `tour/editor` | `TourEditor` | `ci-editor` | every tool, shortcuts, orbit, model rotation, scales 1 to 4 and small windows, limbs, seeker in the waiting room, a hit in the middle of a stroke |
 | `tour/hud` | `TourHud` | `ci-hud` | host panel, map browser, both roles, minimal HUD, waiting room, countdown, pause, taunt warning, results; records what Camera hears (`Camera.ogg`) |
 | `tour/seeker` | `TourSeeker` | `ci-seeker` | zoom, camera at a wall, rifle from outside, firing cycle in slow motion, prone, blocked standing, stairs |
 | `tour/spectate` | `TourSpectate` | `ci-spectate` | three clients: follow, both directions, orbit, free, infection |
@@ -98,7 +98,7 @@ exact fixture names go in when they are merged.
 | 14 | Zoom, corner shot, crawling | seeker:zoom, prone, right-click-nothing, core:shot-blocked-by-wall | `seeker/`, `camera/` | |
 | 15 | Fire cycle, limited ammunition | seeker:two-second-cycle, firing-cycle | `seeker/`, `game/` | |
 | 16 | Manual and forced taunts | hud:taunt-warning, manual-taunt, `Camera.ogg` | `taunt/` | |
-| 17 | Shot in the middle of a stroke | core:hit, body-stays | `paint/`, `remains/`, `scenario/` | |
+| 17 | Shot in the middle of a stroke | editor:shot-mid-stroke, core:hit, body-stays | `paint/`, `remains/`, `scenario/` | |
 | 18 | Elimination modes | spectate:cycle, free, infection | `game/`, `seeker/` | |
 | 19 | Reconnect alive and after being shot | none | `game/`, `scenario/` | |
 | 20 | Only seeker disconnects | none | `game/` | |

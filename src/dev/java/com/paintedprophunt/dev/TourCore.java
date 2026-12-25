@@ -41,9 +41,7 @@ final class TourCore implements Tour.Scenario {
 
     private void copy() throws Exception {
         o.needPhase(Phase.PREPARE); alive(); o.need(Services.forms, "form");
-        furnace = o.find("furnace seen from its front", (l, p) -> l.getBlockState(p).getBlock() instanceof FurnaceBlock, null).stream()
-                .filter(v -> v.face() == t.get(() -> o.level().getBlockState(BlockPos.containing(v.target())).getValue(AbstractFurnaceBlock.FACING))).findFirst()
-                .orElseThrow(() -> new AssertionError("no furnace whose front can be reached"));
+        furnace = o.findSide("furnace front", (l, p, d) -> l.getBlockState(p).getBlock() instanceof FurnaceBlock && l.getBlockState(p).getValue(AbstractFurnaceBlock.FACING) == d);
         var before = t.get(() -> o.level().getBlockState(BlockPos.containing(furnace.target())));
         key = o.copy(a, furnace);
         t.check(key.equals("block/minecraft:furnace"), "a right click copies the furnace, now " + key);
@@ -97,12 +95,9 @@ final class TourCore implements Tour.Scenario {
     /** A wall with free floor in front of it; the furnace has to end up in the floor cell against it. */
     private void lock() throws Exception {
         wearing();
-        Tour.View w = o.find("wall with a free floor cell", (l, p) -> {
-            if (!l.getBlockState(p).isCollisionShapeFullBlock(l, p) || !l.getBlockState(p.above()).isCollisionShapeFullBlock(l, p.above())) return false;
-            for (Direction d : Direction.Plane.HORIZONTAL) if (o.free(l, p.relative(d), 2) && o.free(l, p.relative(d, 2), 2) && o.free(l, p.relative(d, 3), 2)) return true;
-            return false;
-        }, null).stream().filter(v -> v.face().getAxis().isHorizontal() && t.get(() -> o.free(o.level(), BlockPos.containing(v.target()).relative(v.face()), 2) && o.free(o.level(), BlockPos.containing(v.target()).relative(v.face(), 3), 2))).findFirst().orElseThrow(() -> new AssertionError("no such wall"));
-        BlockPos cell = BlockPos.containing(w.target()).relative(w.face());
+        Tour.View w = o.findSide("wall with free floor in front of it", (l, p, d) -> l.getBlockState(p).isCollisionShapeFullBlock(l, p) && l.getBlockState(p.above()).isCollisionShapeFullBlock(l, p.above())
+                && l.getBlockState(p.relative(d)).isAir() && o.free(l, p.relative(d), 2) && o.free(l, p.relative(d, 2), 2) && o.free(l, p.relative(d, 3), 2));
+        BlockPos cell = BlockPos.containing(w.target()).relative(w.face()); // target is the middle of the wall block
         o.place(a, Vec3.atBottomCenterOf(cell.relative(w.face(), 2)), w.target()); o.aim(a, w.target().relative(w.face(), .5));
         a.op("key", "key.keyboard.left.shift", "down"); t.ticks(25); o.shot(a, "lock-progress");
         t.check(!o.locked(a) || t.get(() -> t.server.tickRateManager().tickrate()) != 20, "no lock before two seconds");

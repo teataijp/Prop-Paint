@@ -58,7 +58,25 @@ final class TourEditor implements Tour.Scenario {
         });
         o.step("close-with-f", () -> { open(); String was = o.painting(a); o.tap(a, "f"); t.ticks(5); t.check(a.state("editor").equals("false"), "F closes"); t.check(o.painting(a).equals(was), "nothing lost"); });
         o.step("seeker-editor", () -> { o.needPhase(Phase.PREPARE); o.editor(b, true); t.ticks(6); o.shot(b, "editor-seeker-waiting-room"); o.editor(b, false); });
+        o.step("shot-mid-stroke", this::midStroke);
         o.step("cleanup", o::end);
+    }
+
+    /** Acceptance 17: the hit lands while the button is down. The editor closes and both clients get the same last accepted picture. */
+    private void midStroke() throws Exception {
+        o.needPhase(Phase.PREPARE); o.need(Services.paint, "paint"); o.need(Services.seekers, "seeker"); if (id == 0) throw new DevMod.Skip("no form to paint");
+        if (a.state("editor").equals("true")) o.editor(a, false);
+        o.hunt(); String key = o.form(a); Vec3 target = o.opposite(b, a, 4); t.ticks(42); o.aim(b, target);
+        o.editor(a, true); Tour.Face f = shown(); a.op("point", id, f.id(), .1, .4);
+        String was = o.painting(a); var drag = a.go("stroke", id, f.id(), ".1,.4;.9,.4;.9,.6;.1,.6;.1,.8;.9,.8", 60);
+        for (int i = 0; i < 20 && o.painting(a).equals(was); i++) t.ticks(1);
+        var film = b.go("burst", "mid-stroke-hit", "0,2,4,8,16"); b.op("mouse", 0, "hold", 2);
+        t.until(30, "the hit eliminates the painter", () -> !o.of(a).alive); film.done();
+        try { drag.done(); } catch (AssertionError e) { t.log("the drag was cut off, as it should be"); }
+        t.ticks(6); t.check(a.state("editor").equals("false"), "the editor closed"); o.shot(a, "mid-stroke-victim");
+        o.cmd(a, "paint skip"); t.until(200, "results", () -> Services.game.phase() == Phase.RESULTS); t.ticks(20);
+        String x = a.op("resultsum", a.player.getUUID()), y = b.op("resultsum", a.player.getUUID());
+        t.check(x.equals(y) && x.startsWith(key + "|") && !x.contains("|none|") && !x.contains(was + "|"), "both clients show the picture of the impact, with paint of the last stroke: " + x + " / " + y); o.shot(a, "mid-stroke-results");
     }
 
     private void open() throws InterruptedException { o.needPhase(Phase.PREPARE); o.need(Services.paint, "paint"); if (id == 0) throw new DevMod.Skip("no form to paint"); o.editor(a, true); }

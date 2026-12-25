@@ -48,6 +48,8 @@ public final class Tour {
     private int ok, skipped;
 
     private Tour(TestCtx t) { this.t = t; }
+    /** For HarnessTests: the helpers without real clients behind them. */
+    static Tour fake(TestCtx t, RealClient a, RealClient b) { Tour o = new Tour(t); o.a = a; o.b = b; return o; }
 
     public static void register() {
         TOURS.put("smoke", new TourSmoke()); TOURS.put("core", new TourCore()); TOURS.put("forms", new TourForms()); TOURS.put("editor", new TourEditor());
@@ -184,6 +186,16 @@ public final class Tour {
         return l.getBlockState(feet.below()).isFaceSturdy(l, feet.below(), Direction.UP) && Services.maps.arena().play().contains(Vec3.atBottomCenterOf(feet));
     }
 
+    private static boolean empty(ServerLevel l, BlockPos p) { for (int y = 0; y < 3; y++) if (!l.getBlockState(p.above(y)).isAir()) return false; return true; }
+
+    interface Sided { boolean test(ServerLevel l, BlockPos p, Direction side); }
+    /** Like find, but the wanted side of the block itself must be the one in sight, for example a furnace's front. */
+    View findSide(String what, Sided want) {
+        AssertionError none = null;
+        for (Direction d : Direction.Plane.HORIZONTAL) try { return find(what, (l, p) -> want.test(l, p, d), d).getFirst(); } catch (AssertionError e) { none = e; }
+        throw none;
+    }
+
     /** Placed blocks of the arena that match and can be seen from a reachable standing place, best view first. */
     List<View> find(String what, BiPredicate<ServerLevel, BlockPos> want, Direction only) {
         need(Services.maps, "map");
@@ -229,7 +241,7 @@ public final class Tour {
             var box = m.play();
             for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - w, box.maxY - 3, box.maxZ - d))) {
                 boolean good = true;
-                for (int x = 0; x < w && good; x++) for (int z = 0; z < d && good; z++) good = free(m.level(), p.offset(x, 0, z), 3) && !m.waiting().contains(Vec3.atCenterOf(p.offset(x, 0, z)));
+                for (int x = 0; x < w && good; x++) for (int z = 0; z < d && good; z++) good = empty(m.level(), p.offset(x, 0, z)) && free(m.level(), p.offset(x, 0, z), 3) && !m.waiting().contains(Vec3.atCenterOf(p.offset(x, 0, z)));
                 if (good) return p.immutable();
             }
             return null;
