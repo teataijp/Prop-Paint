@@ -47,13 +47,13 @@ public final class LobbyClient {
     private static AABB mat, note, button, left, right;
     private static Spot[] pots = {};
     private static int practiceWait, tauntWait, turnWait;
-    private static boolean onNote;
+    private static boolean onNote, onMat, byMat;
 
     public static void init() {
         Inputs.register(new Buttons());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener(LobbyClient::render);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { marks = Map.of(); pots = new Spot[0]; WORKS.clear(); BOARDS.clear(); dropPicture(); onNote = false; });
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { marks = Map.of(); pots = new Spot[0]; WORKS.clear(); BOARDS.clear(); dropPicture(); onNote = onMat = byMat = false; });
     }
 
     // ---- from the server ----
@@ -80,12 +80,12 @@ public final class LobbyClient {
         if (tauntWait > 0) tauntWait--;
         if (turnWait > 0) turnWait--;
         Minecraft mc = Minecraft.getInstance();
-        if (!here() || mc.isPaused()) { onNote = false; return; }
+        if (!here() || mc.isPaused()) { onNote = onMat = byMat = false; return; }
         Vec3 at = mc.player.position();
-        if (mat != null && practiceWait == 0) {
-            // Leaving needs a clear step off the mat, so its edge does not flicker.
-            boolean on = (ClientState.practice ? mat.inflate(1.5, 4, 1.5) : mat).contains(at) && !mc.player.isSpectator();
-            if (on != ClientState.practice) { practiceWait = 30; LobbyHooks.practice.accept(on); }
+        if (mat != null) {
+            // Leaving needs a clear step off the mat, so its edge does not flicker. Practice started from the panel is left alone.
+            boolean on = (onMat ? mat.inflate(1.5, 4, 1.5) : mat).contains(at) && !mc.player.isSpectator();
+            if (on != onMat && practiceWait == 0) { onMat = on; practiceWait = 20; if (on ? !ClientState.practice : ClientState.practice && byMat) LobbyHooks.practice.accept(on); byMat = on && !ClientState.practice; }
         }
         boolean step = note != null && note.contains(at);
         if (step && !onNote) ring();

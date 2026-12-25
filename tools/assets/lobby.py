@@ -357,7 +357,7 @@ def practice(b):
     x0, x1, z0, z1 = 4, 33, 21, 39
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
-            e = x in (x0, x1) or z in (z0, z1); b.set(x, TOP, z, 'lime_concrete' if e else 'lime_terracotta' if (x - x0) % 5 == 0 or (z - z0) % 5 == 0 else 'green_concrete' if h3(x, 0, z) > .12 else 'green_terracotta')
+            e = x in (x0, x1) or z in (z0, z1); b.set(x, TOP, z, 'lime_concrete' if e else 'lime_concrete_powder' if (x - x0) % 5 == 0 or (z - z0) % 5 == 0 else 'green_concrete_powder' if h3(x, 0, z) > .12 else 'lime_terracotta')
     y = F
     # toy farm
     b.fill(5, TOP, 22, 13, TOP, 31, lambda x, y, z: ramp(h3(x, 1, z), 'grass_block', 'grass_block', 'grass_block', 'moss_block', 'coarse_dirt', 'grass_block')); b.walls(5, y, 22, 13, y, 31, 'oak_fence'); b.set(13, y, 27, 'oak_fence_gate[facing=east]')
@@ -460,7 +460,7 @@ def cards(b):
             for y in range(4):
                 p = (x + u, F + y, z) if f == 'south' else (x, F + y, z + u); b.set(*p, 'smooth_quartz' if y < 3 else c + '_concrete')
 def eraser(b):
-    x0, x1, z0, z1 = 56, 66, 41, 45
+    x0, x1, z0, z1 = 53, 62, 41, 45
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             for y in range(F, F + 3):
@@ -478,7 +478,7 @@ def limits(b):
 
 def studio():
     b = Art(); room(b); roof(b); clock(b); desk(b); window(b); books(b); ruler(b); gallery(b); railing(b); sketchbook(b); tin(b); mug(b); tray(b); cup(b); lamp(b); tape(b); practice(b); bell(b); turners(b); eraser(b); cards(b); walls(b); far(b)
-    crumple(b, 8, F, 14, 4, 1); b.set(1, F + 1, 13, 'light[level=12]'); limits(b); b.connect(); return b
+    crumple(b, 8, F, 14, 4, 1); [b.set(0, F + (1 if z < 44 else 9), z, 'light[level=15]') for z in (8, 14, 20, 26, 32, 38, 42, 50, 57, 64) if (0, F + (1 if z < 44 else 9), z) not in b.b]; b.set(56, F + 1, 20, 'light[level=15]'); b.set(50, F + 1, 20, 'light[level=14]'); limits(b); b.connect(); return b
 
 def manifest(b):
     """desk.json. A marker's yaw is the way the thing looks: 0 south, 90 west, 180 north. *_from and *_to are opposite corners of a volume."""
@@ -559,8 +559,8 @@ def check(b, m):
         for d in DIR.values():
             n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
             if n[1] >= TOP and lo[0] <= n[0] <= hi[0] and lo[2] <= n[2] <= hi[2] and L.get(n, 0) < l and clear(n): L[n] = l; q.append(n)
-    dim = sorted((max(L.get((x, math.floor(y) + k, z), 0) for k in (0, 1)), x, y, z) for x, z, y in s if y is not None); print('darkest standing places', dim[:3])
-    if dim[0][0] < 8: bad.append('dark spot %s' % (dim[0],))
+    dim = sorted((max(L.get((x, math.floor(y) + k, z), 0) for k in (0, 1)), x, y, z) for x, z, y in s if y is not None); print('darkest standing places', dim[:3], 'below 11:', sum(q[0] < 11 for q in dim)); '--dim' in sys.argv and print(sorted({(q[1] // 4 * 4, q[3] // 4 * 4) for q in dim if q[0] < 11}))
+    if dim[0][0] < 9: bad.append('dark spot %s' % (dim[0],))
     return bad
 
 EYE = 1.62

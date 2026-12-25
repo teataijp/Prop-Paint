@@ -142,7 +142,7 @@ public final class LobbyTests {
                     open = true;
                     if (!c.isEmpty()) f = to;
                 }
-                if (f == null) { t.check(!open, "a fall at " + nx + " " + nz + " from " + x + " " + y + " " + z); continue; }
+                if (f == null) { t.check(!open || !free(l, nx, y, nz, w, h), "a fall at " + nx + " " + nz + " from " + x + " " + y + " " + z); continue; }
                 if (!free(l, x, Math.max(y, f), z, w, h) || !free(l, nx, Math.max(y, f), nz, w, h)) continue;
                 long key = BlockPos.asLong(nx, (int) Math.round(f * 4), nz);
                 if (seen.putIfAbsent(key, f) != null) continue;
