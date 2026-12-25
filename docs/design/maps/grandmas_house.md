@@ -42,4 +42,39 @@ STRING, TOO SHORT TO USE. The mouse behind the skirting has its own knitted rug 
 - **Sightlines.** Front door to dining window (55 blocks), living room arch to the hearth, attic ridge, gallery down to the front door. Every one is broken at eye height by a table, the sofa back or the banister, and opens again when prone.
 - **Small bodies.** Kitchen, mouse flat, dining room in one straight line; under sofa, bed, tables, eaves. A flap (open trapdoor) in the tunnels stops seekers; the flat itself can be looked into through a grille and crawled into through a loose
   skirting board. The checks prove that no spot is invisible to seekers.
-- **Spawns.** 18 for hiders in all rooms, 8 for seekers, 5 for conversions in the middle of rooms.
+- **Spawns.** 18 for hiders across the rooms, 8 for seekers, 5 for conversions in the middle of rooms.
+
+## 3. Built
+- **Generator.** `tools/assets/map_grandma.py` (shell, package), `grandma_rooms.py` (furniture and stories), `grandma_props.py` (where meshes and letters go), `tools/mesh/grandma.py` (44 meshes), `grandma_check.py` (light placement), `grandma_plan.py` (plans).
+  Rebuild: `tools/mesh/grandma.py`, then `map_grandma.py`. `map_grandma.py look DIR [view]` renders named views of the written package.
+- **Release view.** The sofa faces north, so the back door of the clock looks across the whole living room to the hearth.
+- **Light.** Main rooms 8 to 15, attic and skirting board from 5. Lamps are meshes; invisible light blocks carry their light.
+- **True size.** Every room has something everybody knows beside the giants: furnace, crafting table, chest, bed, door, table with chairs.
+- **Moving.** Cat breathes, pendulum and rocking chair swing, duck bobs, train circles. None of them has a moving body.
+
+## 4. Audit (tools/preview/audit.py, all rules pass)
+```
+== paintedprophunt:grandmas_house  93x34x61
+PASS footprint     5673 m2 (rule: 4200)
+PASS floor         5522 m2 for standing seekers, 4.5 x the test arena (rule: 3); crawling 6649, hiders 6523
+PASS spawns        all connected with open doors
+PASS hiders only   9 spots no seeker comes near: 2 @ 31.5,11,14.5; 2 @ 101.5,11,52.5; 2 @ 68.5,11,14.5; 2 @ 41.5,11,59.5; 1 @ 38.5,8,34.5
+INFO crawlspaces   714 spots only on hands and knees: 112 @ 32.5,8.1,59.5; 104 @ 79.5,24,25.5; 78 @ 92.5,28,46.5; 56 @ 89.5,24,58.5; 51 @ 46.5,8,35.5; 50 @ 15.5,13.5,32.5 ...
+PASS light         darkest floor 5, spots per level 0-4:0 5-7:20 8-11:995 12-15:5508
+PASS dead ends     no part of 20 spots or more hangs on a single passage
+PASS empty walk    longest 1.9 s without props around (rule: 6) around 32.5,11,59.5; empty floor 6%
+PASS families      3466 props of 181 kinds, 75 kinds with 8 or more; most: red_carpet 301, white_carpet 234, yellow_carpet 170, cyan_carpet 123, stripped_oak_log 123, dark_oak_stairs 117, white_wool 113, orange_carpet 96
+     props / families per 16 x 16 area (north on top, x from 11, z from 11), . = no floor
+        153/17  132/18  155/17  245/10  105/8   117/14
+         68/10   53/7   123/15  245/19  244/21  139/15
+        180/12  217/10   92/8   250/12  198/23  161/19
+         67/8    96/9   125/7   123/11  123/12   55/9 
+PASS in sight      every hider spot is seen from somewhere legal; 9 spots from fewer than 6 places
+PASS quads         22942 in 93 meshes of 44 kinds (rule: 150000), up to 7648 in view at 63.5,8.1,57.5 (rule: 40000)
+PASS blocks        95% of the surface in reach is ordinary blocks (rule: 85)
+PASS files         0.4 MB (rule: 6)
+all rules pass
+```
+Server fixture `map/grandma` (MapGrandmaTests): loads, prepares, everybody fits, both doors open, the twelve hours light up.
+
+Renders: `docs/design/maps/grandmas_house/`.
