@@ -62,7 +62,8 @@ public final class ResultsScreen extends PaperScreen {
         // The way out, for everybody to see.
         UiBox w = at.waiting(); int left = Math.max(0, ClientState.remainingTicks);
         String time = SettingsEdit.time((left + 19) / 20);
-        String text = Ui.fit(Ui.tr(manager() ? "paintedprophunt.ui.results.auto" : "paintedprophunt.ui.results.waiting", time), Type.HAND, w.w());
+        String text = Ui.tr(manager() ? "paintedprophunt.ui.results.auto" : "paintedprophunt.ui.results.waiting", time);
+        if (Ui.width(text, Type.HAND) > w.w()) text = time;
         Ui.text(g, text, w.x(), w.y() + 2, Type.HAND, Ui.INK);
         Ui.bar(g, new UiBox(w.x(), w.y() + 13, Math.min(150, w.w()), 7), Math.min(1, left / 600f), Ui.SUN);
     }
@@ -74,9 +75,10 @@ public final class ResultsScreen extends PaperScreen {
         String life = SettingsEdit.span(s.survivedTicks()), view = SettingsEdit.span(Math.min(s.viewTicks(), s.survivedTicks()));
         // Labels in words when they fit, otherwise the icon alone and a note under the mouse.
         String l1 = Ui.tr("paintedprophunt.ui.results.survived"), l2 = Ui.tr("paintedprophunt.ui.results.seen");
-        boolean words = b.w() - 12 >= 13 + Math.max(Ui.width(l1, Type.HAND) + Ui.width(life, Type.BOLD), Ui.width(l2, Type.HAND) + Ui.width(view, Type.BOLD)) + 4 && b.h() >= 96;
+        float number = Ui.width("59.9 s", Type.BOLD);
+        boolean words = b.w() - 12 >= 17 + Math.max(Ui.width(l1, Type.HAND), Ui.width(l2, Type.HAND)) + number;
         worded = words;
-        int lines = words || b.w() < 26 + Ui.width(life, Type.BOLD) + Ui.width(view, Type.BOLD) + 10 ? 2 : 1, y = b.bottom() - 4 - lines * 12;
+        int lines = words || b.w() < 36 + 2 * number ? 2 : 1, y = b.bottom() - 4 - lines * 12;
         if (lines == 2) { stat(g, b, y, UiArt.S_CLOCK, words ? l1 : "", life); stat(g, b, y + 12, UiArt.S_EYE, words ? l2 : "", view); }
         else { Ui.art(g, UiArt.S_CLOCK, b.x() + 5, y); Ui.text(g, life, b.x() + 17, y + 2, Type.BOLD, Ui.INK); float w = Ui.width(view, Type.BOLD); Ui.right(g, view, b.right() - 5, y + 2, Type.BOLD, Ui.INK); Ui.art(g, UiArt.S_EYE, Math.round(b.right() - 5 - w - 11), y); }
         y -= 12;

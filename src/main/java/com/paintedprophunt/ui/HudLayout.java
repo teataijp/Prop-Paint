@@ -38,16 +38,20 @@ public final class HudLayout {
         int kh = i.keyRows * ROW + 7, bottom = i.ammoW > 0 ? ammo.y() - 5 : h - M;
         // Beside the crosshair there must be room, whatever the scale.
         int kw = Math.min(i.keysW, corner);
+        // Too narrow for whole words beside the taunt warning: then above it, for good, so nothing jumps when it comes.
+        if (i.keysW > corner) { bottom = Math.min(bottom, taunt(i, h) - 3); kw = Math.min(i.keysW, w / 2 - 22 - M); }
         keys = i.keysW == 0 || i.keyRows == 0 ? UiBox.NONE : right(bottom - kh, kw, kh, w);
         spectate = box(cx - Math.min(i.spectateW, w - 2 * M) / 2, h - M - 42, Math.min(i.spectateW, w - 2 * M), 42);
         noticeBottom = h - 26; noticeW = Math.min(230, w - 2 * Math.max(corner(i), keys.empty() ? 0 : kw + M) - 2 * M);
         lock = box(cx - 8, cy + 15, 16, 16);
         int rh = i.reasonLines * 11 + 7, rw = Math.min(i.reasonW, w - 2 * M);
         UiBox below = box(cx - rw / 2, Math.min(cy + 34, taunt(i, h) - rh - 3), rw, rh);
-        // On the smallest windows the hints reach in from the side; then above the crosshair.
-        reason = below.overlaps(keys) || below.overlaps(name) || !below.empty() && below.y() < cy + 32 ? box(below.x(), cy - 19 - rh, rw, rh) : below;
+        // On small windows the hints reach in from the side; the note makes room.
+        reason = below.overlaps(keys) ? box(Math.max(M, keys.x() - 4 - rw), below.y(), Math.min(rw, keys.x() - 4 - M), rh) : below;
         announceY = Math.max(74, h / 4 + 14);
     }
+    /** Greatest text width of a refusal. */
+    public static int reasonText(int w) { return Math.min(220, w * 44 / 100); }
     private static int taunt(In i, int h) { return h - 48; }
     private static int corner(In i) { return i.ammoW > 0 ? Math.min(i.ammoW, i.w / 3) + M : 0; }
     private static UiBox box(int x, int y, int w, int h) { return w <= 0 || h <= 0 ? UiBox.NONE : new UiBox(x, y, w, h); }

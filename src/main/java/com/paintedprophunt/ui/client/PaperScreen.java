@@ -63,7 +63,6 @@ abstract class PaperScreen extends Screen {
         for (Controls.Base w : controls) if (w.clip == null) w.render(g, mx, my, partial);
         over(g, mx, my);
         for (Controls.Base w : controls) if (w.over(mx, my)) { String s = w.hint.get(); if (s != null) Ui.tooltip(g, s, mx, my, width, height); }
-        Ui.toasts(g, width - 5, 6, Math.min(210, width / 2));
         g.pose().popPose();
     }
 

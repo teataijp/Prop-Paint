@@ -26,7 +26,7 @@ public final class UiLayoutTest {
         UiBox all = new UiBox(0, 0, w, h);
         for (boolean tall : new boolean[]{true, false}) for (int rows = 0; rows <= 6; rows++) for (int name : new int[]{0, 60, 260}) for (int keys : new int[]{90, 190}) for (int mode = 0; mode < 3; mode++) {
             boolean hider = mode == 0, seeker = mode == 1;
-            HudLayout l = new HudLayout(new HudLayout.In(w, h, 78, tall, 100, 100, hider ? name : 0, mode == 2 ? 0 : keys, mode == 2 ? 0 : seeker ? Math.min(2, rows) : rows, hider ? 105 : 0, seeker ? 70 : 0, mode == 2 ? 230 : 0, 300, 200, 2, 80));
+            HudLayout l = new HudLayout(new HudLayout.In(w, h, 78, tall, 100, 100, hider ? name : 0, mode == 2 ? 0 : keys, mode == 2 ? 0 : seeker ? Math.min(2, rows) : rows, hider ? 105 : 0, seeker ? 70 : 0, mode == 2 ? 230 : 0, 300, HudLayout.reasonText(w) + 32, 2, 80));
             UiBox cross = new UiBox(l.cx - 16, l.cy - 16, 32, 32), bar = new UiBox(l.cx - 60, h - 24, 120, 24);
             var m = map("clock", l.clock, "count", l.count, "role", l.role, "name", l.name, "keys", l.keys, "taunt", l.taunt, "ammo", l.ammo, "spectate", l.spectate, "pause", l.pause, "crosshair", cross, "reason", mode == 2 ? UiBox.NONE : l.reason);
             // The test label may share its line with the pause tape on very narrow windows only.
@@ -34,7 +34,6 @@ public final class UiLayoutTest {
             if (mode != 2) m.put("hotbar", bar);
             if (seeker) m.put("notices", new UiBox(l.cx - l.noticeW / 2, l.noticeBottom - 60, l.noticeW, 40));
             if (seeker) m.remove("reason");
-            // Six rows of hints on the smallest window reach the height of the crosshair, but stay beside it.
             apart("hud " + w + "x" + h + " mode " + mode + " rows " + rows, all, m);
             check(!l.lock.overlaps(l.reason) && l.lock.y() >= l.cy + 14, "lock icon is free");
             check(hider ? l.taunt.bottom() <= h - 24 && l.taunt.bottom() >= h - 30 : true, "taunt warning directly above the hotbar");

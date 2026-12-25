@@ -30,7 +30,7 @@ final class Hud {
     private static String clock = "", clockLabel = "", count = "", countLabel = "", roleName = "", name = "", taunt = "", ammo = "", watching = "", watched = "", pause = "", test = "";
     private static UiArt roleArt = UiArt.ROLE_SPECTATOR; private static boolean locked, seeker, hider, spectator, urgent, free, editor, tall; private static List<String> reason = List.of();
     private static List<Key> keys = List.of(); private static int capsW, sinceShot = 99;
-    private static HudLayout at; private static Object shape;
+    private static int windowW = 640; private static HudLayout at; private static Object shape;
 
     static void clear() { keys = List.of(); at = null; shape = null; Ui.clearToasts(); }
 
@@ -59,7 +59,7 @@ final class Hud {
         pause = match && ClientState.paused ? ClientState.pauseReason.isEmpty() ? tr("paused") : tr("paused") + ": " + ClientState.pauseReason : "";
         test = match && ClientState.testing && full ? tr("testing") : "";
         String why = hider && !editor ? own.locking() ? own.lockProblem() : own.reason() : null;
-        reason = why == null || why.isEmpty() ? List.of() : Ui.wrap(why, Type.HAND, 220, 2);
+        reason = why == null || why.isEmpty() ? List.of() : Ui.wrap(why, Type.HAND, HudLayout.reasonText(windowW), 2);
         sinceShot = ClientState.cooldown > 0 ? 0 : Math.min(99, sinceShot + 1);
         free = spectator && ClientState.settings.elimination() == ElimMode.FREE;
         watching = watched = "";
@@ -110,6 +110,7 @@ final class Hud {
     private static int watchKeys() { String a = Inputs.keyName.apply(Action.ATTACK), b = Inputs.keyName.apply(Action.USE); return free ? Ui.keyWidth(Inputs.keyName.apply(Action.FORWARD)) + (int) Ui.width(tr("key.fly"), Type.HAND) + 6 : Ui.keyWidth(a) + Ui.keyWidth(b) + (int) (Ui.width(tr("key.previous"), Type.HAND) + Ui.width(tr("key.next"), Type.HAND)) + 18; }
 
     static void draw(GuiGraphics g, int w, int h, float partial, boolean chat) {
+        windowW = w;
         HudLayout l = layout(w, h);
         // A sheet of the mod covers the middle; scraps of paper sticking out behind it only confuse. It draws the notes itself.
         if (mc() != null && mc().screen instanceof PaperScreen) return;

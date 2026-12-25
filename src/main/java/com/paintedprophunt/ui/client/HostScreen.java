@@ -136,6 +136,10 @@ public final class HostScreen extends PaperScreen {
             else if (r != Row.TAUNTS && r != Row.COPY && r != Row.TOGETHER) Ui.text(g, Ui.fit(SettingsSheet.label(r), Type.HAND, PanelLayout.labelWidth(r, b)), b.x(), b.y() + 6, Type.HAND, SettingsEdit.enabled(settings(), r) ? Ui.INK : Ui.INK_SOFT);
         }
     }
+    @Override void over(GuiGraphics g, int mx, int my) {
+        // The whole message when the footer only had room for its beginning.
+        if (lobby() && !ClientState.startProblems.isEmpty() && at.message.has(mx, my)) Ui.tooltip(g, String.join("\n", ClientState.startProblems), mx, my, width, height);
+    }
     /** For the headless check. */
     PanelLayout layout() { return at; }
 }

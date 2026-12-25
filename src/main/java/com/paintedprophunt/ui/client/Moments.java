@@ -34,7 +34,7 @@ final class Moments {
     static void clear() { card = null; phase = Phase.LOBBY; matchId = -1; role = null; alive = wasHost = known = told = false; hiders.clear(); NOTICES.clear(); }
 
     static void tick(BodyView me) {
-        if (ClientState.host && !wasHost) Ui.toast(UiArt.I_CROWN, Ui.tr("paintedprophunt.ui.toast.host", com.paintedprophunt.client.Inputs.keyName.apply(com.paintedprophunt.client.InputContext.Action.PANEL)));
+        if (ClientState.host && !wasHost && !(PaperScreen.mc() != null && PaperScreen.mc().screen instanceof PaperScreen)) Ui.toast(UiArt.I_CROWN, Ui.tr("paintedprophunt.ui.toast.host", com.paintedprophunt.client.Inputs.keyName.apply(com.paintedprophunt.client.InputContext.Action.PANEL)));
         wasHost = ClientState.host;
         Phase now = ClientState.phase; boolean fresh = matchId != ClientState.matchId || phase == Phase.LOBBY && now != Phase.LOBBY;
         if (fresh) { matchId = ClientState.matchId; role = null; alive = false; told = false; known = false; hiders.clear(); NOTICES.clear(); card = null; }
