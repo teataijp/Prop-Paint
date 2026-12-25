@@ -36,6 +36,6 @@ public interface MapService {
     /** Block belongs to the authored build and may be copied by a hider (also in the desk practice area). */
     default boolean copyable(ServerLevel l, BlockPos p) { return true; }
     default void sync(ServerPlayer p) {}
-    /** This world was made with the "Painted Prop Hunt" preset: the game module opens the session by itself and nobody leaves it. */
-    default boolean presetWorld(net.minecraft.server.MinecraftServer s) { return false; }
+    /** The world was made with the "Painted Prop Hunt" preset: a session opens by itself. */
+    default boolean isPresetWorld(net.minecraft.server.MinecraftServer s) { return false; }
 }

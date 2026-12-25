@@ -62,7 +62,7 @@ public final class Engine implements GameService, Match.World {
 
     void started(MinecraftServer s) {
         server = s; store = Store.of(s);
-        preset = Services.maps.presetWorld(s);
+        preset = Services.maps.isPresetWorld(s);
         wantOpen = preset || store.open; openTries = 0;
     }
 
