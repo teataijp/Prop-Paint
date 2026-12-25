@@ -34,7 +34,7 @@ public final class WorldRules {
     private static GameRules rules() {
         GameRules r = new GameRules();
         for (GameRules.Key<GameRules.BooleanValue> k : java.util.List.of(GameRules.RULE_DOFIRETICK, GameRules.RULE_MOBGRIEFING, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_DOMOBLOOT, GameRules.RULE_DOBLOCKDROPS, GameRules.RULE_DOENTITYDROPS,
-                GameRules.RULE_NATURAL_REGENERATION, GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOINSOMNIA, GameRules.RULE_DO_PATROL_SPAWNING, GameRules.RULE_DO_TRADER_SPAWNING, GameRules.RULE_DISABLE_RAIDS, GameRules.RULE_SHOWDEATHMESSAGES,
+                GameRules.RULE_NATURAL_REGENERATION, GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOINSOMNIA, GameRules.RULE_DO_PATROL_SPAWNING, GameRules.RULE_DO_TRADER_SPAWNING, GameRules.RULE_DISABLE_RAIDS, GameRules.RULE_SHOWDEATHMESSAGES, GameRules.RULE_ANNOUNCE_ADVANCEMENTS,
                 GameRules.RULE_DO_WARDEN_SPAWNING, GameRules.RULE_DO_VINES_SPREAD, GameRules.RULE_FALL_DAMAGE, GameRules.RULE_FIRE_DAMAGE, GameRules.RULE_DROWNING_DAMAGE, GameRules.RULE_FREEZE_DAMAGE)) r.getRule(k).set(k == GameRules.RULE_DISABLE_RAIDS, null);
         r.getRule(GameRules.RULE_KEEPINVENTORY).set(true, null); r.getRule(GameRules.RULE_DO_IMMEDIATE_RESPAWN).set(true, null); r.getRule(GameRules.RULE_RANDOMTICKING).set(0, null); r.getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT).set(0, null);
         return r;
