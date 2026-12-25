@@ -1,0 +1,47 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/seeker  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:16:07Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/seeker: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/seeker: /paint start -> 
+[PPTEST]   tour/seeker: /paint role Actor seeker -> Actor is now a seeker.
+[PPTEST]   tour/seeker: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/seeker: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/seeker: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/seeker: STEP OK match 7853 ms
+[PPTEST]   tour/seeker: shot first-person brightness=95 varied=99%
+[PPTEST]   tour/seeker: shot seeker-paints-third-person brightness=102 varied=99%
+[PPTEST]   tour/seeker: shot back-to-first-person brightness=98 varied=99%
+[PPTEST]   tour/seeker: STEP OK always-first-person 4061 ms
+[PPTEST]   tour/seeker: shot right-button-held brightness=99 varied=99%
+[PPTEST]   tour/seeker: STEP OK right-click-nothing 490 ms
+[PPTEST]   tour/seeker: shot rifle-20 brightness=87 varied=99%
+[PPTEST]   tour/seeker: shot rifle-90 brightness=99 varied=99%
+[PPTEST]   tour/seeker: shot rifle-200 brightness=92 varied=99%
+[PPTEST]   tour/seeker: STEP OK rifle-views 3735 ms
+[PPTEST]   tour/seeker: STEP OK firing-cycle 19156 ms
+[PPTEST]   tour/seeker: STEP OK two-second-cycle 7382 ms
+[PPTEST]   tour/seeker: shot prone-own-view brightness=92 varied=99%
+[PPTEST]   tour/seeker: speed standing 0.2137462952278753 prone 0.08479580520446336
+[PPTEST]   tour/seeker: shot prone-under-planks brightness=87 varied=99%
+[PPTEST]   tour/seeker: shot prone-under-planks-own brightness=70 varied=99%
+[PPTEST]   tour/seeker: STEP OK prone 15957 ms
+[PPTEST]   tour/seeker: shot on-stairs brightness=81 varied=99%
+[PPTEST]   tour/seeker: STEP OK stairs 1665 ms
+[PPTEST]   tour/seeker: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/seeker: shot teammate-cyan brightness=92 varied=99%
+[PPTEST]   tour/seeker: shot teammate-cyan-back brightness=108 varied=99%
+[PPTEST]   tour/seeker: GLOW cyan points 170 of 7560
+[PPTEST]   tour/seeker: STEP OK teammate-is-cyan 5880 ms
+[PPTEST]   tour/seeker: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/seeker: STEP OK cleanup 275 ms
+[PPTEST]   tour/seeker: Actor glErrors={} heapMb=394
+[PPTEST]   tour/seeker: Camera glErrors={} heapMb=616
+[PPTEST]   tour/seeker: STEP OK gl-errors 144 ms
+[PPTEST]   tour/seeker: TOUR ok=9 skipped=0 failed=[]
+[PPTEST] PASS tour/seeker (107605 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
