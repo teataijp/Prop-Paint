@@ -155,8 +155,8 @@ def kitchen(b):
 def pantry(b):
     fill = ['orange_stained_glass', 'red_stained_glass', 'magenta_stained_glass', 'lime_stained_glass', 'yellow_stained_glass', 'purple_stained_glass', 'honey_block', 'packed_mud', 'white_concrete']
     def rack(x0, x1, z0, z1, face, tops=(10, 13, 16, 19)):
-        for y in tops: b.fill(x0, y, z0, x1, y, z1, 'spruce_planks')
-        for z in (z0, z1): b.fill(x0, 8, z, x1, 21, z, 'stripped_spruce_log')
+        for y in tops: b.fill(x0, y, z0, x1, y, z1, 'birch_planks')
+        for z in (z0, z1): b.fill(x0, 8, z, x1, 21, z, 'stripped_birch_log')
         for y in (8,) + tuple(t + 1 for t in tops[:-1]):
             k = R.randrange(4)
             for z in range(z0 + 1, z1):
@@ -180,6 +180,10 @@ def pantry(b):
     sign(b, 43, 13, 35, 'north', '', 'CHEESE', '(guarded)'); b.fill(41, 22, 32, 50, 22, 35, 'spruce_planks')
     b.set(47, 21, 18, 'chain'); b.set(47, 20, 18, 'lantern[hanging=true]'); b.set(44, 21, 27, 'chain'); b.set(44, 20, 27, 'lantern[hanging=true]'); b.set(46, 21, 33, 'lantern[hanging=true]'); b.set(47, 21, 13, 'lantern[hanging=true]')
     lamp(b, (43, 15, 20), (48, 12, 24), (44, 14, 13), level=10)
+    # gingham edging on the shelves, a real chest and crafting table beside the giant racks
+    for x, z0, z1 in ((43, 13, 24), (48, 21, 30)):
+        for z in range(z0, z1 + 1): b.get(x, 13, z)[0] == 'minecraft:air' and b.set(x, 13, z, ('red', 'white')[z % 2] + '_wall_banner[facing=%s]' % ('east' if x == 43 else 'west'))
+    b.set(44, 8, 13, 'chest[facing=south]'); b.set(45, 8, 13, 'crafting_table'); b.set(45, 9, 13, 'cake')
 
 # ---- behind the skirting
 def mouse(b):
@@ -197,16 +201,16 @@ def mouse(b):
 
 # ---- dining room
 def dining(b):
-    table(b, 60, 17, 67, 28, 12, 'white_wool', 'stripped_dark_oak_log')
+    table(b, 60, 17, 67, 28, 12, 'white_wool', 'stripped_oak_log')
     for x in range(60, 68):                                    # tablecloth with a scalloped hem
         for z in range(17, 29):
             edge = x in (60, 67) or z in (17, 28)
             if edge: b.set(x, 11, z, 'white_wool' if (x + z) % 3 else 'red_wool')
             else: b.set(x, 11, z, 'dark_oak_planks'); b.set(x, 12, z, 'red_wool' if x in (63, 64) else 'white_wool')
     for x in (61, 66):
-        for z in (18, 27): b.fill(x, 8, z, x, 11, z, 'stripped_dark_oak_log')
-    for z in (19, 25): chair(b, 58, z, 'west', seat='red_wool'); chair(b, 69, z, 'east', seat='red_wool')
-    chair(b, 63, 15, 'north', seat='yellow_wool', tall=6); chair(b, 64, 30, 'south', seat='cyan_wool', tall=6)
+        for z in (18, 27): b.fill(x, 8, z, x, 11, z, 'stripped_oak_log')
+    for z in (19, 25): chair(b, 58, z, 'west', 'oak', seat='red_wool'); chair(b, 69, z, 'east', 'oak', seat='red_wool')
+    chair(b, 63, 15, 'north', 'oak', seat='yellow_wool', tall=6); chair(b, 64, 30, 'south', 'oak', seat='cyan_wool', tall=6)
     # places: plate, cup, knife; the middle carries the feast
     for x, z in ((61, 19), (61, 25), (66, 19), (66, 25)):
         b.set(x, 13, z, pick('quartz_slab', 'smooth_quartz_slab')); b.set(x, 13, z + 1, 'white_candle[candles=1]') ; b.set(x, 13, z - 1, 'iron_trapdoor[half=bottom]')
@@ -236,6 +240,9 @@ def dining(b):
     b.fill(55, 9, 33, 58, 9, 35, 'spruce_slab[type=top]'); [b.set(x, 8, z, 'spruce_fence') for x in (55, 58) for z in (33, 35)]; pile(b, 10, (55, 34, 'cake'), (56, 35, 'melon'), (57, 33, 'flower_pot'), (58, 35, 'water_cauldron[level=3]'))
     rug(b, 56, 14, 71, 31, lambda u, v, e: ('red', 'yellow', 'red', 'black', 'red')[min(e, 4)] if e < 4 else ('red', 'pink')[(u // 2 + v // 2) % 2])
     lamp(b, (63, 18, 22), level=15); lamp(b, (56, 17, 33), (56, 17, 14), (71, 17, 14), level=11)
+    for x, z, c in ((58, 19, 'white'), (58, 25, 'white'), (69, 19, 'white'), (69, 25, 'white'), (63, 15, 'red'), (64, 30, 'white')): b.set(x, 10, z, c + '_wool')
+    # a table and chairs of ordinary size, for the mouse, next to the real thing
+    b.set(71, 8, 24, 'oak_fence'); b.set(71, 9, 24, 'oak_pressure_plate'); b.set(71, 8, 23, 'oak_stairs[facing=north]'); b.set(71, 8, 25, 'oak_stairs[facing=south]')
 
 # ---- living room
 def living(b):
@@ -577,9 +584,16 @@ def attic(b):
     for x in range(56, 102, 5): R.random() < .8 and b.set(x, 24, pick(24, 25), pick('barrel[facing=up]', 'cobweb', 'hay_block', 'pink_wool', 'spruce_planks', 'bookshelf'))
     for x in range(77, 102, 6): b.set(x, 24, pick(58, 59), pick('barrel[facing=up]', 'pink_wool', 'spruce_planks', 'white_wool'))
 
+def true_size(b):
+    """One thing everybody knows the size of beside the giants."""
+    put = b.set
+    put(18, 8, 25, 'furnace[facing=east,lit=true]'); put(18, 8, 26, 'crafting_table')
+    b.bed(81, 8, 56, 'red_bed', 'south'); put(82, 8, 56, 'chest[facing=south]')
+    b.door(90, 8, 31, 'oak_door', 'north'); put(89, 8, 31, 'crafting_table')
+    put(84, 8, 41, 'water_cauldron[level=3]')
 def furnish(b):
     R.seed(23)
-    for f in (kitchen, pantry, mouse, dining, living, hall, sewing, bathroom, bedroom, attic): f(b)
+    for f in (kitchen, pantry, mouse, dining, living, hall, sewing, bathroom, bedroom, attic, true_size): f(b)
     # soft light on upper walls and ceilings
     for x0, z0, x1, z1, ys, v in ((14, 14, 36, 34, (13, 17, 20), 15), (55, 14, 72, 34, (13, 17, 20), 15), (79, 14, 100, 30, (13, 17, 20), 15), (79, 37, 100, 45, (13, 17, 20), 15), (79, 52, 100, 69, (13, 17, 20), 15), (14, 41, 49, 69, (13, 17, 20), 15), (62, 41, 72, 69, (14, 20, 26, 32), 15), (55, 52, 61, 69, (14, 20, 26, 31), 15), (56, 28, 101, 37, (29, 34), 14), (77, 41, 101, 55, (29, 35), 14)):
         nx, nz = max(1, round((x1 - x0) / 6)), max(1, round((z1 - z0) / 6))
@@ -602,8 +616,8 @@ PEOPLE = [(64.5, 8, 48.5, 40, 1.5), (66.5, 8, 54.5, 60, .5), (37.5, 8, 47.5, 70,
 VIEWS = {'release': (50.6, 10.5, 43.6, 24, 11.6, 54, 76), 'living_top': (43.5, 19.5, 45.5, 25, 10, 55, 66), 'preview': (43.5, 19.5, 45.5, 25, 10, 55, 66), 'top': (57, 92, 41.01, 57, 0, 41, 50),
          'living_door': (24.6, 10.4, 40.2, 31, 11.8, 60, 72), 'living_fire': (33.4, 14.0, 48.2, 14, 13.2, 53, 70), 'living_cat': (28, 10.4, 46.5, 18, 9.3, 42.6, 60), 'living_village': (39.5, 10.4, 58.2, 46.5, 8.8, 66.5, 66), 'living_shelf': (36.5, 10.4, 45, 32, 12.5, 66, 72),
          'hall': (61.0, 10.4, 69.2, 64, 16, 44, 72), 'clock': (66.6, 10.4, 59.4, 59.6, 21, 44, 74), 'gallery': (67.2, 26.4, 37.5, 63, 12, 62, 70), 'front_door': (64, 10.4, 52, 61, 12.5, 70, 66),
-         'kitchen': (36.4, 12.4, 31.5, 17, 11.5, 17, 66), 'kitchen_counter': (13.5, 15.4, 22.6, 30, 11.5, 20, 68), 'kitchen_floor': (22, 8.8, 34.4, 26, 10, 18, 70), 'pantry': (48, 10.4, 29.5, 43, 11.5, 13, 66), 'mezz': (43.5, 14.4, 33.2, 47.5, 11, 14, 70),
-         'dining': (72.6, 10.4, 15.5, 60, 13.5, 27, 70), 'dining_table': (62.3, 13.9, 27.4, 65.5, 14.4, 13, 70), 'dining_under': (56, 8.6, 21.5, 72, 9, 24, 60),
+         'kitchen': (29.6, 15.4, 13.0, 17, 10.5, 30, 74), 'kitchen_counter': (13.5, 15.4, 22.6, 30, 11.5, 20, 68), 'kitchen_floor': (22, 8.8, 34.4, 26, 10, 18, 70), 'pantry': (44, 12.6, 31.0, 45.6, 11, 14, 74), 'mezz': (43.5, 14.4, 33.2, 47.5, 11, 14, 70),
+         'dining': (57.2, 15.4, 13.2, 66, 11.5, 27, 74), 'dining_table': (62.3, 13.9, 27.4, 65.5, 14.4, 13, 70), 'dining_under': (56, 8.6, 21.5, 72, 9, 24, 60),
          'sewing': (79, 10.4, 24.2, 94, 13, 15, 66), 'sewing_scarf': (96.6, 13.4, 16.5, 84, 13.5, 30, 70), 'bath': (91.6, 10.4, 45, 82, 11, 36, 70), 'bath_tub': (91, 13.4, 42.5, 100, 11.5, 40, 62), 'bed': (80.5, 10.4, 63.6, 97, 13, 57, 70), 'bed_top': (100.2, 17.4, 65.4, 82, 11, 54, 70), 'bed_under': (86, 8.6, 56, 101, 9, 62, 60),
          'attic_w': (100.5, 26.4, 33, 60, 26, 33, 62), 'attic_doll': (88.4, 26.4, 56.4, 94.4, 27.6, 44, 70), 'attic_horse': (71.5, 26.4, 36.8, 60, 26, 31, 66), 'mouse': (41.6, 9.2, 34.6, 50, 8.8, 36.6, 75)}
 CUTS = {'top': 22}
