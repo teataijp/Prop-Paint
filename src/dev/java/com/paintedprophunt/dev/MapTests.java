@@ -90,7 +90,7 @@ public final class MapTests {
             });
             Vec3 cow = t.get(() -> cow(a).position()); double moved = 0;
             for (int i = 0; i < 24; i++) { t.ticks(20); Vec3 p = t.get(() -> cow(a).position()); moved = Math.max(moved, p.distanceTo(cow)); t.check(p.x >= 5.5 && p.x <= 10.5 && p.z >= 19.5 && p.z <= 25.5, "cow stays in the pen: " + p); }
-            t.check(moved > 0.5, "the cow walks about");
+            t.check(moved > 1.2, "the cow walks about: " + moved);
             t.run(() -> t.check(at(a.level(), 20, 4, 35).isAir() != at(a.level(), 20, 7, 35).isAir() || !a.level().getEntitiesOfClass(Display.BlockDisplay.class, a.play()).isEmpty(), "hoist is up, down or moving"));
             t.run(Services.maps::discard);
         });

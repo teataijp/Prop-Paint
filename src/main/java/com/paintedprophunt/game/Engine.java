@@ -563,6 +563,10 @@ public final class Engine implements GameService, Match.World {
         ServerPlayer sp = p.player();
         if (sp == null) return;
         sp.getFoodData().setFoodLevel(20); sp.getFoodData().setExhaustion(0);
+        // Out of breath, burning and freezing bodies show bubbles, flames and shivers.
+        if (sp.getAirSupply() < sp.getMaxAirSupply()) sp.setAirSupply(sp.getMaxAirSupply());
+        if (sp.getRemainingFireTicks() > 0) sp.clearFire();
+        if (sp.getTicksFrozen() > 0) sp.setTicksFrozen(0);
         if (!Services.maps.isGameLevel(sp.level())) {
             if (ticks % 20 == 0) stray(p, sp);
             return;
