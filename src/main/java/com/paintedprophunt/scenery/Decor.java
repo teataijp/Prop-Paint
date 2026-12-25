@@ -26,9 +26,9 @@ public record Decor(List<Piece> pieces, List<Text> texts, List<Canvas> canvases,
     }
 
     public enum Style { HAND, BOLD, MARKER }
-    /** pos is the middle of the text, size the height of its capital letters in blocks. outline 0 = none. phases: bit per Phase. */
-    public record Text(String text, Vec3 pos, float yaw, float pitch, float size, Style style, int colour, int outline, float depth, boolean billboard, boolean glow, Sway sway, int phases) {
-        Text move(Vec3 d) { return new Text(text, pos.add(d), yaw, pitch, size, style, colour, outline, depth, billboard, glow, sway, phases); }
+    /** pos is the middle of the text, size the height of its capital letters in blocks. outline 0 = none. bothSides: whoever looks from behind sees it turned around, so it always reads. phases: bit per Phase. */
+    public record Text(String text, Vec3 pos, float yaw, float pitch, float size, Style style, int colour, int outline, float depth, boolean billboard, boolean glow, boolean bothSides, Sway sway, int phases) {
+        Text move(Vec3 d) { return new Text(text, pos.add(d), yaw, pitch, size, style, colour, outline, depth, billboard, glow, bothSides, sway, phases); }
         public Matrix4f pose(Vec3 origin, double seconds, float yaw) { return place(pos, origin, yaw, pitch, sway, seconds); }
         public boolean shown(Phase p) { return (phases >> p.ordinal() & 1) != 0; }
     }
@@ -54,7 +54,7 @@ public record Decor(List<Piece> pieces, List<Text> texts, List<Canvas> canvases,
         b.writeCollection(pieces, (x, p) -> { x.writeVarInt(index.get(p.mesh)); x.writeVec3(p.pos); x.writeFloat(p.yaw); x.writeFloat(p.pitch); x.writeFloat(p.scale); x.writeBoolean(p.solid); p.sway.write((FriendlyByteBuf) x); });
         b.writeCollection(texts, (x, t) -> {
             x.writeUtf(t.text, 256); x.writeVec3(t.pos); x.writeFloat(t.yaw); x.writeFloat(t.pitch); x.writeFloat(t.size); x.writeByte(t.style.ordinal()); x.writeInt(t.colour); x.writeInt(t.outline); x.writeFloat(t.depth);
-            x.writeByte((t.billboard ? 1 : 0) | (t.glow ? 2 : 0)); x.writeByte(t.phases); t.sway.write((FriendlyByteBuf) x);
+            x.writeByte((t.billboard ? 1 : 0) | (t.glow ? 2 : 0) | (t.bothSides ? 4 : 0)); x.writeByte(t.phases); t.sway.write((FriendlyByteBuf) x);
         });
         b.writeCollection(canvases, (x, c) -> { x.writeUtf(c.id(), 64); x.writeVec3(c.corner()); x.writeByte(c.facing().get2DDataValue()); x.writeDouble(c.w()); x.writeDouble(c.h()); x.writeResourceLocation(c.texture()); });
         b.writeCollection(ropes, (x, r) -> { x.writeVec3(new Vec3(r.minX, r.minY, r.minZ)); x.writeVec3(new Vec3(r.maxX, r.maxY, r.maxZ)); });
@@ -64,8 +64,8 @@ public record Decor(List<Piece> pieces, List<Text> texts, List<Canvas> canvases,
         List<String> names = list(b, MAX_PIECES, () -> b.readUtf(128));
         List<Piece> pieces = list(b, MAX_PIECES, () -> { String n = names.get(b.readVarInt()); Vec3 at = b.readVec3(); float y = b.readFloat(), p = b.readFloat(), s = b.readFloat(); boolean solid = b.readBoolean(); return new Piece(n, at, y, p, s, Sway.read(b), solid); });
         List<Text> texts = list(b, MAX_TEXTS, () -> {
-            String s = b.readUtf(256); Vec3 at = b.readVec3(); float y = b.readFloat(), p = b.readFloat(), size = b.readFloat(); Style st = Style.values()[Math.floorMod(b.readByte(), 3)]; int c = b.readInt(), o = b.readInt(); float d = b.readFloat(); int f = b.readByte(), ph = b.readByte();
-            return new Text(s, at, y, p, size, st, c, o, d, (f & 1) != 0, (f & 2) != 0, Sway.read(b), ph);
+            String s = b.readUtf(256); Vec3 at = b.readVec3(); float y = b.readFloat(), p = b.readFloat(), size = b.readFloat(); Style st = Style.values()[Math.floorMod(b.readByte(), 3)]; int c = b.readInt(), o = b.readInt(); float d = b.readFloat(); int f = b.readByte(), ph = b.readUnsignedByte();
+            return new Text(s, at, y, p, size, st, c, o, d, (f & 1) != 0, (f & 2) != 0, (f & 4) != 0, Sway.read(b), ph);
         });
         List<Canvas> canvases = list(b, MAX_CANVASES, () -> new Canvas(b.readUtf(64), b.readVec3(), Direction.from2DDataValue(b.readByte()), b.readDouble(), b.readDouble(), b.readResourceLocation()));
         return new Decor(pieces, texts, canvases, list(b, MAX_ROPES, () -> new AABB(b.readVec3(), b.readVec3())));

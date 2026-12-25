@@ -52,8 +52,8 @@ final class World {
 
     World(Scenery.Placed p, ClientLevel l, Function<String, Model> meshes, Function<Decor.Text, Model> texts) {
         placed = p; level = l; format = layout(); Decor d = p.decor();
-        for (Decor.Piece x : d.pieces()) all.add(new Item.Solid(meshes.apply(x.mesh()), x, null));
-        for (Decor.Text x : d.texts()) all.add(new Item.Solid(texts.apply(x), null, x));
+        for (Decor.Piece x : d.pieces()) all.add(new Item.Solid(meshes.apply(x.mesh()), x, null, 0));
+        for (Decor.Text x : d.texts()) { boolean two = x.bothSides() && x.sway().still() && !x.billboard(); all.add(new Item.Solid(texts.apply(x), null, x, two ? 1 : 0)); if (two) all.add(new Item.Solid(texts.apply(x), null, x, -1)); }
         for (Canvas x : d.canvases()) all.add(new Item.Picture(x));
         Vec3 mid = all.isEmpty() ? Vec3.ZERO : all.getFirst().box.getCenter(); origin = BlockPos.containing(mid);
         all.sort(Comparator.comparingLong(i -> order(i.box.getCenter())));
@@ -147,7 +147,7 @@ final class World {
     boolean hides(double x, double y, double z, double dx, double dy, double dz, double len, int phase) { picker.aim(x, y, z, dx, dy, dz, true); return trace(len, phase) < 0; }
 
     private int linePhase; private final Bvh.Leaf items = this::item;
-    private double item(int i, double max) { Item it = stillItems.get(i); return (it.phases >> linePhase & 1) == 0 ? max : it.trace(picker, max); }
+    private double item(int i, double max) { Item it = stillItems.get(i); return (it.phases >> linePhase & 1) == 0 || !it.faces(picker.x, picker.y, picker.z) ? max : it.trace(picker, max); }
     private double trace(double max, int phase) {
         linePhase = phase; max = still.trace(picker.x, picker.y, picker.z, picker.dx, picker.dy, picker.dz, max, items);
         for (int i = 0; i < moving.size() && max >= 0; i++) if ((moving.get(i).phases >> phase & 1) != 0) max = moving.get(i).trace(picker, max);
