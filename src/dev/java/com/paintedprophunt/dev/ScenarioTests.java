@@ -11,7 +11,9 @@ import com.paintedprophunt.game.StandIn;
 import com.paintedprophunt.lobby.Gallery;
 import com.paintedprophunt.lobby.Lobby;
 import com.paintedprophunt.paint.PaintNet;
+import com.paintedprophunt.remains.RemainsNet;
 import com.paintedprophunt.seeker.SeekerNet;
+import com.paintedprophunt.taunt.TauntNet;
 import com.paintedprophunt.view.SightLog;
 import com.paintedprophunt.view.ViewNet;
 import io.netty.buffer.Unpooled;
@@ -49,7 +51,7 @@ public final class ScenarioTests {
     static final class Pal implements PaintReplica.Out {
         final Play g; final Bot bot; final PaintReplica paint = new PaintReplica(this);
         GameNet.State state; GameNet.Settings settings; SeekerNet.Own rifle; int progress, refusals, seq;
-        final Map<UUID, BodyView> bodies = new HashMap<>(); final List<Object> log = new ArrayList<>(); final List<GameNet.Result> results = new ArrayList<>();
+        final Map<UUID, BodyView> bodies = new HashMap<>(); final List<Object> log = new ArrayList<>(); final List<CustomPacketPayload> heard = new ArrayList<>(); final List<GameNet.Result> results = new ArrayList<>();
         Pal(Play g, Bot b) { this.g = g; bot = b; }
         ServerPlayer sp() { return bot.player; }
         Participant me() { return Services.game.get(bot.id()); }
@@ -71,6 +73,10 @@ public final class ScenarioTests {
                     case PaintNet.Chunk c -> paint.snapshot(c.handle(), c.revision(), c.first(), c.last(), Unpooled.wrappedBuffer(c.tiles()));
                     case PaintNet.Drop d -> paint.drop(d.handles());
                     case SeekerNet.Own w -> rifle = w;
+                    case TauntNet.Play p -> heard.add(p);
+                    case TauntNet.Warn w -> heard.add(w);
+                    case RemainsNet.Fall r -> heard.add(r);
+                    case RemainsNet.Bodies r -> heard.add(r);
                     case FormNet.Progress p -> progress = p.ticks();
                     case FormNet.Refused r -> refusals++;
                     case ClientboundPlayerPositionPacket p -> sp().connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.getId()));
@@ -95,6 +101,7 @@ public final class ScenarioTests {
             bot.send(new SeekerNet.Fire(Services.game.matchId(), ++seq, cam, yaw, pitch));
         }
         int undo() { return paint.undoSteps(); }
+        <T> List<T> got(Class<T> c) { return heard.stream().filter(c::isInstance).map(c::cast).toList(); }
     }
 
     static final class Play {
@@ -104,6 +111,7 @@ public final class ScenarioTests {
         Pal join(String name) { Bot b = t.bot(name); return t.get(() -> { Pal p = new Pal(this, b); pals.add(p); return p; }); }
         void quit(Pal p) { t.run(() -> { p.pump(); pals.remove(p); p.bot.disconnect(); }); }
         void cmd(Pal p, String c) { t.run(() -> t.server.getCommands().performPrefixedCommand(p.sp().createCommandSourceStack(), c)); }
+        void console(String c) { t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), c)); }
         void act(Pal p, Act a) { t.run(() -> p.bot.send(new GameNet.Action(game().matchId(), a, GameNet.NOBODY))); }
         void set(Pal host, MatchSettings s) { t.run(() -> host.bot.send(new GameNet.Choose(game().matchId(), s))); t.check(game().settings().equals(s), "settings taken"); }
         void phase(Phase p) throws Exception { t.until(400, "phase " + p, () -> game().phase() == p); t.ticks(2); }
@@ -185,6 +193,7 @@ public final class ScenarioTests {
         add("restart", ScenarioTests::restart);
         add("remains", ScenarioTests::remains);
         add("dead", ScenarioTests::dead);
+        add("taunts", ScenarioTests::taunts);
     }
 
     /** Copy, paint the front, lock, blocked shot, hit in the middle of a stroke, results, gallery, and a clean second match. */
@@ -401,11 +410,33 @@ public final class ScenarioTests {
         g.cmd(a, "paint lobby"); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
     }
 
+    /** One body per hit, whatever its owner does afterwards; everybody is told once, latecomers too. */
     private static void remains(TestCtx t, Play g) throws Exception {
-        if (Services.remains.getClass().getName().startsWith(Services.class.getName())) throw new DevMod.Skip("remains module is not there yet");
-        List<Pal> all = open(g, rules(1, 0, ElimMode.INFECTION), "Ada", "Ben", "Cid"); Pal host = all.getFirst(); g.start(host); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0); g.furnace(h); g.wall(h); g.hunt(host); g.put(s, 18.5, 5, 12.5);
-        t.run(() -> s.fire(v(26.5, 5.5, 12.5), 1)); t.ticks(10); t.check(h.me().livingSeeker() && t.get(() -> Services.remains.count()) == 1, "one body, apart from its owner"); g.quit(h); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 1, "stays when its owner leaves");
-        g.act(host == h ? s : host, Act.PAUSE); t.ticks(40); t.check(t.get(() -> Services.remains.count()) == 1, "stays through a pause"); t.run(() -> Services.game.endToLobby()); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 0, "gone with the match");
+        List<Pal> all = open(g, rules(1, 0, ElimMode.INFECTION), "Ada", "Ben", "Cid", "Dot"); Pal host = all.getFirst(); g.start(host); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0), o = g.hiders().get(1); g.furnace(h); g.wall(h); g.hunt(host); g.put(s, 18.5, 5, 12.5);
+        t.run(() -> s.fire(v(26.5, 5.5, 12.5), 1)); t.ticks(10); t.check(h.me().livingSeeker() && t.get(() -> Services.remains.count()) == 1, "one body, apart from its owner");
+        t.run(() -> { for (Pal p : all) t.check(p.got(RemainsNet.Fall.class).size() == 1, p.sp().getScoreboardName() + " was told once"); t.check(all.stream().filter(p -> p.got(RemainsNet.Fall.class).getFirst().report()).count() == 1, "one is asked where it ends"); t.check(h.got(RemainsNet.Fall.class).getFirst().form().anchor().is(Blocks.FURNACE), "bursts as the furnace"); });
+        Vec3 fell = t.get(() -> h.got(RemainsNet.Fall.class).getFirst().body().torso()); t.check(fell.distanceTo(v(26.5, 5.5, 12.5)) < 1.5 && h.sp().position().distanceTo(fell) > 3, "it falls where the hider was, not where the owner is now");
+        String name = h.me().name; g.quit(h); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 1, "stays when its owner leaves"); Pal back = g.join(name); Pal late = g.join("Eve"); t.ticks(5);
+        t.run(() -> { for (Pal p : List.of(back, late)) t.check(p.got(RemainsNet.Bodies.class).getLast().bodies().size() == 1, "latecomers get the body"); }); t.check(t.get(() -> Services.remains.count()) == 1 && t.get(g::standins) == 0, "no second one");
+        String on = o.me().name; g.furnace(o); g.wall(o); g.quit(o); t.ticks(45); t.run(() -> s.fire(v(26.5, 5.5, 12.5), 1)); t.ticks(5); t.check(t.get(() -> Services.remains.count()) == 2, "a disconnected hider falls as well"); t.check(t.get(() -> Services.forms.trace(g.arena(), v(18, 5.5, 12.5), v(26.9, 5.5, 12.5), x -> true)) == null || g.game().get(o.bot.id()).livingSeeker(), "bodies are no targets");
+        g.console("paint pause"); t.ticks(40); t.check(t.get(() -> Services.remains.count()) == 2 && g.game().paused(), "they stay through a pause"); g.console("paint resume"); g.console("paint time set 1"); g.phase(Phase.RESULTS); t.check(t.get(() -> Services.remains.count()) == 2, "and in the results");
+        g.console("paint skip"); g.phase(Phase.LOBBY); t.ticks(3); t.check(t.get(() -> Services.remains.count()) == 0, "gone with the match"); t.run(() -> { for (Pal p : g.pals) t.check(p.got(RemainsNet.Bodies.class).getLast().bodies().isEmpty(), "clients clear them"); });
+        g.join(on); t.ticks(5); g.start(g.pals.stream().filter(p -> p.state.host()).findFirst().orElseThrow()); t.check(t.get(() -> Services.remains.count()) == 0, "none in the next match");
+    }
+
+    /** The shared clock: everybody at once, whoever paints or is away included, manual ones change nothing, a pause stops it. */
+    private static void taunts(TestCtx t, Play g) throws Exception {
+        MatchSettings m = new MatchSettings(D.map(), 1, 120, 600, 0, true, 15, 32, ElimMode.FOLLOW, IdentMode.OFF, false, false); List<Pal> all = open(g, m, "Ada", "Ben", "Cid", "Dot"); g.start(all.getFirst());
+        Pal s = g.one(Role.SEEKER), a = g.hiders().get(0), b = g.hiders().get(1), c = g.hiders().get(2); g.furnace(a); g.wall(a); g.put(b, 14.5, 5, 9.5); g.put(c, 18.5, 5, 10.5); t.run(() -> a.bot.send(new TauntNet.Ask(g.game().matchId(), false))); t.ticks(3); t.check(s.got(TauntNet.Play.class).size() == 1, "a manual taunt in preparation");
+        g.console("paint time set 1"); g.phase(Phase.HUNT); g.put(s, 20.5, 5, 10.5); t.run(() -> { all.forEach(p -> p.heard.clear()); a.edit(); a.paint.stroke(FRONT, 64, 64, RED, 4, 5, 5); }); g.quit(c); Vec3 away = t.get(() -> g.game().get(c.bot.id()).body().getBoundingBox().getCenter());
+        t.until(300, "nearly due", () -> g.game().huntTicks() >= 260); t.run(() -> b.bot.send(new TauntNet.Ask(g.game().matchId(), false))); t.ticks(3); t.check(s.got(TauntNet.Play.class).size() == 1 && s.got(TauntNet.Play.class).getFirst().notes().size() == 1, "the manual one"); t.check(!a.got(TauntNet.Warn.class).isEmpty() && a.paint.session() != 0 && s.got(TauntNet.Warn.class).isEmpty(), "the painter is warned, the seeker is not");
+        g.console("paint pause"); t.ticks(100); t.check(s.got(TauntNet.Play.class).size() == 1, "no taunt while paused"); g.console("paint resume");
+        t.until(120, "the forced one", () -> s.got(TauntNet.Play.class).size() == 2); t.run(() -> {
+            t.check(Math.abs(g.game().huntTicks() - 300) <= 3, "on time: " + g.game().huntTicks()); TauntNet.Play p = s.got(TauntNet.Play.class).get(1); t.check(p.notes().size() == 3 && p.radius() == 32, "all three together: " + p);
+            for (Vec3 at : List.of(v(26.5, 5.5, 12.5), b.sp().getBoundingBox().getCenter(), away)) t.check(p.notes().stream().anyMatch(n -> new Vec3(n.x(), n.y(), n.z()).distanceTo(at) < .6), "one from " + at + ": " + p.notes());
+        });
+        t.run(() -> t.check(a.got(TauntNet.Warn.class).getLast().ticks() < 0 || a.got(TauntNet.Warn.class).getLast().ticks() > 200 || g.game().huntTicks() <= 302, "warning ends"));
+        g.console("paint time set 1"); g.phase(Phase.RESULTS); int n = t.get(() -> s.got(TauntNet.Play.class).size()); t.ticks(320); t.check(t.get(() -> s.got(TauntNet.Play.class).size()) == n, "silence after the end");
     }
 
     /** Everything one seeker's connection carries while a hider runs, falls, swims, burns breath, paints and is refused things, compared with what the roster says anyway. */
