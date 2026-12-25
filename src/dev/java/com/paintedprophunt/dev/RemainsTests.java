@@ -36,7 +36,7 @@ public final class RemainsTests {
                 t.run(() -> { m.go(Phase.PREPARE); m.go(Phase.RELEASE); m.go(Phase.HUNT); });
                 t.check(t.get(() -> RagdollifiedConfig.DISABLED_DIMENSIONS.get()).contains("minecraft:overworld"), "the mod's own ragdolls are off in game levels");
                 t.check(t.get(() -> s.bot.last(GameplayConfigSyncPacket.class)) != null, "clients know");
-                int entities = t.get(() -> t.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.ofSize(at, 60, 60, 60), e -> !(e instanceof net.minecraft.world.entity.Mob)).size());
+                List<String> entities = t.get(() -> t.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.ofSize(at, 60, 60, 60), e -> !(e instanceof net.minecraft.world.entity.Mob) && !m.people.containsKey(e.getUUID())).stream().map(e -> e.getType().toShortString() + " " + e.getScoreboardName() + " " + e.blockPosition()).sorted().toList());
 
                 t.run(() -> { v.alive = false; r.eliminated(hit(1, v, s, at, dir)); r.eliminated(hit(1, v, s, at, dir)); });
                 t.check(t.get(r::count) == 1, "one body, however often it is told");
@@ -44,7 +44,7 @@ public final class RemainsTests {
                 var f = fall(t, s); var b = f.body();
                 t.check(f.report() && !fall(t, o).report() && !fall(t, v).report(), "the shooter's client reports"); t.check(b.player().equals(v.id) && b.serial() == 1 && b.velocity().z > 7 && b.velocity().y > 6 && !b.lying() && b.rest() == null, "thrown along the shot: " + b);
                 t.check(b.equals(fall(t, o).body()), "the same start for all"); t.check(f.form().equals(v.appearance), "the burst knows the form");
-                t.check(entities == t.get(() -> t.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.ofSize(at, 60, 60, 60), e -> !(e instanceof net.minecraft.world.entity.Mob)).size()), "no entity on the server");
+                List<String> now = t.get(() -> t.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.ofSize(at, 60, 60, 60), e -> !(e instanceof net.minecraft.world.entity.Mob) && !m.people.containsKey(e.getUUID())).stream().map(e -> e.getType().toShortString() + " " + e.getScoreboardName() + " " + e.blockPosition()).sorted().toList()); t.check(now.equals(entities), "no entity on the server: " + entities + " became " + now);
 
                 // a pause and somebody joining before anything is known
                 t.run(() -> { m.paused = true; for (int i = 0; i < 40; i++) r.tick(); m.paused = false; });

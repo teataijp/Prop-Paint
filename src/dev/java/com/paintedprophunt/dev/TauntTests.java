@@ -71,7 +71,7 @@ public final class TauntTests {
     private static List<TauntNet.Play> plays(TestCtx t, Someone s) { return t.get(() -> s.bot.received(TauntNet.Play.class)); }
     private static int warn(TestCtx t, Someone s) { return t.get(() -> { var w = s.bot.last(TauntNet.Warn.class); return w == null ? -1 : trip(t, w, TauntNet.Warn.CODEC).ticks(); }); }
     private static void clear(TestCtx t, Match m) { t.run(() -> m.people.values().forEach(s -> s.bot.clearInbox())); }
-    private static boolean at(TauntNet.Note n, Vec3 p) { return Math.abs(n.x() - p.x) < .4 && Math.abs(n.z() - p.z) < .4 && Math.abs(n.y() - p.y) < 2; }
+    private static boolean at(TauntNet.Note n, Vec3 p) { return Math.abs(n.x() - p.x) < .4 && Math.abs(n.z() - p.z) < .4 && Math.abs(n.y() - p.y) < 8; } // bots sink a little while their chunks load
 
     public static void register() {
         DevMod.add("taunt/schedule", t -> {
