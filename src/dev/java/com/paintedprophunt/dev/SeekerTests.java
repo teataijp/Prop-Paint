@@ -108,6 +108,7 @@ public final class SeekerTests {
         @Override public void resolveShot(Participant s, Participant v, Vec3 hit, Vec3 dir) { calls.add(new Call(s, v, hit, dir, ticks)); if (s.ammo > 0) s.ammo--; if (v != null) v.alive = false; }
     }
 
+    private static void command(Bot b, String c) { b.player.server.getCommands().performPrefixedCommand(b.player.createCommandSourceStack(), c); }
     private interface Body { void run(TestCtx t, Range r) throws Exception; }
     private static void add(String name, Body b) { DevMod.add("seeker/" + name, t -> { Range r = new Range(t); try { b.run(t, r); } finally { r.close(); } }); }
     private static MatchSettings ammo(int n) { MatchSettings d = MatchSettings.DEFAULT; return new MatchSettings(d.map(), 1, 180, 600, n, true, 60, 32, d.elimination(), d.ident(), false, false); }
@@ -276,6 +277,47 @@ public final class SeekerTests {
                 t.check(t.level().getBlockState(new BlockPos(0, 101, 2)).getValue(net.minecraft.world.level.block.LeverBlock.POWERED), "the test itself works");
                 s.role = Role.SEEKER;
             });
+        });
+        // Everything real: match engine, arena, forms. Skipped until those modules are there.
+        DevMod.add("seeker/real-match", t -> {
+            Bot a = t.bot("Ada"), b = t.bot("Ben");
+            t.run(() -> { t.server.getPlayerList().op(a.player.getGameProfile()); command(a, "paint lobby"); }); t.ticks(5);
+            if (!t.get(() -> Services.game.open())) throw new DevMod.Skip("no match engine");
+            if (t.get(() -> Services.maps.catalogue().isEmpty())) throw new DevMod.Skip("no arenas");
+            t.until(1200, "both at the desk", () -> Services.maps.isGameLevel(a.player.level()) && Services.maps.isGameLevel(b.player.level()));
+            t.run(() -> { command(a, "paint set ammo 3"); command(a, "paint start"); });
+            t.until(2400, "preparation", () -> Services.game.phase() == Phase.PREPARE); t.ticks(5);
+            Bot s = t.get(() -> Services.game.of(a.player).livingSeeker()) ? a : b, h = s == a ? b : a;
+            Participant ps = t.get(() -> Services.game.of(s.player)), ph = t.get(() -> Services.game.of(h.player));
+            t.check(ps.livingSeeker() && ph.livingHider() && ps.ammo == 3, "roles and allowance");
+            int[] seq = {0};
+            java.util.function.Supplier<SeekerNet.Fire> fire = () -> {
+                Vec3 eye = s.player.getEyePosition(), d = h.player.getBoundingBox().getCenter().subtract(eye).normalize(); s.look(eye.x + d.x, eye.y + d.y, eye.z + d.z);
+                return new SeekerNet.Fire(Services.game.matchId(), ++seq[0], eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.asin(d.y)));
+            };
+            t.run(() -> s.send(fire.get())); t.ticks(2); t.check(ps.ammo == 3, "no shot during preparation");
+            t.run(() -> { s.send(new SeekerNet.Lie(Services.game.matchId(), true)); t.near(s.player.getBbHeight(), 0.9, 1e-6, "prone height"); t.near(s.player.getEyeHeight(), 0.6, 1e-6, "prone eye"); s.send(new SeekerNet.Lie(Services.game.matchId(), false)); });
+            t.until(20, "stands", () -> !ps.prone); t.near(t.get(() -> s.player.getBbHeight()), 2.7, 1e-6, "standing height");
+            t.run(() -> { command(a, "paint skip"); command(a, "paint skip"); }); t.until(200, "hunt", () -> Services.game.phase() == Phase.HUNT);
+            t.run(() -> {
+                Vec3 c = h.player.position();
+                for (int i = 0; i < 96; i++) {
+                    double r = 3 + i / 16, w = i * Math.PI / 8; Vec3 p = c.add(Math.cos(w) * r, 0.1, Math.sin(w) * r);
+                    if (!s.player.level().noCollision(s.player, new AABB(p.x - 0.45, p.y, p.z - 0.45, p.x + 0.45, p.y + 2.7, p.z + 0.45))) continue;
+                    s.player.teleportTo(h.player.serverLevel(), p.x, p.y, p.z, 0, 0);
+                    if (s.player.hasLineOfSight(h.player)) return;
+                }
+                throw new AssertionError("no free line in the arena");
+            });
+            t.run(() -> { h.clearInbox(); s.clearInbox(); s.send(fire.get()); }); t.ticks(3);
+            t.run(() -> {
+                t.check(!ph.alive, "the hider is hit"); t.check(Services.game.phase() == Phase.RESULTS, "the last hider ends the hunt");
+                t.check(ps.ammo == 2, "one round spent"); t.check(h.received(SeekerNet.Shot.class).size() == 1, "one tracer for the others"); t.check(s.last(SeekerNet.Own.class).ammo() == 2, "ammunition told");
+                command(a, "paint stop");
+            });
+            t.until(200, "lobby", () -> Services.game.phase() == Phase.LOBBY); t.ticks(3);
+            t.check(!ps.prone && t.get(() -> s.player.getAttributeValue(Attributes.MOVEMENT_SPEED)) < 0.11, "back to normal");
+            t.run(() -> command(a, "paint close"));
         });
         DevMod.addManual("seeker-cost", t -> {
             Range r = new Range(t);

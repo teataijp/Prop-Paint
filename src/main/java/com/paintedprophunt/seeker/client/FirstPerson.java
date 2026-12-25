@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.ClientState;
 import com.paintedprophunt.client.FormMesh;
@@ -40,7 +41,10 @@ final class FirstPerson {
     static void render(RenderHandEvent e) {
         BodyView me = ClientState.me();
         LocalPlayer p = Minecraft.getInstance().player;
-        if (me == null || p == null || !SeekerClient.armed(me)) return;
+        if (me == null || p == null || !ClientState.open || !Services.maps.isGameLevel(p.level())) return;
+        // A white cube or a cow does not look out over a skinned human arm.
+        if (me.livingHider() || ClientState.practice) { e.setCanceled(true); return; }
+        if (!SeekerClient.armed(me)) return;
         e.setCanceled(true);
         if (e.getHand() != InteractionHand.MAIN_HAND) return;
         Gunner g = Gunner.of(me.id());
