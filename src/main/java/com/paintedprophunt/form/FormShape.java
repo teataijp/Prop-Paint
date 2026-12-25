@@ -133,8 +133,9 @@ public final class FormShape {
         List<Limb> l = new ArrayList<>();
         for (int i = 0; i < m.length; i++) {
             int[] b = m[i];
-            double top = i == 0 ? 4 : 2; // lying: up becomes forward, front becomes down, everything rests on the floor
-            l.add(new Limb(prone ? new AABB(b[0] * u, (top - b[5]) * u, (b[1] - 16) * u, b[3] * u, (top - b[2]) * u, (b[4] - 16) * u)
+            if (i == 0 && prone) { l.add(new Limb(new AABB(-4 * u, 2 * u, -4 * u, 4 * u, 10 * u, 4 * u), false)); continue; }
+            double top = 2; // lying: up becomes forward, front becomes down, everything rests on the floor
+            l.add(new Limb(prone ? new AABB(b[0] * u, (top - b[5]) * u, (b[1] - 24) * u, b[3] * u, (top - b[2]) * u, (b[4] - 24) * u)
                     : new AABB(b[0] * u, b[1] * u, b[2] * u, b[3] * u, b[4] * u, b[5] * u), i == 0 && !prone));
         }
         return l;

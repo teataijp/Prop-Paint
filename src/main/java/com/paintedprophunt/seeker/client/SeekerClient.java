@@ -31,6 +31,8 @@ public final class SeekerClient implements InputContext {
     private static Phase phase = Phase.LOBBY;
 
     public static void init(IEventBus modBus) {
+        com.paintedprophunt.render.client.RenderHooks.posing.add(SeekerBody::pose);
+        com.paintedprophunt.render.client.RenderHooks.seekerLayers.add(SeekerBody::layer);
         SeekerNet.client = SeekerClient::receive;
         Inputs.register(new SeekerClient());
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) RifleMesh::load));
