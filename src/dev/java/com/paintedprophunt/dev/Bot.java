@@ -31,6 +31,8 @@ public final class Bot {
     /** Horizontal velocity in blocks per tick while walking. */
     public Vec3 walk = Vec3.ZERO;
     public boolean physics = true;
+    /** Set while network use is measured. */
+    PacketMeter meter;
     private double fall;
     private boolean gone;
 
@@ -65,6 +67,7 @@ public final class Bot {
     private void drain() {
         Object o;
         while ((o = channel.readOutbound()) != null) {
+            if (meter != null) meter.count(o);
             if (o instanceof ClientboundCustomPayloadPacket p) inbox.add(p.payload()); else inbox.add(o);
             if (inbox.size() > 20000) inbox.subList(0, 10000).clear();
         }

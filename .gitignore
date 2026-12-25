@@ -9,3 +9,4 @@ __pycache__/
 libs/
 out-ci/
 tools/assets/source/
+test-mods/

@@ -1,1 +1,13 @@
-{}
+{
+  "paint.paintedprophunt.problem.stale": "That round is over",
+  "paint.paintedprophunt.problem.not_allowed": "You cannot paint this right now",
+  "paint.paintedprophunt.problem.form_changed": "The disguise changed",
+  "paint.paintedprophunt.problem.frozen": "This disguise is finished",
+  "paint.paintedprophunt.problem.paused": "Paint waits while the match is paused",
+  "paint.paintedprophunt.problem.paste_off": "The host turned copy and paste off",
+  "paint.paintedprophunt.problem.collaboration_off": "The host turned painting teammates off",
+  "paint.paintedprophunt.problem.ended": "Painting ended",
+  "paint.paintedprophunt.problem.invalid": "The server could not use that stroke",
+  "paint.paintedprophunt.problem.overload": "Too much paint at once. Open the editor again",
+  "paint.paintedprophunt.problem.reset": "The desk was wiped clean"
+}
