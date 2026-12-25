@@ -52,9 +52,15 @@ public final class RealClient {
     /** Closes the client. No answer comes back, the connection goes away. */
     public void quit() { PacketDistributor.sendToPlayer(player, new DevNet.Op(0, "quit", "")); }
 
-    /** One "key=value" entry of the client's state dump, or an empty string. */
-    public String state(String key) {
-        for (String l : op("state").split("\n")) if (l.startsWith(key + "=")) return l.substring(key.length() + 1);
-        return "";
+    /** The client's whole state dump. Keys are listed in ClientRunner.state; a participant is "body.NAME" = role,alive,form,entity,locked,prone,connected. */
+    public Map<String, String> state() {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        for (String l : op("state").split("\n")) {
+            int i = l.indexOf('='); if (i < 0) continue;
+            if (l.startsWith("body=")) { int c = l.indexOf(','); m.put("body." + l.substring(5, c), l.substring(c + 1)); } else m.put(l.substring(0, i), l.substring(i + 1));
+        }
+        return m;
     }
+    public String state(String key) { return state().getOrDefault(key, ""); }
+    public String name() { return player.getScoreboardName(); }
 }
