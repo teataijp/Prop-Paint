@@ -175,11 +175,11 @@ def tent(b):
 
 def head(b):
     b.fill(29, 9, 81, 29, 9, 86, 'barrel[facing=up]'); b.fill(60, 9, 88, 63, 10, 88, 'spruce_planks')
-    for x in (34, 56): b.fill(x, 9, 88, x + 2, 9, 88, 'spruce_stairs[facing=south]')
+    for x in (34, 56): b.fill(x, 9, 87, x + 2, 9, 87, 'spruce_stairs[facing=north]')
     stack(b, 30, 73, 'spruce_planks', ['221', '220']); stack(b, 62, 80, 'barrel[facing=up]', ['12', '22'])
 def quay(b):
     b.fill(91, 8, 58, 92, 8, 69, 'spruce_slab[type=bottom]')                           # the ledge that carries the track
-    stack(b, 71, 64, 'oak_log[axis=x]', ['22', '22', '22']); b.fill(74, 9, 73, 78, 9, 73, 'barrel[facing=up]'); b.fill(86, 9, 73, 89, 10, 73, 'spruce_planks'); b.fill(80, 9, 73, 82, 9, 73, 'spruce_stairs[facing=south]')
+    stack(b, 71, 64, 'oak_log[axis=x]', ['22', '22', '22']); b.fill(74, 9, 73, 78, 9, 73, 'barrel[facing=up]'); b.fill(86, 9, 73, 89, 10, 73, 'spruce_planks'); b.fill(80, 9, 72, 82, 9, 72, 'spruce_stairs[facing=north]')
 def shore(b):
     # one sand castle, five wide
     b.walls(26, 5, 60, 30, 5, 64, 'smooth_sandstone'); b.set(28, 5, 64, None)
@@ -199,7 +199,7 @@ MAP = {
     'doors': [{'id': 'curtain', 'region': box(41, 9, 13, 51, 14, 13), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 6, 'ticks': 70}, 'sound': 'minecraft:block.wool.place'}],
     'play': box(6, 3, 6, 92, 26, 90), 'spectate': box(1, 3, 1, 94, 44, 94),
     'dressing': {'mobs': [{'type': 'minecraft:pig', 'pos': [75.5, 9, 44.5], 'yaw': 90, 'area': box(72, 9, 42, 78, 10, 46)}, {'type': 'minecraft:cat', 'pos': [30.5, 9, 86.5], 'yaw': 60, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:red'}}],
-                 'npcs': [{'type': 'minecraft:villager', 'name': n, 'pos': q, 'yaw': y, 'nbt': {'VillagerData': {'type': 'minecraft:' + t, 'profession': 'minecraft:' + j, 'level': 1}}} for n, q, y, t, j in (('Prize lady', [70.5, 9, 10.5], 0, 'plains', 'shepherd'), ('Ringmaster', [82.5, 9, 44.5], 90, 'savanna', 'cleric'), ('Angler', [57.5, 9, 86.5], 0, 'swamp', 'fisherman'))]},
+                 'npcs': [{'type': 'minecraft:villager', 'name': n, 'pos': q, 'yaw': y, 'nbt': {'VillagerData': {'type': 'minecraft:' + t, 'profession': 'minecraft:' + j, 'level': 1}}} for n, q, y, t, j in (('Prize lady', [70.5, 9, 10.5], 0, 'plains', 'shepherd'), ('Ringmaster', [82.5, 9, 44.5], 90, 'savanna', 'cleric'), ('Angler', [54.5, 9, 87.5], 0, 'swamp', 'fisherman'))]},
     'protected': [{'name': 'sea', 'region': box(0, 0, 6, W, 3, D)}, {'name': 'theatre roof', 'region': box(38, 16, 6, 54, 26, 14)}, *[{'name': 'carousel %d' % z, 'region': box(min(c), 9, z, max(c), 14, z)} for z in range(33, 57) for c in [[x for x in range(8, 32) if math.hypot(x + .5 - CAR[0], z + .5 - CAR[1]) < 7.6]] if c]]}
 
 def room(kind, *a): return {'box': list(a), 'kind': kind}

@@ -88,7 +88,7 @@
       {
         "type": "minecraft:villager",
         "name": "Angler",
-        "pos": [57.5, 9, 86.5],
+        "pos": [54.5, 9, 87.5],
         "yaw": 0,
         "nbt": {"VillagerData": {"type": "minecraft:swamp", "profession": "minecraft:fisherman", "level": 1}}
       }
