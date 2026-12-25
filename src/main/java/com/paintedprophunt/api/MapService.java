@@ -56,4 +56,10 @@ public interface MapService {
     default List<AABB> ropes(Level l) { return List.of(); }
     /** Collision boxes of scenery meshes that touch the box. They stop bodies, bullets, cameras and sight like a full block. Both sides, cheap to call often. */
     default List<AABB> solids(Level l, AABB box) { return List.of(); }
+    /** side is null when the line starts inside. fraction runs from 0 at the start to 1 at the end. */
+    record SolidHit(Vec3 point, net.minecraft.core.Direction side, double fraction, AABB box) {}
+    /** First of those boxes on the way, or null. The one test for bullets, aim, reach and sight. */
+    default SolidHit solidHit(Level l, Vec3 from, Vec3 to) { return solidHit(l, from, to, 0); }
+    /** The same with every box made smaller by shrink on each side, for judging somebody who may see a little more than we do. */
+    default SolidHit solidHit(Level l, Vec3 from, Vec3 to, double shrink) { return null; }
 }

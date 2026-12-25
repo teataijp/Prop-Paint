@@ -50,6 +50,9 @@ config="paintedprophunt.remains.mixins.json"
 [[mixins]]
 config="paintedprophunt.view.mixins.json"
 
+[[mixins]]
+config="paintedprophunt.scenery.mixins.json"
+
 [[dependencies.paintedprophunt]]
 modId="neoforge"
 type="required"

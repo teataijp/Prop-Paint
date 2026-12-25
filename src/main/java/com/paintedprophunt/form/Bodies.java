@@ -72,7 +72,7 @@ public final class Bodies {
         return l;
     }
 
-    /** Collision of locked block forms, exactly as if the blocks stood there, added to what vanilla found. */
+    /** Collision of locked block forms, exactly as if the blocks stood there, and of scenery meshes, added to what vanilla found. */
     public static List<VoxelShape> collisions(Level level, Entity mover, AABB box, List<VoxelShape> base) {
         if (!Services.maps.isGameLevel(level) || box.getSize() < 1.0E-7) return base;
         List<VoxelShape> out = null;
@@ -91,6 +91,8 @@ public final class Bodies {
             if (ctx == null) ctx = mover == null ? CollisionContext.empty() : CollisionContext.of(mover);
             out = collect(p.appearance, p.lock.get().cell(), box, ctx, out);
         }
+        List<AABB> meshes = Services.maps.solids(level, box);
+        if (!meshes.isEmpty()) { if (out == null) out = new ArrayList<>(); for (AABB b : meshes) out.add(Shapes.create(b)); }
         if (out == null) return base;
         out.addAll(base);
         return out;
