@@ -3,7 +3,7 @@
   open.py --map museum [--base d8c105f] [--rooms] [--png out/open.png] [--strict]        --map desk for the lobby; --base none = no comparison
 Standing floor   where a standing seeker (0.9 x 2.7) gets to, in connected levels of 20 m2 or more; tops of crates and tables do not count.
 Loose props      things that stand on that floor and end below the ceiling, less than 4 high: a group of touching equal blocks is one prop (a stack of six equal crates 1, six different
-                 things 6; what stands on a table counts too), a mesh is one prop, equal meshes at most 2.2 apart are one row and count once. Not counted: walls and piers, things flat on the floor (carpets, rails, plates), wild grass, things fixed to walls or ceilings.
+                 things 6; what stands on a table counts too), a mesh is one prop, equal meshes at most 4 apart are one row and count once. Not counted: walls and piers, things flat on the floor (carpets, rails, plates), wild grass, things fixed to walls or ceilings (pictures and cloths whose rail comes down to the floor too).
 Open             floor spots with at least 2 free blocks on every side (nothing between 0.6 and 2.7 above the floor), as a share of the spots that would have them if the same rooms were empty.
                  Reason: next to a wall no spot can have 2 free blocks, an empty room of 25 x 19 has them on only 66 % of its floor. The share of all floor is printed too, "(all)".
 Ceiling          mean height up to the first block above, indoors. Low lamps: lamps, bells, garlands, hanging meshes with their lowest point 1.8 to 4.5 above a floor spot people walk on (lamps
@@ -95,13 +95,14 @@ class Open:
         for s in m.get('scenery', []):
             v = np.concatenate([np.array(q['vertices'], float).reshape(-1, 8)[:, :3] for q in mapdata.mesh(s['mesh'])['groups']]); v = mapdata.turned(v, s.get('yaw', 0), s.get('pitch', 0), s.get('scale', 1), s['pos']); a, b = v.min(0), v.max(0); c = (a + b) / 2; self.pieces.append((s['mesh'], c, a, b)); r = max(1, int(max(b[0] - a[0], b[2] - a[2]) / 2) + 2); i = int(c[0] - W.lo[0] // 1), int(c[2] - W.lo[2] // 1); ys = [y for dx in range(-min(r, 6), min(r, 6) + 1) for dz in range(-min(r, 6), min(r, 6) + 1) for y in fx.get((i[0] + dx, i[1] + dz), []) if y <= a[1] + .6]
             if not ys: continue
-            f = max(ys)
+            f = max(ys); t = 0 if b[0] - a[0] < b[2] - a[2] else 2; e = np.zeros(3); e[t] = .6
+            if b[t] - a[t] < .45 and b[1] - a[1] > .8 and any(all(0 <= j < k for j, k in zip(q, (ny, nz, nx))) and body[tuple(q)] for q in (np.floor(c + g_ * e - W.lo).astype(int)[[1, 2, 0]] for g_ in (1, -1))): continue   # a picture or cloth on a wall
             if a[1] - f < .35 and b[1] - f > .2: row.append((s['mesh'], a, b))
             elif over(c[0], c[2], a[1]) and 1.8 <= a[1] - f < 4.5 and max(b[0] - a[0], b[2] - a[2]) < 12: self.low.append((s['mesh'], np.array([c[0], a[1], c[2]])))
-        while row: # equal meshes at most 2.2 apart are one row of chairs, posts, ropes
+        while row: # equal meshes at most 4 apart are one row of chairs, posts, ropes
             g_ = [row.pop()]; i = 0
             while i < len(g_):
-                for q in [q for q in row if q[0] == g_[i][0] and np.maximum(q[1] - g_[i][2], g_[i][1] - q[2]).max() <= 2.2]: g_.append(q); row = [w for w in row if w is not q]
+                for q in [q for q in row if q[0] == g_[i][0] and np.maximum(q[1] - g_[i][2], g_[i][1] - q[2]).max() <= 4]: g_.append(q); row = [w for w in row if w is not q]
                 i += 1
             c = np.mean([(a + b) / 2 for _, a, b in g_], 0); self.props.append((g_[0][0], len(g_), np.array([c[0], min(a[1] for _, a, _ in g_), c[2]]), None))
         hang = np.array([any(t in q for t in ('lantern', 'chain', 'candle', 'torch', 'bell', 'end_rod')) for q in names])[g] & ~prop

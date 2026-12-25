@@ -120,7 +120,7 @@ python3 tools/preview/open.py --map museum --props hall                      eve
 `box` = block corners, both inclusive: inside of the walls, y from the feet level to just below the ceiling. `kind`: `main` and `gallery` (open 70 %, ceiling 6), `side`, `corridor` (ceiling 5), `outdoor`. At most 14 block kinds per room, 9 in a gallery;
 stairs, slabs, fences and walls of a material count as that material. Without `_rooms` you see areas of 16 x 16.
 
-**Loose prop**: stands on the floor and ends below the ceiling, less than 4 high. A group of touching equal blocks is one prop, a mesh is one prop, equal meshes at most 2.2 apart (a row of posts, of chairs) are one: six equal crates in a stack are 1, six different things are 6, a cake on a table is table + cake.
+**Loose prop**: stands on the floor and ends below the ceiling, less than 4 high. A group of touching equal blocks is one prop, a mesh is one prop, equal meshes at most 4 apart (a row of posts, of chairs) are one: six equal crates in a stack are 1, six different things are 6, a cake on a table is table + cake.
 Walls, piers, carpets, wild grass and everything fixed to a wall or ceiling do not count. Piers and floor-to-ceiling shelves in the middle of a room are counted separately.
 **Open** is measured against the same rooms when empty: the two rows of floor along a wall can never have two free blocks, so "70 %" means 70 % of what the walls allow. The plain share of all floor stands beside it as `(all)`.
 In the plan red spots touch something, orange have one free block, green two and more; dark squares are loose props, violet ones sets of four or more, cream dots meshes, white crosses lamps lower than 4.5.
