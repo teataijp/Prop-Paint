@@ -325,6 +325,31 @@ public final class GameTests {
             t.bot(name); t.ticks(2); w.hunt(); t.run(() -> { for (Bot b : List.copyOf(DevMod.BOTS)) b.disconnect(); }); t.ticks(1210); t.check(Services.game.phase() == Phase.LOBBY && Services.game.all().isEmpty() && Services.game.open(), "empty server is back in the lobby");
         });
 
+        // the seeker who is still here has no rounds left: waiting for the other one must not run the hiders' clock down
+        add("last-armed-seeker", (t, w) -> {
+            open(t, w, "Ada", "Ben", "Cid", "Dot"); w.set(with(2, 600, 1, ElimMode.FOLLOW)); w.hunt();
+            Bot away = w.one(Role.SEEKER); String name = away.player.getScoreboardName(); t.run(away::disconnect); t.ticks(3); t.check(!Services.game.paused(), "one armed seeker is left, the match goes on");
+            Bot here = w.one(Role.SEEKER); w.shoot(here, null); t.ticks(2); t.check(Services.game.phase() == Phase.HUNT && Services.game.paused(), "nobody here can shoot any more: paused");
+            Bot back = t.bot(name); t.ticks(3); t.check(!Services.game.paused() && w.of(back).ammo == 1, "goes on with the armed one");
+            w.shoot(back, null); t.check(Services.game.phase() == Phase.RESULTS, "both empty: over");
+        });
+
+        // changes made in the panel are logged once each, refused ones and repeats are not, and nobody's chat hears of them
+        add("log", (t, w) -> {
+            List<Bot> all = open(t, w, "Ada", "Ben"); Bot a = all.getFirst(), b = all.get(1); List<String> lines = Collections.synchronizedList(new ArrayList<>());
+            var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getRootLogger();
+            var tap = new org.apache.logging.log4j.core.appender.AbstractAppender("pph-test", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+                @Override public void append(org.apache.logging.log4j.core.LogEvent e) { String m = e.getMessage().getFormattedMessage(); if (m.contains("changed the settings") || m.contains("left the results")) lines.add(m); }
+            };
+            tap.start(); logger.addAppender(tap);
+            try {
+                MatchSettings mine = with(1, 77, 0, ElimMode.FREE); t.run(a::clearInbox);
+                w.set(mine); w.set(mine); t.run(() -> { t.server.getPlayerList().deop(b.player.getGameProfile()); b.send(new GameNet.Choose(Services.game.matchId(), MatchSettings.DEFAULT)); }); t.ticks(5);
+                t.check(lines.size() == 1 && lines.getFirst().startsWith("Ada") && lines.getFirst().contains("77"), "one line for one change: " + lines); t.check(!w.said(a).contains("settings"), "no chat noise");
+                w.hunt(); w.cmd(a.player, "paint time set 1"); w.phase(Phase.RESULTS); w.act(a, Act.CONTINUE); w.phase(Phase.LOBBY); t.ticks(3); t.check(lines.size() == 2, "and one for Continue: " + lines);
+            } finally { logger.removeAppender(tap); tap.stop(); }
+        });
+
         add("host", (t, w) -> {
             List<Bot> all = open(t, w, "Ada", "Ben", "Cid"); Bot ada = all.get(0), ben = all.get(1); MatchSettings mine = with(1, 77, 0, ElimMode.FOLLOW); w.set(mine);
             t.run(() -> t.server.getPlayerList().deop(ada.player.getGameProfile()));

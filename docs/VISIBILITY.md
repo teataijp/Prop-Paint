@@ -92,3 +92,9 @@ Fixtures: `tools/server.sh view/` (`example` is the case of §10.4 through real 
 - Block entities whose look depends on their data (banner patterns, an open chest) use the default look. Moving pistons let sight through.
 - Menus and chat over the picture do not interrupt the view.
 - A strip narrower than 3 mm of a disguise is never found.
+
+# What a client can know
+
+Hiding is a matter of the picture. Every participant's client is sent each body's name, role, shape, lock and entity id, all paint strokes, and the arena's chunks, seekers in the waiting room included, because it draws them itself. The shipped
+client shows none of it to seekers. A modified client, an X-ray resource pack or a mod that lists entities can. Vanilla's own channels are closed where the server controls them: steps, swings, dust, splashes, sneak and sprint flags of hiders
+are not sent (`scenario/fairness`). Play with people you trust.

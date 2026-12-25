@@ -43,6 +43,8 @@ public final class EditorScreen extends Screen {
     /** Kept between openings: tool, colour, size, folded palette, copied pixels, hints already used. */
     static final EditorState S = new EditorState();
     static Clip clip;
+    /** Match the copied pixels come from. */
+    private static int clipMatch;
     private static final Set<Hint> USED = EnumSet.noneOf(Hint.class);
     private static boolean help;
 
@@ -67,6 +69,8 @@ public final class EditorScreen extends Screen {
 
     EditorScreen(Easel easel, UUID me) {
         super(Component.translatable("editor.paintedprophunt.title"));
+        // Paint prepared at the desk or in an earlier round must not come along.
+        if (clipMatch != ClientState.matchId) { clipMatch = ClientState.matchId; clip = null; if (S.tool == Tool.PASTE) S.tool = Tool.PENCIL; }
         this.easel = easel; this.me = me; S.matesOpen = false; S.painting = "";
         if (S.tool == Tool.DROPPER) S.tool = Tool.PENCIL;
     }

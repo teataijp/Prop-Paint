@@ -421,10 +421,10 @@ public final class Engine implements GameService, Match.World {
         return null;
     }
 
-    /** Pauses while every seeker seat is in its disconnect grace. */
+    /** Pauses while nobody who could still shoot is here: every seeker seat with rounds left is in its disconnect grace. */
     private void seats() {
         boolean any = false, here = false;
-        for (Person p : people.values()) if (p.livingSeeker()) { any = true; here |= p.connected; }
+        for (Person p : people.values()) if (p.livingSeeker()) { any |= !p.connected; here |= p.connected && p.ammo != 0; }
         match.pause(Match.Pause.SEEKER, any && !here && !match.testing());
         stateDirty = settingsDirty = true;
     }
@@ -630,7 +630,7 @@ public final class Engine implements GameService, Match.World {
         if (match.paused(Match.Pause.ADMIN)) return text("pause.admin");
         if (!match.paused(Match.Pause.SEEKER)) return Component.empty();
         int left = 0;
-        for (Person p : people.values()) if (p.livingSeeker()) left = Math.max(left, p.grace);
+        for (Person p : people.values()) if (p.livingSeeker() && !p.connected && p.ammo != 0) left = Math.max(left, p.grace);
         return text("pause.seeker", (left + 19) / 20);
     }
 
@@ -656,7 +656,9 @@ public final class Engine implements GameService, Match.World {
 
     void choose(ServerPlayer by, GameNet.Choose c) {
         if (people.get(by.getUUID()) == null || c.matchId() != match.id()) return;
+        MatchSettings was = settings();
         Component no = admin(by) ? change(c.settings()) : text("not_host");
+        if (no == null && !was.equals(c.settings())) log(by, "changed the settings to " + c.settings());
         if (no != null) by.displayClientMessage(no, true);
     }
 
@@ -676,7 +678,7 @@ public final class Engine implements GameService, Match.World {
         else switch (a.act()) {
             case START -> no = start(by, false, Role.HIDER);
             case TEST -> no = start(by, true, Role.HIDER);
-            case CONTINUE -> { if (match.phase() == Phase.RESULTS) match.toLobby(); }
+            case CONTINUE -> { if (match.phase() == Phase.RESULTS && match.toLobby()) log(by, "left the results"); }
             case STOP -> { if (!stop()) no = text("not_running"); else log(by, "stopped the match"); }
             case PAUSE -> { if (pause(true)) log(by, "paused the match"); }
             case RESUME -> { if (pause(false)) log(by, "resumed the match"); }

@@ -46,6 +46,7 @@ public final class FormClient implements InputContext {
         Inputs.register(new FormClient());
         CameraHooks.copyable = FormClient::copyable;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> tick());
+        NeoForge.EVENT_BUS.addListener(LockPreview::render);
     }
 
     private static void receive(CustomPacketPayload p) {
