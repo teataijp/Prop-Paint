@@ -23,7 +23,7 @@ real codec (plain, and compressed above 256 bytes like a vanilla server). Painti
 
 ## Real clients on GitHub
 
-`.github/workflows/client.yml` starts a dedicated server and real clients on software OpenGL (Mesa llvmpipe, Xvfb, 1280x720). The world is our
+`.github/workflows/client.yml` starts a dedicated server and real clients on software OpenGL (Mesa llvmpipe, Xvfb 2560x1440, window 1280x720). The world is our
 preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, otherwise a flat world where an operator uses `/paint lobby`.
 "Actor" plays, "Camera" is the second player and films. Every tour is its own job and replaces its own results branch.
 
@@ -32,14 +32,21 @@ preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, other
 | `tour/smoke` | `TourSmoke` | `ci-smoke` | joining, desk; self-check of the remote control (projection, keys, mouse, widgets, window, GUI scale) |
 | `tour/core` | `TourCore` | `ci-core` | milestone 2: copy a furnace, paint the front, live on the second client, white back, flush lock, shot stopped by a wall, hit, body stays, results, gallery |
 | `tour/forms` | `TourForms` | `ci-forms` | twelve kinds of blocks, cow and villager: copied by click, locked beside the original, photographed as a pair |
-| `tour/editor` | `TourEditor` | `ci-editor` | every tool, shortcuts, orbit, model rotation, scales 1 to 4 and small windows, limbs, seeker in the waiting room, a hit in the middle of a stroke |
+| `tour/editor` | `TourEditor` | `ci-editor` | every tool, shortcuts, orbit, model rotation, scales 1 to 4 up to 2560x1440 and small windows, limbs, seeker in the waiting room, a hit in the middle of a stroke |
 | `tour/hud` | `TourHud` | `ci-hud` | host panel, map browser, both roles, minimal HUD, waiting room, countdown, pause, taunt warning, results; records what Camera hears (`Camera.ogg`) |
 | `tour/seeker` | `TourSeeker` | `ci-seeker` | zoom, camera at a wall, rifle from outside, firing cycle in slow motion, prone, blocked standing, stairs |
 | `tour/spectate` | `TourSpectate` | `ci-spectate` | three clients: follow, both directions, orbit, free, infection |
 | `tour/solo` | `TourSolo` | `ci-solo` | one client creates a singleplayer world: integrated server, refused start, `/paint test` |
+| `tour/play` | `TourPlay` | `ci-play` | lock preview, stacking from the floor, support leaves, standing on a disguised stair, seeker outline at cover, time in view |
+| `tour/reconnect` | `TourReconnect` | `ci-reconnect` | client processes are killed and started again: late joiner, back alive, shot while away, only seeker leaves, host leaves |
 
 `+sodium` after a tour (`tour/core+sodium`, branch `ci-core-sodium`) installs Sodium 0.8.15 and Iris 1.8.14 on the clients, fetched by SHA-512
 (`tools/test-mods.lock`). They are never bundled or committed. No shader pack is loaded.
+`+shaders` (`tour/forms+shaders`, branch `ci-forms-shaders`) also turns on the pack in `tools/test-shaders.lock`, fetched the same way. Tone mapping changes
+every colour, so only the comparison with real snow is measured there; the rest is for the eyes.
+
+A tour starts and kills processes through server log lines `[PPCTL] prepare|kill|expect LABEL`, which `tools/client_run.sh` obeys. `Actor2` is the second process
+of player `Actor`; it waits at the title screen until the tour lets it in. A client that dies without `expect` ends the run as a failure.
 
 Start tours from any branch:
 
@@ -80,7 +87,7 @@ Locally: `MODS_DIR=/home/claude/mcdev/mods tools/fetch_deps.sh`.
 
 ## Acceptance checklist
 
-Real clients: client run 51723014622, commit 79d7f90, 2026-12-25, all ten tours without a skipped step. Server fixtures: same commit, all pass (`mappreset/` needs
+Real clients: client run 51734598668, commit 6596527, 2026-12-25, all twelve jobs without a failed or skipped step. Server fixtures: commit 79d7f90, all pass (`mappreset/` needs
 `LEVEL='paintedprophunt\:painted_prop_hunt' tools/server.sh mappreset 200`). "Fixtures only" means bots proved the rule on a real server and nobody has
 watched it with real clients yet. Tour steps are written `tour:step`.
 
@@ -96,7 +103,7 @@ watched it with real clients yet. Tour steps are written `tour:step`.
 | 08 | Switching forms, undo, redo | editor:undo-redo, limbs-independent | `paint/forms-reset`, PaintCoreTest | pass |
 | 09 | Colour picking, copy/paste, collaboration | editor:sample-light-and-shadow, eyedropper, copy-paste, collaboration, extras-hidden | `paint/refusals`, `paint/collaboration` | pass |
 | 10 | Lock timing and rotation | core:lock-flush | `form/lock-timing-and-turns` | pass |
-| 11 | Button, stair, stacking | forms:form-button-wall | `form/lock-attachments`, `form/stack-and-stairs`, `scenario/stacking` | pass; stair and stacking by fixtures only |
+| 11 | Button, stair, stacking | forms:form-button-wall, play:stack, support-leaves, stand-on-disguised-stair | `form/lock-attachments`, `form/stack-and-stairs`, `scenario/stacking` | pass |
 | 12 | Larger form below a ceiling, blocked turn | none | `form/fit` | pass, fixtures only |
 | 13 | Hits on button and flower | none | `form/precise-hits`, `seeker/cover` | pass, fixtures only |
 | 14 | Zoom, corner shot, crawling | seeker:zoom, prone, right-click-nothing, core:shot-blocked-by-wall | `seeker/corner`, `seeker/at-the-wall`, `seeker/prone`, RigTest | pass; corner shot and wall also seen in pictures |
@@ -104,13 +111,13 @@ watched it with real clients yet. Tour steps are written `tour:step`.
 | 16 | Manual and forced taunts | hud:taunt-warning, manual-taunt, `Camera.ogg` | `taunt/schedule`, `taunt/clips` | pass |
 | 17 | Shot in the middle of a stroke | editor:shot-mid-stroke, core:hit, body-stays | `paint/freeze`, `remains/bodies`, `scenario/furnace` | pass |
 | 18 | Elimination modes | spectate:cycle, free, infection | `game/modes`, `scenario/infection` | pass |
-| 19 | Reconnect alive and after being shot | none | `game/reconnect`, `scenario/away`, `form/stand-in` | pass, fixtures only |
-| 20 | Only seeker disconnects | none | `game/sole-seeker` | pass, fixtures only |
-| 21 | Host leaves, late joiner | none | `game/host`, `paint/sync` | pass, fixtures only |
-| 22 | Time in view | none | `view/example`, `view/invented`, SightTest | pass, fixtures only |
+| 19 | Reconnect alive and after being shot | reconnect:* | `game/reconnect`, `scenario/away`, `form/stand-in` | pass |
+| 20 | Only seeker disconnects | reconnect:* | `game/sole-seeker` | pass |
+| 21 | Host leaves, late joiner | reconnect:host-leaves and the late joiner | `game/host`, `paint/sync` | pass |
+| 22 | Time in view | play:time-in-view (a look of 3.0 s counted within 0.1 s) | `view/example`, `view/invented`, SightTest | pass |
 | 23 | Results, Continue, 30 seconds, gallery | core:results, gallery, hud:results, results-timeout | `game/two-matches`, `lobby/exhibit`, `lobby/match` | pass |
 | 24 | Two matches, pause, reload | hud:pause, spectate (three matches in a row) | `game/two-matches`, `scenario/phases`, `game/restart` | pass; reload by fixtures only |
 | 25 | HUD, waiting room, gallery at GUI scales | hud:*, editor:layout | UiLayoutTest, UiScreensTest | pass |
 
-Not tested anywhere: a hardware graphics card, a shader pack, Essential, the internet between players, more than three real clients.
+Not tested anywhere: a hardware graphics card, more than one shader pack, Essential, the internet between players, more than three real clients.
 Known and cosmetic: hairlines between the blocks of the garage door while it moves.

@@ -45,9 +45,12 @@ final class TourHud implements Tour.Scenario {
             o.both("taunt-warning-hider", "taunt-warning-seeker"); o.editor(a, true); t.ticks(3); o.shot(a, "taunt-warning-in-editor"); o.editor(a, false);
         });
         o.step("taunt-warning-in-panel", () -> {
-            o.needPhase(Phase.HUNT); long period = t.get(() -> Services.game.settings().tauntInterval()) * 20L; RealClient h = a.state("host").equals("true") ? a : b;
+            o.needPhase(Phase.HUNT); long period = t.get(() -> Services.game.settings().tauntInterval()) * 20L; boolean was = a.state("host").equals("true");
+            o.cmd(a, "paint host " + a.name()); t.ticks(5); t.check(a.state("host").equals("true"), "the hider is host: only hiders are warned");
             t.until((int) period + 40, "the next warning", () -> { long k = Services.game.huntTicks() % period; return k > period - 150 && k < period - 90; });
-            o.tap(h, "h"); t.ticks(6); o.shot(h, "taunt-warning-in-panel"); if (!h.state("screen").equals("none")) o.tap(h, "escape");
+            o.tap(a, "h"); t.ticks(6); t.check(!a.state("screen").equals("none"), "the panel is open"); o.shot(a, "taunt-warning-in-panel");
+            a.op("size", 2560, 1440); a.op("gui", 4); t.ticks(5); o.shot(a, "taunt-warning-in-panel-2560-gui4"); a.op("size", 1280, 720); a.op("gui", 2); t.ticks(3);
+            if (!a.state("screen").equals("none")) o.tap(a, "escape"); if (!was) o.cmd(a, "paint host " + b.name());
         });
         o.step("manual-taunt", () -> { o.needPhase(Phase.HUNT); o.tap(a, "g"); o.shot(a, "manual-taunt"); });
         o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.eliminate(b, a); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
