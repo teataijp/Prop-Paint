@@ -12,6 +12,7 @@ if HERE not in sys.path: sys.path.insert(0, HERE)
 from mats import *
 import mats
 ASSETS = ROOT + '/src/main/resources/assets/paintedprophunt'
+OUT = os.environ.get('PPH_ASSETS') or ASSETS   # another folder for experiments
 T = 16          # texels per block
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 _id = [0]
@@ -67,7 +68,7 @@ class Mesh:
             if flip: f.p = f.p[::-1].copy(); f.uv = f.uv[::-1].copy()
         if boxes:
             for i, b in enumerate(m.boxes): c = np.asarray(fn(np.array([[b[j], b[k], b[l]] for j in (0, 3) for k in (1, 4) for l in (2, 5)], float))); m.boxes[i] = (*c.min(0), *c.max(0))
-        return m
+        return _smooth(m, [f.n is not None for f in self.f]) if any(f.n is not None for f in self.f) else m
     def at(self, x=0, y=0, z=0): return self.map(lambda p: p + V(x, y, z))
     def scale(self, x, y=None, z=None, retex=True):
         s = V(x, x if y is None else y, x if z is None else z); m = self.map(lambda p: p * s); return m.retex() if retex and not np.allclose(np.abs(s), 1) else m
@@ -150,12 +151,12 @@ class Mesh:
         t = [np.concatenate([f.p[0], f.p[i], f.p[i + 1]]) for f in self.f if not opaque or f.mat is None or f.mat.mode in ('solid',) for i in range(1, len(f.p) - 1)]; return _f(np.array(t).reshape(-1, 9))
     def contains(self, pts): p = _f(pts).reshape(-1, 3); t = self.arrays(False); o = np.zeros(len(p), np.uint8); lib().inside(len(t), _p(t), len(p), _p(p), _p(o)); return o > 0
 
-def _smooth(m):
+def _smooth(m, which=None):
     g = {}; ns = [f.normal() for f in m.f]; k = lambda f, p: (f.sm, *np.round(p * 1024).astype(int))
     for f, n in zip(m.f, ns):
         a = np.linalg.norm(np.cross(f.p[1] - f.p[0], f.p[-1] - f.p[0])) + 1e-9
         for p in f.p: g[k(f, p)] = g.get(k(f, p), 0) + n * (a if f.sm else 1)
-    for f, n in zip(m.f, ns): f.n = np.array([unit(g[k(f, p)]) for p in f.p]) if f.sm else None
+    for i, f in enumerate(m.f): f.n = np.array([unit(g[k(f, p)]) for p in f.p]) if f.sm and (which is None or which[i]) else None
     return m
 def _split(f, n, w, eps=1e-6):
     s = f.p @ n - w
@@ -421,6 +422,17 @@ def drape(w, d, drop, mat, folds=6, over=.06):
     for i in range(N_ * 4):
         s, k = i % N_ / N_, i // N_; c = [(-w / 2, d / 2), (w / 2, d / 2), (w / 2, -d / 2), (-w / 2, -d / 2)]; a, b = V(*c[k]), V(*c[(k + 1) % 4]); q = a + (b - a) * s; nn = V((b - a)[1], -(b - a)[0]); nn = -unit(nn) if unit(nn) @ q < 0 else unit(nn); per.append((q, nn, sin(s * folds * tau)))
     rows = [[(q[0] + n[0] * (over * t * (1 + f)), -drop * t * (1 + .05 * f), q[1] + n[1] * (over * t * (1 + f))) for q, n, f in per + per[:1]] for t in (0, .12, .5, 1)]; m = surf(rows, mat); m += surf(np.array(rows)[:, ::-1] * V(.995, 1, .995), mat); p = np.array([(-w / 2, 0, -d / 2), (-w / 2, 0, d / 2), (w / 2, 0, d / 2), (w / 2, 0, -d / 2)]); return m + quad(p, mat)
+def frame(w, hh, prof, mat):
+    """Moulding around an opening w x h with mitred corners, standing on y = 0 below its lower rail, back at z = 0. prof: [(outward, z), ...] from the inner edge over the front to the outer back edge. mat: one, or one per step."""
+    o = max(a for a, _ in prof); g = [] # each profile point runs round the opening
+    for a, z in prof: x, y0, y1 = w / 2 + a, o - a, o + hh + a; g.append([(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)])
+    m = Mesh(); v = 0
+    for i in range(len(prof) - 1):
+        a, b = np.array(g[i], float), np.array(g[i + 1], float); W = max(1, round(math.hypot(prof[i + 1][0] - prof[i][0], prof[i + 1][1] - prof[i][1]) * T)); mt = mat[i] if isinstance(mat, (list, tuple)) else mat
+        for k in range(4): # bottom, right, top, left
+            j = (k + 1) % 4; d = unit(a[j] - a[k]) if np.linalg.norm(a[j] - a[k]) > 1e-9 else unit(b[j] - b[k]); f = Face([a[k], b[k], b[j], a[j]], [((q @ d) * T, v if n < 2 else v + W) for q, n in ((a[k], 0), (b[k], 2), (b[j], 2), (a[j], 0))], mt, 0); m.f.append(f)
+        v += W
+    return m
 def arch(w, hh, depth, thick, mat, seg=10, foot=True, side=None):
     """Round arch: opening w wide, h high to its crown, wall thick around it, centred, standing on y = 0."""
     r = w / 2; s = max(0, hh - r); out = [(r + thick, 0)] if foot else []; inn = [(r, 0)] if foot else []
@@ -487,10 +499,11 @@ def tray(w, hh, d, wall, mat, inner=None, bevel=0):
 def fit(mesh, res=.25, most=16, thin=True):
     """A few boxes around the shape. res: cell size in blocks. thin: also counts surfaces without a volume."""
     lo, hi = mesh.bounds(); n = np.maximum(1, np.ceil((hi - lo) / res - 1e-6)).astype(int); st = (hi - lo) / n; ax = [lo[i] + st[i] * (np.arange(n[i]) + .5) for i in range(3)]; X = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); g = mesh.contains(X).reshape(n)
-    pts = [] # points on the surface, close enough to touch every cell
+    pts, raw = [], [] # points on the surface, close enough to touch every cell
     for f in mesh.f:
-        for i in range(1, len(f.p) - 1): a, u, v = f.p[0], f.p[i] - f.p[0], f.p[i + 1] - f.p[0]; k = max(2, int(math.ceil(max(np.linalg.norm(u), np.linalg.norm(v)) / st.min() * 2)) + 1); s, t = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); o = s + t <= 1.0001; pts.append(a + s[o][:, None] * u + t[o][:, None] * v)
-    P = np.vstack(pts); I_ = np.clip(((P - lo) / st - 1e-4).astype(int), 0, n - 1)
+        inn = f.normal() * st.min() * .02
+        for i in range(1, len(f.p) - 1): a, u, v = f.p[0] - inn, f.p[i] - f.p[0], f.p[i + 1] - f.p[0]; k = max(2, int(math.ceil(max(np.linalg.norm(u), np.linalg.norm(v)) / st.min() * 2)) + 1); s, t = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); o = s + t <= 1.0001; q = a + s[o][:, None] * u + t[o][:, None] * v; pts.append(q + (q.mean(0) - q) * .02); raw.append(q + inn)
+    P, RW = np.vstack(pts), np.vstack(raw); I_ = np.clip(((P - lo) / st).astype(int), 0, n - 1)
     if thin: c = np.zeros(n, int); np.add.at(c, tuple(I_.T), 1); g |= c >= 3
     def grab(g):
         left = g.copy(); out = []
@@ -517,27 +530,40 @@ def fit(mesh, res=.25, most=16, thin=True):
         c = [(vol(np.minimum(a[0], b[0]), np.maximum(a[1], b[1])) - vol(*a) - vol(*b), i, j) for i, a in enumerate(B) for j, b in enumerate(B) if i < j]; _, i, j = min(c); m = (np.minimum(B[i][0], B[j][0]), np.maximum(B[i][1], B[j][1])); B = [x for k, x in enumerate(B) if k not in (i, j) and not ((x[0] >= m[0]).all() and (x[1] <= m[1]).all())] + [m]
     out = []
     for a, b in B: # tighten to the surface inside
-        s = ((I_ >= a) & (I_ < b)).all(1); q = P[s]; l, u = lo + a * st, lo + b * st; l, u = (np.maximum(l, q.min(0)) if len(q) else l), (np.minimum(u, q.max(0)) if len(q) else u); u = np.maximum(u, l + .02); out.append(tuple(round(float(x), 3) for x in (*l, *u)))
+        s = ((I_ >= a) & (I_ < b)).all(1); q = RW[s]; l, u = lo + a * st, lo + b * st; l, u = (np.maximum(l, q.min(0)) if len(q) else l), (np.minimum(u, q.max(0)) if len(q) else u); u = np.maximum(u, l + .02); out.append(tuple(round(float(x), 3) for x in (*l, *u)))
     return out
 
 # ---------------------------------------------------------------- baking and export
 class Ctx: pass
+_grids = {}
+def _grid(W, H):
+    if (W, H) not in _grids: fu, fv = np.meshgrid(np.arange(W), np.arange(H)); fu, fv = fu.ravel(), fv.ravel(); _grids[W, H] = fu, fv, np.column_stack([fu + .5, fv + .5]), np.column_stack([fu + .5, fv + .5, np.ones(W * H)])
+    return _grids[W, H]
+def _affine(t, p):
+    """Texel (x, y, 1) -> position."""
+    if len(t) <= 4:
+        a, b = t[1] - t[0], t[-1] - t[0]; d = a[0] * b[1] - a[1] * b[0]
+        if abs(d) > 1e-6 and (len(t) == 3 or abs(t[2] - t[1] - b).max() < .05):
+            u, v = p[1] - p[0], p[-1] - p[0]
+            if len(t) == 4: u, v = (u + p[2] - p[3]) / 2, (v + p[2] - p[1]) / 2; o = p.mean(0); c = t.mean(0)
+            else: o, c = p[0], t[0]
+            x, y = (u * b[1] - v * a[1]) / d, (v * a[0] - u * b[0]) / d; return np.array([x, y, o - x * c[0] - y * c[1]])
+    return np.linalg.lstsq(np.column_stack([t, np.ones(len(t))]), p, rcond=None)[0]
 def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
     """[(mesh, seed)] -> per mesh a list of (face, chart array (H, W, 4), uv inside the chart in texels). Drops faces nobody can see."""
     L = lib(); F, rows = [], []; per = {}
     for mi, (m, seed) in enumerate(meshes):
-        E = {}; key = lambda q: tuple(np.round(q * 2048).astype(int)); N_ = [f.normal() for f in m.f]
-        for i, f in enumerate(m.f):
-            k = [key(q) for q in f.p]
+        E = {}; N_ = [f.normal() for f in m.f]; KS = list(map(tuple, np.round(np.vstack([f.p for f in m.f]) * 2048).astype(int).tolist())) if m.f else []; ks = []; at = 0; mid = [f.p.mean(0) for f in m.f]
+        for f in m.f: ks.append(KS[at:at + len(f.p)]); at += len(f.p)
+        for i, k in enumerate(ks):
             for j in range(len(k)): E.setdefault((k[j], k[(j + 1) % len(k)]), i)
         for i, f in enumerate(m.f):
-            n = N_[i]; uv = f.uv * f.d; lo, hi = uv.min(0), uv.max(0); rect = all(any(abs(q - c).max() < .02 for c in (lo, hi, V(lo[0], hi[1]), V(hi[0], lo[1]))) for q in uv) and len(uv) == 4
+            n = N_[i]; uv = f.uv * f.d; lo, hi = uv.min(0), uv.max(0); rect = len(uv) == 4 and (np.minimum(np.abs(uv - lo), np.abs(uv - hi)).max() < .02)
             if rect: o = np.round(lo); size = np.maximum(1, np.round(hi - lo)).astype(int); loc = (uv - lo) / np.maximum(hi - lo, 1e-9) * size
             else: o = np.floor(lo + 1e-3); size = np.maximum(1, np.ceil(hi - o - 1e-3)).astype(int); loc = np.minimum(uv - o, size)
             W, H = int(size[0]), int(size[1])
             if W * H > 1 << 20: raise ValueError('a face of %d x %d texels: split it or give it .dense(.5)' % (W, H))
-            fu, fv = np.meshgrid(np.arange(W), np.arange(H)); fu, fv = fu.ravel(), fv.ravel(); q = np.column_stack([fu + .5, fv + .5])
-            A = np.column_stack([loc, np.ones(len(loc))]); M, *_ = np.linalg.lstsq(A, f.p, rcond=None); pos = np.column_stack([q, np.ones(len(q))]) @ M
+            fu, fv, q, q1 = _grid(W, H); M = _affine(loc, f.p); pos = q1 @ M
             if not rect: # texels outside the outline take the nearest inside place, so occlusion and light do not bleed
                 c = loc.mean(0); inn = np.ones(len(q), bool); a = loc; b = np.roll(loc, -1, 0); s = np.sign(sum(a[:, 0] * b[:, 1] - b[:, 0] * a[:, 1])) or 1
                 for x, y in zip(a, b): inn &= s * ((y[0] - x[0]) * (q[:, 1] - x[1]) - (y[1] - x[1]) * (q[:, 0] - x[0])) > 0
@@ -546,7 +572,7 @@ def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
                     for x, y in zip(a, b):
                         nn = s * V(-(y - x)[1], (y - x)[0]); den = (q - c) @ nn; num = (x - c) @ nn; g = den < -1e-9; t[g] = np.minimum(t[g], num / den[g])
                     qq = c + (q - c) * np.clip(t, 0, 1)[:, None] * .98; pos = np.column_stack([qq, np.ones(len(q))]) @ M
-            e = np.full(len(q), 99.); kk = np.full(len(q), 99.); K = [key(p) for p in f.p]
+            e = np.full(len(q), 99.); kk = np.full(len(q), 99.); K = ks[i]
             for j in range(len(K)):
                 o2 = E.get((K[(j + 1) % len(K)], K[j]))
                 if o2 is None or o2 == i or (f.sm and m.f[o2].sm == f.sm): continue
@@ -554,7 +580,7 @@ def bake(meshes, ao=True, rays=20, dist=.7, ground=True, hidden=True):
                 a, b = loc[j], loc[(j + 1) % len(K)]; d = b - a; l = math.hypot(*d)
                 if l < 1e-6: continue
                 r = np.abs((q[:, 0] - a[0]) * d[1] - (q[:, 1] - a[1]) * d[0]) / l + .5 - .02
-                if (m.f[o2].p.mean(0) - (f.p[j] + f.p[(j + 1) % len(K)]) / 2) @ n < 0: e = np.minimum(e, r)
+                if (mid[o2] - (f.p[j] + f.p[(j + 1) % len(K)]) / 2) @ n < 0: e = np.minimum(e, r)
                 else: kk = np.minimum(kk, r)
             F.append((mi, f, W, H, loc, len(q))); rows.append((pos, np.repeat(n[None], len(q), 0), fu, fv, fu + int(o[0]), fv + int(o[1]), e, kk, np.full(len(q), i + seed * 7919), np.full(len(q), W), np.full(len(q), H)))
     if not F: return []
@@ -589,7 +615,7 @@ def pack(charts, most=2048):
     for a in charts:
         k = (a.shape, a.tobytes()); keys.append(k)
         if k not in seen: seen[k] = None; order.append((k, a))
-    order.sort(key=lambda q: (-q[1].shape[0], -q[1].shape[1])); area = sum((a.shape[0] + 2) * (a.shape[1] + 2) for _, a in order); wide = max([a.shape[1] + 2 for _, a in order] + [16]); s = 16
+    tone = lambda a: int(a[..., :3].mean(axis=(0, 1)) @ (1, 1.5, .8)) // 24; order.sort(key=lambda q: (-q[1].shape[0], tone(q[1]), -q[1].shape[1])); area = sum((a.shape[0] + 2) * (a.shape[1] + 2) for _, a in order); wide = max([a.shape[1] + 2 for _, a in order] + [16]); s = 16 # like colours side by side: the game's two mip levels mix neighbours
     while s < wide: s *= 2
     while True:
         for W, H in ((s, s // 2), (s, s)) if s >= 32 else ((s, s),):
@@ -605,14 +631,21 @@ def pack(charts, most=2048):
             if ok:
                 im = np.zeros((H, W, 4), np.uint8)
                 for k, a in order: x, y = seen[k]; im[y - 1:y + a.shape[0] + 1, x - 1:x + a.shape[1] + 1] = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge')
-                return im, [seen[k] for k in keys]
+                return spread(im), [seen[k] for k in keys]
         s *= 2
         if s > most: raise ValueError('charts do not fit into %d x %d: use more sheets' % (most, most))
-def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s else s; return '0' if s in ('-0', '') else s.replace('0.', '.', 1) if False else s
+def spread(im):
+    """Fills unused texels with their nearest neighbour, for the mip levels."""
+    e = im[..., 3] == 0
+    if e.any() and not e.all():
+        from scipy.ndimage import distance_transform_edt as edt
+        i = edt(e, return_distances=False, return_indices=True); q = im[tuple(i)]; free = np.ones(im.shape[:2], bool); im = np.where((e & free)[..., None], q, im) if not (im[..., 3][~e] < 250).any() else im
+    return im
+def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s else s; return '0' if s in ('-0', '') else s
 
 class Kit:
     """Collects the meshes of one map and writes meshes and textures."""
-    def __init__(self, map, out=ASSETS, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
+    def __init__(self, map, out=OUT, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
     def add(self, name, mesh, collision=None, sheet='sheet', budget=3000, ground=True, hidden=True, res=.25, most=16, dist=.7):
         """collision: None = the boxes set with .solid(...), 'fit' = found from the shape, or a list of boxes. sheet: meshes with the same sheet share a texture."""
         b = fit(mesh, res, most) if collision == 'fit' else list(collision) if collision is not None else list(mesh.boxes); self.items[name] = dict(mesh=mesh, col=b, sheet=sheet, budget=budget, ground=ground, hidden=hidden, dist=dist); return mesh
@@ -622,12 +655,15 @@ class Kit:
         md, td = '%s/scenery/%s' % (self.out, self.map), '%s/textures/scenery/%s' % (self.out, self.map); os.makedirs(md, exist_ok=True); os.makedirs(td, exist_ok=True)
         for sh, names in sheets.items():
             baked = [bake([(self.items[n]['mesh'], zlib.crc32(n.encode()) % 9973)], self.ao, ground=self.items[n]['ground'], hidden=self.items[n]['hidden'], dist=self.items[n]['dist'])[0] for n in names]; im, pl = pack([c for b in baked for _, c, _ in b]); H, W = im.shape[:2]; Image.fromarray(im).save('%s/%s.png' % (td, sh), optimize=True); at = 0
+            fine = {n for n in names if self.items[n]['mesh'].f and np.ptp(self.items[n]['mesh'].points(), 0).max() < .5}
             for n, b in zip(names, baked):
                 g = {}; it = self.items[n]
                 for f, c, loc in b:
                     x, y = pl[at]; at += 1; e = .01; q = np.column_stack([np.clip(loc[:, 0], e, c.shape[1] - e) + x, np.clip(loc[:, 1], e, c.shape[0] - e) + y]) / (W, H); nn = f.n if f.n is not None else np.repeat(f.normal()[None], len(f.p), 0); mode = f.mat.mode; mode = 'cutout' if mode == 'solid' and (c[..., 3] < 128).any() else mode; l = g.setdefault((mode, f.n is not None), []); m = len(f.p)
-                    for i in range(1, m - 1, 2): l.append([(f.p[j], q[j], nn[j]) for j in (0, i, i + 1, min(i + 2, m - 1))])
-                s = '{"groups":[' + ',\n'.join('{"texture":"paintedprophunt:scenery/%s/%s","mode":"%s","smooth":%s,"vertices":[%s]}' % (self.map, sh, k[0], str(k[1]).lower(), ','.join(','.join([*(num(v, 4) for v in p), *(num(v, 6) for v in t), *(num(v, 3) for v in o)]) for q in l for p, t, o in q)) for k, l in sorted(g.items())) + '],\n"collision":%s}\n' % json.dumps([[round(float(v), 4) for v in c] for c in it['col']]).replace(' ', '')
+                    for i in range(1, m - 1, 2):
+                        r = np.round([f.p[j] for j in (0, i, i + 1, min(i + 2, m - 1))], 3 if n not in fine else 5); cr = np.cross(r[2] - r[0], r[3] - r[1])
+                        if np.linalg.norm(cr) > 2e-6 and cr @ nn[0] > 0: l.append([(f.p[j], q[j], nn[j]) for j in (0, i, i + 1, min(i + 2, m - 1))])
+                s = '{"groups":[' + ',\n'.join('{"texture":"paintedprophunt:scenery/%s/%s","mode":"%s","smooth":%s,"vertices":[%s]}' % (self.map, sh, k[0], str(k[1]).lower(), ','.join(','.join([*(num(v, 3 if n not in fine else 5) for v in p), *(num(v, 5) for v in t), *(num(v, 3) for v in o)]) for q in l for p, t, o in q)) for k, l in sorted(g.items())) + '],\n"collision":%s}\n' % json.dumps([[round(float(v), 4) for v in c] for c in it['col']]).replace(' ', '')
                 open('%s/%s.json' % (md, n), 'w').write(s); r = check('%s/%s.json' % (md, n), it['budget'], (W, H)); bad += ['%s: %s' % (n, e) for e in r['errors']]
                 if not self.quiet: print('%-24s %5d quads  %2d boxes  %5.0f KB  %s%s' % (n, r['quads'], len(it['col']), len(s) / 1024, 'x'.join('%.2f' % v for v in r['size']), ''.join('\n   ! ' + e for e in r['errors'] + r['warnings'])))
             if not self.quiet: print('  texture %s/%s.png %dx%d' % (self.map, sh, W, H))
@@ -641,6 +677,7 @@ def check(path, budget=3000, tex=None):
         a = a.reshape(-1, 4, 8); q += len(a); p, uv, n = a[..., :3], a[..., 3:5], a[..., 5:]; ok = np.isfinite(a).all()
         if not ok: er.append('NaN or infinite numbers')
         if g['mode'] not in ('solid', 'cutout', 'translucent', 'glow'): er.append('unknown mode ' + g['mode'])
+        if np.abs(p).max() > 96: er.append('reaches more than 96 blocks from its origin')
         lo, hi = np.minimum(lo, p.min((0, 1))), np.maximum(hi, p.max((0, 1)))
         if uv.min() < 0 or uv.max() > 1: er.append('uv outside 0..1')
         c = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]) + np.cross(p[:, 2] - p[:, 0], p[:, 3] - p[:, 0]); l = np.linalg.norm(c, axis=1); w = (c * n.mean(1)).sum(1)
@@ -653,10 +690,12 @@ def check(path, budget=3000, tex=None):
             s = Image.open(f).size
             if any(v & (v - 1) for v in s): er.append('texture size %dx%d is no power of two' % s)
             if max(s) > 2048: er.append('texture larger than 2048')
-    if q > budget: er.append('%d quads, budget is %d' % (q, budget))
+    if q > 6000: er.append('%d quads, the game refuses more than 6000' % q)
+    elif q > budget: er.append('%d quads, budget is %d' % (q, budget))
     for b in d['collision']:
         if len(b) != 6 or any(b[i] >= b[i + 3] for i in range(3)): er.append('bad collision box %s' % b)
-    if len(d['collision']) > 32: wa.append('%d collision boxes' % len(d['collision']))
+    if len(d['collision']) > 256: er.append('more than 256 collision boxes')
+    elif len(d['collision']) > 32: wa.append('%d collision boxes' % len(d['collision']))
     return dict(quads=q, size=[round(float(v), 2) for v in hi - lo] if q else [0, 0, 0], errors=er, warnings=wa)
 def outward(mesh):
     """Share of faces of a closed mesh that point outwards; 1.0 is right."""
