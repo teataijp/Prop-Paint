@@ -11,9 +11,6 @@ Status: **done** = implemented and executed as named. **partial** / **missing** 
 
 | # | § | Gap | Where |
 |---|---|---|---|
-| 1 | 1, 12 | No README: installation, dependency order, first match, operator guide with the command list, limitations. The acceptance table in `docs/TESTING.md` has no statuses | repository root, `docs/TESTING.md` |
-| 2 | 5, 11.11 | Lock preview was never drawn; fixed here, needs one look on a real client | `form/client/LockPreview.java` |
-| 3 | 5 | A copied lit furnace is up to 41 of 255 darker than the real one, which lights its own surroundings. Tour step `forms:same-light-lit-furnace` fails | `render/client/BlockForm.java`, `WorldLight` |
 | 4 | 6 | With copy/paste on, the server cannot tell that pasted pixels came from an authorised painting: the payload carries free pixels. A modified client can paste any picture | `paint/PaintServer.java`, `draw` |
 | 8 | 5 | Mob forms are hit by the mob's box, not its model (ruling 2 in `TEAM.md`): empty corners of a cow count as a hit | `form/Trace.java`, `hit` |
 | 9 | 12 | Not profiled: mobs with multipart forms on real clients, active ragdolls, real frame times. Server side is measured, two matches in a row included | `docs/PERFORMANCE.md` |
@@ -22,6 +19,8 @@ Decisions worth knowing, not counted as gaps: the hider count is not drawn in th
 between; a painting seeker collects no time in view; results use pages when cells would get unreadable; no forced taunt sounds at the very end of the hunt.
 
 ## Closed after the review
+
+Also closed: README and acceptance statuses (gap 1), lock preview seen on real clients in `tour/play` (gap 2), light of lit forms equal to the real block within 2.5 of 255 without a shader pack, `forms:same-light-lit-furnace` (gap 3).
 
 Numbers are those of the gap list at the time of the review.
 
@@ -93,7 +92,7 @@ Numbers are those of the gap list at the time of the review.
 | Natural collision, stairs, stacking, no cycles, release without support | `form/Bodies`, `form/Placement`, `settleSupports` | S:form, S:scenario | done |
 | Hits on the copied shape, nothing inflated | `form/Trace` | S:form, S:seeker | partial (8) |
 | No names, shadows, hitboxes, glow, dust, sounds, swings | `render/client/Bodies`, `game/mixin/Quiet*` | S:scenario fairness, R:editor invisible-to-others | done |
-| Light like the surroundings | `render/client/BlockForm`, `Ghosts` | R:forms same-light-bookshelf | partial (3) |
+| Light like the surroundings | `render/client/BlockForm`, `Ghosts` | R:forms same-light-bookshelf | done |
 | Client-side limits documented | `docs/VISIBILITY.md`, last section | read | done |
 
 ## §6 Painting
@@ -178,7 +177,7 @@ Numbers are those of the gap list at the time of the review.
 | Protocol version, match id, sequence numbers, stale edits refused | `*Net` | S:paint refusals | done |
 | Sparse paint, ordered strokes, bounded resync, prediction | `core/paint/PaintReplica` | U:PaintReplica, S:paint | done |
 | Performance record | `docs/PERFORMANCE.md` | read, `perf/painting-16`, `perf/two-matches` | partial (9) |
-| Handoff documents | map and taunt guides exist | read | partial (1) |
+| Handoff documents | map and taunt guides exist | read | done |
 
 ## Acceptance rows
 
