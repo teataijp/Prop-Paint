@@ -33,7 +33,7 @@ final class WorldSolids implements Boom.Solids {
         locked.clear();
         for (BodyView v : ClientState.bodies.values()) {
             // Not mobs and humanoids: a real cow does not stop a camera, so a painted one that did would give itself away.
-            if (!v.alive() || v.lock().isEmpty() || v.appearance().kind() != Appearance.Kind.BLOCK) continue;
+            if (!v.alive() || !v.gridBlock()) continue;
             for (Appearance.Part p : v.appearance().parts()) {
                 BlockPos c = v.lock().get().cell().offset(p.offset());
                 for (AABB b : p.state().getCollisionShape(l, c, CollisionContext.empty()).toAabbs()) locked.add(new Disguise(v.id(), b.move(c)));

@@ -98,7 +98,7 @@ public final class ViewServer implements ViewService, GameListener {
         AABB b = body.getBoundingBox();
         Appearance a = h.appearance;
         if (a.kind() == Appearance.Kind.BLOCK) {
-            Vec3 o = h.lock.isPresent() ? Vec3.atBottomCenterOf(h.lock.get().cell()) : body.position();
+            Vec3 o = h.lock.isPresent() && h.lock.get().sunk() != null ? h.lock.get().sunk().origin() : h.lock.isPresent() ? Vec3.atBottomCenterOf(h.lock.get().cell()) : body.position();
             for (Appearance.Part p : a.parts()) {
                 Vec3 c = o.add(p.offset().getX(), p.offset().getY(), p.offset().getZ());
                 b = b.minmax(new AABB(c.x - .8, c.y - .2, c.z - .8, c.x + .8, c.y + 1.2, c.z + .8));

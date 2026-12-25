@@ -48,7 +48,7 @@ public record WorldScene(Level level, Entity shooter) implements Ballistics.Scen
      */
     Ballistics.Impact scenery(Vec3 from, Vec3 to) {
         Vec3 block = block(from, to);
-        FormService.Hit h = Services.forms.trace(level, from, block == null ? to : block, v -> v.livingHider() && v.appearance().kind() == Appearance.Kind.BLOCK && solid(v.appearance()));
+        FormService.Hit h = Services.forms.trace(level, from, block == null ? to : block, v -> v.livingHider() && !v.sunk() && v.appearance().kind() == Appearance.Kind.BLOCK && solid(v.appearance()));
         return h != null ? new Ballistics.Impact(h.point(), h) : block != null ? new Ballistics.Impact(block, null) : null;
     }
     private static boolean solid(Appearance a) { return !a.anchor().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); }

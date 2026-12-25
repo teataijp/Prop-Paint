@@ -1,0 +1,55 @@
+package com.paintedprophunt.render.client;
+
+import com.paintedprophunt.api.Press;
+import net.minecraft.core.Direction;
+import org.joml.Vector3f;
+
+import java.util.Random;
+
+/** Flattened geometry as it is drawn, and the board of a painting. */
+public final class PressedTest {
+    static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
+
+    public static void main(String[] args) {
+        Random r = new Random(4);
+        for (Direction f : Direction.Plane.HORIZONTAL) for (int round = 0; round < 200; round++) {
+            Shape.Pose p = new Shape.Pose(); int n = 1 + r.nextInt(40); p.size(n); float[] before = new float[n * 12];
+            for (int i = 0; i < n; i++) {
+                for (int k = 0; k < 4; k++) p.set(i, k, r.nextFloat() * 4 - 2, r.nextFloat() * 3, r.nextFloat() * 4 - 2);
+                Vector3f v = new Vector3f(r.nextFloat() - .5f, r.nextFloat() - .5f, r.nextFloat() - .5f).normalize(); p.normal(i, v.x, v.y, v.z);
+            }
+            System.arraycopy(p.p, 0, before, 0, n * 12); float[] normals = p.n.clone();
+            Pressed.flatten(p, f);
+            int fx = f.getStepX(), fz = f.getStepZ();
+            for (int i = 0; i < n * 12; i += 3) {
+                float d = p.p[i] * fx + p.p[i + 2] * fz;
+                check(d > Press.LOW - 1e-6 && d < Press.HIGH + 1e-6, "less than a pixel: " + d * 16);
+                check(before[i + 1] == p.p[i + 1] && Math.abs(before[i] * fz + before[i + 2] * fx - p.p[i] * fz - p.p[i + 2] * fx) < 1e-6, "the silhouette stays");
+                int j = r.nextInt(n * 4) * 3; float a = before[i] * fx + before[i + 2] * fz, b = before[j] * fx + before[j + 2] * fz, e = p.p[j] * fx + p.p[j + 2] * fz;
+                check(a - b < 1e-3 || d > e, "order is kept");
+            }
+            for (int i = 0; i < n * 3; i += 3) {
+                float a = normals[i] * fx + normals[i + 2] * fz, b = p.n[i] * fx + p.n[i + 2] * fz;
+                check(Math.abs(p.n[i] * p.n[i] + p.n[i + 1] * p.n[i + 1] + p.n[i + 2] * p.n[i + 2] - 1) < 1e-4 && a * b >= 0 && Math.abs(b) >= Math.abs(a) - 1e-5, "normals turn towards the room");
+            }
+        }
+        // cutting loses nothing
+        for (int round = 0; round < 500; round++) {
+            double[] q = new double[16 * 5]; double cx = r.nextDouble(), cy = r.nextDouble(), t = r.nextDouble() * 6;
+            for (int k = 0; k < 4; k++) { q[k * 5] = cx + Math.cos(t + k * Math.PI / 2); q[k * 5 + 1] = cy + Math.sin(t + k * Math.PI / 2); q[k * 5 + 3] = q[k * 5] * 2; q[k * 5 + 4] = 1 - q[k * 5 + 1]; }
+            double[] o = q.clone(); double a = r.nextInt(3) - 1, b = a == 0 ? 1 : r.nextInt(3) - 1, e = r.nextDouble() * 2 - 1; int m = Pressed.cut(q, 4, a, b, e), n = Pressed.cut(o, 4, -a, -b, -e);
+            check(Math.abs(area(q, m) + area(o, n) - 2) < 1e-6, "area " + area(q, m) + " + " + area(o, n));
+            for (int k = 0; k < m; k++) check(Math.abs(q[k * 5 + 3] - q[k * 5] * 2) < 1e-9 && Math.abs(q[k * 5 + 4] - 1 + q[k * 5 + 1]) < 1e-9 && a * q[k * 5] + b * q[k * 5 + 1] > e - 1e-6, "texture goes along");
+        }
+        for (int[] s : new int[][]{{1, 1}, {2, 1}, {4, 3}, {4, 4}}) {
+            PictureForm p = new PictureForm(s[0], s[1]);
+            check(p.shape.faces.size() == 6 && p.shape.collisions() == 0 && p.shape.faces.getFirst().w == s[0] * 64 && p.shape.faces.getFirst().h == s[1] * 64, "front of 64 pixels a block");
+            for (var f : p.shape.mesh().surfaces) {
+                Vector3f right = new Vector3f(f.d()).sub(f.a()), down = new Vector3f(f.b()).sub(f.a()); Vector3f out = new Vector3f(down).cross(right).normalize(), mid = new Vector3f(f.a()).add(f.c()).mul(.5f).sub(0, s[1] / 2f, 0);
+                check(out.dot(f.normal()) > .999f && mid.dot(out) > 0, f.name() + " looks outwards");
+                check(Math.abs(right.length() * 64 - f.w()) < .01 && Math.abs(down.length() * 64 - f.h()) < .01, f.name() + " has square pixels");
+            }
+        }
+    }
+    private static double area(double[] q, int n) { double s = 0; for (int i = 0; i < n; i++) { int j = (i + 1) % n * 5; s += q[i * 5] * q[j + 1] - q[j] * q[i * 5 + 1]; } return Math.abs(s) / 2; }
+}

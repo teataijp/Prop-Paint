@@ -397,8 +397,9 @@ public final class Engine implements GameService, Match.World {
             safely("height", () -> height[0] = Services.forms.height(v.view()));
             Snapshot s = lifeOver(v, false);
             v.alive = false;
+            com.paintedprophunt.api.Lock lock = v.lock.orElse(null);
             safely("unlock", () -> Services.forms.unlock(v));
-            Elimination e = new Elimination(++serial, v, shooter, s, at, yaw, height[0], hit, dir.normalize());
+            Elimination e = new Elimination(++serial, v, shooter, s, at, yaw, height[0], hit, dir.normalize(), lock);
             guard(l -> l.eliminated(e));
             changed(v);
         }, () -> {

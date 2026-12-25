@@ -24,7 +24,7 @@ public final class Ghosts {
     static void tick(Minecraft mc) {
         Long2ObjectOpenHashMap<BlockState> now = NONE;
         if (mc.level != null && ClientState.open) for (BodyView v : ClientState.bodies.values()) {
-            if (!v.alive() || v.lock().isEmpty() || v.appearance().kind() != Appearance.Kind.BLOCK || mc.level.getEntity(v.entityId()) == null) continue;
+            if (!v.alive() || !v.gridBlock() || mc.level.getEntity(v.entityId()) == null) continue;
             if (now == NONE) now = new Long2ObjectOpenHashMap<>();
             for (Appearance.Part p : v.appearance().parts()) now.put(v.lock().get().cell().offset(p.offset()).asLong(), p.state());
         }

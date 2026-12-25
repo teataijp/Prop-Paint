@@ -93,6 +93,7 @@ public final class ClientRunner {
     private long lastFrame, clientTicks, frameNo;
     private int fov;
     private String label = "boot";
+    private final Map<String, NativeImage> kept = new java.util.HashMap<>();
 
     public ClientRunner(IEventBus bus) {
         if (!Boolean.getBoolean("paintedprophunt.dev")) return;
@@ -350,6 +351,44 @@ public final class ClientRunner {
                     }
                     return o.toString().trim();
                 };
+            }
+            case "fit" -> { // entity | texture | corner x,y,z | right x,z | w,h: paints a sunk body with the texels of the picture behind it, run by run with the smallest pencil. The editor must be open.
+                double[] c = points(a[2])[0], r = points(a[3])[0], size = points(a[4])[0]; NativeImage tex; var id = net.minecraft.resources.ResourceLocation.parse(a[1]);
+                try (var in = mc.getResourceManager().open(id.withPath("textures/" + id.getPath() + ".png"))) { tex = NativeImage.read(in); }
+                List<Runnable> all = new ArrayList<>(); int[] refused = {0};
+                for (FormMesh.Surface s : mesh(a[0]).surfaces) {
+                    if (s.normal().x * -r[1] + s.normal().z * r[0] < -.01) continue; // out of the wall is right turned by a quarter; the thin sides count as well
+                    for (int y = 0; y < s.h(); y++) for (int x = 0, from = 0, was = -2; x <= s.w(); x++) {
+                        int now = -1;
+                        if (x < s.w() && s.opaque(x, y)) { Vec3 p = point(s, (x + .5) / s.w(), (y + .5) / s.h()); int u = (int) (((p.x - c[0]) * r[0] + (p.z - c[2]) * r[1]) / size[0] * tex.getWidth()), v = (int) ((1 - (p.y - c[1]) / size[1]) * tex.getHeight());
+                            int q = tex.getPixelRGBA(Math.clamp(u, 0, tex.getWidth() - 1), Math.clamp(v, 0, tex.getHeight() - 1)); now = (q & 255) << 16 | q & 0xFF00 | q >> 16 & 255; }
+                        if (now == was) continue;
+                        if (was >= 0) { int x0 = from, x1 = x - 1, yy = y, rgb = was; all.add(() -> { com.paintedprophunt.client.PaintActions.liftBrush(); if (!com.paintedprophunt.client.PaintActions.stroke(s.id(), s.w(), s.h(), com.paintedprophunt.client.PaintActions.Tool.PENCIL, rgb, 1, x0, yy, x1, yy)) refused[0]++; }); }
+                        from = x; was = now;
+                    }
+                    all.add(com.paintedprophunt.client.PaintActions::endGesture);
+                }
+                tex.close(); int[] i = {0};
+                return () -> { for (int k = 0; k < 60 && i[0] < all.size(); k++) all.get(i[0]++).run(); return i[0] < all.size() ? null : all.size() + " strokes, " + refused[0] + " refused"; };
+            }
+            case "keep" -> { long at = frameNo + 3; return () -> { if (frameNo < at) return null; NativeImage old = kept.put(a[0], Screenshot.takeScreenshot(mc.getMainRenderTarget())); if (old != null) old.close(); return "ok"; }; } // name: remembers the screen
+            case "diff" -> { // name | name | world points around the part to compare | picture: largest, mean, share above 3, and near: the largest when the same colour may be found up to two pixels away (parallax of paint before a picture); the picture shows the difference 20 times stronger
+                NativeImage p = kept.get(a[0]), q = kept.get(a[1]); double x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+                for (double[] v : points(a[2])) { double[] w = project(new Vec3(v[0], v[1], v[2])); if (w == null) throw new IllegalStateException("behind the camera"); x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]); y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1]); }
+                int l = Math.max(0, (int) (x0 * p.getWidth())), u = Math.max(0, (int) (y0 * p.getHeight())), w = Math.min(p.getWidth(), (int) (x1 * p.getWidth())) - l, h = Math.min(p.getHeight(), (int) (y1 * p.getHeight())) - u, max = 0, near = 0; long sum = 0, over = 0;
+                NativeImage out = new NativeImage(w, h, false);
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+                    int m = p.getPixelRGBA(l + x, u + y), n = q.getPixelRGBA(l + x, u + y), e = 0, c = 0xFF000000;
+                    for (int k = 0; k < 24; k += 8) { int g = Math.abs((m >> k & 255) - (n >> k & 255)); e = Math.max(e, g); c |= Math.min(255, g * 20) << k; }
+                    max = Math.max(max, e); sum += e; if (e > 3) over++;
+                    if (e > 3) {
+                        int best = e;
+                        for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) { int px = l + x + dx, py = u + y + dy; if (px < 0 || py < 0 || px >= p.getWidth() || py >= p.getHeight()) continue; int s = p.getPixelRGBA(px, py), g = 0; for (int k = 0; k < 24; k += 8) g = Math.max(g, Math.abs((s >> k & 255) - (n >> k & 255))); best = Math.min(best, g); }
+                        near = Math.max(near, best);
+                    } else near = Math.max(near, e); out.setPixelRGBA(x, y, c);
+                }
+                writer.execute(() -> { try (out) { out.writeToFile(new File(new File(mc.gameDirectory, "screenshots"), a[3] + ".png")); } catch (java.io.IOException e) { PaintedPropHunt.LOG.error("[PPCLIENT] diff", e); } });
+                return done(String.format(Locale.ROOT, "max=%d mean=%.3f over=%.5f near=%d size=%dx%d", max, (double) sum / (w * h), (double) over / (w * h), near, w, h));
             }
             case "point" -> { double[] w = facePoint(a[0], n(a[1]), d(a[2]), d(a[3])); cursor(w[0], w[1]); return done("ok"); } // entity | surface | u | v: cursor only
             case "paintsum" -> { var p = ClientServices.paints.get(UUID.fromString(a[0]), a[1]); return done((p == null ? 0 : p.revision) + "|" + PaintSum.of(p)); }

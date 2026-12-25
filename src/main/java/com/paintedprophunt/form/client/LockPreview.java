@@ -7,6 +7,8 @@ import com.paintedprophunt.api.Services;
 import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.FormActions;
 import com.paintedprophunt.form.FormShape;
+import com.paintedprophunt.form.Relief;
+import com.paintedprophunt.form.Sink;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -45,6 +47,23 @@ public final class LockPreview {
         };
     }
 
+    /** Outline of a body in a picture, or of a painting on the wall: one thin box per part, with a soft fill. */
+    private static void flat(FormActions.Preview p, PoseStack pose, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers, Vec3 cam, float r, float g, float b) {
+        List<AABB> boxes;
+        if (p.lock().sunk() != null) boxes = Relief.world(Sink.plates(p.look(), p.lock()), p.lock().sunk().origin(), p.lock().sunk().facing());
+        else {
+            double w = p.look().pictureW() / 2.0; boolean x = p.support().getAxis() == Direction.Axis.X;
+            boxes = List.of(new AABB(p.pos().x - (x ? 1 / 32.0 : w), p.pos().y, p.pos().z - (x ? w : 1 / 32.0), p.pos().x + (x ? 1 / 32.0 : w), p.pos().y + p.look().pictureH(), p.pos().z + (x ? w : 1 / 32.0)));
+        }
+        for (AABB a : boxes) {
+            AABB q = a.inflate(0.002).move(-cam.x, -cam.y, -cam.z);
+            LevelRenderer.addChainedFilledBoxVertices(pose, buffers.getBuffer(RenderType.debugFilledBox()), q.minX, q.minY, q.minZ, q.maxX, q.maxY, q.maxZ, r, g, b, 0.3f);
+            buffers.endBatch(RenderType.debugFilledBox());
+        }
+        for (AABB a : boxes) LevelRenderer.renderLineBox(pose, buffers.getBuffer(RenderType.lines()), a.inflate(0.003).move(-cam.x, -cam.y, -cam.z), r, g, b, 1);
+        buffers.endBatch(RenderType.lines());
+    }
+
     static void render(RenderLevelStageEvent e) {
         FormActions.Preview p = FormActions.preview;
         Minecraft mc = Minecraft.getInstance();
@@ -53,6 +72,7 @@ public final class LockPreview {
         Vec3 cam = e.getCamera().getPosition();
         PoseStack pose = e.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
+        if (p.lock().sunk() != null || p.look().picture()) { flat(p, pose, buffers, cam, r, g, b); return; }
         boolean block = p.look().kind() == Appearance.Kind.BLOCK;
         AABB body = block ? null : FormShape.of(p.look()).free.makeBoundingBox(p.pos());
 

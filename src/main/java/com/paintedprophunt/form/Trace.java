@@ -33,6 +33,7 @@ public final class Trace {
 
     /** Nothing of a form is farther from its origin than its bounds reach. */
     private static boolean far(Body b, Vec3 from, Vec3 to) {
+        if (b.sunk()) return false;
         AABB s = b.shape().bounds;
         double r = 2 + Math.max(Math.max(-s.minX, s.maxX), Math.max(s.maxY, Math.max(-s.minZ, s.maxZ))) * 2;
         return !AABB.ofSize(b.origin(1), r * 2, r * 2, r * 2).intersects(from, to);
@@ -42,10 +43,16 @@ public final class Trace {
     static double hit(Body b, Vec3 from, Vec3 to) {
         Vec3 o = b.origin(1);
         Appearance a = b.look();
+        if (b.sunk()) {
+            double t = 2;
+            for (Relief.Plate p : Sink.plates(b)) t = Math.min(t, enter(Relief.world(p, o, b.lock().sunk().facing()), from, to));
+            return t;
+        }
         FormShape shape = b.shape();
-        if (a.kind() == Appearance.Kind.ENTITY) return enter(shape.bounds, from.subtract(o), to.subtract(o));
+        if (a.kind() == Appearance.Kind.ENTITY && !a.picture()) return enter(shape.bounds, from.subtract(o), to.subtract(o));
         float yaw = b.yaw(1);
         Vec3 f = FormShape.turn(from.subtract(o), -yaw), t = FormShape.turn(to.subtract(o), -yaw);
+        if (a.picture()) return enter(shape.bounds, f, t);
         double best = 2;
         if (a.kind() == Appearance.Kind.BLOCK) {
             for (int i = 0; i < shape.parts.size(); i++) {

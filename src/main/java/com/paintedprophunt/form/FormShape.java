@@ -2,6 +2,7 @@ package com.paintedprophunt.form;
 
 import com.google.common.collect.MapMaker;
 import com.paintedprophunt.api.Appearance;
+import com.paintedprophunt.api.Lock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -75,6 +76,13 @@ public final class FormShape {
             }
             case ENTITY -> {
                 CompoundTag t = a.visual();
+                if (a.picture()) {
+                    // Wide as it is, somebody has to carry the board through doors: the body in the middle is no wider than a player. Hits use the board itself.
+                    double w = a.pictureW() / 2.0, h = a.pictureH();
+                    free = size(0.6f, (float) h, (float) h * 0.85f); locked = size(FLAT, (float) h, (float) h * 0.85f);
+                    parts = List.of(); rest = Vec3.ZERO; bounds = new AABB(-w, 0, -1 / 32.0, w, h, 1 / 32.0);
+                    break;
+                }
                 EntityDimensions d = a.entity().orElseThrow().getDimensions();
                 free = locked = t.contains("W") ? size(Mth.clamp(t.getFloat("W"), 0.05f, 20), Mth.clamp(t.getFloat("H"), 0.05f, 20), Mth.clamp(t.getFloat("E"), 0.02f, 20)) : size(d.width(), d.height(), d.eyeHeight());
                 parts = List.of(); rest = Vec3.ZERO; bounds = free.makeBoundingBox(Vec3.ZERO);
@@ -89,8 +97,11 @@ public final class FormShape {
 
     private static EntityDimensions size(float w, float h, float eye) { return EntityDimensions.fixed(w, h).withEyeHeight(eye); }
 
-    public EntityDimensions dims(boolean isLocked, boolean prone) {
-        return prone && kind == Appearance.Kind.SEEKER ? PRONE : isLocked ? locked : free;
+    /** Width of a body that lies in or on a wall: nothing of it may reach into the blocks behind. */
+    private static final float FLAT = 0.05f;
+
+    public EntityDimensions dims(Lock lock, boolean prone) {
+        return lock != null && lock.sunk() != null ? size(FLAT, locked.height(), locked.eyeHeight()) : prone && kind == Appearance.Kind.SEEKER ? PRONE : lock != null ? locked : free;
     }
 
     public boolean isBlock() { return kind == Appearance.Kind.BLOCK; }

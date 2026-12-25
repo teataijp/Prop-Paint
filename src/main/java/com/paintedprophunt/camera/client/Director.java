@@ -82,7 +82,7 @@ public final class Director implements ClientServices.Cameras {
         BODY.x = Mth.lerp(partial, e.xo, e.getX()); BODY.y = Mth.lerp(partial, e.yo, e.getY()); BODY.z = Mth.lerp(partial, e.zo, e.getZ());
         BODY.eye = e.getEyeHeight(); BODY.width = e.getBbWidth();
         BODY.height = v == null ? e.getBbHeight() : Services.forms.height(v);
-        BODY.hanging = v != null && v.appearance().kind() == Appearance.Kind.BLOCK && v.lock().isPresent() && v.lock().get().support() == Direction.UP;
+        BODY.hanging = v != null && v.gridBlock() && v.lock().get().support() == Direction.UP;
     }
 
     /** Called at the end of vanilla's own camera setup, once per frame. Null leaves the camera alone. */

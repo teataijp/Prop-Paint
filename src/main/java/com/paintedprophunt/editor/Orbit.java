@@ -13,18 +13,32 @@ public final class Orbit {
     private double yaw, pitch, wantYaw, wantPitch, dist, want, shown;
     private final double[] pan = new double[3], wantPan = new double[3], pivot = new double[3], back = new double[3], right = new double[3], up = new double[3];
     private boolean fresh = true, tight;
+    /** NaN: all around. Otherwise the yaw that looks straight at a picture, and the camera stays on its side of the wall. */
+    private double ahead = Double.NaN;
+    private static final double ASIDE = 78;
     public double x, y, z;
 
     /** Starts from the view the player just had. */
     public void begin(double yaw, double pitch, double distance, double radius, double fov) {
         this.yaw = wantYaw = yaw; this.pitch = wantPitch = clamp(pitch, -88, 88); want = fit(radius, fov); shown = dist = Math.min(distance, radius + FAR);
         for (int i = 0; i < 3; i++) pan[i] = wantPan[i] = 0;
-        fresh = true;
+        fresh = true; ahead = Double.NaN;
+    }
+    /** From now on only this side: yaw looks into the wall. straight: begins there, right in front of the middle. */
+    public void face(double yaw, boolean straight, double radius, double fov) {
+        ahead = yaw;
+        if (straight) { this.yaw = wantYaw = yaw; pitch = wantPitch = 0; want = shown = dist = fit(radius, fov) * 1.25; fresh = true; } else limit();
+    }
+    public void free() { ahead = Double.NaN; }
+    private void limit() {
+        if (Double.isNaN(ahead)) return;
+        double off = Math.IEEEremainder(wantYaw - ahead, 360); wantYaw = ahead + clamp(off, -ASIDE, ASIDE); wantPitch = clamp(wantPitch, -ASIDE, ASIDE);
+        yaw = wantYaw + clamp(Math.IEEEremainder(yaw - wantYaw, 360), -180, 180);
     }
     /** The model fills about two thirds of the height. */
     public static double fit(double radius, double fov) { return radius / Math.sin(Math.toRadians(fov) / 2) * 1.3 + .1; }
 
-    public void rotate(double dYaw, double dPitch) { wantYaw += dYaw; wantPitch = clamp(wantPitch + dPitch, -88, 88); }
+    public void rotate(double dYaw, double dPitch) { wantYaw += dYaw; wantPitch = clamp(wantPitch + dPitch, -88, 88); limit(); }
     /** Positive notches go closer. */
     public void zoom(double notches, Turn model) {
         double lo = model.skin(back) + .06;

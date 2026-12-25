@@ -27,6 +27,11 @@ public record BodyView(UUID id, String name, int entityId, Role role, boolean al
 
     public boolean livingHider() { return alive && role == Role.HIDER; }
     public boolean livingSeeker() { return alive && role == Role.SEEKER; }
+    /** Pressed flat into a picture. */
+    public boolean sunk() { return lock.isPresent() && lock.get().sunk() != null; }
+    /** Locked as blocks that fill their cells of the grid, like real ones. */
+    public boolean gridBlock() { return lock.isPresent() && lock.get().sunk() == null && appearance.kind() == Appearance.Kind.BLOCK; }
+    public BodyView with(Appearance a, Optional<Lock> l) { return new BodyView(id, name, entityId, role, alive, a, l, prone, connected); }
 
     /** Installed by the game module: view of the participant this entity represents, on either side, or null for anything else. */
     public static volatile Function<Entity, BodyView> SERVER = e -> null, CLIENT = e -> null;
