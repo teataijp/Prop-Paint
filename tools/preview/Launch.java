@@ -20,7 +20,7 @@ public class Launch {
     /** What NeoForge's access transformers do for its own classes, for everything. */
     static byte[] open(byte[] in) {
         var n = new org.objectweb.asm.tree.ClassNode(); new org.objectweb.asm.ClassReader(in).accept(n, 0); n.access = n.access & ~6 | 1;
-        n.methods.forEach(m -> { if ((m.access & 2) == 0) m.access = m.access & ~4 | 1; }); n.innerClasses.forEach(i -> i.access = i.access & ~6 | 1);
+        n.methods.forEach(m -> { if ((m.access & 2) == 0) m.access = m.access & ~4 | 1; }); n.fields.forEach(f -> { if ((f.access & 2) == 0) f.access = f.access & ~4 | 1; }); n.innerClasses.forEach(i -> i.access = i.access & ~6 | 1);
         var w = new org.objectweb.asm.ClassWriter(0); n.accept(w); return w.toByteArray();
     }
     public static void main(String[] a) throws Exception {

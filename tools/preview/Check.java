@@ -35,7 +35,7 @@ import java.util.function.Function;
 import java.util.zip.*;
 
 /** See run.sh. Real model files, FaceBakery, ModelBakery, LayerDefinitions, ModelPart and our own classes; only sprites are stand-ins. */
-public class Check {
+@SuppressWarnings({"unchecked", "rawtypes"}) public class Check {
     static sun.misc.Unsafe U; static int bad; static boolean holes = true;
     static Field field(Class<?> c, String n) throws Exception { for (; c != null; c = c.getSuperclass()) try { Field f = c.getDeclaredField(n); f.setAccessible(true); return f; } catch (NoSuchFieldException e) {} throw new NoSuchFieldException(n); }
     static void put(Object o, String n, Object v) throws Exception { Field f = field(o.getClass(), n); long a = U.objectFieldOffset(f); if (f.getType() == int.class) U.putInt(o, a, (Integer) v); else if (f.getType() == float.class) U.putFloat(o, a, (Float) v); else U.putObject(o, a, v); }
@@ -133,7 +133,7 @@ public class Check {
         // front of the furnace stays the front when it turns
         FormMesh a = form(Blocks.FURNACE.defaultBlockState(), 0).shape.mesh(), c = form(Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.EAST), 1).shape.mesh();
         for (FormMesh.Surface s : a.surfaces) { Vector3f w = c.byId(s.id()).normal(); if (Math.abs(w.x + s.normal().z) + Math.abs(w.z - s.normal().x) > 1e-3) fail("furnace face did not turn with it: " + s.name()); }
-        holes = true; layers();
+        holes = true; layers(); renderers();
         System.out.println(bad == 0 ? "CHECK OK" : "CHECK FAILED: " + bad); if (bad > 0) System.exit(1);
     }
     static double area(float[] p) { return new Vector3f(p[3] - p[0], p[4] - p[1], p[5] - p[2]).cross(p[6] - p[3], p[7] - p[4], p[8] - p[5]).length(); }
@@ -156,6 +156,94 @@ public class Check {
     static Shape layer(ModelPart part, Capture.Source source, String texture) {
         Shape s = new Shape(1); PoseStack p = new PoseStack(); p.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180)); p.scale(-1, -1, 1); p.translate(0, -1.501f, 0);
         Capture.run(s, 0, "", s.rest, source, b -> part.render(p, b.getBuffer(RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/entity/" + texture + ".png"))), 0, 0)); return s;
+    }
+
+    // ---- real renderers, fed with dummies in a level that is only as real as they need
+
+    static final Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?>> MOBS = new HashMap<>();
+    static net.minecraft.client.multiplayer.ClientLevel level; static Map<net.minecraft.world.level.block.entity.BlockEntityType<?>, net.minecraft.client.renderer.blockentity.BlockEntityRenderer<?>> BERS;
+    static net.minecraft.client.Minecraft mc;
+    static void stat(Class<?> c, String n, Object v) throws Exception { Field f = field(c, n); U.putObject(U.staticFieldBase(f), U.staticFieldOffset(f), v); }
+    static void world() throws Exception {
+        ((MappedRegistry<?>) BuiltInRegistries.REGISTRY).unfreeze(); ((MappedRegistry<?>) BuiltInRegistries.ATTRIBUTE).unfreeze();
+        Registry.register((Registry) BuiltInRegistries.REGISTRY, net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES.key().location(), net.neoforged.neoforge.registries.NeoForgeRegistries.FLUID_TYPES);
+        for (String n : new String[]{"VANILLA_FLUID_TYPES", "ATTRIBUTES"}) {
+            var r = (net.neoforged.neoforge.registries.DeferredRegister<Object>) field(net.neoforged.neoforge.common.NeoForgeMod.class, n).get(null); Registry<Object> to = (Registry<Object>) BuiltInRegistries.REGISTRY.get(r.getRegistryKey().location());
+            for (var e : ((Map<net.neoforged.neoforge.registries.DeferredHolder<Object, ?>, java.util.function.Supplier<?>>) field(r.getClass(), "entries").get(r)).entrySet()) Registry.register(to, e.getKey().getId(), e.getValue().get());
+        }
+        EntityModelSet set = new EntityModelSet(); set.onResourceManagerReload(null);
+        mc = (net.minecraft.client.Minecraft) U.allocateInstance(net.minecraft.client.Minecraft.class); stat(net.minecraft.client.Minecraft.class, "instance", mc);
+        put(mc, "entityModels", set); put(mc, "options", U.allocateInstance(net.minecraft.client.Options.class));
+        var mm = (ModelManager) U.allocateInstance(FakeModels.class); var shaper = new BlockModelShaper(mm) { @Override public BakedModel getBlockModel(BlockState s) { return MODELS.get(s); } };
+        var blocks = new net.minecraft.client.renderer.block.BlockRenderDispatcher(shaper, null, BlockColors.createDefault()); put(mc, "blockRenderer", blocks);
+        var font = new net.minecraft.client.gui.Font(r -> null, false) { @Override public List<net.minecraft.util.FormattedCharSequence> split(net.minecraft.network.chat.FormattedText t, int w) { return List.of(); } @Override public int width(net.minecraft.util.FormattedCharSequence t) { return 0; } @Override public int drawInBatch(net.minecraft.util.FormattedCharSequence t, float x, float y, int c, boolean s, Matrix4f m, net.minecraft.client.renderer.MultiBufferSource b, DisplayMode d, int g, int l) { return 0; } };
+        var ed = (net.minecraft.client.renderer.entity.EntityRenderDispatcher) U.allocateInstance(net.minecraft.client.renderer.entity.EntityRenderDispatcher.class); put(ed, "renderers", MOBS); put(ed, "playerRenderers", Map.of()); put(mc, "entityRenderDispatcher", ed); put(ed, "cameraOrientation", new org.joml.Quaternionf());
+put(mc, "modelManager", mm);
+        var hands = (net.minecraft.client.renderer.ItemInHandRenderer) U.allocateInstance(Hands.class); var items = (net.minecraft.client.renderer.entity.ItemRenderer) U.allocateInstance(Items.class);
+        put(ed, "camera", new net.minecraft.client.Camera());
+        var ctx = new net.minecraft.client.renderer.entity.EntityRendererProvider.Context(ed, items, blocks, hands, net.minecraft.server.packs.resources.ResourceManager.Empty.INSTANCE, set, font);
+        for (var e : ((Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.client.renderer.entity.EntityRendererProvider<?>>) (Map) field(net.minecraft.client.renderer.entity.EntityRenderers.class, "PROVIDERS").get(null)).entrySet()) try { MOBS.put(e.getKey(), e.getValue().create(ctx)); } catch (RuntimeException x) { System.out.println("no renderer " + e.getKey() + " " + x); }
+        BERS = net.minecraft.client.renderer.blockentity.BlockEntityRenderers.createEntityRenderers(new net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context(null, blocks, null, ed, set, font));
+        var bd = (net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher) U.allocateInstance(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher.class); put(bd, "renderers", BERS); put(mc, "blockEntityRenderDispatcher", bd);
+        level = (net.minecraft.client.multiplayer.ClientLevel) U.allocateInstance(net.minecraft.client.multiplayer.ClientLevel.class); put(mc, "level", level);
+        var lookup = net.minecraft.data.registries.VanillaRegistries.createLookup(); var ra = new Access(lookup);
+        long a = U.objectFieldOffset(field(net.minecraft.world.level.Level.class, "isClientSide")); U.putBoolean(level, a, true);
+        put(level, "random", net.minecraft.util.RandomSource.create(1)); put(level, "registryAccess", ra); put(level, "profiler", (java.util.function.Supplier<?>) () -> InactiveProfiler.INSTANCE);
+        var data = new net.minecraft.client.multiplayer.ClientLevel.ClientLevelData(net.minecraft.world.Difficulty.NORMAL, false, false); put(level, "clientLevelData", data); put(level, "levelData", data);
+        put(level, "thread", Thread.currentThread());
+        put(level, "dimensionTypeRegistration", lookup.lookupOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).getOrThrow(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD));
+        var con = U.allocateInstance(net.minecraft.client.multiplayer.ClientPacketListener.class); put(con, "enabledFeatures", net.minecraft.world.flag.FeatureFlags.VANILLA_SET); put(level, "connection", con);
+        put(level, "damageSources", new net.minecraft.world.damagesource.DamageSources(ra)); put(con, "scoreboard", new net.minecraft.world.scores.Scoreboard()); put(level, "worldBorder", new net.minecraft.world.level.border.WorldBorder());
+        put(mc, "player", U.allocateInstance(Me.class));
+        Air air = (Air) U.allocateInstance(Air.class); put(level, "chunkSource", air); air.c = new net.minecraft.world.level.chunk.EmptyLevelChunk(level, new net.minecraft.world.level.ChunkPos(0, 0), null);
+        put(mc, "userPropertiesFuture", java.util.concurrent.CompletableFuture.completedFuture(com.mojang.authlib.minecraft.UserApiService.OFFLINE_PROPERTIES));
+    }
+    static class FakeModels extends ModelManager { FakeModels() { super(null, null, 0); } @Override public TextureAtlas getAtlas(ResourceLocation id) { try { return atlas(id); } catch (Exception e) { throw new RuntimeException(e); } } }
+    static class Me extends net.minecraft.client.player.LocalPlayer { Me() { super(null, null, null, null, null, false, false); } @Override public boolean isSpectator() { return false; } @Override public boolean canUseGameMasterBlocks() { return false; } @Override public net.minecraft.world.scores.PlayerTeam getTeam() { return null; } }
+    static class Hands extends net.minecraft.client.renderer.ItemInHandRenderer { Hands() { super(null, null, null); } @Override public void renderItem(net.minecraft.world.entity.LivingEntity e, net.minecraft.world.item.ItemStack s, net.minecraft.world.item.ItemDisplayContext c, boolean l, PoseStack p, net.minecraft.client.renderer.MultiBufferSource b, int i) { if (!s.isEmpty()) System.out.println("item " + s + " on " + e); } }
+    static class Items extends net.minecraft.client.renderer.entity.ItemRenderer { Items() { super(null, null, null, null, null); } @Override public void renderStatic(net.minecraft.world.entity.LivingEntity e, net.minecraft.world.item.ItemStack s, net.minecraft.world.item.ItemDisplayContext c, boolean l, PoseStack p, net.minecraft.client.renderer.MultiBufferSource b, net.minecraft.world.level.Level w, int i, int o, int d) { if (!s.isEmpty()) System.out.println("item " + s + " on " + e); } }
+    static class Air extends net.minecraft.client.multiplayer.ClientChunkCache {
+        net.minecraft.world.level.chunk.EmptyLevelChunk c; Air() { super(null, 0); }
+        @Override public net.minecraft.world.level.chunk.LevelChunk getChunk(int x, int z, net.minecraft.world.level.chunk.status.ChunkStatus s, boolean b) { return c; }
+    }
+    static final Map<ResourceLocation, TextureAtlas> ATLASES = new HashMap<>();
+    static TextureAtlas atlas(ResourceLocation id) throws Exception {
+        TextureAtlas t = ATLASES.get(id); if (t == null) { t = (TextureAtlas) U.allocateInstance(TextureAtlas.class); put(t, "texturesByName", new AbstractMap<ResourceLocation, TextureAtlasSprite>() { @Override public TextureAtlasSprite get(Object k) { return sprite((ResourceLocation) k); } @Override public TextureAtlasSprite getOrDefault(Object k, TextureAtlasSprite d) { return sprite((ResourceLocation) k); } @Override public Set<Entry<ResourceLocation, TextureAtlasSprite>> entrySet() { return Set.of(); } }); ATLASES.put(id, t); }
+        return t;
+    }
+    record Access(HolderLookup.Provider p) implements RegistryAccess {
+        @Override public <E> Optional<Registry<E>> registry(net.minecraft.resources.ResourceKey<? extends Registry<? extends E>> k) {
+            Optional<Registry<E>> r = (Optional<Registry<E>>) (Optional) BuiltInRegistries.REGISTRY.getOptional((net.minecraft.resources.ResourceKey) k); if (r.isPresent()) return r;
+            return Optional.of(CACHE.computeIfAbsent(k, q -> { MappedRegistry<Object> m = new MappedRegistry<>((net.minecraft.resources.ResourceKey) k, com.mojang.serialization.Lifecycle.stable()); ((HolderLookup.RegistryLookup<Object>) (HolderLookup) p.lookupOrThrow((net.minecraft.resources.ResourceKey) k)).listElements().forEach(h -> m.register(h.key(), h.value(), RegistrationInfo.BUILT_IN)); return m.freeze(); })).map(x -> (Registry<E>) x);
+        }
+        static final Map<Object, Registry<?>> CACHE = new HashMap<>();
+        @Override public java.util.stream.Stream<RegistryEntry<?>> registries() { return java.util.stream.Stream.of(); }
+    }
+    static List<Shape> renderers() throws Exception {
+        world(); List<Shape> keep = new ArrayList<>(); int ok = 0, two = 0; StringBuilder sizes = new StringBuilder(); List<String> none = new ArrayList<>();
+        for (var t : BuiltInRegistries.ENTITY_TYPE) {
+            if (t.getCategory() == net.minecraft.world.entity.MobCategory.MISC && !Set.of("villager", "iron_golem", "snow_golem").contains(net.minecraft.world.entity.EntityType.getKey(t).getPath())) continue;
+            String n = net.minecraft.world.entity.EntityType.getKey(t).getPath(); MobForm f = new MobForm(t, new CompoundTag());
+            if (f.shape.faces.isEmpty()) { none.add(n); continue; }
+            ok++; shape(n, f.shape); int before = f.shape.faces.size(); sizes.append(n).append(' ').append(before).append(' ').append(f.shape.atlasW).append('x').append(f.shape.atlasH).append("; ");
+            Form.Motion m = new Form.Motion(); m.limb = 1.3f; m.stride = .8f; m.yaw = 40; m.headYaw = 70; m.pitch = 10; m.age = 33; Shape.Pose p = new Shape.Pose(); f.pose(p, m); two += f.shape.faces.size() - before;
+            MobForm again = new MobForm(t, new CompoundTag()); for (int i = 0; i < before; i++) if (!again.shape.faces.get(i).name.equals(f.shape.faces.get(i).name)) { fail(n + ": names differ between two builds"); break; }
+            if (Set.of("sheep", "mooshroom", "villager", "ender_dragon", "slime", "snow_golem", "iron_golem", "enderman", "horse", "warden").contains(n)) keep.add(f.shape);
+        }
+        System.out.println("mobs through their real renderers: " + ok + ", without a shape here: " + none + ", faces that only showed when moving: " + two); System.out.println("   " + sizes);
+        for (var skin : new net.minecraft.client.resources.PlayerSkin[]{null, net.minecraft.client.resources.DefaultPlayerSkin.get(new UUID(0, 0)), net.minecraft.client.resources.DefaultPlayerSkin.get(new UUID(0, 1))}) {
+            HumanForm f = new HumanForm(skin); String n = skin == null ? "hider" : "seeker " + skin.texture().getPath() + " " + skin.model(); shape(n, f.shape); f.shape.settle(); keep.add(f.shape);
+            if (f.shape.faces.size() != (skin == null ? 36 : 72)) fail(n + " has " + f.shape.faces.size() + " faces"); System.out.printf("%s: %d surfaces, %.2f blocks tall, feet at %.3f%n", n, f.shape.faces.size(), f.shape.maxY - f.shape.minY, f.shape.minY);
+            for (Shape.Face x : f.shape.faces) if (skin == null ? x.mask != null || x.base != null : x.base == null) fail(n + ": wrong base " + x.name);
+        }
+        int be = 0; none.clear(); sizes.setLength(0);
+        for (Block b : BuiltInRegistries.BLOCK) {
+            BlockState s = b.defaultBlockState(); if (!(b instanceof EntityBlock)) continue; String n = BuiltInRegistries.BLOCK.getKey(b).getPath();
+            holes = true; BlockForm f = new BlockForm(Appearance.block(s), MODELS::get, true); if (f.shape.faces.isEmpty()) { none.add(n); continue; }
+            be++; shape(n, f.shape); BlockForm g = new BlockForm(Appearance.block(s.rotate(Rotation.CLOCKWISE_90)), MODELS::get, true); if (!names(f).equals(names(g))) fail(n + ": block entity names change with the facing");
+            if (n.matches("chest|oak_sign|red_bed|white_banner|decorated_pot|bell|shulker_box|conduit|creeper_head|dragon_head|oak_wall_hanging_sign|enchanting_table")) { keep.add(f.shape); sizes.append(n).append(' ').append(f.shape.faces.size()).append("; "); }
+        }
+        System.out.println("blocks with a block entity: " + be + ", without a shape: " + none + "   " + sizes); return keep;
     }
 
     // ---- pictures
@@ -188,15 +276,18 @@ public class Check {
         List<Shape> all = new ArrayList<>(); BlockState fence = Blocks.OAK_FENCE.defaultBlockState().setValue(FenceBlock.EAST, true).setValue(FenceBlock.NORTH, true);
         for (BlockState s : new BlockState[]{Blocks.FURNACE.defaultBlockState(), Blocks.OAK_STAIRS.defaultBlockState(), fence, Blocks.POPPY.defaultBlockState(), Blocks.LANTERN.defaultBlockState(), Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true), Blocks.POTTED_FERN.defaultBlockState(), Blocks.OAK_LEAVES.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.BREWING_STAND.defaultBlockState()}) all.add(form(s, 0).shape);
         for (String[] l : new String[][]{{"cow", "cow/cow"}, {"chicken", "chicken"}, {"creeper", "creeper/creeper"}, {"skeleton", "skeleton/skeleton"}, {"player", "player/wide/alex"}, {"villager", "villager/villager"}, {"spider", "spider/spider"}, {"bat", "bat"}, {"horse", "horse/horse_brown"}, {"wolf", "wolf/wolf"}}) all.add(layer(set.bakeLayer(new ModelLayerLocation(ResourceLocation.withDefaultNamespace(l[0]), "main")), l[0].equals("player") ? Capture.Source.SKIN : Capture.Source.MASK, l[1]));
+        sheet(all, out, "forms"); sheet(renderers(), out, "renderers");
+    }
+    static void sheet(List<Shape> all, File out, String name) throws Exception {
         for (int view = 0; view < 2; view++) {
-            BufferedImage im = new BufferedImage(1500, 1240, BufferedImage.TYPE_INT_RGB); for (int y = 0; y < 1240; y++) for (int x = 0; x < 1500; x++) im.setRGB(x, y, 0x8FA9B8);
-            float[] z = new float[1500 * 1240]; Arrays.fill(z, -9e9f);
-            for (int i = 0; i < all.size(); i++) { Shape s = all.get(i); s.settle(); float size = Math.max(s.radius * 1.6f, s.maxY - s.minY); draw(im, z, s, view == 0 ? painted(s) : i == 14 ? null : painted(s), view == 0 ? .6f : .6f + (float) Math.PI, view == 0 ? .45f : -.35f, 190 / size, 150 + i % 5 * 300, 230 + i / 5 * 305 + (int) (s.minY * 190 / size)); }
-            javax.imageio.ImageIO.write(im, "png", new File(out, "forms" + view + ".png"));
+            BufferedImage im = new BufferedImage(1500, 1540, BufferedImage.TYPE_INT_RGB); for (int y = 0; y < 1540; y++) for (int x = 0; x < 1500; x++) im.setRGB(x, y, 0x8FA9B8);
+            float[] z = new float[1500 * 1540]; Arrays.fill(z, -9e9f);
+            for (int i = 0; i < all.size(); i++) { Shape s = all.get(i); s.settle(); float size = Math.max(s.radius * 1.6f, s.maxY - s.minY); draw(im, z, s, view == 0 ? painted(s) : i == 14 && name.equals("forms") ? null : painted(s), view == 0 ? .6f : .6f + (float) Math.PI, view == 0 ? .45f : -.35f, 190 / size, 150 + i % 5 * 300, 230 + i / 5 * 305 + (int) (s.minY * 190 / size)); }
+            javax.imageio.ImageIO.write(im, "png", new File(out, name + view + ".png"));
         }
     }
 
     public static void main(String[] a) throws Exception {
-        try { boot(); if (a[0].equals("pictures")) pictures(new File(a[1])); else check(); } catch (Throwable t) { t.printStackTrace(System.out); System.exit(1); }
+        try { boot(); if (a[0].equals("renderers")) renderers(); else if (a[0].equals("pictures")) pictures(new File(a[1])); else check(); } catch (Throwable t) { t.printStackTrace(System.out); System.exit(1); }
     }
 }

@@ -107,8 +107,8 @@ def house(b):
     for z in range(8, 16):
         if z != 11: b.set(15, 10, z, 'spruce_fence')
     b.fill(16, 9, 11, 26, 9, 11, 'stripped_spruce_log[axis=x]')
-    for x in (18, 22, 25): b.set(x, 8, 11, 'chain[axis=y]'); b.set(x, 7, 11, 'lantern[hanging=true]')
-    b.fill(9, 12, 10, 26, 12, 10, 'stripped_spruce_log[axis=x]')
+    for x in (18, 22, 25): b.set(x, 8, 11, 'lantern[hanging=true]')
+    b.fill(9, 13, 10, 26, 13, 10, 'stripped_spruce_log[axis=x]')
 
 def kitchen(b):
     b.set(10, 5, 6, 'furnace[facing=south,lit=true]'); b.set(11, 5, 6, 'smoker[facing=south]'); b.fill(10, 8, 6, 11, 8, 6, 'bricks'); b.fill(10, 6, 6, 11, 7, 6, 'bricks'); b.set(10, 9, 6, 'bricks'); b.set(11, 9, 6, 'bricks'); b.fill(10, 10, 6, 11, 11, 6, 'bricks')
@@ -167,7 +167,6 @@ def porch(b):
         if R.random() < .42: b.set(x, 9 if x % 2 else 10, 18, 'flowering_azalea_leaves[persistent=true]' if R.random() < .5 else 'azalea_leaves[persistent=true]')
     for x in list(range(10, 14)) + list(range(23, 26)): b.set(x, 5, 19, 'spruce_fence')
     for x in (12, 24): b.set(x, 7, 19, 'lantern[hanging=true]')
-    b.set(16, 7, 19, 'lantern[hanging=true]')
     for x in range(16, 21): b.set(x, 4, 20, 'oak_stairs[facing=north]')
     b.set(15, 4, 20, 'mossy_stone_bricks'); b.set(21, 4, 20, 'mossy_stone_bricks'); b.set(15, 5, 20, 'potted_allium'); b.set(21, 5, 20, 'potted_white_tulip')
     b.set(9, 5, 17, 'barrel[facing=up]'); b.set(9, 6, 17, 'potted_dandelion'); b.set(12, 5, 18, 'oak_stairs[facing=north]'); b.set(13, 5, 18, 'oak_stairs[facing=north]')
@@ -398,7 +397,7 @@ def main():
         return
     out = RES + '/paintedprophunt_maps/test_arena'; os.makedirs(out, exist_ok=True); write(pieces(a, ARENA, out), out + '/map.json')
     from PIL import Image
-    s = scene(a, ARENA, False); s.shoot([(out + '/preview.png', (49, 27, 53, 22, 4.5, 21, 40), None)], (1024, 576), ARENA['time']); Image.open(out + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(out + '/preview.png', optimize=True)
+    s = scene(a, ARENA, False); s.shoot([(out + '/preview.png', (50, 29, 54, 22, 6, 20.5, 42), None)], (1024, 576), ARENA['time']); Image.open(out + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(out + '/preview.png', optimize=True)
     ex = ROOT + '/examples/maps/test_arena'; shutil.rmtree(ex, ignore_errors=True); shutil.copytree(out, ex)
     out = RES + '/desk'
     if not os.path.exists(out + '/desk.json') or json.load(open(out + '/desk.json')).get('generator') == 'tools/assets/map.py': os.makedirs(out, exist_ok=True); write(dict(pieces(dk, dm, out, 64), generator='tools/assets/map.py'), out + '/desk.json') # never overwrites the lobby artist's desk
