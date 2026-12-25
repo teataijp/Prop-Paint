@@ -63,7 +63,7 @@
       {
         "type": "minecraft:villager",
         "name": "The Critic",
-        "pos": [25.5, 5, 9.5],
+        "pos": [23.5, 5, 9.5],
         "yaw": 180,
         "nbt": {"VillagerData": {"type": "minecraft:plains", "profession": "minecraft:librarian", "level": 1}}
       }

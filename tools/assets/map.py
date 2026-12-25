@@ -21,7 +21,7 @@ def ground(b):
     b.fill(0, 0, 0, W, 2, D, 'dirt'); b.fill(0, 3, 0, W, 3, D, 'grass_block')
     lane = lambda x, y, z: 'stone_bricks' if R.random() < .93 else 'andesite'
     b.fill(31, 3, 15, 40, 3, 38, lane); b.fill(28, 3, 3, 30, 3, 16, lane)
-    for x0, z0, x1, z1 in ((12, 21, 30, 23), (18, 20, 20, 31), (13, 29, 30, 31), (5, 5, 7, 17), (10, 20, 12, 25)): b.fill(x0, 3, z0, x1, 3, z1, 'dirt_path')
+    for x0, z0, x1, z1 in ((12, 21, 30, 23), (18, 20, 20, 31), (13, 29, 30, 31), (5, 5, 7, 15), (10, 20, 12, 25)): b.fill(x0, 3, z0, x1, 3, z1, 'dirt_path')
     b.fill(4, 3, 3, 27, 3, 4, 'gravel')
 
 def tree(b, x, y, z, h, r, log, leaf, seed=0, big=False):
@@ -119,7 +119,7 @@ def kitchen(b):
 def atelier(b):
     """Subject: the critic before the easel, the paint wall behind it. The middle is floor."""
     for i, c in enumerate(('red', 'orange', 'yellow', 'lime', 'light_blue', 'purple')): b.set(21 + i, 5, 6, c + '_concrete')
-    b.set(25, 5, 7, 'spruce_fence'); b.set(25, 6, 7, 'light_blue_glazed_terracotta[facing=south]')
+    b.set(23, 5, 7, 'spruce_fence'); b.set(23, 6, 7, 'light_blue_glazed_terracotta[facing=south]')
     b.set(17, 5, 6, 'barrel[facing=south]'); b.set(17, 5, 7, 'barrel[facing=south]')
     # work table at the window: crawl room below
     for x, z in ((22, 14), (25, 14), (22, 15), (25, 15)): b.set(x, 5, z, 'dark_oak_fence')
@@ -271,7 +271,7 @@ ARENA = {
     'dressing': {
         'mobs': [{'type': 'minecraft:cow', 'pos': [7.5, 4, 22.5], 'yaw': 30, 'area': box(6, 4, 20, 9, 5, 24)}, {'type': 'minecraft:chicken', 'pos': [6.5, 4, 16.5], 'yaw': -90, 'area': box(5, 4, 12, 7, 5, 16)},
                  {'type': 'minecraft:cat', 'pos': [12.5, 10, 9.5], 'yaw': -90, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:calico'}}],
-        'npcs': [{'type': 'minecraft:villager', 'name': 'The Critic', 'pos': [25.5, 5, 9.5], 'yaw': 180, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:librarian', 'level': 1}}}],
+        'npcs': [{'type': 'minecraft:villager', 'name': 'The Critic', 'pos': [23.5, 5, 9.5], 'yaw': 180, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:librarian', 'level': 1}}}],
         'props': [frame('lantern', 'west', 26, 7, 14), {'type': 'minecraft:item', 'pos': [26.5, 6, 14.5], 'nbt': {'Item': {'id': 'minecraft:lantern', 'count': 1}}}, frame('oak_planks', 'west', 26, 7, 15)],
         'moving': [{'id': 'vents', 'region': box(6, 9, 29, 10, 9, 33), 'motion': {'type': 'toggle', 'property': 'open'}, 'delay': 200, 'open_for': 300, 'closed_for': 300, 'sound': 'minecraft:block.wooden_trapdoor.open'},
                    {'id': 'hoist', 'region': box(20, 4, 35, 20, 4, 35), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 3, 'ticks': 60}, 'delay': 400, 'open_for': 260, 'closed_for': 340}]}}

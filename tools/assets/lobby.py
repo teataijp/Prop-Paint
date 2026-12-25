@@ -133,7 +133,7 @@ def turned_boxes(l, deg, cell=1.):
                 if hi > lo and zb > za: out.append((lo, b[1], za, hi, b[4], zb))
     return out
 BOB = lambda p: {'type': 'bob', 'height': .16, 'seconds': 4.5, 'phase': p}
-TEXTS = [('START', (BUTTON[0], F + 2.5, BUTTON[1]), .7, '#fff1cf'), ('PRACTICE', (11.6, F + 5.7, 12.6), 1.2, '#a8e25c'), ('TAUNT', (BELL[0] + 1.5, F + 3.85, BELL[1] + .8), .95, '#ffd34d'), ('GALLERY', (39.5, F + 8., 33.5), 1.15, '#6fe0d0')]
+TEXTS = [('START', (BUTTON[0], F + 2.5, BUTTON[1]), .7, '#fff1cf'), ('PRACTICE', (11.6, F + 5.7, 12.6), 1.2, '#a8e25c'), ('TAUNT', (BELL[0] + 1.5, F + 3.85, BELL[1] + .8), .95, '#ffd34d'), ('GALLERY', (42.5, F + 8.9, 33.5), 1.15, '#6fe0d0')]
 def texts(): return [{'text': t, 'pos': [round(v, 3) for v in p], 'yaw': 0, 'size': s, 'style': 'marker', 'color': c, 'outline': '#2b2140', 'depth': .16, 'billboard': True, 'glow': True, 'motion': BOB(i * .25), 'phases': ['lobby']} for i, (t, p, s, c) in enumerate(TEXTS)]
 
 def world(v, base=BOOK, deg=TURN): p = yaw(deg) @ v; return [round(float(p[0]) + base[0], 4), round(float(p[1]) + F, 4), round(float(p[2]) + base[1], 4)]

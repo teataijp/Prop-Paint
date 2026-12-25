@@ -16,7 +16,7 @@ Small map for quick rounds, and the yardstick for the others: play box 38 x 36 a
 lone blocks everywhere. The wagon left the middle of the lane.
 
 **Pinned by fixtures and tours** (do not move): furnace 10,5,6; the free cell 26,5,12 and the line to it from 18.5,5,12.5; plinths 26,5..6,13..15 with the loose and the framed twins; hatch 21,4,12;
-lanterns 18 and 24,12,10 under the ridge; hoist 20,4..7,35; dandelion 6,4,18; garage door; the wall at 42,5..7,26..29 and 33..37, where the scenery demo hangs its pictures.
+lanterns 18 and 24,12,10 under the ridge; hoist 20,4..7,35; dandelion 6,4,18; the critic within reach of 21.5,5,11.5; garage door; the wall at 42,5..7,26..29 and 33..37, where the scenery demo hangs its pictures.
 
 | tools/preview/open.py | 2.0.0 | now | rule |
 |---|---|---|---|
