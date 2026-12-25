@@ -81,6 +81,11 @@ public final class PressedTest {
                 int far = h.colour(s, art, s.byName.get("far side"), y * 4 + x), near = h.colour(s, art, s.byName.get("near side"), y * 4 + x);
                 check(near == 0x200 + y * 4, "the near leg carries its own front, row " + y + ": " + near); check(far == 0x200 + y * 4, "the far leg lies behind the near one, row " + y + ": " + far);
             }
+            for (int x = 0; x < 6; x++) check(h.colour(s, art, s.byName.get("udder back"), x) == (x == 0 || x == 5 ? 0x105 - x : 0x200 + 4 - x), "the back of the udder, drawn as well, is what stands before it, column " + x + ": " + Integer.toHexString(h.colour(s, art, s.byName.get("udder back"), x)));
+            // a plane with two sides and nothing before it is a front itself, also with its back to the room
+            Shape one = new Shape(1); Shape.Pose q = new Shape.Pose(); q.size(8); face(one, q, "plane", 4, 4, true, 0, -1, 4, 4, .5f, 4, 0, .5f, 0, 4, .5f); face(one, q, "rim", 4, 4, false, 1, 0, 4, 4, .5f, 4, 0, .5f, 4, 4, .3f);
+            var red = new com.paintedprophunt.core.paint.Painting(); int[] all = new int[16]; java.util.Arrays.fill(all, 0xFFFF0000); red.faces().put(one.faces.getFirst().id, new com.paintedprophunt.core.paint.Canvas(4, 4, all)); Hem k = Hem.of(one, q.n.clone(), q, Direction.SOUTH);
+            check(k.colour(one, red, 0, 5) == -1 && k.colour(one, red, 1, 5) == 0xFF0000, "a plane keeps its own paint and gives it to what touches it");
             // without the near leg the udder covers its first row, below it is its own, blank
             p.on.clear(s.byName.get("near side")); p.on.clear(s.byName.get("near front")); h = Hem.of(s, p.n.clone(), p, Direction.SOUTH);
             for (int y = 0; y < 12; y++) check(y == 0 ? (h.colour(s, art, s.byName.get("far side"), 0) & ~1) == 0x100 : h.colour(s, art, s.byName.get("far side"), y * 4) == -1, "row " + y + " of the far leg: " + h.colour(s, art, s.byName.get("far side"), y * 4));

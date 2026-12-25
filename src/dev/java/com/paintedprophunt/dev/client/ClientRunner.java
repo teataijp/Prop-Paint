@@ -376,12 +376,12 @@ public final class ClientRunner {
                 tex.close(); int[] i = {0};
                 return () -> { for (int k = 0; k < 60 && i[0] < all.size(); k++) all.get(i[0]++).run(); return i[0] < all.size() ? null : all.size() + " strokes, " + refused[0] + " refused"; };
             }
-            case "white" -> { // entity | corner x,y,z | right x,z: faces of a body in a picture that look into the room, sides included, with texels that show plain white: how many, then each with its place in pixels of the picture and out of it
+            case "white" -> { // entity | corner x,y,z | right x,z: faces of a body in a picture that are drawn, sides and backs of parts with two sides included, with texels that show plain white: how many, then each with its place in pixels of the picture and out of it
                 double[] c = points(a[1])[0], r = points(a[2])[0]; Entity e = mc.level.getEntity(n(a[0])); BodyView v = BodyView.of(e); StringBuilder o = new StringBuilder(); int faces = 0;
                 for (FormMesh.Surface s : mesh(a[0]).surfaces) {
                     double out = s.normal().x * -r[1] + s.normal().z * r[0]; int white = 0; String first = "";
                     for (int y = 0; y < s.h(); y++) for (int x = 0; x < s.w(); x++) if (s.opaque(x, y) && ClientServices.forms.colour(e, v, s, x, y) == 0xFFFFFF) { if (white++ == 0) first = x + "/" + y; }
-                    if (white == 0 || out < -1e-3) continue;
+                    if (white == 0 || out < -1e-3 && !s.twoSided()) continue;
                     faces++;
                     o.append(String.format(Locale.ROOT, "\n%s %dx%d white=%d first=%s two=%s out=%.4f", s.name(), s.w(), s.h(), white, first, s.twoSided(), out));
                     for (Vector3f q : new Vector3f[]{s.a(), s.b(), s.c(), s.d()}) o.append(String.format(Locale.ROOT, " (%.2f %.2f %.4f)", ((q.x - c[0]) * r[0] + (q.z - c[2]) * r[1]) * 16, (q.y - c[1]) * 16, ((q.x - c[0]) * -r[1] + (q.z - c[2]) * r[0]) * 16));

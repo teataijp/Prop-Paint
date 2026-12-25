@@ -23,22 +23,23 @@ final class Hem {
 
     /** p: the pose before it is pressed; flat: the same afterwards. */
     static Hem of(Shape s, float[] normals, Shape.Pose flat, Direction facing) {
-        BitSet sides = new BitSet(), fronts = new BitSet(); int fx = facing.getStepX(), fz = facing.getStepZ();
+        BitSet sides = new BitSet(), fronts = new BitSet(), backs = new BitSet(); int fx = facing.getStepX(), fz = facing.getStepZ();
         for (int f = flat.on.nextSetBit(0); f >= 0; f = flat.on.nextSetBit(f + 1)) {
-            float out = normals[f * 3] * fx + normals[f * 3 + 2] * fz; if (s.faces.get(f).twoSided) out = Math.abs(out);
+            float out = normals[f * 3] * fx + normals[f * 3 + 2] * fz; if (s.faces.get(f).twoSided && out < 0) { out = -out; if (out >= SIDE) backs.set(f); }
             if (out >= SIDE) fronts.set(f); else if (out > -1e-3f) sides.set(f);
         }
-        return sides.isEmpty() || fronts.isEmpty() ? null : new Hem(s, flat.p, sides, fronts, facing);
+        sides.or(backs);
+        return sides.isEmpty() || fronts.isEmpty() ? null : new Hem(s, flat.p, sides, fronts, backs, facing);
     }
 
-    private Hem(Shape s, float[] p, BitSet sides, BitSet fronts, Direction facing) {
+    private Hem(Shape s, float[] p, BitSet sides, BitSet fronts, BitSet backs, Direction facing) {
         from = new int[s.faces.size()][]; Direction r = facing.getCounterClockWise();
         int rx = r.getStepX(), rz = r.getStepZ(), fx = facing.getStepX(), fz = facing.getStepZ(), n = 0;
         // every front as a parallelogram: corner a, along the canvas' width, along its height, each as right, up, out
         double[][] q = new double[fronts.cardinality()][]; int[] id = new int[q.length];
         for (int f = fronts.nextSetBit(0); f >= 0; f = fronts.nextSetBit(f + 1)) { id[n] = f; q[n++] = plane(p, f, rx, rz, fx, fz); }
         for (int f = sides.nextSetBit(0); f >= 0; f = sides.nextSetBit(f + 1)) {
-            Shape.Face face = s.faces.get(f); double[] a = plane(p, f, rx, rz, fx, fz); int[] map = from[f] = new int[face.w * face.h]; int[][] used = new int[n][];
+            Shape.Face face = s.faces.get(f); double[] a = plane(p, f, rx, rz, fx, fz); int[] map = from[f] = new int[face.w * face.h]; int[][] used = new int[n][]; boolean back = backs.get(f);
             // The front it is joined to ends where the side begins, at the side's edge nearest to the room.
             double edge = a[2] + Math.max(0, a[5]) + Math.max(0, a[8]);
             for (int y = 0; y < face.h; y++) for (int x = 0; x < face.w; x++) {
@@ -52,9 +53,12 @@ final class Hem {
                     double g = Math.clamp((wu * vv - wv * uv) / det, 0, 1), h = Math.clamp((wv * uu - wu * uv) / det, 0, 1), dx = wx - b[3] * g - b[6] * h, dy = wy - b[4] * g - b[7] * h, dz = b[2] + b[5] * g + b[8] * h - edge, cost = dx * dx + dy * dy + dz * dz;
                     // Paint is less than a pixel deep, so the sides of a part behind another one shine through its edge: there the part in front is what
                     // is seen, and the hidden one may be blank because nobody can paint it. Its own front is the same case, with nothing between.
-                    boolean covers = dx * dx + dy * dy < 1e-10 && dz > -1e-5;
+                    // The back of a part with two sides is drawn too and is blank for the same reason; a single plane has nothing before it and stays a front.
+                    Shape.Face o = s.faces.get(id[i]); int ox = Math.min(o.w - 1, (int) (g * o.w)), oy = Math.min(o.h - 1, (int) (h * o.h));
+                    boolean covers = dx * dx + dy * dy < 1e-10 && dz > (back ? 1e-5 : -1e-5) && (o.opaque() || o.mask.get(oy * o.w + ox));
+                    if (back && !covers) continue;
                     if (covers ? dz <= top + 1e-7 : top > -1 || cost >= best - 1e-12) continue;
-                    Shape.Face o = s.faces.get(id[i]); int[] at = opaque(o, Math.min(o.w - 1, (int) (g * o.w)), Math.min(o.h - 1, (int) (h * o.h)));
+                    int[] at = opaque(o, ox, oy);
                     if (at == null) continue;
                     if (covers) top = dz; best = cost; hit = i; hu = at[0]; hv = at[1];
                 }
