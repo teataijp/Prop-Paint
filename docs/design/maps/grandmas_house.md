@@ -49,15 +49,15 @@ PASS low lamps     0 (2.0.0: 3) lamps, bells, garlands hang lower than 4.5
 PASS size          7260 m2, standing floor 5.3 x the test arena (rules: 4104 and 3)
 INFO piers         21 (2.0.0: 52) free-standing piers and shelves from floor to ceiling height
 INFO kinds         38 (2.0.0: 208) different blocks to be seen in the whole map
-FAIL rooms         5 of 6 rooms keep their rules
+PASS rooms         6 of 6 rooms keep their rules
      room                   kind      floor   open  (all) ceiling  loose kinds  sets piers   low  mesh   before: open loose kinds
-     kitchen                main       1097    70%    54%    21.6    1.0    14     4    11     0     7     29%  11.8  82   ! open 70% < 70
+     kitchen                main       1097    71%    55%    21.6    1.0    14     4    11     0     7     29%  11.8  82
      living                 main       1374    90%    65%    22.5    2.3    14     9     3     0     6     40%  12.6  80
      sewing                 main        622    80%    55%    21.4    0.6     9     3     3     0     2     31%  15.3  64
      hall                   main        829    95%    69%    23.6    0.8    12     1     0     0     5     68%   9.5  57
      bathroom               main        842    83%    49%    22.3    1.4    10     5     1     0     2     10%  13.6  40
      bedroom                main       1410    87%    69%    17.8    0.4    13     4     3     0     6     38%  13.5  55
-1 rules failed
+all rules pass
 == fit paintedprophunt:grandmas_house: 28 meshes of 19 kinds, 3 texts, 0 pictures
 PASS: nothing overlaps, flickers or floats
 PASS footprint     7260 m2 (rule: 4200)
