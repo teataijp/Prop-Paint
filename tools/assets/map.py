@@ -100,18 +100,18 @@ def house(b):
     for z in range(8, 11): b.set(15, 10, z, 'spruce_fence')
     for x in range(9, 15): b.set(x, 10, 11, 'spruce_fence')
     b.fill(16, 9, 11, 26, 9, 11, 'stripped_spruce_log[axis=x]')
-    for x in (18, 24): b.set(x, 8, 11, 'lantern[hanging=true]')
     b.fill(9, 13, 10, 26, 13, 10, 'stripped_spruce_log[axis=x]')
+    for x in (18, 24): b.set(x, 12, 10, 'lantern[hanging=true]')         # high under the ridge
 
 def kitchen(b):
     """Subject: the range with its lit furnace. One counter, one pantry, the breakfast table."""
     b.set(10, 5, 6, 'furnace[facing=south,lit=true]'); b.set(11, 5, 6, 'smoker[facing=south]'); b.fill(10, 6, 6, 11, 8, 6, 'bricks'); b.fill(10, 9, 6, 11, 11, 6, 'bricks')
     b.set(9, 5, 6, 'smooth_quartz'); b.set(12, 5, 6, 'smooth_quartz'); b.set(13, 5, 6, 'water_cauldron[level=3]'); b.set(14, 5, 6, 'smooth_quartz'); b.set(15, 5, 6, 'smooth_quartz'); b.set(13, 6, 5, 'glass_pane'); b.set(14, 6, 6, 'potted_azalea_bush')
     b.set(9, 5, 7, 'chest[facing=east]'); b.set(9, 5, 8, 'barrel[facing=east]'); b.set(9, 5, 9, 'barrel[facing=east]'); b.set(9, 6, 8, 'barrel[facing=east]')
-    # breakfast table: prone sightline under it
-    for x, z in ((11, 12), (13, 12), (11, 14), (13, 14)): b.set(x, 5, z, 'spruce_fence')
-    b.fill(11, 6, 12, 13, 6, 14, 'spruce_slab[type=bottom]'); b.set(12, 7, 13, 'potted_red_tulip')
-    b.set(10, 5, 13, 'spruce_stairs[facing=west]'); b.set(14, 5, 13, 'spruce_stairs[facing=east]')
+    # breakfast table in the corner: prone sightline under it
+    for x, z in ((9, 13), (11, 13), (9, 15), (11, 15)): b.set(x, 5, z, 'spruce_fence')
+    b.fill(9, 6, 13, 11, 6, 15, 'spruce_slab[type=bottom]'); b.set(10, 7, 14, 'potted_red_tulip')
+    b.fill(12, 5, 14, 12, 5, 15, 'spruce_stairs[facing=east]')
     # gallery: one wall of books, bales of canvas
     b.fill(9, 10, 8, 9, 11, 10, 'bookshelf'); b.set(13, 10, 6, 'white_wool'); b.set(14, 10, 6, 'white_wool'); b.set(13, 11, 6, 'white_wool')
     b.set(12, 12, 13, 'light[level=13]')
@@ -119,11 +119,11 @@ def kitchen(b):
 def atelier(b):
     """Subject: the critic before the easel, the paint wall behind it. The middle is floor."""
     for i, c in enumerate(('red', 'orange', 'yellow', 'lime', 'light_blue', 'purple')): b.set(21 + i, 5, 6, c + '_concrete')
-    b.set(23, 5, 9, 'spruce_fence'); b.set(23, 6, 9, 'light_blue_glazed_terracotta[facing=south]')
+    b.set(25, 5, 7, 'spruce_fence'); b.set(25, 6, 7, 'light_blue_glazed_terracotta[facing=south]')
     b.set(17, 5, 6, 'barrel[facing=south]'); b.set(17, 5, 7, 'barrel[facing=south]')
     # work table at the window: crawl room below
-    for x, z in ((20, 14), (23, 14), (20, 15), (23, 15)): b.set(x, 5, z, 'dark_oak_fence')
-    b.fill(20, 6, 14, 23, 6, 15, 'dark_oak_slab[type=bottom]'); b.set(22, 7, 14, 'potted_oxeye_daisy')
+    for x, z in ((22, 14), (25, 14), (22, 15), (25, 15)): b.set(x, 5, z, 'dark_oak_fence')
+    b.fill(22, 6, 14, 25, 6, 15, 'dark_oak_slab[type=bottom]'); b.set(23, 7, 14, 'potted_oxeye_daisy')
     # still life plinths: a placed block beside its loose twin
     b.set(26, 5, 13, 'chiseled_quartz_block'); b.set(26, 6, 13, 'lantern'); b.set(26, 5, 14, 'smooth_quartz'); b.set(26, 5, 15, 'smooth_quartz'); b.set(26, 6, 15, 'oak_planks')
     b.fill(16, 5, 14, 16, 6, 15, 'white_concrete')                     # primed canvases
@@ -136,14 +136,11 @@ def porch(b):
     b.fill(7, 3, 18, 28, 3, 18, None); b.fill(7, 3, 17, 8, 3, 18, None); b.fill(27, 3, 17, 28, 3, 18, None); b.fill(20, 3, 12, 20, 3, 18, None); b.fill(14, 3, 17, 15, 3, 18, None); b.fill(20, 3, 12, 21, 3, 12, None)
     b.fill(7, 2, 18, 28, 2, 18, 'packed_mud'); b.set(24, 3, 17, 'jack_o_lantern[facing=south]')
     b.set(20, 4, 12, None); b.set(21, 4, 12, 'spruce_trapdoor[facing=west,open=true,half=top]')
-    # posts, rail, one beam
-    for x in (9, 14, 22, 26): b.fill(x, 5, 19, x, 7, 19, 'spruce_fence')
+    # one beam on two posts, no rail: the deck is open to the garden along its whole length
+    for x in (9, 26): b.fill(x, 5, 19, x, 7, 19, 'spruce_fence')
     b.fill(8, 8, 19, 27, 8, 19, 'stripped_oak_log[axis=x]')
-    for x in list(range(10, 14)) + list(range(23, 26)): b.set(x, 5, 19, 'spruce_fence')
     for x in range(16, 21): b.set(x, 4, 20, 'oak_stairs[facing=north]')
-    for x in (15, 21): b.set(x, 4, 20, 'stone_bricks'); b.set(x, 5, 20, 'potted_white_tulip')
     b.fill(10, 5, 17, 13, 5, 17, 'oak_stairs[facing=north]')            # bench
-    b.fill(24, 5, 17, 26, 5, 17, 'barrel[facing=up]')
     b.set(20, 7, 17, 'spruce_wall_sign[facing=south,waterlogged=false]', dict(id='minecraft:sign', **text('', 'WET PAINT', 'mind the walls'))); b.set(20, 6, 17, 'stone_button[face=wall,facing=south]')
 
 def garage(b):
@@ -172,14 +169,10 @@ def passage(b):
     b.fill(30, 4, 6, 30, 4, 7, 'barrel[facing=up]'); b.set(30, 5, 6, 'barrel[facing=up]')
 
 def pen(b):
-    for x in range(4, 11):
-        for z in (19, 25): b.set(x, 4, z, 'oak_fence')
-    for z in range(19, 26): b.set(10, 4, z, 'oak_fence')
-    b.set(10, 4, 22, 'oak_fence_gate[facing=east,open=true]'); b.fill(4, 3, 20, 9, 3, 24, 'grass_block')
-    b.set(4, 4, 20, 'hay_block[axis=x]'); b.set(5, 4, 20, 'hay_block'); b.set(4, 5, 20, 'hay_block[axis=z]'); b.set(4, 4, 21, 'hay_block'); b.set(4, 4, 24, 'water_cauldron[level=3]')
+    """The cow's corner of the meadow. A fence only at the pit; the map script keeps the cow here."""
+    b.fill(4, 4, 19, 8, 4, 19, 'oak_fence'); b.fill(4, 3, 20, 9, 3, 24, 'grass_block')
+    b.set(4, 4, 20, 'hay_block[axis=x]'); b.set(5, 4, 20, 'hay_block'); b.set(4, 5, 20, 'hay_block[axis=z]'); b.set(4, 4, 21, 'hay_block'); 
     for x in (4, 5, 6): b.set(x, 4, 18, 'dandelion')
-    # the pit into the crawlspace sits in front of the pen
-    b.set(8, 4, 19, 'oak_fence'); b.set(7, 4, 19, 'oak_fence')
 
 def greenhouse(b):
     X0, X1, Z0, Z1 = 4, 12, 27, 35
@@ -203,7 +196,7 @@ def greenhouse(b):
     # beds and benches
     b.fill(5, 4, 28, 5, 4, 34, lambda x, y, z: 'farmland[moisture=7]'); 
     b.fill(5, 5, 28, 5, 5, 34, 'wheat[age=7]')
-    b.fill(11, 5, 31, 11, 5, 34, 'birch_slab[type=bottom]'); b.set(11, 4, 31, 'birch_fence'); b.set(11, 4, 34, 'birch_fence'); b.fill(11, 6, 31, 11, 6, 34, 'potted_flowering_azalea_bush')
+    b.fill(9, 5, 34, 11, 5, 34, 'birch_slab[type=bottom]'); b.set(9, 4, 34, 'birch_fence'); b.set(11, 4, 34, 'birch_fence'); b.fill(9, 6, 34, 11, 6, 34, 'potted_flowering_azalea_bush')
     b.set(8, 8, 31, 'light[level=12]')
 
 def shed(b):
@@ -221,15 +214,15 @@ def shed(b):
     b.fill(22, 4, 38, 24, 4, 38, 'spruce_log[axis=x]'); b.fill(22, 5, 38, 23, 5, 38, 'spruce_log[axis=x]'); b.set(27, 5, 37, 'spruce_button[face=wall,facing=south]')
 
 def cubes(b):
-    """Cube garden: one stack of crates, one of coloured cubes, the crane. One more painted cube is never out of place."""
+    """Cube garden: one long stack at the wall, crates and coloured cubes, and the crane. One more painted cube is never out of place."""
     b.fill(13, 3, 32, 21, 3, 38, 'smooth_sandstone')
-    b.fill(13, 4, 36, 14, 4, 38, 'oak_planks'); b.fill(13, 5, 37, 14, 5, 38, 'oak_planks')
+    b.fill(15, 4, 37, 17, 5, 38, 'oak_planks'); b.fill(16, 6, 38, 17, 6, 38, 'oak_planks')
     for x, y, z, c in ((18, 4, 37, 'white'), (18, 4, 38, 'white'), (19, 4, 37, 'red'), (19, 4, 38, 'white'), (20, 4, 38, 'yellow'), (18, 5, 38, 'light_blue'), (19, 5, 38, 'white')): b.set(x, y, z, c + '_concrete')
     # crane: the map script lifts the crate to the hook
     b.fill(19, 4, 35, 19, 8, 35, 'spruce_fence'); b.fill(19, 9, 35, 20, 9, 35, 'stripped_spruce_log[axis=x]'); b.set(20, 8, 35, 'chain'); b.set(20, 4, 35, 'barrel[facing=up]')
 
 def garden(b):
-    """Subject: the old oak. Pond, low wall and borders keep to one kind of plant each."""
+    """Subject: the old oak. Pond, wagon and hedge keep to the edges."""
     t = Build(); tree(t, 25, 4, 25, 8, 5, 'oak_log', 'oak_leaves', 42, True)
     for p, v in t.b.items():
         if p[1] >= 9 or v[0].endswith('_log'): b.b[p] = v
@@ -239,21 +232,17 @@ def garden(b):
             if (x - 15) ** 2 + (z - 26) ** 2 <= 5: b.set(x, 3, z, 'water'); b.set(x, 2, z, 'sand')
     for z in (24, 26, 28): b.set(15, 3, z, 'stone_brick_slab[type=top,waterlogged=true]')
     b.set(14, 4, 26, 'lily_pad')
-    # low wall along the lane: one block ledge, corner to peek round
-    for z in list(range(20, 24)) + list(range(26, 30)): b.set(30, 4, z, 'stone_bricks'); b.set(30, 5, z, 'stone_brick_slab')
     # wagon drawn up at the side of the lane, half a load of hay
-    b.fill(38, 5, 23, 40, 5, 27, 'spruce_slab[type=bottom]')
-    for z in range(23, 28): b.set(38, 6, z, 'spruce_trapdoor[facing=east,open=true]'); b.set(40, 6, z, 'spruce_trapdoor[facing=west,open=true]')
-    for z in (24, 26):
+    b.fill(38, 5, 21, 40, 5, 25, 'spruce_slab[type=bottom]')
+    for z in range(21, 26): b.set(38, 6, z, 'spruce_trapdoor[facing=east,open=true]'); b.set(40, 6, z, 'spruce_trapdoor[facing=west,open=true]')
+    for z in (22, 24):
         for x, f in ((37, 'west'), (41, 'east')): b.set(x, 4, z, 'dark_oak_trapdoor[facing=%s,open=true]' % f)
         b.set(39, 4, z, 'stripped_dark_oak_log[axis=x]')
-    b.set(39, 6, 27, 'spruce_trapdoor[facing=north,open=true]'); b.fill(39, 5, 21, 39, 5, 22, 'spruce_fence'); b.fill(39, 6, 25, 39, 6, 26, 'hay_block')
+    b.set(39, 6, 25, 'spruce_trapdoor[facing=north,open=true]'); b.fill(39, 6, 23, 39, 6, 24, 'hay_block')
     # lane: barrels at the garage, a bench, blue cubes before the blue of the mural
     b.fill(41, 4, 16, 41, 4, 18, 'barrel[facing=up]'); b.fill(41, 4, 31, 41, 4, 33, 'spruce_stairs[facing=east]')
     b.fill(40, 4, 38, 41, 5, 38, 'blue_concrete'); b.set(41, 4, 37, 'blue_concrete')
     # borders
-    for x in range(22, 27): b.set(x, 4, 20, 'oxeye_daisy')
-    for z in range(6, 14): b.set(4, 4, z, 'poppy')
     for x in range(5, 12): b.tall(x, 4, 38, 'rose_bush')
     for x in list(range(4, 9)) + list(range(26, 31)):                   # two curtains of ivy
         for y in range(5, 8): b.b.setdefault((x, y, 38), parse('vine[south=true]'))
@@ -282,7 +271,7 @@ ARENA = {
     'dressing': {
         'mobs': [{'type': 'minecraft:cow', 'pos': [7.5, 4, 22.5], 'yaw': 30, 'area': box(6, 4, 20, 9, 5, 24)}, {'type': 'minecraft:chicken', 'pos': [6.5, 4, 16.5], 'yaw': -90, 'area': box(5, 4, 12, 7, 5, 16)},
                  {'type': 'minecraft:cat', 'pos': [12.5, 10, 9.5], 'yaw': -90, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:calico'}}],
-        'npcs': [{'type': 'minecraft:villager', 'name': 'The Critic', 'pos': [23.5, 5, 11.5], 'yaw': 180, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:librarian', 'level': 1}}}],
+        'npcs': [{'type': 'minecraft:villager', 'name': 'The Critic', 'pos': [25.5, 5, 9.5], 'yaw': 180, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:librarian', 'level': 1}}}],
         'props': [frame('lantern', 'west', 26, 7, 14), {'type': 'minecraft:item', 'pos': [26.5, 6, 14.5], 'nbt': {'Item': {'id': 'minecraft:lantern', 'count': 1}}}, frame('oak_planks', 'west', 26, 7, 15)],
         'moving': [{'id': 'vents', 'region': box(6, 9, 29, 10, 9, 33), 'motion': {'type': 'toggle', 'property': 'open'}, 'delay': 200, 'open_for': 300, 'closed_for': 300, 'sound': 'minecraft:block.wooden_trapdoor.open'},
                    {'id': 'hoist', 'region': box(20, 4, 35, 20, 4, 35), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 3, 'ticks': 60}, 'delay': 400, 'open_for': 260, 'closed_for': 340}]}}
@@ -317,6 +306,7 @@ def write(man, p):
 
 VIEWS = {'overview': (52, 34, 58, 21, 3, 20, 42), 'overview2': (-6, 32, 58, 22, 4, 20, 42), 'overview3': (48, 30, -14, 22, 4, 20, 44), 'garden': (13.5, 6.4, 31.5, 25, 6.5, 19, 75), 'porch': (11, 6.8, 26, 21, 6.6, 15, 75), 'atelier': (17.2, 7.2, 15.5, 25, 6.2, 8, 85), 'atelier2': (26.2, 7.4, 6.6, 18, 6, 14, 85), 'kitchen': (15.6, 7.3, 10.6, 9, 6, 9, 85), 'loft': (14.6, 11.8, 6.8, 20, 9, 12, 85), 'lane': (36.5, 6.5, 16, 36.5, 5.5, 38, 75),
          'lane_back': (36, 6.5, 37.5, 35, 6, 10, 75), 'garage': (40.3, 7.4, 13.4, 34, 5, 7, 88), 'greenhouse': (12, 6.5, 28, 6, 5, 33, 85), 'cubes': (22, 6.6, 31, 15, 5, 37, 75), 'shed_corner': (30.8, 6.4, 37.6, 22, 5, 38, 80), 'alley': (4.6, 6.4, 5, 20, 5.2, 3.6, 75), 'crawl': (8.5, 3.6, 18.5, 20, 3.5, 18.5, 80), 'pit': (4.6, 5.8, 15.5, 10, 4, 19, 75), 'passage': (29.5, 6.5, 17, 29.5, 6, 6, 78), 'prone': (18, 5.5, 15.2, 25, 5.4, 12, 75), 'tree': (20, 6.2, 31, 27, 7, 23, 80)}
+ROOMS = {'kitchen': dict(box=[9, 5, 6, 15, 12, 15], kind='side'), 'atelier': dict(box=[16, 5, 6, 26, 12, 15], kind='main'), 'garden': dict(box=[4, 4, 17, 30, 19, 31], kind='outdoor'), 'lane': dict(box=[31, 4, 15, 41, 19, 38], kind='outdoor'), 'garage': dict(box=[32, 4, 6, 40, 8, 13], kind='side'), 'greenhouse': dict(box=[5, 4, 28, 11, 8, 34], kind='side'), 'cube garden': dict(box=[13, 4, 32, 21, 19, 38], kind='outdoor'), 'shed': dict(box=[23, 4, 33, 28, 7, 35], kind='side')}
 def scene(b, man, people=True):
     import render; s = render.Scene().add(b)
     d = man.get('dressing', {}); [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for k in ('mobs', 'npcs', 'props') for e in d.get(k, [])]
@@ -330,7 +320,7 @@ def main():
         if 'plan' in want: s.plan(sys.argv[2] + '/plan.png', 8, (1200, 1100)); s.plan(sys.argv[2] + '/plan_low.png', 4, (1200, 1100))
         if 'desk' in want: t = scene(dk, dm, False); t.shoot([(sys.argv[2] + '/desk.png', (24, 24, 52, 24, 2, 14, 55), None), (sys.argv[2] + '/desk_eye.png', (24.5, 5.7, 17, 24.5, 5.5, 4, 80), None)], (1100, 620), 5000)
         return
-    out = RES + '/paintedprophunt_maps/test_arena'; os.makedirs(out, exist_ok=True); write(pieces(a, ARENA, out), out + '/map.json')
+    out = RES + '/paintedprophunt_maps/test_arena'; os.makedirs(out, exist_ok=True); write(pieces(a, dict(ARENA, _rooms=ROOMS), out), out + '/map.json')
     from PIL import Image
     s = scene(a, ARENA, False); s.shoot([(out + '/preview.png', (50, 29, 54, 22, 6, 20.5, 42), None)], (1024, 576), ARENA['time']); Image.open(out + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(out + '/preview.png', optimize=True)
     ex = ROOT + '/examples/maps/test_arena'; shutil.rmtree(ex, ignore_errors=True); shutil.copytree(out, ex)

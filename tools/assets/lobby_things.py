@@ -151,7 +151,7 @@ def lamp(base=(0, 0), elbow=(5, 19, -1), head=(-15, 25, 9), aim=(-3, -1, 3)):
     d = np.array(aim, float); d /= np.linalg.norm(d); y = -d; x = np.cross((0, 0, 1), y); x /= np.linalg.norm(x); B = np.stack([x, y, np.cross(x, y)], 1); k = Mesh()
     k.lathe('enamel', [(5.4, -5.2), (5.35, -4.9), (4.4, -3), (2.9, -1.3), (1.5, -.4), (1.35, .9), (.9, 1.3), (0, 1.35)], 28); k.lathe('shade_in', [(5.38, -5.2), (4.3, -3), (2.8, -1.4), (1.3, -.6), (0, -.55)], 28, flip=True, mode='glow'); k.lathe('bulb', [(0, -4.4), (.9, -4.1), (1.35, -3.2), (1.05, -2.2), (.6, -1.4)], 12, mode='glow'); m.add(k, B, H)
     m.rings(4.2, 0, 1.0, .6); return m, H, d
-def cone(H, d, reach=6.5, r0=5.37, r1=5.5):
+def cone(H, d, reach=5., r0=5.37, r1=5.5):
     """Light of the lamp: a short cone that fades out in the air, above everything on the table."""
     m = Mesh(); w, h = 8, 64; t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#ffe2a0'); t[..., 3] = np.round((1 - field(w, h)[1] / h) ** 1.3 * 34); T['beam'] = t
     a = H + d * 5.21; x = np.cross(d, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(d, x)

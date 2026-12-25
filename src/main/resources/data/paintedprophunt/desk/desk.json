@@ -127,9 +127,9 @@
     },
     {
       "text": "GALLERY",
-      "pos": [37.5, 20.7, 33.5],
+      "pos": [39.5, 21.0, 33.5],
       "yaw": 0,
-      "size": 1.2,
+      "size": 1.15,
       "style": "marker",
       "color": "#6fe0d0",
       "outline": "#2b2140",

@@ -63,7 +63,7 @@
       {
         "type": "minecraft:villager",
         "name": "The Critic",
-        "pos": [23.5, 5, 11.5],
+        "pos": [25.5, 5, 9.5],
         "yaw": 180,
         "nbt": {"VillagerData": {"type": "minecraft:plains", "profession": "minecraft:librarian", "level": 1}}
       }
@@ -92,5 +92,15 @@
         "closed_for": 340
       }
     ]
+  },
+  "_rooms": {
+    "kitchen": {"box": [9, 5, 6, 15, 12, 15], "kind": "side"},
+    "atelier": {"box": [16, 5, 6, 26, 12, 15], "kind": "main"},
+    "garden": {"box": [4, 4, 17, 30, 19, 31], "kind": "outdoor"},
+    "lane": {"box": [31, 4, 15, 41, 19, 38], "kind": "outdoor"},
+    "garage": {"box": [32, 4, 6, 40, 8, 13], "kind": "side"},
+    "greenhouse": {"box": [5, 4, 28, 11, 8, 34], "kind": "side"},
+    "cube garden": {"box": [13, 4, 32, 21, 19, 38], "kind": "outdoor"},
+    "shed": {"box": [23, 4, 33, 28, 7, 35], "kind": "side"}
   }
 }
