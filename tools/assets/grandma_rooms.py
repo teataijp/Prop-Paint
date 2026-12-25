@@ -67,7 +67,7 @@ def kitchen(b):
     for x in range(39, 44): b.set(x, 17, 13, 'decorated_pot[facing=south]')
     b.fill(49, 8, 12, 55, 25, 17, 'white_concrete'); b.fill(49, 20, 17, 55, 20, 17, 'smooth_stone')
     table(b, 20, 25, 33, 32); steps(b, 14, 27, 'east', 6); chair(b, 22, 31); chair(b, 28, 31)
-    for x in (30, 31, 32): b.set(x, 15, 27, 'cake')
+    for x in (22, 23, 24): b.set(x, 15, 27, 'cake')
     pyramid(b, 53, 39, ('barrel[facing=north]',), 3)
 
 def sewing(b):
