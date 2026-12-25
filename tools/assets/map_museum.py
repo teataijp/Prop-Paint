@@ -61,11 +61,11 @@ def shell(b):
 def rooms(b):
     O = 'birch_planks'; S = 'smooth_stone'
     b.room(2, 18, 27, 37, 12, O, 'cyan_concrete', sky=5); b.room(2, 40, 27, 57, 12, O, 'red_terracotta', sky=5); b.room(2, 2, 27, 15, 12, O, 'yellow_terracotta', sky=4); b.room(60, 18, 85, 37, 12, O, 'white_concrete', sky=5)
-    b.room(30, 40, 57, 57, 20, S, WHITE, 'polished_andesite'); b.room(30, 18, 57, 37, 15, S, WHITE, 'polished_andesite'); b.room(60, 40, 85, 57, 10, S, 'pink_terracotta'); b.room(30, 2, 57, 15, 10, S, 'white_concrete', 'light_gray_concrete')
+    b.room(30, 40, 57, 57, 20, S, WHITE, 'polished_andesite'); b.room(30, 18, 57, 37, 15, S, WHITE, 'polished_andesite'); b.room(60, 40, 85, 57, 10, S, 'white_terracotta'); b.room(30, 2, 57, 15, 10, S, 'white_concrete', 'light_gray_concrete')
     b.room(60, 2, 85, 15, 10, S, 'white_concrete', 'yellow_concrete')
     # outer skins again, then the passages
     for a in ((28, 47, 29, 50), (58, 47, 59, 50), (28, 26, 29, 29), (58, 26, 59, 29), (28, 7, 29, 10)): b.portal(*a)
-    for a in ((23, 16, 26, 17), (23, 38, 26, 39), (31, 16, 34, 17), (53, 16, 56, 17), (62, 38, 65, 39), (61, 58, 64, 59)): b.portal(*a)
+    for a in ((23, 16, 26, 17), (23, 38, 26, 39), (31, 16, 34, 17), (53, 16, 56, 17), (62, 38, 65, 39), (62, 58, 65, 59)): b.portal(*a)
     b.portal(40, 38, 47, 39, 7, 0); b.portal(40, 58, 47, 59, 6, 0)
 
 def roofs(b):
@@ -123,7 +123,7 @@ def pictures(b):
     # two founders in the hall
     r('east', 30, 40, 46, 'polished_andesite'); h('late_gentleman', 'east', 30, 41, frame='gold'); r('east', 30, 52, 58, 'polished_andesite'); h('general', 'east', 30, 54, frame='gold')
     # the children have the best wall of the café
-    r('south', 40, 67, 86, 'polished_andesite'); h('family', 'south', 40, 69, 5, 'tape'); h('dragon', 'south', 40, 78, 5, 'tape'); r('east', 60, 40, 46, 'polished_andesite'); h('rocket', 'east', 60, 42, 5, 'tape'); r('east', 60, 52, 58, 'polished_andesite'); h('soup', 'east', 60, 53, 5, 'oak')
+    r('south', 40, 67, 86, 'polished_andesite'); h('family', 'south', 40, 69, 5, 'tape'); h('dragon', 'south', 40, 78, 5, 'tape'); r('east', 60, 41, 46, 'polished_andesite'); h('rocket', 'east', 60, 42, 5, 'tape'); r('east', 60, 52, 57, 'polished_andesite'); h('soup', 'east', 60, 53, 5, 'oak')
     r('south', 2, 30, 58, 'polished_andesite'); h('repair', 'south', 2, 34, frame='oak'); h('parcel', 'south', 2, 47, frame='white')
 
 def doors(b):
@@ -140,7 +140,7 @@ def rows(b, x0, z0, x1, z1, hs, m, y=G):
     for i, x in enumerate(range(x0, x1 + 1)):
         for z in range(z0, z1 + 1): b.fill(x, y, z, x, y + hs[i % len(hs)] - 1, z, m)
 def hall(b):
-    b.mesh('whale', 43.6, 18.2, 49, 0, motion=dict(type='bob', height=.25, seconds=9))
+    b.mesh('whale', 43.6, 16.5, 49, 0, motion=dict(type='swing', axis='y', degrees=3, seconds=14))
     b.fill(50, G, 54, 55, G, 54, 'quartz_bricks'); b.set(55, G, 55, 'quartz_bricks'); b.set(50, G + 1, 54, 'bell[attachment=floor,facing=south]') # tickets
     bench(b, 56, 41, 4, 'west')
 def galleries(b): # one bench each, before the great picture
@@ -154,8 +154,8 @@ def court(b):
 def cafe(b):
     b.fill(81, G, 44, 81, G, 51, 'quartz_bricks'); b.fill(85, G, 44, 85, G, 51, 'barrel[facing=up]')
     for x, z in ((69, 46), (75, 46), (69, 51), (75, 51)): b.set(x, G, z, 'birch_fence'); b.set(x, G + 1, z, 'birch_pressure_plate') if False else b.set(x, G + 1, z, 'white_carpet'); b.set(x - 1, G, z, stair('birch', 'west')); b.set(x + 1, G, z, stair('birch', 'east'))
-    b.fill(66, G, 57, 71, G + 1, 57, 'bookshelf')
-    for x, v in ((67, 'sea'), (69, 'pool'), (71, 'creebet')): b.painting(v, x, 7, 57, 'north')
+    b.fill(67, G, 57, 71, G + 1, 57, 'bookshelf')
+    for x, v in ((68, 'sea'), (70, 'pool')): b.painting(v, x, 7, 57, 'north')
     for x in (72, 78): b.set(x, 10, 48, 'chain'); b.set(x, 9, 48, 'lantern[hanging=true]')
     b.walk(72, 54, 1, 0, 4, 9, G, 'quartz', WHITE)
     for x in range(75, 81): b.set(x, U, 53, 'iron_bars')
@@ -184,8 +184,8 @@ def forecourt(b):
     b.fill(35, 13, 60, 52, 13, 62, 'smooth_sandstone'); b.fill(35, 14, 60, 52, 14, 62, 'cut_sandstone')
     for i in range(9): y = 15 + i // 2; b.fill(35 + i, y, 60, 52 - i, y, 60, 'smooth_sandstone')
     b.text('DO NOT TOUCH', 44, 13.95, 63.1, 0, 1.15, 'bold', '#e8b83a', '#3a2a20', depth=.16)
-    for x, n in ((7.5, 'a'), (19.5, 'b')): b.mesh('banner_' + n, x, 11.6, 60.12)
-    for x in (6, 27, 57, 67): bench(b, x, 61, 4, 'south', 'spruce')
+    for x, n in ((7.5, 'a'), (19.5, 'b')): b.mesh('banner_' + n, x, 11.6, 60.065)
+    for x in (6, 27, 55, 68): bench(b, x, 61, 4, 'south', 'spruce')
     for x in (2, 14, 22, 34, 53, 65): b.fill(x, G, 63, x, G + 3, 63, 'dark_oak_fence'); b.set(x, G + 4, 63, 'lantern')
     b.walk(73, 60, 1, 0, 4, 9, G, 'sandstone', 'smooth_sandstone'); b.fill(82, G, 60, 85, 12, 63, 'smooth_sandstone'); b.fill(82, 13, 58, 85, 17, 59, None); b.fill(82, 12, 58, 85, 12, 59, 'smooth_sandstone')
     for z in range(60, 64): b.set(86, U, z, 'smooth_sandstone'); 
@@ -247,7 +247,7 @@ def names(b):
     T = lambda s, x, y, z, yaw, size=.6: b.text(s, x, y, z, yaw, size, 'bold', '#3a3448', None, depth=.12)
     # on the lintels of the portals
     T('BIG DAYS', 31.08, 9.5, 49, -90, .5); T('CAFE', 56.92, 9.5, 49, 90); T('FACES & FIELDS', 31.08, 9.5, 28, -90, .4); T('MODERN', 56.92, 9.5, 28, 90, .55); T('TOWN & PATTERN', 25, 9.5, 19.08, 0, .36)
-    b.text('CAFE', 63, 9.5, 61.08, 0, .6, 'bold', '#3a3448', None, depth=.12); b.text('NIGHT SHIFT', 75, 9.5, 14.92, 180, .55, 'marker', '#c8402f', None, depth=.12)
+    b.text('CAFE', 64, 9.5, 61.08, 0, .6, 'bold', '#3a3448', None, depth=.12); b.text('NIGHT SHIFT', 75, 9.5, 14.92, 180, .55, 'marker', '#c8402f', None, depth=.12)
 
 def lights(b, want=9):
     """Unseen fill light: every floor a player can stand on gets at least this much."""

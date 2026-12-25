@@ -81,13 +81,12 @@
     "mobs": [],
     "npcs": [],
     "props": [
-      {"type": "minecraft:painting", "pos": [67.5, 7.5, 57.5], "nbt": {"facing": 2, "variant": "minecraft:sea"}},
-      {"type": "minecraft:painting", "pos": [69.5, 7.5, 57.5], "nbt": {"facing": 2, "variant": "minecraft:pool"}},
-      {"type": "minecraft:painting", "pos": [71.5, 7.5, 57.5], "nbt": {"facing": 2, "variant": "minecraft:creebet"}}
+      {"type": "minecraft:painting", "pos": [68.5, 7.5, 57.5], "nbt": {"facing": 2, "variant": "minecraft:sea"}},
+      {"type": "minecraft:painting", "pos": [70.5, 7.5, 57.5], "nbt": {"facing": 2, "variant": "minecraft:pool"}}
     ]
   },
   "scenery": [
-    {"mesh": "museum/whale", "pos": [43.6, 18.2, 49], "yaw": 0, "motion": {"type": "bob", "height": 0.25, "seconds": 9}},
+    {"mesh": "museum/whale", "pos": [43.6, 16.5, 49], "yaw": 0, "motion": {"type": "swing", "axis": "y", "degrees": 3, "seconds": 14}},
     {"mesh": "museum/head", "pos": [34.5, 4.01, 33.5], "yaw": -90},
     {"mesh": "museum/wrapped", "pos": [48.5, 4.01, 14.7], "yaw": 0},
     {"mesh": "museum/wrapped", "pos": [50.5, 4.01, 14.7], "yaw": 90},
@@ -96,8 +95,8 @@
     {"mesh": "museum/column", "pos": [39.4, 4.01, 61.4], "yaw": 0},
     {"mesh": "museum/column", "pos": [48.6, 4.01, 61.4], "yaw": 0},
     {"mesh": "museum/column", "pos": [51, 4.01, 61.4], "yaw": 0},
-    {"mesh": "museum/banner_a", "pos": [7.5, 11.6, 60.12], "yaw": 0},
-    {"mesh": "museum/banner_b", "pos": [19.5, 11.6, 60.12], "yaw": 0},
+    {"mesh": "museum/banner_a", "pos": [7.5, 11.6, 60.065], "yaw": 0},
+    {"mesh": "museum/banner_b", "pos": [19.5, 11.6, 60.065], "yaw": 0},
     {"mesh": "museum/parasol_teal", "pos": [68.5, 14.08, 47.5], "yaw": 0},
     {"mesh": "museum/parasol_red", "pos": [74.5, 14.08, 47.5], "yaw": 0},
     {"mesh": "museum/parasol_teal", "pos": [80.5, 14.08, 47.5], "yaw": 0},
@@ -207,12 +206,10 @@
     {"mesh": "museum/post", "pos": [54.24, 4.01, 3.5], "yaw": 0},
     {"mesh": "museum/post", "pos": [57.65, 4.01, 3.5], "yaw": 0},
     {"mesh": "museum/post", "pos": [60.35, 4.01, 19.5], "yaw": 0},
-    {"mesh": "museum/post", "pos": [61.5, 4.01, 40.35], "yaw": 0},
-    {"mesh": "museum/post", "pos": [61.5, 4.01, 43.0], "yaw": 0},
+    {"mesh": "museum/post", "pos": [61.5, 4.01, 41.35], "yaw": 0},
     {"mesh": "museum/post", "pos": [61.5, 4.01, 45.65], "yaw": 0},
     {"mesh": "museum/post", "pos": [61.5, 4.01, 52.35], "yaw": 0},
-    {"mesh": "museum/post", "pos": [61.5, 4.01, 55.0], "yaw": 0},
-    {"mesh": "museum/post", "pos": [61.5, 4.01, 57.65], "yaw": 0},
+    {"mesh": "museum/post", "pos": [61.5, 4.01, 56.65], "yaw": 0},
     {"mesh": "museum/post", "pos": [63.78, 4.01, 19.5], "yaw": 0},
     {"mesh": "museum/post", "pos": [67.22, 4.01, 19.5], "yaw": 0},
     {"mesh": "museum/post", "pos": [67.35, 4.01, 36.5], "yaw": 0},
@@ -313,10 +310,8 @@
     {"mesh": "museum/cord_366", "pos": [74.67, 4.01, 41.5], "yaw": 0},
     {"mesh": "museum/cord_366", "pos": [78.33, 4.01, 41.5], "yaw": 0},
     {"mesh": "museum/cord_366", "pos": [81.99, 4.01, 41.5], "yaw": 0},
-    {"mesh": "museum/cord_265", "pos": [61.5, 4.01, 43.0], "yaw": -90},
-    {"mesh": "museum/cord_265", "pos": [61.5, 4.01, 45.65], "yaw": -90},
-    {"mesh": "museum/cord_265", "pos": [61.5, 4.01, 55.0], "yaw": -90},
-    {"mesh": "museum/cord_265", "pos": [61.5, 4.01, 57.65], "yaw": -90},
+    {"mesh": "museum/cord_430", "pos": [61.5, 4.01, 45.65], "yaw": -90},
+    {"mesh": "museum/cord_430", "pos": [61.5, 4.01, 56.65], "yaw": -90},
     {"mesh": "museum/cord_341", "pos": [30.35, 4.01, 3.5], "yaw": 0},
     {"mesh": "museum/cord_341", "pos": [33.763, 4.01, 3.5], "yaw": 0},
     {"mesh": "museum/cord_341", "pos": [37.175, 4.01, 3.5], "yaw": 0},
@@ -342,7 +337,7 @@
     {"text": "FACES & FIELDS", "pos": [31.08, 9.5, 28], "yaw": -90, "size": 0.4, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
     {"text": "MODERN", "pos": [56.92, 9.5, 28], "yaw": 90, "size": 0.55, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
     {"text": "TOWN & PATTERN", "pos": [25, 9.5, 19.08], "yaw": 0, "size": 0.36, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "CAFE", "pos": [63, 9.5, 61.08], "yaw": 0, "size": 0.6, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
+    {"text": "CAFE", "pos": [64, 9.5, 61.08], "yaw": 0, "size": 0.6, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
     {"text": "NIGHT SHIFT", "pos": [75, 9.5, 14.92], "yaw": 180, "size": 0.55, "style": "marker", "color": "#c8402f", "outline": null, "depth": 0.12}
   ],
   "canvases": [
@@ -397,8 +392,8 @@
     {"from": [30, 4, 40], "to": [31.5, 11, 46]},
     {"from": [30, 4, 52], "to": [31.5, 11, 58]},
     {"from": [67, 4, 40], "to": [86, 11, 41.5]},
-    {"from": [60, 4, 40], "to": [61.5, 11, 46]},
-    {"from": [60, 4, 52], "to": [61.5, 11, 58]},
+    {"from": [60, 4, 41], "to": [61.5, 11, 46]},
+    {"from": [60, 4, 52], "to": [61.5, 11, 57]},
     {"from": [30, 4, 2], "to": [58, 11, 3.5]}
   ]
 }

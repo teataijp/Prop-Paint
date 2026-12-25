@@ -35,7 +35,7 @@ def frame(w, h, kind):
 # ---- ropes: a post at x = 0, the rope runs to x = length
 def post():
     b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 6)
-def cord_(l): return tube(sag((.07, .8, 0), (l - .07, .8, 0), .07 * l, 6), .045, velvet('#a01c30'), 5)
+def cord_(l): return tube(sag((.088, .8, 0), (l - .088, .8, 0), .07 * l, 6), .045, velvet('#a01c30'), 5)
 
 # ---- hero pieces
 def whale():
@@ -47,9 +47,9 @@ def whale():
     fin = extrude([(0, 0), (1.1, .1), (-.2, 2.5), (-.9, 2.7), (-.6, 1.3)], .06, paper('#2f7f92'))
     m += fin.rot('x', 118).at(1.9, -.6, 1.45) + fin.rot('x', 118).mirror('z').at(1.9, -.6, -1.45); m += extrude([(0, 0), (.9, 0), (-.35, .75), (-.55, .7)], .06, paper('#2f7f92')).at(-2.4, 1.25, -.03)
     for z in (-1, 1):
-        m += (cylinder(.17, .06, paper('#fffaf0'), 8) + cylinder(.09, .09, INKY, 8)).rot('x', 90 if z > 0 else -90).at(4.35, .12, z * 1.37)
+        m += (cylinder(.17, .06, paper('#fffaf0'), 8) + cylinder(.09, .08, INKY, 8).at(0, .01, 0)).rot('x', 90 if z > 0 else -90).at(4.35, .12, z * 1.37)
         m += tube(curve([(5.75, -.28, z * .72), (4.9, -.5, z * 1.24), (4.1, -.42, z * 1.44), (3.5, -.1, z * 1.6)], 4), .035, INKY, 4)
-    for x, r in ((3.6, 1.7), (0, 1.75), (-3.4, 1.15)): m += tube([(x, r, 0), (x, 5.4 + (75 - x * x) ** .5, 0)], .018, iron(), 3)
+    for x, r, t in ((3.6, 1.7, 17.49), (0, 1.75, 18.49), (-3.4, 1.15, 17.49)): m += tube([(x, r, 0), (x, t, 0)], .022, iron(), 3) # up to the dome of the hall
     # a little spout of folded paper
     for a in range(5): m += tube(curve([(3.2, 1.7, 0), (3.2 + .3 * math.cos(a * tau / 5), 2.4, .3 * math.sin(a * tau / 5)), (3.2 + .85 * math.cos(a * tau / 5), 2.25, .85 * math.sin(a * tau / 5))], 3), .045, paper('#a8dce0'), 4)
     return m
@@ -104,14 +104,14 @@ def mobile():
     leaf_ = extrude([(0, 0), (.4, -.35), (.45, -.9), (0, -1.35), (-.35, -.8), (-.3, -.3)], .05, c[4])
     m += arm((0, -.1, 0), 3., 2.6, 0, .7, disk(.7, 0), Mesh()) + arm((2.55, -1.1, 0), 1.3, 1.6, 40, .6, tri, sq) + arm((-3., -1.5, 0), .1, 1.4, 70, .6, leaf_, moon) + arm((0, .3, 0), 1.9, 1.7, 95, .9, leaf_.scale(1.2, 1.2, 1), disk(.5, 2)); return m
 def van():
-    y, d = painted('#e8b23a', dirt=1.6), painted('#f2ecdc', dirt=1.4); g = glass('#9fd3dc', .55); k = painted('#33333d'); m = box(2.5, 2.05, 4.3, d, .12).at(0, .62, -1.05) + box(2.52, .55, 4.32, y, .04).at(0, .62, -1.05)
+    y, d = painted('#e8b23a', dirt=1.6), painted('#f2ecdc', dirt=1.4); g = glass('#9fd3dc', .55); k = painted('#33333d'); m = box(2.5, 2.0, 4.3, d, .12).at(0, .67, -1.05) + box(2.52, .55, 4.32, y, .04).at(0, .62, -1.05)
     m += extrude([(-.2, .6), (1.75, .6), (1.8, 1.25), (1.55, 1.42), (.85, 2.3), (-.2, 2.42)], 2.36, y, bevel=0).at(0, 0, -1.18).rot('y', -90).at(0, 0, 1.3)
     m += quad([(-1.03, 2.2, 2.27), (-1.03, 1.45, 2.88), (1.03, 1.45, 2.88), (1.03, 2.2, 2.27)], glass('#2f4a58', .85)).at(0, .02, .03)
     for x in (-1, 1):
         q = [(x * 1.2, 2.15, 1.5), (x * 1.2, 1.45, 1.5), (x * 1.2, 1.45, 2.6), (x * 1.2, 2.15, 2.1)]; m += quad(q if x < 0 else q[::-1], glass('#2f4a58', .85)); m += cylinder(.17, .08, bulb(), 8).rot('x', 90).at(x * .82, .98, 3.06) + box(.3, .12, .1, plastic('#d83a2a')).at(x * 1.05, .9, -3.24)
         for z in (2.05, -2.2): m += (cylinder(.5, .32, rubber := painted('#26262e', dirt=2), 12, bevel=.05) + cylinder(.24, .35, metal('#b8bcc4'), 8)).rot('z', 90).at(x * 1.18 + .16, .5, z)
         m += box(.08, .3, .2, k, .02).at(x * 1.35, 1.55, 2.3); m += box(1.22, 1.75, .06, d, .02).rot('y', x * 68).at(x * 1.48, .78, -3.72)
-    m += box(2.5, .16, .2, k, .04).at(0, .5, 3.08) + box(2.5, .16, .2, k, .04).at(0, .48, -3.25) + box(2.2, 1.65, .02, painted('#4a4038')).at(0, .82, -3.2) + box(1.4, .3, .04, k).at(0, .85, 3.06)
+    m += box(2.5, .16, .2, k, .04).at(0, .5, 3.08) + box(2.5, .16, .2, k, .04).at(0, .48, -3.25) + box(2.2, 1.65, .02, painted('#4a4038')).at(0, .82, -3.215) + box(1.4, .3, .04, k).at(0, .85, 3.06)
     for x in (-1, 1): m += letters('ART', .8, .05, painted(TEAL)).rot('y', x * 90).at(x * 1.27, 1.55, -.6)
     return m.solid((-1.28, .3, -3.25, 1.28, 2.7, 1.2), (-1.2, .3, 1.2, 1.2, 1.4, 3.15), (-1.2, 1.4, 1.2, 1.2, 2.4, 2.2))
 
@@ -150,7 +150,7 @@ def cards():
         m += torus(.32, .012, metal(), 12, 3).at(0, .39 + j * .38, 0)
     return m
 def telescope(): return tube([(0, .0, 0), (0, 1.25, 0)], .07, iron(), 6) + cylinder(.28, .06, iron(), 10) + (cylinder(.16, .55, painted(TEAL), 10, .2) + cylinder(.11, .5, brass(), 10, .13).at(0, -.45, 0) + torus(.2, .03, brass(), 10, 4).at(0, .54, 0)).rot('x', 78).at(0, 1.45, 0) + box(.24, .26, .2, painted(MUST), .04).at(0, 1.1, 0)
-def column(h_=9.):
+def column(h_=8.98):
     s = stone('#e6d8b8'); n = 10; ring = []
     for i in range(n): a = tau * i / n; ring += [(math.cos(a) * .55, math.sin(a) * .55), (math.cos(a + tau / n / 2) * .49, math.sin(a + tau / n / 2) * .49)]
     m = sweep(ring, [(0, y, 0) for y in (.5, h_ * .4, h_ - .9)], s, scale=[1, .98, .84], caps=False, smooth=False) + box(1.5, .25, 1.5, s, .04) + lathe([(.62, .55), (.7, .47), (.7, .4), (.62, .35), (.72, .25), (.72, .24)], s, 14)
@@ -162,7 +162,7 @@ def cat(): # one of the two stone cats by the door, asleep on duty
     for z in (-1, 1): m += extrude([(-.17, 0), (.17, 0), (0, .34)], .12, s).rot('y', 90).at(1.0, 1.0, .1 + z * .3) + box(.03, .05, .26, INKY).at(1.655, .72, .1 + z * .22)
     m += box(.05, .09, .14, painted('#c87a6a')).at(1.82, .5, .1); return m.solid((-1.3, 0, -.55, 1.7, .9, .7))
 def vane(): return tube([(0, 0, 0), (0, 2.6, 0)], .05, gold(), 5) + tube([(-1.1, 1.7, 0), (1.1, 1.7, 0)], .04, gold(), 4) + extrude([(-1.1, -.1), (-.6, .0), (.2, .42), (.7, .4), (1.0, .1), (.7, -.12), (0, -.22), (-.6, -.12), (-1.3, -.45), (-1.25, .3)], .08, gold()).at(0, 2.45, -.04) + sphere(.14, gold(), 8, 6).at(0, .9, 0)
-def banner(t, c, d): return sheet(lambda s, v: ((s - .5) * 1.9, -v * 6.2, .06 * math.sin(v * 7) * v), 2, 8, fabric(c).band(fabric(d), -5.9, -5.4).band(fabric(d), -.6, -.3), .04) + tube([(-1.1, .02, 0), (1.1, .02, 0)], .05, brass(), 5) + sum((letters(ch, .75, .03, fabric('#f6efdc')).at(0, -1.7 - i * 1.0, .09) for i, ch in enumerate(t)), Mesh())
+def banner(t, c, d): return sheet(lambda s, v: ((s - .5) * 1.9, -v * 6.2, .05 * (1 + math.sin(v * 7 - 1.6)) * v), 2, 8, fabric(c).band(fabric(d), -5.9, -5.4).band(fabric(d), -.6, -.3), .04) + tube([(-1.1, .02, 0), (1.1, .02, 0)], .05, brass(), 5) + sum((letters(ch, .75, .03, fabric('#f6efdc')).at(0, -1.7 - i * 1.0, .09) for i, ch in enumerate(t)), Mesh())
 def tapestry(c, d, e): # long cloth without words, a rising sun over waves
     m = fabric(c); sun = lambda q: np.hypot(q.x, q.y + 2.2) < .62; wave = lambda q: (q.y < -3.6 + .16 * np.sin(q.x * 6)) & ((q.y * 2.6 + .4 * np.sin(q.x * 6)) % 1 < .5); m = m.on(sun, fabric(d)).on(wave, fabric(e)).on(lambda q: (np.abs(np.abs(q.x) - .84) < .05), fabric(d))
     return sheet(lambda s, v: ((s - .5) * 2., -v * 6.6, .08 * math.sin(v * 6 + 1) * v), 2, 9, m, .04) + tube([(-1.15, .02, 0), (1.15, .02, 0)], .06, brass(), 5) + sum((cone(.07, .22, brass(), 5).rot('x', 180).at(x * .25, -6.58, .04) for x in range(-3, 4)), Mesh())

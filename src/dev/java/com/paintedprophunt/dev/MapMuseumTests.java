@@ -30,20 +30,20 @@ public final class MapMuseumTests {
                 for (MapService.Spot s : a.hiders()) t.check(free(a, s.pos(), .25, 1) && !a.waiting().contains(s.pos()), "hider fits at " + s.pos());
                 t.check(a.play().getXsize() * a.play().getZsize() >= 4200, "size of the play area");
                 List<MapService.Canvas> art = Services.maps.canvases(a.level()); List<AABB> ropes = Services.maps.ropes(a.level());
-                t.check(art.size() == 39, "39 pictures: " + art.size()); t.check(ropes.size() >= 20, "ropes: " + ropes.size());
+                t.check(art.size() == 30, "30 pictures: " + art.size()); t.check(ropes.size() >= 20, "ropes: " + ropes.size());
                 for (MapService.Canvas c : art) picture(t, a, c, ropes);
-                List<Mob> mobs = a.level().getEntitiesOfClass(Mob.class, a.play()); t.check(mobs.size() == 5 && mobs.stream().allMatch(m -> m.isInvulnerable()), "five stuffed animals: " + mobs.size());
-                int hung = a.level().getEntitiesOfClass(Painting.class, a.play()).size(); t.check(hung == 20, "twenty ordinary paintings: " + hung);
+                List<Mob> mobs = a.level().getEntitiesOfClass(Mob.class, a.play()); t.check(mobs.isEmpty(), "nothing walks about: " + mobs.size());
+                int hung = a.level().getEntitiesOfClass(Painting.class, a.play()).size(); t.check(hung == 2, "two ordinary paintings: " + hung);
                 t.check(titled(a), "signs carry the titles");
                 b.player.connection.teleport(a.safe().pos().x, a.safe().pos().y, a.safe().pos().z, 0, 0);
             });
             t.ticks(60);
-            t.check(t.get(() -> a.level().getEntitiesOfClass(Painting.class, a.play()).size()) == 20, "paintings stay up");
+            t.check(t.get(() -> a.level().getEntitiesOfClass(Painting.class, a.play()).size()) == 2, "paintings stay up");
             t.run(Services.maps::openDoors); t.ticks(70);
             t.run(() -> {
                 BlockPos at = BlockPos.containing(a.seekers().get(0).pos()).subtract(new BlockPos(74, 4, 12));
-                for (BlockPos p : BlockPos.betweenClosed(at.offset(72, 4, 16), at.offset(77, 7, 17))) t.check(a.level().getBlockState(p).isAir(), "south shutter is up at " + p);
-                for (BlockPos p : BlockPos.betweenClosed(at.offset(64, 4, 6), at.offset(65, 7, 9))) t.check(a.level().getBlockState(p).isAir(), "west shutter is up at " + p);
+                for (BlockPos p : BlockPos.betweenClosed(at.offset(72, 4, 16), at.offset(77, 8, 17))) t.check(a.level().getBlockState(p).isAir(), "south shutter is up at " + p);
+                for (BlockPos p : BlockPos.betweenClosed(at.offset(58, 4, 7), at.offset(59, 8, 10))) t.check(a.level().getBlockState(p).isAir(), "west shutter is up at " + p);
             });
             t.run(Services.maps::discard);
         });
@@ -68,6 +68,6 @@ public final class MapMuseumTests {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(a.play().minX, a.play().minY, a.play().minZ), BlockPos.containing(a.play().maxX, a.play().maxY, a.play().maxZ)))
             if (a.level().getBlockEntity(p) instanceof SignBlockEntity s && !s.getFrontText().getMessage(0, false).getString().isEmpty()) n++;
-        return n >= 37;
+        return n >= 27;
     }
 }
