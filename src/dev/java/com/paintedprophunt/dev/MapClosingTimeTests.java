@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Closing Time: loads, prepares, spawns fit, both shutters open, size rule, families, animals and staff, escalators carry a body. */
+/** Closing Time: loads, prepares, spawns fit, both shutters open, size rule, animals and staff, both escalators carry a body. */
 public final class MapClosingTimeTests {
     static final String ID = "paintedprophunt:closing_time";
 
@@ -31,40 +31,43 @@ public final class MapClosingTimeTests {
                 for (List<MapService.Spot> l : List.of(a.seekers(), a.conversions(), List.of(a.safe()))) for (MapService.Spot s : l) t.check(clear(a, s.pos(), .9, 2.7), "seeker fits at " + s.pos());
                 Map<Block, Integer> n = new HashMap<>(); BlockPos.betweenClosedStream(a.play()).forEach(q -> n.merge(a.level().getBlockState(q).getBlock(), 1, Integer::sum));
                 long kinds = n.entrySet().stream().filter(e -> e.getValue() >= 6 && e.getKey() != Blocks.AIR && e.getKey() != Blocks.BARRIER).count();
-                t.check(kinds >= 120, "block kinds with six or more: " + kinds);
+                t.check(kinds >= 40, "enough kinds of blocks to become, few enough for calm rooms: " + kinds);
                 MapTests.tp(b, a.level(), a.hiders().get(0).pos());
             });
             t.ticks(60);
-            t.run(() -> { List<Mob> m = a.level().getEntitiesOfClass(Mob.class, a.play()); t.check(m.size() == 9 && m.stream().allMatch(net.minecraft.world.entity.Entity::isInvulnerable), "five animals, four people: " + m.size()); });
+            t.run(() -> { List<Mob> m = a.level().getEntitiesOfClass(Mob.class, a.play()); t.check(m.size() == 4 && m.stream().allMatch(net.minecraft.world.entity.Entity::isInvulnerable), "two animals, two people: " + m.size()); });
             t.run(Services.maps::discard);
         });
         DevMod.add("map/closing_doors", t -> {
             Bot b = t.bot("Dusk"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 in = a.seekers().get(0).pos();
             t.run(() -> { MapTests.tp(b, a.level(), in); b.walk = new Vec3(-.2, 0, 0); });
-            t.ticks(60); double wall = in.x - 73.5 + 71;
+            t.ticks(60); double wall = in.x - 71.5 + 68;
             t.check(t.get(() -> b.player.getX()) > wall, "nobody leaves before release");
             t.run(Services.maps::openDoors); t.ticks(120);
-            t.check(t.get(() -> b.player.getX()) < wall - 3, "the hunter walked out to the luggage: " + t.get(() -> b.player.getX()));
+            t.check(t.get(() -> b.player.getX()) < wall - 3, "the hunter walked out into the atrium: " + t.get(() -> b.player.getX()));
             t.run(Services.maps::discard);
         });
-        DevMod.add("map/closing_escalator", t -> { // round Gerald, both storeys, up and down, as a hunter (1.5) and as a hider (0.5)
-            Bot b = t.bot("Rola"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 o = a.seekers().get(0).pos().subtract(73.5, 5, 29.5).add(48, 5, 32);
+        DevMod.add("map/closing_escalator", t -> { // both escalators, up to the gallery and down again, as a hunter (1.5) and as a hider (0.5)
+            Bot b = t.bot("Rola"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 o = a.seekers().get(0).pos().subtract(71.5, 5, 30.5).add(48, 5, 32); double r = 8.9;
             for (double scale : new double[]{1.5, .5}) {
                 t.run(() -> b.player.getAttribute(Attributes.SCALE).setBaseValue(scale));
-                for (int storey = 0; storey < 2; storey++) for (int dir : new int[]{1, -1}) {
-                    double from = (storey == 0 ? 0 : -90) + (dir > 0 ? 86 : 4), to = (storey == 0 ? 0 : -90) + (dir > 0 ? 6 : 84), y0 = o.y + 8 * storey, goal = y0 + (dir > 0 ? 8 : 0);
-                    t.run(() -> { b.walk = Vec3.ZERO; MapTests.tp(b, a.level(), new Vec3(o.x + 7.6 * Math.cos(Math.toRadians(from)), y0 + (dir > 0 ? .1 : 8.1), o.z + 7.6 * Math.sin(Math.toRadians(from)))); });
-                    t.ticks(15); int n = 0; double stuck = 0, last = from;
-                    for (; n < 240; n++) {
-                        double now = t.get(() -> { Vec3 p = b.player.position().subtract(o); return Math.toDegrees(Math.atan2(p.z, p.x)); });
-                        if (dir > 0 ? now <= to : now >= to) break;
-                        stuck = Math.abs(now - last) < .2 && n > 3 ? stuck + 1 : 0; last = now;
-                        if (stuck > 12) break;
-                        t.run(() -> { Vec3 p = b.player.position().subtract(o); double w = Math.toRadians(now - 9 * dir), r = 7.6; b.walk = new Vec3(Math.cos(w) * r - p.x, 0, Math.sin(w) * r - p.z).normalize().scale(.13); });
-                        t.ticks(1);
+                for (int turn : new int[]{1, -1}) for (int dir : new int[]{1, -1}) { // turn -1: the one on the other side
+                    // way points from the floor in front to the gallery, first as the mesh stands (south to east), then a quarter turn on, as it is placed (east to north)
+                    java.util.List<Vec3> way = new java.util.ArrayList<>(); way.add(new Vec3(-.6, 0, r));
+                    for (int d = 86; d >= 10; d -= 4) way.add(new Vec3(r * Math.cos(Math.toRadians(d)), 0, r * Math.sin(Math.toRadians(d))));
+                    way.add(new Vec3(9.6, 0, 0)); way.add(new Vec3(15.2, 0, 0));
+                    way.replaceAll(w -> new Vec3(w.z, 0, -w.x));
+                    if (dir < 0) java.util.Collections.reverse(way);
+                    Vec3 first = way.get(0).scale(turn); double y0 = dir > 0 ? .1 : 9.1, goal = dir > 0 ? 9 : 0;
+                    t.run(() -> { b.walk = Vec3.ZERO; MapTests.tp(b, a.level(), o.add(first.x, y0, first.z)); }); t.ticks(15);
+                    int n = 0, k = 1;
+                    for (; n < 420 && k < way.size(); n++) {
+                        Vec3 to = way.get(k).scale(turn), p = t.get(() -> b.player.position().subtract(o)), d = new Vec3(to.x - p.x, 0, to.z - p.z);
+                        if (d.length() < .3) { k++; continue; }
+                        t.run(() -> b.walk = d.normalize().scale(Math.min(.13, d.length()))); t.ticks(1);
                     }
-                    double end = t.get(() -> b.player.getY()), turn = last;
-                    t.check(stuck <= 12 && Math.abs(end - goal) < .4, "scale " + scale + ", storey " + storey + ", dir " + dir + ": height " + (end - o.y) + " at " + turn + " degrees after " + n + " ticks");
+                    Vec3 end = t.get(() -> b.player.position().subtract(o));
+                    t.check(k == way.size() && Math.abs(end.y - goal) < .2, "scale " + scale + ", side " + turn + ", direction " + dir + ": " + end + " after " + n + " ticks, way point " + k);
                 }
             }
             t.run(() -> { b.walk = Vec3.ZERO; b.player.getAttribute(Attributes.SCALE).setBaseValue(1); Services.maps.discard(); });

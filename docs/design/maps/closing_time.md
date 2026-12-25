@@ -1,79 +1,55 @@
 # Closing Time
 
-`paintedprophunt:closing_time`, 6 to 16 players. Generator `tools/assets/map_closing_time.py`.
+`paintedprophunt:closing_time`, 6 to 16 players. Generator `tools/assets/map_closing_time.py`, meshes `tools/mesh/closing_time.py`. Version 3, redesigned from the ground up after `docs/design/Maps-V3-Open.md`.
 
-## 1. Concept
-**Pitch.** Pumpernickel's, a grand old department store, eight minutes after the last customer. The street outside is blue dusk, inside every lamp is still on. The night guard's shutter rattles up, and somewhere among
-nine hundred identical boxes stands one that was not on the delivery note.
+## 1. Idea
+Pumpernickel's, the grandest store in town, a few minutes after closing, in the last golden light. The doors are shut, the floors are swept, and everything stands exactly where it should. Nearly everything.
+It is a *grand* store: pale floors, high white ceilings, one colour per department, a few long low displays one can look across, tall shelves only along the walls. In the middle, with nothing round it but air, a balloon giraffe two storeys tall.
 
-**Mood.** Cosy, glamorous, a little ridiculous. Time 13000 (dusk), clear sky.
-**Palette.** Dominant cream (sandstone, white terracotta, birch, quartz), support teal (waxed oxidised copper, dark prismarine), accents red and gold. Each department adds two colours of its own.
+**What went** compared with 2.0.0: the third floor with café, baths and screens; the galleries for books, lamps and luggage; kitchens, fish counter, back rooms of the flats, fitting cabins; all 16 pillars; every aisle but one low row;
+all lamps on chains; all patterned floors; two of the four escalators; the carousel, clouds, aeroplane, balloons, parasols, screens, bags, hats, tags; most signs.
 
-**Landmarks** (seen from afar)
-1. *Gerald*, a balloon giraffe three storeys tall, in the middle of the atrium. His feet are on the ground floor, his head is level with the second floor and looks at the front doors.
-2. The double helix: four quarter turn escalators wound around Gerald, two starting on each floor.
-3. The perfume bottle clock over the beauty hall, turning slowly, stopped at closing time.
-4. The patchwork rabbit filling the end of the toy department.
-5. The neon roof sign PUMPERNICKEL'S over the car park, and the greenhouse roof glowing against the sky.
+## 2. Rooms, one sentence each
+Two floors only. Ground feet 5, seven blocks clear. First floor feet 14, eight blocks clear. Atrium twenty-two blocks clear under a glass roof. One pale floor for the whole store, smooth quartz (sandstone in the garden). White ceilings with a regular grid of flush lamps; unseen light blocks fill one whole plane per storey, so walls and ceilings are lit evenly.
 
-**What is funny.** The store takes itself seriously and nothing else does. Prices: "1 PEBBLE 9.99", "HALF A CAKE, FULL PRICE", "SALE: WAS 5, NOW 6". The fish counter has a fish in a bow tie. The bathroom showroom begs people
-not to use the display toilets. The show flats each belong to a very specific imaginary customer. All brands are invented.
+| Room | What do I look at first? | Colour | Sets to hide in |
+|---|---|---|---|
+| ATRIUM, 26 x 26, both floors | Gerald the balloon giraffe, alone on a round teal floor, two escalators sweeping round him | cream, teal | four planters against the walls, a bench, the balustrade, the floor and band blocks |
+| PERFUME, ground south, 38 x 15 | the perfume bottle clock, turning on the axis between the doors and Gerald | pink | the low counter with the bottle as its middle, one wall shelf, the show windows |
+| CLOTH, ground north, 38 x 15 | the rainbow wall: bolts of wool from red to violet over the whole width | wood, rainbow | the wall, two piles of wool in the corners |
+| FOOD HALL, ground west, 24 x 56 | the pyramid of melons at the crossing of the aisles | white, yellow | tall wall shelves, one low row, the bakery with its ovens, two checkouts |
+| STOCK and loading bay, ground east, 20 x 56 | the high rack of crates; the lorry | brick, grey | crates, barrels, pallets, lorry |
+| TOYS, first north, 38 x 15 | the patchwork rabbit, big as a house, at the head of the atrium axis | light blue | castle in one corner, tower of cubes in the other, twelve equal red boxes |
+| FASHION, first south, 38 x 15 | three wax people on a red runway | red, white | folded wool in the wall shelf, sixteen suitcases, two rows of chairs |
+| GARDEN, first north east, 20 x 27 | the old tree under the glass roof | green | round bed, one long flower table, a hedge |
+| LIVING, first south east, 20 x 28 | three show rooms like three stage sets: blue bedroom, yellow kitchen, green study | one colour per set | beds, ovens, bookshelves, chests of drawers, a row of chairs |
+| CAR PARK, roof of the food hall, 24 x 56 | the neon name on the wall above the cars | asphalt, pink neon | hedges, red and white barrier blocks, crates |
 
-## 2. Departments
-Feet levels: ground 5, first 13, second 21 (six clear blocks on every floor). Building 84 x 56 inside (x 4..87, z 4..59, south is the street). Two storeys of rooms above the centre only; the food hall's roof is the car park.
-
-| Floor | Department | Purpose in play | Block families (three or more, only here) | Colours |
-|---|---|---|---|---|
-| G west | FOOD HALL: five aisles, produce, bakery, fish, checkouts | dense rows broken by displays, loops round every shelf | hay, melon, pumpkin, honeycomb, sponge, barrels, ice, cakes, mushroom blocks, powders as fruit | white, lime, yellow |
-| G south | BEAUTY and main doors, shop windows | bright glass counters, raised window stages with a view of the street | amethyst, candles, brewing stands, pink and magenta glass, end rods, froglights | pink, magenta, gold |
-| G centre | ATRIUM | open lane, landmark, vertical sightlines | flower pots, leaves, benches of stairs, lanterns | cream, teal |
-| G north west | RUGS & CLOTH | bolts of wool in long rainbow rows, crawl behind them | wool in 16 colours, carpets in stacks, looms, banners | all, in order |
-| G north east | KITCHENS | the furnace joke, lit and unlit | furnaces, smokers, blast furnaces, cauldrons, crafting tables, pots | brick, copper |
-| G west gallery | WORDS (books) | tall cases, narrow | bookshelves, chiseled shelves, lecterns, cartography tables | brown, green |
-| G east gallery | LUGGAGE | first room after the release | chests, barrels, trapped chests, shulker boxes | brown, red |
-| G east wing | Security office, staff corridor, stock room, loading bay | release; pallets, belt, lorry to crawl under | crates (planks), barrels, scaffolding, white concrete | grey, hazard yellow |
-| 1 north | TOYS | rabbit, castle, block towers, ball pit | solid concrete cubes, note blocks, target, pistons, slime, heads | primary colours |
-| 1 south | LIVING: six show flats | strongly patterned walls to paint on to | glazed terracotta, beds, stairs as chairs, flower pots, shelves | one pair per flat |
-| 1 west | LAMPS | bright and busy at head height | lanterns, sea lanterns, froglights, redstone lamps, candles, end rods | gold |
-| 1 east | FASHION and fitting rooms | curtains, cabins with two ways out | wool stacks, banners, armour stands, chests | red, white |
-| 1 roof west | CAR PARK under the evening sky | open, long, cars to crawl under | concrete cars, gray concrete, barrels, leaves in planters | asphalt, neon |
-| 2 north | GARDEN under glass | plants, sheds, compost | pots, flowers, leaves, melon, bee hives, moss, composters | green |
-| 2 south | SCREENS | walls of repeating square things | observers, dispensers, droppers, redstone lamps, daylight detectors, jukeboxes | black, blue |
-| 2 west | CAFE CRUMBS | view over car park and atrium | cakes, stools, tables, candles | cream, red |
-| 2 east | BATHS | tiled bays | quartz, prismarine, cauldrons, sponge, tiles of glazed terracotta | white, aqua |
-
-**Hero meshes**: Gerald, escalator quarter (one mesh, four times), perfume clock (turns), patchwork rabbit, sorting carousel (turns), roof neon with blinking arrow.
-**Supporting meshes**: mannequins, trolley, till, handbags and hats, pendant lamps, clouds and a toy plane on a string (orbits), fish on ice, loaves, bath, parasol, forklift, hanging price tags, screens.
-**Letters**: one department name over each entrance, SALE, six prices.
+Show windows: two, each with one scene: the lady with her one suitcase, and a pyramid of parcels.
 
 ## 3. Plan and routes
-Pictures: `closing_time/plan_ground.png`, `plan_first.png`, `plan_second.png`.
-
-- **Release.** The security office is a closed box between luggage and stock. The big shutter (8 wide, 4 high) opens west: luggage, and behind it Gerald. The small one opens north into the stock room. Hunters may split at once.
-- **Vertical.** Ground to first: escalators south east and north west, back stairs north east, food hall stairs to the car park. First to second: escalators north east and south west, back stairs, stairs behind LIVING.
-- **Loops.** Ground: ring round the atrium; outer ring food hall, beauty, luggage, stock, kitchens, rugs. First and second: ring of galleries, each department with at least two entrances into the ring and one to its neighbour.
-- **Crawlspaces.** The service tunnel under the floor (stock room, luggage, atrium, books, food hall), with a branch to the loading bay. The air duct behind TOYS. The void behind the fitting rooms. Under every car, lorry and show bed.
-- **No safe rooms.** Hiders fit behind cloth, under racks and into the duct, but every such spot can be reached or seen by a hunter (audit: hiders only, in sight).
-- **Sightlines.** Long: beauty to rugs through the atrium, the car park, gallery to gallery across the void. Everything else is broken after 8 to 12 blocks by a display or a corner.
-- **Hider spawns** ring the atrium on the ground floor and the first gallery, all outside the shutter's view.
-- **Rule check.** Footprint 84 x 56 = 4704 m2 (rule: 4200). No room with a single exit except the cold corner by the fish, which ends in the food hall stairs. Clear height 6 on all floors.
+`closing_time/plan_ground.png`, `closing_time/plan_first.png`.
+- **Release.** The shutter of the security office opens west: one looks across the whole atrium at Gerald. A second one opens into the stock room.
+- **Up and down.** Two escalators in the atrium, starting east and west and landing north and south, so that nothing stands between the shutter and Gerald; block stairs from the food hall to the car park and from the stock room to the garden.
+- **Loops.** Ring round the atrium on both floors; food hall and stock wing each open in two places into the middle; car park and the eastern rooms each have two doors to the gallery.
+- **Views.** Every department opens on the atrium across its whole width, so each is seen from the gallery opposite.
+- **Crawling.** One service tunnel below the ground floor from the stock room to the food hall; under the lorry and the show beds.
+- **Pillars**: none.
+- **Signs**: one per department, one style.
 
 ## 4. Result
-Measured with `tools/preview/audit.py --map closing_time` (all rules pass) and `tools/server.sh map/closing` (three fixtures pass).
+`tools/assets/map_closing_time.py check` runs audit, nooks, open and fit on the written package: all rules pass, 15 of 15 rooms. Fixtures `map/closing` and `match/closing_time` pass.
 
-| | Closing Time | Test Arena | Rule |
+| | now | 2.0.0 | rule |
 |---|---|---|---|
-| Footprint | 4704 m2 | 1368 m2 | 4200 m2 |
-| Floor for standing hunters | 8737 | 1110 | 3 x (audit: 7.1 x) |
-| Floor crawling / hiders | 9398 / 9337 | | |
-| Props, kinds, kinds with 8 or more | 5199, 273, 142 | | |
-| Darkest floor | light 5 | | 5 |
-| Longest walk without props | 2.8 s | | 6 s |
-| Scenery | 92 pieces of 32 kinds, 23,652 quads, at most 10,558 in view | | 150,000 / 40,000 |
-| Ordinary blocks in reach | 95 % | | 85 % |
-| Files | 2.8 MB | | 6 MB |
+| Loose props per 100 m2 | 1.4 | 20.9 | half of before |
+| Open floor | 72 % | 13 % | 55 % (main rooms 70 to 93 %) |
+| Mean ceiling indoors | 8.7 | 6.8 | 6 |
+| Meshes placed, kinds | 18, 13 | 92, 32 | fewer |
+| Mesh findings of fit.py | 0 | | 0 |
+| Kinds of blocks per room | 5 to 14 | | 14 |
+| Play area, standing floor | 4704 m2, 7916 (6.5 x arena) | 4704, 8739 | 3 x |
+| Darkest floor | light 7, nearly all 8 or more | 5 | 5 |
 
-The escalators are walked by the fixture at scale 1.5 and 0.5, both storeys, up and down. Their body is a ramp of steps of an eighth of a block, so nobody catches on a tread.
-Known soft spots (audit warnings, accepted): the lobby under the back stairs, the corridor between the flats and the bay behind the rug racks each narrow to one passage.
-
-Views (`map_closing_time.py look DIR [names]`): `atrium.jpg`, `helix.jpg`, `release.jpg`, `toys.jpg`, `screens.jpg`, `car_park.jpg`, `beauty.jpg`, `food_hall.jpg`, `checkouts.jpg`, `garden.jpg`, `living.jpg`, `under_the_helix.jpg`.
+The escalator carries its own landing (a plate with skirts and glass) up to the edge of the gallery, so mesh and blocks meet edge to edge and never overlap; its body is a ramp in steps of an eighth. Sizes: car 1.8 x 1.44 x 4.15, wax people 2.0 to 2.1, forklift 2.3 high, rabbit 7, Gerald 18.7.
+Pictures in `closing_time/`: atrium, landing, release, perfume, cloth, food_hall, checkouts, toys, fashion, garden, living, car_park.
