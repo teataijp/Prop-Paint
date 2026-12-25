@@ -134,7 +134,7 @@ def corridors(b):
     """Lockers and prize pots stand in niches of the wall, so the way stays free. A bench under the window at each north end."""
     for x, z0, f in ((24, 37, 'east'), (71, 15, 'west'), (71, 37, 'west')): niche(b, x, z0, x, z0 + 7); lockers(b, x, z0, x, z0 + 7, f)
     for x0 in (37, 52): niche(b, x0, 18, x0 + 7, 18); lockers(b, x0, 18, x0 + 7, 18, 'south')
-    for x, z0, f in ((24, 26, 'east'), (71, 24, 'west')):
+    for x, z0, f in ((24, 13, 'east'), (71, 24, 'west')):
         b.fill(x, 9, z0 - 1, x, 9, z0 + 3, 'smooth_quartz'); b.fill(x, 10, z0 - 1, x, 11, z0 + 3, None); b.fill(x, 10, z0 - 1, x, 10, z0 + 3, 'decorated_pot[facing=%s]' % f)
     for x0 in (26, 66): row(b, [(x, 6) for x in range(x0, x0 + 4)], 9, 'oak_stairs[facing=north]')
 def hall(b):
@@ -178,7 +178,7 @@ def theatre(b):
     for z in (6, 16): b.fill(52, 11, z, 52, 18, z, 'red_wool')
     b.fill(52, 17, 6, 52, 19, 16, 'red_wool')
     for x in (34, 36): row(b, [(x, z) for z in (6, 7, 8, 14, 15, 16)], 9, 'mangrove_stairs[facing=west]')
-    b.fill(60, 11, 15, 61, 12, 16, 'oak_planks'); b.fill(60, 11, 6, 61, 11, 6, 'oak_planks')
+    b.fill(60, 11, 15, 61, 12, 16, 'oak_planks'); b.fill(62, 11, 16, 62, 12, 16, 'oak_planks'); b.fill(60, 11, 6, 62, 11, 6, 'oak_planks')
     for x in (36, 41, 46):
         for z, f in ((6, 'south'), (16, 'north')): b.set(x, 15, z, 'red_wall_banner[facing=%s]' % f)
     for x in (38, 44): b.fill(x, 19, 5, x, 19, 17, WOOD + '[axis=z]')
@@ -276,7 +276,7 @@ MAN = {
                  'npcs': [npc('butcher', 30.5, 9, 65.5, 180, 'The cook'), npc('librarian', 87.5, 9, 32.5, 90, 'The librarian'), npc('cartographer', 14.8, 9, 24.6, 180, 'Detention', 'savanna'), npc('fletcher', 76.5, 9, 50.5, -60, 'Art', 'desert')], 'props': []}}
 
 VIEWS = {'preview': (26, 32, 114, 50, 17, 56, 45), 'over_sw': (4, 62, 126, 46, 8, 40, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'gate': (47.5, 10.4, 78.6, 48, 18, 64, 85), 'release': (60.3, 11.4, 58, 46, 12.8, 58, 85),
-         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 32.5, 8, 11.5, 47, 85), 'gym_back': (13.5, 11.4, 51, 14, 11.5, 30, 85), 'canteen': (35.3, 11.4, 56, 14, 10.5, 61.5, 85), 'prizes': (28.6, 11, 31, 24.4, 10.2, 27.5, 80), 'canteen_back': (6.6, 11.4, 64.5, 30, 10.5, 58, 85), 'detention': (22.3, 11.4, 9, 10, 10.6, 22, 85), 'globe': (21.5, 11.4, 24.5, 8, 11.5, 9, 80),
+         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 32.5, 8, 11.5, 47, 85), 'gym_back': (13.5, 11.4, 51, 14, 11.5, 30, 85), 'canteen': (35.3, 11.4, 56, 14, 10.5, 61.5, 85), 'prizes': (28.6, 11, 18.5, 24.4, 10.2, 14.5, 80), 'canteen_back': (6.6, 11.4, 64.5, 30, 10.5, 58, 85), 'detention': (22.3, 11.4, 9, 10, 10.6, 22, 85), 'globe': (21.5, 11.4, 24.5, 8, 11.5, 9, 80),
          'theatre': (33.4, 11.4, 11, 60, 13.5, 11.3, 80), 'stage': (54, 13.4, 11, 36, 11, 11, 85), 'pool': (73.4, 11.4, 20.6, 86, 9, 12, 85), 'library': (73.6, 11.4, 31.2, 87, 13, 39, 85), 'library_north': (81, 11.4, 43.4, 81, 12.5, 24, 85), 'art': (74, 11.4, 48.4, 85, 11, 62, 85), 'art_back': (88.6, 11.4, 63.6, 73, 11, 53, 85),
          'cor_n': (26.5, 11.4, 21.8, 64, 11, 21.8, 80), 'cor_w': (28, 11.4, 5.8, 27.6, 11, 45, 80), 'cor_e': (68, 11.4, 46, 67, 11, 20, 80), 'cor_s': (68, 11.4, 49.5, 34, 11.5, 50, 80), 'court': (62, 10.4, 44.5, 41, 13, 32, 85), 'court_n': (47.5, 10.6, 26.4, 47.5, 12, 50, 80), 'treehouse': (38.2, 17.4, 31.4, 50, 14, 38, 85), 'yard': (6, 10.4, 70, 60, 11, 74, 80), 'bus': (52, 10.4, 70, 68, 10, 74, 78), 'understage': (52.6, 9.6, 15.5, 60, 9.5, 8, 90)}
 def scene(b, man, people=()):

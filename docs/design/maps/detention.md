@@ -41,5 +41,14 @@ Walls smooth quartz, ceilings white, one plain floor per room; the dado carries 
 Corridor ring, plus doors from room to room (detention - gym - canteen - hall, pool - library - art), every room has two ways out. Long views: gate - hall - lawn - north corridor. Vertical play: tree house with stair and slide, stage and the
 crawlspace under it, gym stand, pool basin.
 
-## Measured (open.py against 2.0.0, audit.py, fit.py)
-@@M@@
+## Measured (open.py against 2.0.0, audit.py, fit.py, nooks.py)
+| Measure | 2.0.0 | now | Rule |
+|---|---|---|---|
+| Loose props per 100 m2 | 22.0 | 3.7 | half |
+| Open floor | 9 % | 56 % | 55 % |
+| Mean ceiling indoors | 5.6 | 8.2 | 6 |
+| Block kinds in the whole map | 239 | about 45 | 14 per room, kept |
+| Meshes placed / kinds | 169 / 45 | 43 / 18 | fewer |
+| Play area, standing floor | 6336 m2, 7.7 x arena | 6688 m2, 4.4 x arena | 4104 m2, 3 x |
+
+fit.py: nothing overlaps, flickers or floats. Two main rooms stay below 70 % open floor on purpose: the classroom (26 %, twelve desks were asked for, aisles two blocks, a six wide way beside them) and the hall (65 %, the dinosaur stands free in its middle).
