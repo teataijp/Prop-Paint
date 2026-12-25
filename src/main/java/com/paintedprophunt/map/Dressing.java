@@ -126,7 +126,11 @@ final class Dressing {
         @Override public boolean canUse() { return --rest <= 0; }
         @Override public void start() {
             rest = 80 + mob.getRandom().nextInt(160);
-            mob.getNavigation().moveTo(area.x0() + 0.5 + mob.getRandom().nextInt(area.sizeX()), area.y0(), area.z0() + 0.5 + mob.getRandom().nextInt(area.sizeZ()), 0.8);
+            double x = mob.getX(), z = mob.getZ();
+            // Too near a goal would leave it standing for another rest.
+            for (int i = 0; i < 8 && mob.distanceToSqr(x, mob.getY(), z) < 2.2; i++) { x = area.x0() + 0.5 + mob.getRandom().nextInt(area.sizeX()); z = area.z0() + 0.5 + mob.getRandom().nextInt(area.sizeZ()); }
+            // Accuracy 0: the plain moveTo stops a block short, which in a small pen is mostly where the mob already is.
+            mob.getNavigation().moveTo(mob.getNavigation().createPath(BlockPos.containing(x, area.y0(), z), 0), 0.8);
         }
         @Override public boolean canContinueToUse() { return !mob.getNavigation().isDone(); }
         @Override public void stop() { mob.getNavigation().stop(); }

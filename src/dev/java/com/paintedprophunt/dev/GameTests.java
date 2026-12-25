@@ -265,7 +265,7 @@ public final class GameTests {
             Bot s2 = w.one(Role.SEEKER), v = w.one(Role.HIDER); w.shoot(s2, w.of(v)); Bot other = w.one(Role.HIDER);
             t.run(() -> v.send(new GameNet.Follow(Services.game.matchId(), s2.id()))); t.ticks(3); t.check(v.player.position().distanceTo(s2.player.position()) < 0.3, "at the seeker");
             t.run(() -> v.send(new GameNet.Follow(Services.game.matchId(), other.id()))); t.run(() -> other.walk = new Vec3(0, 0, 0.05)); t.ticks(20); t.check(v.player.position().distanceTo(other.player.position()) < 0.3, "moves along with a hider"); t.run(() -> other.walk = Vec3.ZERO);
-            Vec3 there = v.player.position();
+            t.ticks(5); Vec3 there = v.player.position();
             t.run(() -> { v.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(there.x + 5, there.y, there.z, false)); v.player.connection.handleTeleportToEntityPacket(new ServerboundTeleportToEntityPacket(s2.id())); v.player.attack(s2.player); });
             t.check(v.player.position().distanceTo(there) < 0.01 && t.get(() -> v.player.getCamera() == v.player), "no other way to move");
             w.shoot(s2, w.of(other)); t.ticks(3); Bot last = w.one(Role.HIDER); t.check(v.player.position().distanceTo(last.player.position()) < 0.3 || v.player.position().distanceTo(s2.player.position()) < 0.3, "target gone, next one");
@@ -279,18 +279,19 @@ public final class GameTests {
         add("reconnect", (t, w) -> {
             open(t, w, "Ada", "Ben", "Cid"); w.set(with(1, 600, 0, ElimMode.FOLLOW)); w.hunt();
             Bot s = w.one(Role.SEEKER), h = w.one(Role.HIDER); String name = h.player.getScoreboardName(); UUID id = h.id();
-            Lock lock = new Lock(BlockPos.containing(h.player.position()), net.minecraft.core.Direction.DOWN, 1);
-            t.run(() -> { Participant p = w.of(h); p.appearance = Appearance.block(Blocks.FURNACE.defaultBlockState()); p.lock = Optional.of(lock); Services.game.changed(p); h.player.absMoveTo(30.25, 201, 2.5, 123, 10); });
+            BlockPos cell = new BlockPos(30, 201, 2); // a lock is only one where the body stands in its cell
+            Lock lock = new Lock(cell, net.minecraft.core.Direction.DOWN, 1);
+            t.run(() -> { h.player.absMoveTo(30.5, 201, 2.5, 123, 10); Participant p = w.of(h); p.appearance = Appearance.block(Blocks.FURNACE.defaultBlockState()); p.lock = Optional.of(lock); Services.game.changed(p); }); 
             for (int i = 0; i < 40; i++) { t.run(() -> s.player.connection.chunkSender.onChunkBatchReceivedByClient(64)); t.ticks(1); }
             t.run(h::disconnect); t.ticks(5);
             Participant p = t.get(() -> Services.game.get(id)); Entity body = t.get(p::body);
-            t.check(body instanceof StandIn && !body.isPickable() && p.alive, "stand-in"); t.near(body.getX(), 30.25, 0.01, "same place"); t.near(body.getYRot(), 123, 0.1, "same yaw");
+            t.check(body instanceof StandIn && !body.isPickable() && p.alive, "stand-in"); t.near(body.getX(), 30.5, 0.01, "same place"); t.near(body.getYRot(), 123, 0.1, "same yaw");
             t.check(BodyView.of(body).id().equals(id) && !BodyView.of(body).connected() && BodyView.of(body).entityId() == body.getId(), "view of the stand-in");
             t.check(t.get(() -> spawned(s, body.getId())), "clients get it");
             t.check(t.get(() -> count(w.level)) == 1, "one body");
             Bot back = t.bot(name); t.ticks(3);
             t.check(t.get(() -> count(w.level)) == 0 && p.body() == back.player && t.get(() -> Services.game.get(id)) == p, "same participant, no duplicate");
-            t.check(p.lock.equals(Optional.of(lock)) && p.appearance.anchor().is(Blocks.FURNACE) && p.livingHider(), "exact state"); t.near(back.player.getX(), 30.25, 0.05, "position"); t.near(back.player.getYRot(), 123, 0.1, "orientation");
+            t.check(p.lock.equals(Optional.of(lock)) && p.appearance.anchor().is(Blocks.FURNACE) && p.livingHider(), "exact state"); t.near(back.player.getX(), 30.5, 0.05, "position"); t.near(back.player.getYRot(), 123, 0.1, "orientation");
             t.check(t.get(() -> back.received(GameNet.Bodies.class).getFirst().fresh() && back.received(GameNet.Bodies.class).stream().mapToInt(x -> x.bodies().size()).sum() >= 3), "full resync");
             t.run(back::disconnect); t.ticks(2); w.shoot(s, p); t.check(!p.alive && t.get(() -> count(w.level)) == 0, "shot while away");
             Bot again = t.bot(name); t.ticks(3); t.check(!p.alive && t.get(() -> again.player.isSpectator()) && t.get(() -> Services.game.get(id)) == p, "stays eliminated");
