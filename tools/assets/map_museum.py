@@ -772,7 +772,7 @@ def museum():
     R.seed(11); b = Museum(); shell(b); ground(b); upper(b); roofs(b); windows(b); fronts(b); doors(b); pictures(b)
     for f in (hall, court, teal, oxblood, masters, shop, cafe, history, workshop, depot, dock, mustard, modern, terrace, forecourt, city, labels, names): f(b)
     b.set(4, 5, 45, None) # a way out from between the blocks
-    for x, y, z, s in ((30, 7, 18, 'oak_leaves[persistent=true]'), (57, 7, 18, 'oak_leaves[persistent=true]'), (65, 7, 36, 'cobblestone'), (64, 7, 37, 'stone'), (61, 7, 37, 'stone')): b.set(x, y, z, s) # corners no bullet reaches
+    for x, y, z, s in ((30, 7, 18, 'oak_leaves[persistent=true]'), (57, 7, 18, 'oak_leaves[persistent=true]'), (65, 7, 36, 'cobblestone'), (64, 7, 37, 'stone'), (61, 7, 37, 'stone'), (85, 4, 18, 'dark_oak_planks')): b.set(x, y, z, s) # corners no bullet reaches
     b.connect(); lights(b); return b
 
 def standing(b, s):

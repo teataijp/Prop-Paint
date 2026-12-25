@@ -215,7 +215,7 @@ public final class MatchTests {
     private static long key(Vec3 v) { return BlockPos.asLong((int) Math.floor(v.x), (int) Math.floor(v.y * 4), (int) Math.floor(v.z)); }
     private static List<Vec3> next(ServerPlayer s, ServerLevel l, Vec3 v, double w, double h) {
         List<Vec3> out = new ArrayList<>(4); AABB b = new AABB(v.x - w, v.y + 1e-3, v.z - w, v.x + w, v.y + h, v.z + w); double up = Entity.collideBoundingBox(s, new Vec3(0, 1.2, 0), b, l, List.of()).y;
-        for (Direction d : Direction.Plane.HORIZONTAL) for (double r : up > .6 ? new double[]{.5, up} : new double[]{up}) {
+        for (Direction d : Direction.Plane.HORIZONTAL) for (double r : up > .6 ? new double[]{0, .5, up} : new double[]{0, up}) {
             AABB c = b.move(0, r, 0); Vec3 m = Entity.collideBoundingBox(s, Vec3.atLowerCornerOf(d.getNormal()), c, l, List.of()); if (Math.abs(m.x) + Math.abs(m.z) < .999) continue;
             double fall = Entity.collideBoundingBox(s, new Vec3(0, -6, 0), c.move(m), l, List.of()).y; if (fall <= -5.99) continue; Vec3 n = new Vec3(v.x + m.x, v.y + 1e-3 + r + fall, v.z + m.z); if (Services.maps.arena().play().inflate(.3).contains(n)) out.add(n); break;
         }
@@ -243,19 +243,21 @@ public final class MatchTests {
     private static void roam(TestCtx t, Play g, String map) throws Exception {
         String[] names = new String[14]; for (int i = 0; i < names.length; i++) names[i] = "Roam" + (char) ('A' + i); MatchSettings r = rules(map, ElimMode.FOLLOW);
         List<Pal> all = ScenarioTests.open(g, new MatchSettings(r.map(), 6, 180, 3600, 0, false, 600, 32, ElimMode.FOLLOW, IdentMode.OFF, false, false), names); offset(t, map);
-        t.run(() -> t.server.tickRateManager().setTickRate(100)); g.start(all.getFirst()); g.console("paint time set 1"); g.phase(Phase.HUNT); t.ticks(100); MapService.Arena a = Services.maps.arena();
+        g.act(all.getFirst(), Act.START); t.until(1500, "preparation", () -> g.game().phase() == Phase.PREPARE); t.run(() -> t.server.tickRateManager().setTickRate(100)); g.console("paint time set 1"); g.phase(Phase.HUNT); t.ticks(100); MapService.Arena a = Services.maps.arena();
         // every place a body of each size can walk to
         Map<Role, List<Vec3>> floor = new EnumMap<>(Role.class); for (Role x : List.of(Role.SEEKER, Role.HIDER)) { ServerPlayer sp = g.one(x).sp(); List<Vec3> l = new ArrayList<>(); t.run(() -> path(sp, (x == Role.SEEKER ? a.conversions() : a.hiders()).getFirst().pos(), v -> { l.add(v); return false; })); floor.put(x, l); }
+        if (Boolean.getBoolean("roam.dump")) for (Role x : floor.keySet()) java.nio.file.Files.write(java.nio.file.Path.of("floor_" + map + "_" + x + ".txt"), floor.get(x).stream().map(MatchTests::at).toList());
         t.log(map + ": floor for seekers " + floor.get(Role.SEEKER).size() + ", for hiders " + floor.get(Role.HIDER).size());
+        Map<Role, Vec3> home = Map.of(Role.SEEKER, a.conversions().getFirst().pos(), Role.HIDER, a.hiders().getFirst().pos());
         t.run(() -> t.server.tickRateManager().setTickRate(400)); Random rnd = new Random(7); Map<Pal, Mind> minds = new HashMap<>(); Map<String, Integer> out = new TreeMap<>(), stuck = new TreeMap<>(); int[] n = {0, 0};
         Consumer<ServerTickEvent.Post> think = e -> { for (Pal p : all) {
             Mind m = minds.computeIfAbsent(p, k -> new Mind()); ServerPlayer sp = p.sp(); if (p.me() == null || !p.me().alive) continue; n[1]++; List<Vec3> l = floor.get(p.me().role); Vec3 at = sp.position();
-            if (m.last != null && at.distanceTo(m.last) > 2.5 && m.age > 3) { out.merge(p.me().role + " " + at(m.last) + " (from " + at(m.start) + ")", 1, Integer::sum); m.age = 9999; }
-            if (m.base == null || at.distanceTo(m.base) > 2) { m.base = at; m.quiet = 0; } else if (++m.quiet == 500) stuck.merge(p.me().role + " " + at(at) + " (from " + at(m.start) + ")", 1, Integer::sum);
+            if (m.last != null && at.distanceTo(m.last) > 2.5 && m.age > 3) { out.merge(p.me().role + " near " + at(new Vec3(Math.floor((m.last.x - off.x) / 8) * 8 + 4 + off.x, Math.round(m.last.y), Math.floor((m.last.z - off.z) / 8) * 8 + 4 + off.z)), 1, Integer::sum); m.age = 9999; }
+            if (m.base == null || at.distanceTo(m.base) > 2) { m.base = at; m.quiet = 0; } else if (++m.quiet == 500) stuck.merge(p.me().role + " " + at(at) + (path(sp, at.add(0, .01, 0), v -> v.distanceTo(home.get(p.me().role)) < 2) == null ? " NO WAY OUT on foot" : " slow") + " (from " + at(m.start) + ")", 1, Integer::sum);
             if (m.age == 0 || m.age > 700 && m.quiet < 100 || m.age > 1200) { Vec3 to = l.get(rnd.nextInt(l.size())); sp.connection.teleport(to.x, to.y, to.z, rnd.nextInt(360), 0); sp.setDeltaMovement(Vec3.ZERO); m.start = to; m.base = null; m.quiet = 0; m.age = 0; m.last = null; n[0]++; p.bot.real = true; p.bot.physics = false; } else m.last = at;
             m.age++; if (--m.left <= 0) { m.left = 5 + rnd.nextInt(m.quiet > 150 ? 25 : 60); sp.setYRot(rnd.nextInt(360)); p.bot.jump = rnd.nextInt(m.quiet > 150 ? 2 : 4) == 0; p.bot.forward = 1; } else if (sp.horizontalCollision && rnd.nextInt(6) == 0) p.bot.jump = true;
         } };
-        t.run(() -> NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerTickEvent.Post.class, think)); long end = System.nanoTime() + Long.getLong("roam.minutes", 4) * 60_000_000_000L;
+        t.run(() -> NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerTickEvent.Post.class, think)); long end = System.nanoTime() + Long.getLong("roam.minutes", 4) * 60_000_000_000L + 1;
         while (System.nanoTime() < end) { Thread.sleep(2000); t.run(() -> { if (Services.game.remainingTicks() < 8000) t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint time set 3600"); }); }
         t.run(() -> NeoForge.EVENT_BUS.unregister(think)); t.log("ROAM " + map + ": " + n[0] + " starts, " + n[1] / 1200 + " minutes of walking");
         out.forEach((k, v) -> t.log("ROAM " + map + " PUT BACK " + v + "x " + k)); stuck.forEach((k, v) -> t.log("ROAM " + map + " STUCK " + v + "x " + k));

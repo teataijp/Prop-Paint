@@ -470,9 +470,10 @@ def tunnels(b):
     for x, z in run:
         if (x, z) not in (): b.set(x, 3, z, None); b.set(x, 2, z, pick('stone_bricks', 'cobblestone', 'stone_bricks', 'cracked_stone_bricks'))
     def mouth(x, z, dx, dz):
-        b.set(x, 3, z, None); b.set(x, 4, z, None); b.set(x, 5, z, None); b.set(x + dx, 3, z + dz, 'polished_andesite'); b.set(x + dx, 4, z + dz, None); b.set(x + dx, 5, z + dz, None)
+        b.set(x, 3, z, None); b.set(x, 4, z, None); b.set(x, 5, z, None); b.set(x + dx, 3, z + dz, 'polished_andesite'); b.fill(x + dx, 4, z + dz, x + dx, 7, z + dz, None) # a standing seeker has to fit on the step
     MOUTHS = [(20, 24, 0, 1), (31, 24, 0, 1), (60, 24, 0, 1), (75, 24, 0, -1), (84, 41, 0, 1), (66, 44, 0, 1), (33, 10, 0, -1)]
     for m in MOUTHS: mouth(*m)
+    b.set(60, 5, 26, None)
     for x, z in ((81, 24), (45, 24), (52, 24), (66, 33), (84, 32), (28, 24), (71, 24), (33, 17)): b.set(x, 2, z, 'sea_lantern')
     for x, z, s in ((40, 23, 'barrel[facing=up]'), (56, 25, 'barrel[facing=up]'), (67, 30, 'spruce_planks'), (65, 38, 'oak_planks'), (85, 30, 'cobweb'), (34, 14, 'red_wool'), (25, 25, 'melon'), (78, 25, 'barrel[facing=up]')): b.set(x, 3, z, s)
 
