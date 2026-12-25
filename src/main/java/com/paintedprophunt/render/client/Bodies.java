@@ -118,6 +118,7 @@ public final class Bodies {
         FormMesh.Hit h = forms.posed(e, v, partial).trace(cam, dir, 48);
         if (h == null || mc.player == null) return false;
         HitResult wall = e.level().clip(new ClipContext(cam, cam.add(dir.scale(h.distance())), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+        if (Services.maps.solidHit(e.level(), cam, cam.add(dir.scale(h.distance() - .02))) != null) return false;
         return wall.getType() == HitResult.Type.MISS || wall.getLocation().distanceTo(cam) > h.distance() - .02;
     }
 }
