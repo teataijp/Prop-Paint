@@ -43,22 +43,17 @@ def garden(b):
             if x < 2 or z < 2 or x > W - 2 or z > D - 2: b.fill(x, 8, z, x, 20, z, 'oak_leaves[persistent=true]')
     for x, z in ((34, 5), (72, 5), (104, 5), (5, 58), (34, 82), (103, 82), (126, 57)): b.fill(x, 8, z, x, 25, z, 'polished_blackstone_wall'); b.set(x, 26, z, 'ochre_froglight')
 
-LIGHT = 'light[level=15]'
+PLANES = (11, 14, 17, 20, 23, 26, 29)
 def light(b):
-    """Hidden light in an even grid, one block off every surface so nothing a disguise could lock to is taken; low light below the big furniture."""
-    free = lambda x, y, z, r: all((x + a, y + c, z + e) not in b.b for a in range(-r, r + 1) for c in range(-r, r + 1) for e in range(-r, r + 1))
-    line = lambda a, c, d: sorted({round(a + 1 + (c - a - 2) * i / max(1, round((c - a - 2) / d))) for i in range(max(1, round((c - a - 2) / d)) + 1)})
-    for x0, z0, x1, z1 in list(ROOMS.values()) + DOORS:
-        X, Z, Y = line(x0, x1, 3), line(z0, z1, 3), line(F, C - 1, 3)
-        for i, x in enumerate(X):
-            for k, z in enumerate(Z):
-                for n, y in enumerate(Y):       # dense along the walls, floor and ceiling, so no pools show; the middle needs half
-                    if (i in (0, len(X) - 1) or k in (0, len(Z) - 1) or n in (0, len(Y) - 1) or (i + k + n) % 2 == 0) and free(x, y, z, 1): b.set(x, y, z, LIGHT)
+    """Complete planes of hidden light from wall to wall, three apart: nearly the same brightness everywhere, no spots and no bands. The floor below big furniture gets its own dim plane."""
     import grandma_rooms as G
     for x0, z0, x1, z1 in G.SHADE:
-        for x in range(x0, x1 + 1, 4):
-            for z in range(z0, z1 + 1, 4):
-                if free(x, F, z, 0): b.set(x, F, z, 'light[level=9]')
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1): (x, F, z) in b.b or (x, F + 1, z) in b.b or b.set(x, F + 1, z, 'light[level=9]')
+    for x0, z0, x1, z1 in list(ROOMS.values()) + DOORS:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                for y in PLANES: (x, y, z) in b.b or b.set(x, y, z, 'light[level=14]')
 
 def house():
     import grandma_rooms as G

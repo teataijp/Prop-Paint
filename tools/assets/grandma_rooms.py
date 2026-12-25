@@ -23,6 +23,7 @@ def table(b, x0, z0, x1, z1):
 def chair(b, x, z):
     """Seat 4.5, back 9, looking north. x, z is the north west corner of the 4 x 4 seat."""
     b.fill(x, F + 4, z, x + 3, F + 4, z + 3, 'birch_slab')
+    b.fill(x + 1, F + 4, z + 1, x + 2, F + 4, z + 2, 'red_wool')
     for i in (0, 3): b.fill(x + i, F, z, x + i, F + 3, z, 'birch_fence'); b.fill(x + i, F, z + 3, x + i, F + 3, z + 3, 'birch_fence'); b.fill(x + i, F + 4, z + 3, x + i, F + 8, z + 3, 'stripped_birch_wood')
     for y in (6, 8): b.fill(x, F + y, z + 3, x + 3, F + y, z + 3, 'stripped_birch_wood')
 def pyramid(b, x, z, kinds, n=3):
@@ -41,6 +42,11 @@ def living(b):
     for z in (60, 68): b.fill(14, 11, z, 22, 13, z + 1, r)
     b.fill(14, 11, 60, 15, 18, 69, r)
     for z in (60, 69): b.set(14, 18, z, None); b.set(15, 18, z, None)
+    for z in (60, 69): b.fill(16, 13, z, 22, 13, z, PIPE); b.fill(22, 9, z, 22, 13, z, PIPE)      # piping
+    b.fill(15, 18, 61, 15, 18, 68, PIPE); b.fill(22, 9, 60, 22, 9, 69, PIPE)
+    for y in (14, 16):
+        for z in (62, 64, 65, 67): b.set(16, y, z, 'crimson_button[face=wall,facing=east]')
+    b.fill(26, 9, 68, 30, 9, 72, 'white_wool'); b.fill(26, 10, 68, 30, 10, 72, 'cyan_wool'); [b.set(x, 8, z, 'birch_planks') for x in (26, 30) for z in (68, 72)]   # footstool
     steps(b, 22, 57, 'west', 5)
     b.fill(15, 8, 72, 15, 22, 72, 'birch_fence')
     M.window(b, 'west', 60, 69, 21, 29, 'white_wool'); M.window(b, 'south', 30, 43, 17, 29, 'white_wool')
@@ -60,26 +66,31 @@ def living(b):
 def kitchen(b):
     import map_grandma as M
     # counter nine high under the window
-    b.fill(14, 8, 12, 45, 8, 16, 'birch_planks'); b.fill(14, 9, 12, 45, 15, 17, lambda x, y, z: 'birch_planks' if (x - 14) % 8 in (0, 7) or y in (9, 15) else 'stripped_warped_hyphae'); b.fill(14, 16, 12, 45, 16, 17, 'smooth_stone')
+    b.fill(14, 8, 12, 45, 8, 16, 'birch_planks'); b.fill(14, 9, 12, 45, 15, 17, lambda x, y, z: 'birch_planks' if (x - 14) % 8 in (0, 7) or y in (9, 13, 15) else 'stripped_warped_hyphae'); b.fill(14, 16, 12, 45, 16, 17, 'smooth_stone')
     b.fill(18, 16, 13, 25, 16, 16, 'water'); b.fill(18, 15, 13, 25, 15, 16, 'smooth_stone')
-    b.fill(30, 9, 17, 37, 15, 17, 'white_concrete'); b.fill(31, 10, 17, 36, 13, 17, 'smooth_stone')
+    b.fill(30, 9, 17, 37, 15, 17, 'smooth_quartz'); b.fill(31, 10, 17, 36, 13, 17, 'smooth_stone')
     M.window(b, 'north', 16, 27, 20, 29, 'red_wool')
-    for x in range(39, 44): b.set(x, 17, 13, 'decorated_pot[facing=south]')
-    b.fill(49, 8, 12, 55, 25, 17, 'white_concrete'); b.fill(49, 20, 17, 55, 20, 17, 'smooth_stone')
-    table(b, 20, 25, 33, 32); steps(b, 14, 27, 'east', 6); chair(b, 22, 31); chair(b, 28, 31)
-    for x in (22, 23, 24): b.set(x, 15, 27, 'cake')
+    for k in (0, 1, 3):                                       # knobs on doors and drawers
+        for x in (17, 18): b.set(x + 8 * k, 14, 18, 'birch_button[face=wall,facing=south]') if x == 17 else b.set(x + 8 * k, 11, 18, 'birch_button[face=wall,facing=south]')
+    for x in range(38, 45): b.set(x, 17, 13, 'decorated_pot[facing=south]')
+    b.fill(27, 17, 13, 28, 19, 14, 'quartz_slab[type=double]')                                                 # stack of plates
+    b.walls(12, 8, 31, 14, 9, 38, 'stripped_birch_wood')                                                       # crate of potatoes
+    b.fill(13, 8, 32, 13, 8, 37, 'packed_mud'); [b.set(13, 9, z, 'packed_mud') for z in (32, 33, 35, 36)]
+    b.fill(49, 8, 12, 55, 25, 17, 'smooth_quartz'); b.fill(50, 21, 18, 50, 23, 18, 'birch_trapdoor[facing=south,open=true]'); b.fill(50, 14, 18, 50, 18, 18, 'birch_trapdoor[facing=south,open=true]'); b.fill(49, 20, 17, 55, 20, 17, 'smooth_stone')
+    table(b, 20, 25, 33, 32); steps(b, 14, 27, 'east', 6); chair(b, 22, 30); chair(b, 28, 30)
     pyramid(b, 53, 39, ('barrel[facing=north]',), 3)
 
 def sewing(b):
     import map_grandma as M
     M.window(b, 'north', 66, 77, 19, 29, 'white_wool')
     table(b, 66, 13, 77, 19); steps(b, 60, 15, 'east', 6); b.fill(73, 8, 13, 77, 13, 19, 'birch_planks')
-    for y in (9, 12): b.set(75, y, 20, 'stone_button[face=wall,facing=south]')
+    for y in (10, 12): b.fill(73, y, 19, 77, y, 19, 'stripped_birch_wood')
+    for y in (9, 11, 13): b.set(75, y, 20, 'birch_button[face=wall,facing=south]')
     # wool in a low shelf, one colour to a board
     b.fill(81, 8, 30, 83, 19, 37, 'birch_planks')
     for k, y in enumerate((8, 12, 16)): b.fill(81, y, 31, 82, y + 2, 36, None); b.fill(82, y, 31, 82, y, 35 - k, ('red_wool', 'white_wool', 'cyan_wool')[k])
     for y in (11, 15): b.fill(81, y, 31, 83, y, 36, 'birch_planks')
-    for x in (75, 76, 77): b.set(x, 15, 14, 'barrel[facing=up]')
+    for x in range(60, 66): b.set(x, 8, 37, 'barrel[facing=up]')
     rug(b, 'sewing', 'white_wool', 'red_wool')
 
 def hall(b):
@@ -89,13 +100,17 @@ def hall(b):
     for y in (8, 13, 17, 24, 30): b.fill(63, y, 47, 63, y, 53, L)
     b.fill(55, 8, 47, 59, 13, 53, None); b.fill(60, 8, 48, 62, 13, 52, None); b.fill(55, 7, 47, 63, 7, 53, P)
     b.fill(63, 8, 48, 63, 12, 52, lambda x, y, z: L if z in (48, 52) or y in (8, 12) else P)                       # the door, slides up at release
-    b.fill(63, 18, 48, 63, 23, 52, 'glass'); b.fill(60, 18, 48, 62, 23, 52, None); b.set(61, 18, 48, 'lantern'); b.set(61, 18, 52, 'lantern')
+    b.fill(63, 18, 48, 63, 23, 52, 'glass'); b.fill(60, 18, 48, 62, 23, 52, None); [b.set(x, 18, z, LAMP) for x in (60, 62) for z in (48, 52)]
     b.fill(63, 25, 48, 63, 29, 52, 'white_concrete')
     for y, z in ((29, 50), (27, 52), (25, 50), (27, 48)): b.set(63, y, z, 'redstone_lamp')
-    b.set(57, 13, 47, 'lantern[hanging=true]'); b.set(57, 13, 53, 'lantern[hanging=true]'); sign(b, 55, 10, 50, 'east', 'WAITING ROOM', '', 'quiet please,', 'it is ticking')
+    sign(b, 55, 10, 50, 'east', 'WAITING ROOM', '', 'quiet please,', 'it is ticking')
     # front door
     b.fill(66, 8, 76, 76, 28, 76, 'birch_planks'); b.fill(67, 8, 76, 75, 27, 76, 'red_terracotta')
     pyramid(b, 80, 75, ('packed_mud',), 3)
+    for i, z in enumerate((41, 43, 46, 48, 51, 53)):
+        c = ('red_terracotta', 'packed_mud', 'yellow_terracotta')[i // 2]; b.fill(80, 8, z, 83, 8, z, c); b.fill(82, 9, z, 83, 11, z, c)
+    for y0, y1 in ((9, 16), (18, 26)):
+        for x0 in (68, 72): b.walls(x0, y0, 76, x0 + 2, y1, 76, 'mangrove_planks'); b.fill(x0 + 1, y0 + 1, 76, x0 + 1, y1 - 1, 76, 'red_terracotta')
     rug(b, 'hall', 'red_wool', 'white_wool')
 
 def bathroom(b):
@@ -104,10 +119,10 @@ def bathroom(b):
     w = 'white_concrete'
     for x in (97, 109):
         for z in (17, 22): b.set(x, 8, z, 'gold_block')
-    b.fill(95, 9, 16, 111, 13, 23, w); b.fill(96, 10, 17, 110, 13, 22, None); b.fill(96, 10, 17, 110, 11, 22, w); b.fill(98, 12, 17, 110, 12, 22, 'water'); b.fill(96, 12, 17, 97, 12, 22, w)
+    b.fill(96, 9, 17, 110, 9, 22, w); b.fill(95, 10, 16, 111, 13, 23, w); b.fill(95, 13, 16, 111, 13, 23, 'smooth_quartz'); b.fill(96, 10, 17, 110, 13, 22, None); b.fill(96, 10, 17, 110, 11, 22, w); b.fill(98, 12, 17, 110, 12, 22, 'water'); b.fill(96, 12, 17, 97, 12, 22, w)
     for x in (95, 111):
-        for z in (16, 23): b.fill(x, 9, z, x, 13, z, None)
-    for x, z in ((96, 17), (96, 22), (110, 17), (110, 22)): b.fill(x, 9, z, x, 13, z, w)
+        for z in (16, 23): b.fill(x, 10, z, x, 13, z, None)
+    for x, z in ((96, 17), (96, 22), (110, 17), (110, 22)): b.fill(x, 9, z, x, 12, z, w); b.set(x, 13, z, 'smooth_quartz')
     b.fill(111, 14, 19, 111, 16, 19, 'gold_block'); b.set(110, 16, 19, 'gold_block')
     steps(b, 97, 24, 'east', 5)
     # bench with towels above and below
@@ -117,6 +132,7 @@ def bathroom(b):
     pyramid(b, 115, 37, ('white_wool',), 3)
     rug(b, 'bathroom', 'cyan_wool', 'white_wool')
 
+LAMP = 'light[level=15]'; PIPE = 'red_terracotta'
 QUILT = ('red_wool', 'white_wool', 'cyan_wool', 'yellow_wool')
 def bedroom(b):
     import map_grandma as M
@@ -134,6 +150,8 @@ def bedroom(b):
     b.fill(87, 9, 40, 98, 27, 45, lambda x, y, z: 'stripped_dark_oak_wood' if z == 45 and (x in (87, 92, 93, 98) or y in (9, 27)) else D_)
     for x in (87, 98):
         for z in (40, 45): b.set(x, 8, z, D_)
+    for x in (91, 94): b.set(x, 17, 46, 'dark_oak_button[face=wall,facing=south]'); b.set(x, 18, 46, 'dark_oak_button[face=wall,facing=south]')
+    b.fill(89, 11, 45, 90, 25, 45, 'stripped_dark_oak_wood'); b.fill(95, 11, 45, 96, 25, 45, 'stripped_dark_oak_wood')
     M.window(b, 'south', 97, 110, 17, 29, 'white_wool')
     rug(b, 'bedroom', 'white_wool', 'cyan_wool')
 
@@ -141,9 +159,9 @@ def furnish(b):
     for f in (living, kitchen, sewing, hall, bathroom, bedroom): f(b)
 
 # ---- plan data: rugs lie flush in the floor
-RUGS = {'living': (28, 57, 45, 72), 'sewing': (66, 25, 77, 33), 'hall': (68, 43, 74, 73), 'bathroom': (98, 29, 108, 34), 'bedroom': (88, 50, 95, 65)}
-PIECES = [('ARMCHAIR + CAT', (14, 60, 22, 69), 'hero'), ('steps', (18, 57, 22, 59), 'calm'), ('books', (13, 42, 34, 44), 'set'), ('fire', (52, 43, 57, 56), 'calm'), ('bricks', (52, 74, 56, 75), 'set'), ('TEAPOT TABLE', (20, 25, 33, 32), 'hero'), ('counter, sink, stove, jars', (14, 12, 45, 17), 'calm'), ('fridge', (49, 12, 55, 17), 'calm'), ('tins', (53, 38, 55, 39), 'set'),
-          ('SEWING MACHINE', (66, 13, 77, 19), 'hero'), ('wool', (81, 30, 83, 37), 'set'), ('CLOCK', (60, 47, 63, 53), 'hero'), ('parcels', (80, 74, 82, 75), 'set'), ('TUB + DUCK', (95, 16, 111, 23), 'hero'), ('towels', (88, 34, 99, 37), 'set'), ('BED', (99, 50, 119, 63), 'hero'), ('wardrobe', (87, 40, 98, 45), 'calm'), ('hat boxes', (87, 74, 89, 75), 'set'), ('laundry', (115, 36, 117, 37), 'set'), ('lamp', (115, 42, 119, 46), 'calm')]
+RUGS = {'living': (24, 57, 45, 72), 'sewing': (66, 25, 77, 33), 'hall': (68, 43, 74, 73), 'bathroom': (98, 29, 108, 34), 'bedroom': (88, 50, 95, 65)}
+PIECES = [('ARMCHAIR + CAT', (14, 60, 22, 69), 'hero'), ('stool', (26, 68, 30, 72), 'calm'), ('steps', (18, 57, 22, 59), 'calm'), ('books', (13, 42, 34, 44), 'set'), ('fire', (52, 43, 57, 56), 'calm'), ('bricks', (52, 74, 56, 75), 'set'), ('TEAPOT TABLE', (20, 25, 33, 32), 'hero'), ('counter, sink, stove, jars', (14, 12, 45, 17), 'calm'), ('fridge', (49, 12, 55, 17), 'calm'), ('potatoes', (12, 31, 14, 38), 'set'), ('tins', (53, 38, 55, 39), 'set'),
+          ('SEWING MACHINE', (66, 13, 77, 19), 'hero'), ('wool', (81, 30, 83, 37), 'set'), ('CLOCK', (60, 47, 63, 53), 'hero'), ('boots', (80, 41, 83, 53), 'set'), ('spools', (60, 36, 65, 37), 'set'), ('parcels', (80, 74, 82, 75), 'set'), ('TUB + DUCK', (95, 16, 111, 23), 'hero'), ('towels', (88, 34, 99, 37), 'set'), ('BED', (99, 50, 119, 63), 'hero'), ('wardrobe', (87, 40, 98, 45), 'calm'), ('hat boxes', (87, 74, 89, 75), 'set'), ('laundry', (115, 36, 117, 37), 'set'), ('lamp', (115, 42, 119, 46), 'calm')]
 
 def spot(x, y, z, yaw=0): return {'pos': [x, y, z], 'yaw': yaw}
 def box(*a): return {'from': list(a[:3]), 'to': list(a[3:])}
@@ -154,7 +172,7 @@ SPAWNS = {
 BELL = 'minecraft:block.bell.use'
 RELEASE = [{'id': 'clock_door', 'region': box(63, 8, 48, 63, 12, 52), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': BELL}, {'id': 'clock_dial', 'region': box(63, 25, 48, 63, 29, 52), 'motion': {'type': 'toggle', 'property': 'lit'}, 'sound': BELL}]
 # floor below big furniture that would otherwise be black
-SHADE = [(14, 61, 22, 68), (95, 17, 111, 22), (88, 41, 97, 44), (99, 51, 118, 62), (89, 35, 98, 37), (21, 26, 32, 31), (67, 14, 76, 18), (116, 44, 118, 45), (14, 17, 45, 17)]
+SHADE = [(14, 61, 22, 68), (95, 17, 111, 22), (87, 40, 98, 45), (99, 50, 118, 63), (89, 35, 98, 37), (21, 26, 32, 31), (67, 14, 76, 18), (116, 44, 118, 45), (14, 17, 45, 17)]
 DRESSING = {'mobs': [], 'npcs': [], 'props': []}
 PEOPLE = [(30.5, 8, 66.5, 80, 1.5), (28.5, 8, 62.5, 80, .5), (38.5, 8, 29.5, 90, 1.5), (66.5, 8, 24.5, 200, 1.5), (68.5, 8, 23.5, 180, .5), (76.5, 8, 50.5, 90, 1.5), (99.5, 8, 30.5, 180, 1.5), (96.5, 8, 67.5, -140, 1.5), (95.5, 8, 60.5, -90, .5)]
 VIEWS = {'living': (57.5, 10.4, 64.5, 20, 13, 64.5, 70), 'kitchen': (46.5, 10.4, 41.5, 28, 14.5, 25, 66), 'hall': (72, 10.4, 74, 64, 17, 48, 70), 'bedroom': (84.5, 10.4, 58.5, 108, 13, 57, 70), 'bathroom': (107, 10.4, 39, 103, 12, 18, 70), 'sewing': (71.5, 10.4, 39, 71.5, 15, 16, 70),

@@ -96,8 +96,8 @@ def egg_cup():
 
 def main():
     k = Kit('grandma')
-    for n, m in dict(cat=cat(), teapot=teapot(), teacup=teacup(), egg_cup=egg_cup(), yarn=yarn(RED), lampshade=lampshade(), pendant=pendant(CREAM), kettle=kettle(), sewing_machine=sewing_machine(), pendulum=pendulum(), dial=dial(), duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), knob=knob(), portrait=frame(0)).items():
-        if n not in ('pendulum', 'dial', 'pendant', 'knob', 'portrait'): m = m.at(0, -m.bounds()[0][1], 0)      # everything stands on y = 0
-        k.add(n, m, ground=n not in ('pendulum', 'dial', 'pendant', 'knob', 'duck', 'portrait', 'lampshade'))
+    for n, m in dict(cat=cat(), teapot=teapot(), teacup=teacup(), egg_cup=egg_cup(), yarn=yarn(RED), yarn_teal=yarn(TEAL), lampshade=lampshade(), pendant=pendant(CREAM), kettle=kettle(), sewing_machine=sewing_machine(), pendulum=pendulum(), dial=dial(), duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), knob=knob(), portrait=frame(0), portrait_1=frame(1), portrait_2=frame(2)).items():
+        if n not in ('pendulum', 'dial', 'pendant', 'knob', 'portrait', 'portrait_1', 'portrait_2'): m = m.at(0, -m.bounds()[0][1], 0)      # everything stands on y = 0
+        k.add(n, m, ground=n not in ('pendulum', 'dial', 'pendant', 'knob', 'duck', 'portrait', 'portrait_1', 'portrait_2', 'lampshade'))
     k.write()
 if __name__ == '__main__': main()
