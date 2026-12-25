@@ -9,5 +9,6 @@
   "paintedprophunt.form.reason.no_surface": "Aim at a surface in reach",
   "paintedprophunt.form.reason.no_support": "This shape can't attach there",
   "paintedprophunt.form.reason.occupied": "That spot is taken",
-  "paintedprophunt.form.reason.cannot_turn": "No room to turn"
+  "paintedprophunt.form.reason.cannot_turn": "No room to turn",
+  "paintedprophunt.form.reason.scenery": "That's scenery. Use a real block"
 }

@@ -1,5 +1,6 @@
 package com.paintedprophunt.form.mixin;
 
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.form.Bodies;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,9 @@ public abstract class MoveCheckMixin {
         ci.cancel();
     }
 
-    /** Standing on a disguise in mid-air, or being one under a ceiling, is not flying. */
+    /** Standing on a disguise in mid-air, or being one under a ceiling, is not flying. Neither is standing on a mesh, for anybody. */
     @Inject(method = "noBlocksAround", at = @At("HEAD"), cancellable = true)
-    private void paintedprophunt$notFloating(Entity e, CallbackInfoReturnable<Boolean> ci) { if (Bodies.of(e) != null) ci.setReturnValue(false); }
+    private void paintedprophunt$notFloating(Entity e, CallbackInfoReturnable<Boolean> ci) {
+        if (Bodies.of(e) != null || !Services.maps.solids(e.level(), e.getBoundingBox().inflate(0.0625).expandTowards(0, -0.55, 0)).isEmpty()) ci.setReturnValue(false);
+    }
 }
