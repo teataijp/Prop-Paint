@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -70,6 +71,15 @@ public final class Sources {
         return eligible(level.getBlockState(block.getBlockPos())) ? new Aimed(block.getBlockPos(), null, null, stop) : new Aimed(null, null, Reason.NOT_COPYABLE, stop);
     }
 
+    /** A dropped or displayed item on this line, near enough to be what the player means. The crosshair ignores such things, a click on one must not. */
+    public static boolean looseBefore(Level level, Vec3 eye, double reach, Vec3 from, Vec3 to) {
+        for (Entity e : level.getEntities((Entity) null, new AABB(from, to).inflate(1), e -> e instanceof ItemEntity || e instanceof Display)) {
+            Vec3 at = box(e).clip(from, to).orElse(null);
+            if (at != null && at.distanceToSqr(eye) <= reach * reach && at.subtract(eye).dot(to.subtract(from)) > 0) return true;
+        }
+        return false;
+    }
+
     /** Displays have no box of their own, yet a click on one must not reach the block behind it. */
     private static AABB box(Entity e) {
         if (e instanceof Display.BlockDisplay) return new AABB(e.position(), e.position().add(1, 1, 1));
@@ -77,7 +87,7 @@ public final class Sources {
         return e.getBoundingBox();
     }
 
-    static boolean copyable(Mob m) { return m.isAlive() && !m.isInvisible() && !foreign(m) && Bodies.of(m) == null; }
+    public static boolean copyable(Mob m) { return m.isAlive() && !m.isInvisible() && !foreign(m) && Bodies.of(m) == null; }
 
     /** Remains and helper creatures of the mods involved are not part of the map's cast. */
     private static boolean foreign(Mob m) {

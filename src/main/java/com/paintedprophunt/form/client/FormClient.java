@@ -4,6 +4,8 @@ import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
 import com.paintedprophunt.api.Lock;
 import com.paintedprophunt.api.Services;
+import com.paintedprophunt.client.Aim;
+import com.paintedprophunt.client.CameraHooks;
 import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.ClientState;
 import com.paintedprophunt.client.FormActions;
@@ -22,7 +24,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -40,6 +44,7 @@ public final class FormClient implements InputContext {
         Bodies.clientViews = ClientState.bodies::values;
         FormNet.client = FormClient::receive;
         Inputs.register(new FormClient());
+        CameraHooks.copyable = FormClient::copyable;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> tick());
     }
 
@@ -50,6 +55,13 @@ public final class FormClient implements InputContext {
 
     private static void say(Reason r) { FormActions.reason = Component.translatable(r.key()); FormActions.reasonAge = 0; }
 
+    private static boolean copyable(Aim.Target t) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null) return false;
+        if (t.block() != null) return Sources.eligible(p.level().getBlockState(t.block().getBlockPos()));
+        return t.entity() instanceof Mob m && Sources.copyable(m) && t.distance() <= p.entityInteractionRange();
+    }
+
     // ---- keys ----
 
     @Override public int priority() { return 300; }
@@ -59,7 +71,7 @@ public final class FormClient implements InputContext {
         LocalPlayer p = Minecraft.getInstance().player;
         boolean locked = FormActions.locked();
         switch (a) {
-            case USE -> { copy(p); return true; }
+            case USE -> { return copy(p); }
             case REVERT -> { send(FormNet.Op.REVERT, p); return true; }
             case SHIFT -> { sentAim = null; if (!locked) { FormActions.locking = true; reach(p); } return true; }
             case LEFT, RIGHT -> { if (locked) send(a == Action.LEFT ? FormNet.Op.LEFT : FormNet.Op.RIGHT, p); return locked; }
@@ -86,7 +98,7 @@ public final class FormClient implements InputContext {
         BodyView me = ClientState.me();
         if (p == null || me == null) return;
         double reach = p.blockInteractionRange();
-        Vec3 aim = ClientServices.cameras.aimPoint(reach, 1);
+        Vec3 aim = Aim.point(reach, 1, ClipContext.Block.COLLIDER);
         float yaw = p.getYRot();
         if (sentAim == null || sentAim.distanceToSqr(aim) > 1e-6 || Math.abs(yaw - sentYaw) > 0.01f || ++sentAgo >= 10) {
             sentAim = aim; sentYaw = yaw; sentAgo = 0;
@@ -98,13 +110,17 @@ public final class FormClient implements InputContext {
 
     private static Sources.Aimed look(LocalPlayer p) {
         double reach = p.blockInteractionRange();
-        return Sources.look(p.level(), p, p.getEyePosition(), ClientServices.cameras.aimPoint(reach, 1), reach, p.entityInteractionRange());
+        Vec3 eye = p.getEyePosition(), at = Aim.point(reach, 1, ClipContext.Block.OUTLINE);
+        if (Sources.looseBefore(p.level(), eye, reach, Aim.cameraRay(1).origin(), at)) return new Sources.Aimed(null, null, Reason.NOT_PLACED, at);
+        return Sources.look(p.level(), p, eye, at, reach, p.entityInteractionRange());
     }
 
-    private static void copy(LocalPlayer p) {
+    /** In the lobby a click on anything else belongs to the thing clicked, such as the control panel. */
+    private static boolean copy(LocalPlayer p) {
         Sources.Aimed s = look(p);
-        if (s.refusal() != null) { say(s.refusal()); return; }
+        if (s.refusal() != null) { if (!ClientState.live()) return false; say(s.refusal()); return true; }
         send(new FormNet.Act(ClientState.matchId, s.mob() != null ? FormNet.Op.COPY_MOB : FormNet.Op.COPY_BLOCK, s.at(), p.getYRot(), s.block() != null ? s.block() : BlockPos.ZERO, s.mob() != null ? s.mob().getId() : -1));
+        return true;
     }
 
     /** The server does exactly the same with the same yaw, so the first step is not delayed by a round trip. Its next body update confirms or corrects this. */

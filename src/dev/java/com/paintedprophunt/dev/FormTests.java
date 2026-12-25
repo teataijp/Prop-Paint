@@ -72,6 +72,7 @@ public final class FormTests {
     /** One fixture's world: a cleared patch of ground far from the others. */
     static final class Stage {
         final TestCtx t; final Fake game; final ServerLevel level; final int ox;
+        private final Map<Bot, Integer> answered = new java.util.HashMap<>();
         Stage(TestCtx t, Fake g, int ox) { this.t = t; game = g; level = t.level(); this.ox = ox; }
         BlockPos at(int x, int y, int z) { return new BlockPos(ox + x, Y + y, z); }
         void set(int x, int y, int z, BlockState s) { level.setBlock(at(x, y, z), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); }
@@ -88,7 +89,7 @@ public final class FormTests {
         /** The bot's client answers the last teleport, as a real one does. */
         void settle(Bot b) {
             ClientboundPlayerPositionPacket last = b.last(ClientboundPlayerPositionPacket.class);
-            if (last != null) b.player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(last.getId()));
+            if (last != null && !Integer.valueOf(last.getId()).equals(answered.put(b, last.getId()))) b.player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(last.getId()));
         }
         void act(Bot b, FormNet.Op op, Vec3 aim) { b.send(new FormNet.Act(7, op, aim, b.player.getYRot())); }
         void copy(Bot b, int x, int y, int z, Vec3 aim) { b.send(new FormNet.Act(7, FormNet.Op.COPY_BLOCK, aim, b.player.getYRot(), at(x, y, z), -1)); }
@@ -102,14 +103,13 @@ public final class FormTests {
         }
         Lock lock(Bot b, Person p, Vec3 aim) throws InterruptedException {
             hold(b, aim, 42);
-            t.check(t.get(() -> p.lock.isPresent()), "locked " + p.name + " at " + aim + ", last refusal " + t.get(() -> why(b)));
+            t.check(t.get(() -> p.lock.isPresent()), "locked " + p.name + " at " + aim + ", last refusal " + t.get(() -> why(b, aim)));
             return t.get(() -> p.lock.get());
         }
-        String why(Bot b) {
-            var r = new com.paintedprophunt.form.Placement(level, b.player).aim(game.people.get(b.id()).appearance, b.player.getEyePosition(), lastAim(b), 4.5, b.player.getYRot());
-            return String.valueOf(r.reason());
+        String why(Bot b, Vec3 aim) {
+            var r = new com.paintedprophunt.form.Placement(level, b.player).aim(game.people.get(b.id()).appearance, b.player.getEyePosition(), aim, 4.5, b.player.getYRot());
+            return r.reason() + " " + r.lock() + " from " + b.player.position();
         }
-        Vec3 lastAim(Bot b) { return b.player.getEyePosition().add(b.player.getLookAngle()); }
         FormService.Hit shot(Vec3 from, Vec3 to) { return Services.forms.trace(level, from, to, v -> v.livingHider()); }
     }
 
@@ -255,11 +255,15 @@ public final class FormTests {
         s.hold(a, floor, 35);
         t.check(t.get(() -> p.lock.isEmpty()), "no early lock");
         t.run(() -> { a.clearInbox(); s.act(a, FormNet.Op.HOLD, floor); });
-        int n = 0;
-        while (t.get(() -> p.lock.isEmpty()) && n < 60) { t.ticks(1); n++; }
+        int[] at = {t.get(t.server::getTickCount), 0};
+        Consumer<ServerTickEvent.Post> watch = e -> { if (at[1] == 0 && p.lock.isPresent()) at[1] = t.server.getTickCount(); };
+        t.run(() -> NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, watch));
+        t.until(60, "a lock", () -> at[1] != 0);
+        t.run(() -> NeoForge.EVENT_BUS.unregister(watch));
+        int n = at[1] - at[0];
         t.check(n >= 39 && n <= 42, "locks after 40 ticks, not " + n);
         t.run(() -> {
-            t.check(a.received(FormNet.Progress.class).stream().mapToInt(FormNet.Progress::ticks).max().orElse(0) == 39, "progress told");
+            t.check(a.received(FormNet.Progress.class).stream().mapToInt(FormNet.Progress::ticks).max().orElse(0) == 39, "progress told " + a.received(FormNet.Progress.class));
             s.settle(a);
             t.check(p.lock.get().equals(new Lock(s.at(0, 0, 2), Direction.DOWN, 0)), "aimed cell: " + p.lock);
             t.check(a.player.position().equals(s.v(0.5, 0, 2.5)), "exactly on the grid: " + a.player.position());
@@ -329,7 +333,7 @@ public final class FormTests {
         t.check(t.get(() -> a.player.getY() == Y + 1), "no gravity");
         t.run(() -> s.set(1, 2, 2, Blocks.AIR));
         t.ticks(25);
-        t.check(t.get(() -> p.lock.isEmpty() && a.player.onGround() && a.player.getY() == Y), "falls when the ceiling goes");
+        t.check(t.get(() -> p.lock.isEmpty() && a.player.onGround() && Math.abs(a.player.getY() - Y) < 1e-6), "falls when the ceiling goes");
         // Cube on a wall and under a ceiling, floor button turning about its axis, door against a ceiling.
         t.run(() -> { s.wear(p, Blocks.GLASS.defaultBlockState()); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
         t.ticks(2);
@@ -365,24 +369,24 @@ public final class FormTests {
         s.hold(b, s.v(2, 0.9, 2.5), 45);
         t.run(() -> { c.player.connection.teleport(s.ox - 5, Y, 6.5, 0, 0); s.settle(c); });
         // b on top of a, then a's neighbour cell stays free, then the support goes.
-        t.run(() -> { if (pb.lock.isPresent()) s.act(b, FormNet.Op.UNLOCK, Vec3.ZERO); b.player.connection.teleport(s.ox + 3.5, Y + 2, 0.5, 0, 0); s.settle(b); b.physics = false; });
+        t.run(() -> { if (pb.lock.isPresent()) s.act(b, FormNet.Op.UNLOCK, Vec3.ZERO); b.player.connection.teleport(s.ox + 3.5, Y + 2, 0.5, 0, 0); s.settle(b); b.physics = false; b.player.setNoGravity(true); b.player.setDeltaMovement(Vec3.ZERO); });
         Lock l = s.lock(b, pb, s.v(1.75, 1, 2.5));
         t.check(l.equals(new Lock(s.at(1, 1, 2), Direction.DOWN, 0)), "stacked: " + l);
-        t.run(() -> b.physics = true);
+        t.run(() -> { b.physics = true; b.player.setNoGravity(false); });
         t.ticks(12);
         t.check(t.get(() -> pb.lock.isPresent() && b.player.getY() == Y + 1), "a stack of two holds");
         t.run(() -> { s.act(a, FormNet.Op.RIGHT, Vec3.ZERO); t.check(pa.appearance.anchor().getValue(StairBlock.FACING) == Direction.SOUTH && pb.lock.isPresent(), "the lower one turns under the upper one"); });
         t.run(() -> { a.send(new FormNet.Act(7, FormNet.Op.UNLOCK, Vec3.ZERO, 0)); t.check(pb.lock.isEmpty(), "the upper one lets go in the same moment"); });
         t.run(() -> { a.player.connection.teleport(s.ox - 5, Y, 0.5, 0, 0); s.settle(a); s.settle(b); });
-        t.until(40, "falls to the ground", () -> b.player.onGround() && b.player.getY() == Y);
+        t.until(40, "falls to the ground", () -> b.player.onGround() && Math.abs(b.player.getY() - Y) < 1e-6);
         t.check(t.get(() -> s.level.noCollision(b.player)), "in free space");
         // Eliminating a support releases as well.
         s.lock(b, pb, s.v(3.5, 0, 2.5));
-        t.run(() -> { a.player.connection.teleport(s.ox + 3.5, Y + 2, 0.5, 0, 0); s.settle(a); a.physics = false; s.wear(pa, Blocks.FURNACE.defaultBlockState()); });
+        t.run(() -> { a.player.connection.teleport(s.ox + 3.5, Y + 2, 0.5, 0, 0); s.settle(a); a.physics = false; a.player.setNoGravity(true); a.player.setDeltaMovement(Vec3.ZERO); s.wear(pa, Blocks.FURNACE.defaultBlockState()); });
         s.lock(a, pa, s.v(3.5, 1, 2.5));
-        t.run(() -> { a.physics = true; pb.alive = false; Services.forms.unlock(pb); b.player.connection.teleport(s.ox - 6, Y, 0.5, 0, 0); });
+        t.run(() -> { a.physics = true; a.player.setNoGravity(false); pb.alive = false; Services.forms.unlock(pb); b.player.connection.teleport(s.ox - 6, Y, 0.5, 0, 0); });
         t.ticks(20);
-        t.check(t.get(() -> pa.lock.isEmpty() && a.player.getY() == Y), "eliminated support releases");
+        t.check(t.get(() -> pa.lock.isEmpty() && Math.abs(a.player.getY() - Y) < 1e-6), "eliminated support releases");
         t.check(t.get(() -> s.level.noCollision(null, new net.minecraft.world.phys.AABB(s.at(3, 0, 2)).deflate(0.1))), "no stale barrier");
         t.check(pc.alive, "seeker untouched");
     }
@@ -475,6 +479,7 @@ public final class FormTests {
         Bot a = t.bot("FormAda"), b = t.bot("FormBen");
         Person p = t.get(() -> s.join(a, Role.HIDER, 0.5, 0, 0.5)), q = t.get(() -> s.join(b, Role.SEEKER, 5.5, 0, 0.5));
         t.ticks(5);
+        t.run(() -> { a.player.yBodyRot = 0; b.player.yBodyRot = 0; });
         t.run(() -> {
             t.check(s.shot(s.v(0.5, 0.85, -3), s.v(0.5, 0.85, 3)) != null, "head");
             t.check(s.shot(s.v(0.72, 0.85, -3), s.v(0.72, 0.85, 3)) == null, "beside the head, above the arm");
@@ -502,14 +507,14 @@ public final class FormTests {
         TestCtx t = s.t;
         Bot a = t.bot("FormAda"), b = t.bot("FormBen");
         Person p = t.get(() -> { for (int x = 2; x <= 6; x++) { s.set(x, 0, 1, Blocks.STONE); s.set(x, 0, -1, Blocks.STONE); s.set(x, 1, 0, Blocks.STONE); } Person q = s.join(a, Role.HIDER, 0.5, 0, 0.5); s.wear(q, Blocks.FURNACE.defaultBlockState()); return q; });
-        t.run(() -> { a.physics = false; a.clearInbox(); });
+        t.run(() -> { a.physics = false; a.player.setNoGravity(true); a.player.setDeltaMovement(Vec3.ZERO); a.clearInbox(); });
         for (int i = 1; i <= 40; i++) { int k = i; t.run(() -> a.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(s.ox + 0.5 + k * 0.2, Y, 0.5, true))); t.ticks(1); }
         t.check(t.get(() -> a.received(ClientboundPlayerPositionPacket.class).isEmpty()), "a cube slides through a one block tunnel");
         t.near(t.get(() -> a.player.getX()), s.ox + 8.5, 1e-6, "arrived");
         // Over the head of a locked disguise, on packets alone, without a flying kick.
         Person q = t.get(() -> { a.player.connection.teleport(s.ox + 0.5, Y, 5.5, 0, 0); s.settle(a); Person x = s.join(b, Role.SEEKER, 0.5, 0, 9.5); return x; });
         s.lock(a, p, s.v(2.5, 0, 5.5));
-        t.run(() -> { b.physics = false; b.player.connection.teleport(s.ox + 1.5, Y + 1, 5.5, 0, 0); s.settle(b); b.clearInbox(); });
+        t.run(() -> { b.physics = false; b.player.setNoGravity(true); b.player.setDeltaMovement(Vec3.ZERO); b.player.connection.teleport(s.ox + 1.5, Y + 1, 5.5, 0, 0); s.settle(b); b.clearInbox(); });
         for (int i = 1; i <= 10; i++) { int k = i; t.run(() -> b.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(s.ox + 1.5 + k * 0.1, Y + 1, 5.5, true))); t.ticks(1); }
         for (int i = 0; i < 6; i++) { t.ticks(20); t.run(() -> b.player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(s.ox + 2.5, Y + 1, 5.5, true))); }
         t.run(() -> {
@@ -536,7 +541,7 @@ public final class FormTests {
         t.ticks(3);
         Lock l = s.lock(a, p, s.v(2.5, 0, 0.5));
         Appearance look = p.appearance;
-        t.run(() -> { Entity e = EntityType.ARMOR_STAND.create(s.level); e.moveTo(a.player.position()); s.level.addFreshEntity(e); p.standIn = e; FormServer.INSTANCE.left(p); a.player.connection.teleport(s.ox - 8, Y, 0.5, 0, 0); });
+        t.run(() -> { Entity e = EntityType.ARMOR_STAND.create(s.level); e.moveTo(a.player.position()); s.level.addFreshEntity(e); p.standIn = e; FormServer.INSTANCE.left(p); Bodies.refresh(a.player); a.player.connection.teleport(s.ox - 8, Y, 0.5, 0, 0); });
         t.ticks(10);
         t.run(() -> {
             t.check(p.lock.get().equals(l) && p.appearance == look && p.standIn.position().equals(s.v(2.5, 0, 0.5)), "same lock");
