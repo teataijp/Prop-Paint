@@ -65,6 +65,7 @@ public final class Engine implements GameService, Match.World {
         server = s; store = Store.of(s);
         preset = Services.maps.isPresetWorld(s);
         wantOpen = preset || store.open; openTries = 0;
+        if (wantOpen) safely("desk", () -> Services.maps.desk()); // nobody is here yet who would notice the pause
     }
 
     /** The world goes down: drop match state, leave the players' files as they are; login sorts them out. */
@@ -77,6 +78,11 @@ public final class Engine implements GameService, Match.World {
     /** Null on success, else why not. */
     Component open(ServerPlayer first) {
         if (open) return null;
+        if (!Services.maps.deskSettled()) {
+            if (first != null) { store.out.remove(first.getUUID()); store.setDirty(); }
+            wantOpen = true; openTries = 0;
+            return text("opening");
+        }
         if (Services.maps.desk() == null) return text("no_desk");
         open = true; wantOpen = false;
         store.open = true; store.setDirty();
@@ -710,6 +716,8 @@ public final class Engine implements GameService, Match.World {
     UUID host() { return host; }
     boolean preset() { return preset; }
     Store store() { return store; }
+    /** The desk is being built; the session opens by itself when it stands. */
+    boolean opening() { return !open && wantOpen; }
     boolean isLoading() { return loading != 0; }
     Person person(UUID id) { return people.get(id); }
 

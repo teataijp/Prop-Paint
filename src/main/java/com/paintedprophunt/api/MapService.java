@@ -30,7 +30,10 @@ public interface MapService {
     default void openDoors() {}
     /** Clears the instance and everything spawned in it. Idempotent. */
     default void discard() {}
+    /** Null when it cannot be built. Finishes a build that is under way at once, so ask deskSettled() first while people play. */
     default Desk desk() { return null; }
+    /** Starts building the desk a little per tick. True once desk() answers without work, also when the build failed. */
+    default boolean deskSettled() { return true; }
     /** Desk or arena dimension. All world rules, input changes and rendering are scoped to these. Works on both sides. */
     default boolean isGameLevel(Level l) { return false; }
     /** Block belongs to the authored build and may be copied by a hider (also in the desk practice area). */

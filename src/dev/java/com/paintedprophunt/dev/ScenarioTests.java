@@ -167,7 +167,7 @@ public final class ScenarioTests {
     private static List<Pal> open(Play g, MatchSettings s, String... names) throws Exception {
         List<Pal> l = new ArrayList<>(); for (String n : names) l.add(g.join(n));
         g.t.run(() -> g.t.server.getPlayerList().op(l.getFirst().sp().getGameProfile()));
-        g.cmd(l.getFirst(), "paint lobby"); g.t.check(Services.game.open(), "the desk is open"); g.t.ticks(3); g.set(l.getFirst(), s); g.t.ticks(25);
+        g.cmd(l.getFirst(), "paint lobby"); g.t.until(1500, "the desk is open", () -> Services.game.open()); g.t.ticks(3); g.set(l.getFirst(), s); g.t.ticks(25);
         return l;
     }
 
@@ -398,7 +398,7 @@ public final class ScenarioTests {
     /** On the death screen when the desk opens. */
     private static void dead(TestCtx t, Play g) throws Exception {
         Pal a = g.join("Ada"), b = g.join("Ben"); t.ticks(5); t.run(() -> { t.server.getPlayerList().op(a.sp().getGameProfile()); b.sp().kill(); }); t.ticks(30); t.check(!b.sp().isAlive(), "dead");
-        g.cmd(a, "paint lobby"); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
+        g.cmd(a, "paint lobby"); t.until(1500, "the desk is open", () -> Services.game.open()); t.ticks(5); t.check(b.sp().isAlive() && b.sp().level() == Services.maps.desk().level() && b.me() != null && b.me().player() == b.sp(), "back among the living, at the desk"); g.set(a, rules(1, 0, ElimMode.FOLLOW)); g.start(a); g.same("both play");
     }
 
     private static void remains(TestCtx t, Play g) throws Exception {
