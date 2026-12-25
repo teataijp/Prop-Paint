@@ -972,7 +972,7 @@ SCENERY, TEXTS = scenery()
 def pt(x, y, z, yaw=0): return {'pos': [x, y, z], 'yaw': yaw}
 def npc(p, x, y, z, yaw, name, kind='plains'): return {'type': 'minecraft:villager', 'name': name, 'pos': [x, y, z], 'yaw': yaw, 'nbt': {'VillagerData': {'type': 'minecraft:' + kind, 'profession': 'minecraft:' + p, 'level': 1}}}
 MAN = {
-    'format': 1, 'id': 'paintedprophunt:detention', 'name': 'Detention', 'description': 'An old school, ten minutes after the last bell. A papier-mache dinosaur, a dry pool, a tree house, and a headmaster who counts the chairs.', 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:detention', 'name': 'Detention', 'description': "The bell has rung. The headmaster counts the chairs.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(*LO, *HI), 'time': 9600, 'weather': 'clear', 'safe': pt(47.5, 9, 49.5, 0),
     'spawns': {'hiders': [pt(47.5, 9, 49.5), pt(48.5, 9, 22.5, 180), pt(30.5, 9, 35.5, 90), pt(65.5, 9, 35.5, -90), pt(15.5, 9, 14.5, 90), pt(71.5, 9, 10.5, -90), pt(80.5, 9, 41.5), pt(77.5, 9, 56.5), pt(11.5, 9, 40.5, 90), pt(8.5, 9, 59.5), pt(48.5, 8, 39.5), pt(47.5, 8, 69.5), pt(30.5, 15, 35.5, 90), pt(65.5, 15, 35.5, -90), pt(77.5, 15, 20.5), pt(47.5, 9, 14.5, -90)],
                'seekers': [pt(x + .5, 9.0625, z + .5, 90) for x in (60, 61, 63) for z in (57, 59)] + [pt(61.5, 9, 55.45, 90), pt(63.5, 9, 55.45, 90)],

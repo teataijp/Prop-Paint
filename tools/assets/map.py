@@ -334,7 +334,7 @@ def spot(x, y, z, yaw): return {'pos': [x, y, z], 'yaw': yaw}
 def box(*a): return {'from': list(a[:3]), 'to': list(a[3:])}
 
 ARENA = {
-    'format': 1, 'id': 'paintedprophunt:test_arena', 'name': 'Test Arena', 'description': "A painter's back yard: studio, kitchen, greenhouse, garage. Small, bright, and full of things that could be you.", 'players': {'min': 2, 'max': 12}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:test_arena', 'name': 'Test Arena', 'description': "A painter's back yard, full of things that could be you.", 'players': {'min': 2, 'max': 12}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(0, 0, 0, W, 21, D), 'time': 3200, 'weather': 'clear', 'safe': spot(19.5, 4, 22.5, 180),
     'spawns': {
         'hiders': [spot(19.5, 4, 22.5, 0), spot(17.5, 4, 22.5, 45), spot(21.5, 4, 22.5, -45), spot(12.5, 4, 22.5, 90), spot(19.5, 4, 26.5, 0), spot(16.5, 4, 30.5, 45), spot(22.5, 4, 30.5, -45), spot(27.5, 4, 22.5, -90), spot(18.5, 5, 18.5, 180), spot(18.5, 5, 11.5, 180), spot(28.5, 4, 30.5, -90), spot(12.5, 4, 24.5, 180)],

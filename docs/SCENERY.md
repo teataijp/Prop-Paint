@@ -13,7 +13,7 @@ Contract between the scenery engine (`com.paintedprophunt.scenery`), the mesh to
 ```
 Units are blocks, origin at the foot point, looking south (+z) at yaw 0. u and v are 0..1, (0,0) is the upper left texel. Textures are pixel art at 16 texels per block (32 only where a face is seen from
 very near), so a mesh looks like it belongs in Minecraft. Budget: 200 to 3000 quads per mesh, 40,000 quads visible at once, 150,000 per map.
-- **Modes.** solid ignores alpha. cutout and glow cut holes where alpha is below one half. translucent blends and is not sorted inside a mesh: keep it to simple convex panes. glow ignores world light and shade.
+- **Modes.** solid ignores alpha. cutout and glow cut holes where alpha is below one half. translucent blends, leaves no depth (what is drawn later is never hidden by it) and is not sorted inside a mesh: keep it to simple convex panes. glow ignores world light and shade.
   Only front sides are drawn; a leaf needs two quads.
 - **smooth**: true shades with the normals of the file, false with the flat normal of each quad.
 - **Mip levels**: textures have two smaller levels for the distance. Start islands of an atlas at multiples of 4 texels and extend their edge colour over the gap, or neighbours bleed in from about 50 blocks away.
