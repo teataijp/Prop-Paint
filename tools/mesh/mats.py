@@ -126,7 +126,7 @@ def iron(**k): return metal('#4a4e5a', **k)
 def copper(**k): return metal('#c26a45', **k)
 def porcelain(col='#f2efe6', **k): return Mat(ramp(col, 8, .07, .5), lambda c: (vn3(c, .5, 2) - .5) * .7 + 1.2 * (np.abs(c.nx * .55 + c.ny * .6 + c.nz * .55) > .93) - .8 * (c.ny < -.3), **{'edge': 1.4, 'rough': 0, 'dith': .6, **k})
 def marble(col='#ece7dd', vein='#a89f9b', **k):
-    def m(c): p = c.x * 1.3 + c.z * 1.1 + c.y * .9; w = np.abs(((p * 1.4 + (vn3(c, .55, 3) - .5) * 2.6 + (vn3(c, .2, 5) - .5) * .8) % 1) - .5); return w < .022
+    def m(c): p = c.x * 1.3 + c.z * 1.1 + c.y * .9; w = np.abs(((p * .8 + (vn3(c, .8, 3) - .5) * 2.2 + (vn3(c, .3, 5) - .5) * .5) % 1) - .5); return (w < .035) & (vn3(c, .5, 9) > .34)
     return Mat(ramp(col, 8, .07), lambda c: (vn3(c, .6, 2) - .5) * 1.8, **{'edge': 1.2, 'rough': .15, **k}).on(m, Mat(vein, edge=0, rough=.6))
 def stone(col='#8b8b90', **k): return Mat(col, lambda c: (vn(c.u / 3.1, c.v / 2.1, 2) - .5) * 2.4 + (h(c.u, c.v, 3) - .5) * 1.5, **{'edge': 1., **k})
 def plaster(col='#e8dcc6', **k): return Mat(ramp(col, 8, .06), lambda c: (vn3(c, .7, 2) - .5) * 1.8 + (h(c.u, c.v // 2, 3) > .9) * .8 - (h(c.u // 2, c.v, 4) > .94) * .9, **{'edge': .8, 'rough': .4, **k})
@@ -142,7 +142,7 @@ def cardboard(col='#b98a54', **k): return Mat(ramp(col, 8, .08), lambda c: (h(c.
 def leather(col='#7a4428', **k): return Mat(ramp(col, 8, .11), lambda c: (vn(c.u / 1.7, c.v / 1.7, 2) - .5) * 1.9 + (vn3(c, .5, 5) - .5) * 1.3, **{'edge': 1.8, **k})
 def leaf(col='#4f8f3a', **k): return Mat(ramp(col, 8, .12), lambda c: (h(c.u, c.v // 2, 2) - .5) * 1.4 + (h(c.f, 0, 3) - .5) * 1.6, **{'edge': .8, 'ao': 3.6, **k})
 def chalk(col='#f7f3ea', **k): return Mat(ramp(col, 8, .06), lambda c: (h(c.u, c.v, 2) - .55) * 2.2, **{'edge': .5, **k})
-def cloud(col='#f6f4ff', **k): return Mat(ramp(col, 8, .05, .8), lambda c: c.ny * 1.6 + (vn3(c, .35, 2) - .5) * 1.4, **{'edge': 0, 'ao': 3, **k})
+def cloud(col='#f6f4ff', **k): return Mat(ramp(col, 8, .05, .8), lambda c: c.ny * 1.6 + (vn3(c, .35, 2) - .5) * 1.4, **{'edge': 0, 'ao': 1.3, **k})
 def plastic(col='#e63946', **k): return Mat(ramp(col, 8, .1), lambda c: 1.6 * (np.abs(c.nx * .5 + c.ny * .7 + c.nz * .5) > .95) + (vn3(c, .5, 2) - .5) * .5, **{'edge': 1.7, 'rough': 0, 'dith': .5, **k})
 def rope(col='#b8935a', **k): return Mat(ramp(col, 8, .12), lambda c: np.array([1., .2, -1.6, .1])[(c.u + c.v) % 4], **{'edge': 0, 'rough': .3, 'dith': .3, **k})
 def soil(col='#5d4230', **k): return Mat(col, lambda c: (h(c.u, c.v, 2) - .5) * 3, **{'edge': .4, **k})
@@ -151,7 +151,7 @@ def glass(col='#bfe6ee', a=.32, **k):
     def al(c): s = (c.u + c.v) % 16; return np.where(c.e < 1, .72, np.where((s == 3) | (s == 4) | (s == 7), a + .22, a))
     return Mat(ramp(col, 8, .06), lambda c: 1.5 * (c.e < 1), mode='translucent', alpha=al, **{'edge': 0, 'ao': 0, 'rough': 0, **k})
 def neon(col='#ff4d8d', **k): return Mat(np.array([mixc(col, '#ffffff', t) for t in (0, 0, .1, .28, .5, .62, .7, .8)]), lambda c: .4 * (vn(c.u / 3., c.v / 3., 2) - .5), mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, 'dith': .3, **k})
-def bulb(col='#ffd98a', **k): return Mat(np.array([mixc(col, w, t) for w, t in (('#c06a20', .4), ('#e09030', .25), ('#ffb040', .1), ('#ffffff', 0), ('#ffffff', .25), ('#ffffff', .5), ('#ffffff', .8), ('#ffffff', 1))]), lambda c: .5 * (vn3(c, .15, 1) - .5), mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, **k})
+def bulb(col='#ffd98a', **k): return Mat(np.array([mixc(col, w, t) for w, t in (('#b8601c', .6), ('#d98428', .5), ('#ee9a34', .35), ('#f5ab40', .2), ('#ffd070', .1), ('#ffffff', .15), ('#ffffff', .45), ('#ffffff', .8))]), lambda c: 1.7 * (vn(c.u / 3.3, c.v / 3.3, 1) - .5) - .2, mode='glow', **{'edge': 0, 'ao': 0, 'rough': 0, **k})
 def bricks(col='#9c5442', joint='#c9b8a4', w=8, hh=4, **k):
     j = lambda c: (c.v % hh == hh - 1) | ((c.u + (c.v // hh % 2) * (w // 2)) % w == w - 1); return Mat(col, lambda c: (h((c.u + (c.v // hh % 2) * (w // 2)) // w, c.v // hh, 2) - .5) * 1.8 + (h(c.u, c.v, 3) - .5), **k).on(j, stone(joint, edge=0))
 def tiles(a='#efe9dc', b='#2b4a5a', w=8, joint='#b7ad9c', **k): t = porcelain(a, **k).check(porcelain(b, **k), w); return t.on(lambda c: (c.u % w == 0) | (c.v % w == 0), stone(joint, edge=0)) if joint else t
