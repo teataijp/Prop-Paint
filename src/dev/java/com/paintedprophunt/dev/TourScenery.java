@@ -28,7 +28,7 @@ final class TourScenery implements Tour.Scenario {
             o.film(b, v(38.4, 5.2, 27.6), v(40.5, 5, 29.5), "lamp"); o.film(b, v(33.9, 5.6, 28.4), v(36.6, 5.2, 31.5), "arch"); o.film(b, v(32.6, 5.6, 32.4), v(32.5, 4.3, 34.5), "tilted-cube"); o.film(b, v(36.4, 5.8, 18.4), v(33.6, 4.8, 21), "slanted-wall");
             o.film(b, v(38, 6.4, 34.5), v(42, 6.4, 34.5), "picture"); o.film(b, v(39.2, 6.2, 27.5), v(42, 6.2, 27.5), "picture-askew"); o.film(b, v(37.2, 6.8, 30), v(42, 6.3, 35.6), "picture-from-the-side");
         });
-        o.step("letters", () -> { o.film(b, v(37, 8, 27.4), v(37, 8.6, 31.5), "text-front"); o.film(b, v(37, 8, 35.8), v(37, 8.6, 31.5), "text-behind"); o.film(b, v(35.6, 8.3, 30.2), v(37.6, 8.6, 31.5), "text-near"); o.film(b, v(27, 17, 2), v(37, 8.6, 31.5), "text-far"); o.film(b, v(36.5, 6.6, 34.3), v(33.5, 6.6, 33.5), "text-billboard"); o.film(b, v(38.6, 8.2, 34.5), v(41.8, 8.4, 34.5), "text-glow"); });
+        o.step("letters", () -> { o.film(b, v(37, 8, 27.4), v(37, 8.6, 31.5), "text-front"); o.film(b, v(37, 8, 35.8), v(37, 8.6, 31.5), "text-behind"); o.film(b, v(35.6, 8.3, 30.2), v(37.6, 8.6, 31.5), "text-near"); o.film(b, v(39, 15, 62), v(37, 8.6, 31.5), "text-far"); o.film(b, v(36.5, 6.6, 34.3), v(33.5, 6.6, 33.5), "text-billboard"); o.film(b, v(38.6, 8.2, 34.5), v(41.8, 8.4, 34.5), "text-glow"); });
         o.step("same-light-as-blocks", () -> { if (pack) throw new DevMod.Skip("tone mapping changes colours"); light(); });
         o.step("picture-lit-like-the-wall", () -> { if (pack) throw new DevMod.Skip("tone mapping changes colours"); wall(); });
         o.step("light-changes", () -> {
@@ -37,7 +37,7 @@ final class TourScenery implements Tour.Scenario {
         });
         o.step("eyedropper", this::eyedropper);
         o.step("motion", () -> {
-            o.film(b, v(36.6, 7.5, 14.8), v(35.8, 7.6, 23), "motion-a"); t.ticks(12); o.shot(b, "motion-b"); double d = clock(a) - clock(b); t.log("CLOCK difference " + d); t.check(Math.abs(d) < 8, "both clients show the same moment, apart " + d);
+            o.film(b, v(36.6, 7.5, 14.8), v(35.8, 7.6, 23), "motion-a"); t.ticks(12); o.shot(b, "motion-b"); double d = clock(a) - clock(b); t.log("CLOCK difference " + d); t.check(Math.abs(d) < (pack ? 40 : 8), /* asked one after the other, at three frames a second with a pack */ "both clients show the same moment, apart " + d);
             o.cmd(a, "paint pause"); t.ticks(30); double x = clock(b); o.shot(b, "motion-paused-a"); t.ticks(20); t.check(clock(b) == x, "still while paused"); o.shot(b, "motion-paused-b"); o.cmd(a, "paint resume"); t.ticks(30); t.check(clock(b) > x + 10, "goes on");
         });
         o.step("bodies", () -> {
