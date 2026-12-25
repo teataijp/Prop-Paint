@@ -29,7 +29,6 @@ public final class CameraClient {
         bus.addListener(EventPriority.HIGHEST, (RenderHighlightEvent.Block e) -> { if (Director.active()) e.setCanceled(true); });
         // Eyes this close to a wall are normal for small bodies, and the camera keeps its own distance.
         bus.addListener((RenderBlockScreenEffectEvent e) -> { if (e.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.BLOCK && Director.active()) e.setCanceled(true); });
-        bus.addListener(CopyHint::render);
     }
 
     public static void bounds(AABB b) { Director.bounds(b); }

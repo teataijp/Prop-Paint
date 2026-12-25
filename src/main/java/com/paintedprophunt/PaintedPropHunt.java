@@ -27,6 +27,7 @@ public final class PaintedPropHunt {
         com.paintedprophunt.taunt.TauntModule.init(modBus);
         com.paintedprophunt.remains.RemainsModule.init(modBus);
         com.paintedprophunt.view.ViewModule.init(modBus);
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) com.paintedprophunt.client.Wiring.init();
     }
 
     public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(MODID, path); }
