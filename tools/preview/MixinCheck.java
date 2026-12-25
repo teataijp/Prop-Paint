@@ -32,7 +32,9 @@ public class MixinCheck {
         MixinEnvironment env = MixinEnvironment.getDefaultEnvironment(); env.setSide(MixinEnvironment.Side.CLIENT);
         for (String c : a) Mixins.addConfiguration(c);
         var m = MixinEnvironment.class.getDeclaredMethod("gotoPhase", MixinEnvironment.Phase.class); m.setAccessible(true); m.invoke(null, MixinEnvironment.Phase.DEFAULT);
-        IMixinTransformer t = factory.createTransformer(); int bad = 0; Set<String> targets = new TreeSet<>();
+        IMixinTransformer t = factory.createTransformer(); env.setActiveTransformer(t);
+        try { Class.forName("com.llamalad7.mixinextras.MixinExtrasBootstrap").getMethod("init").invoke(null); } catch (ClassNotFoundException e) {} // only with Sodium
+        int bad = 0; Set<String> targets = new TreeSet<>();
         for (String cfg : a) { var j = com.google.gson.JsonParser.parseReader(new InputStreamReader(res(cfg))).getAsJsonObject(); String pkg = j.get("package").getAsString();
             for (String k : List.of("mixins", "client")) if (j.has(k)) for (var e : j.getAsJsonArray(k)) { ClassNode n = new ClassNode(); new ClassReader(bytes(pkg + "." + e.getAsString())).accept(n, 0);
                 for (AnnotationNode an : n.invisibleAnnotations) if (an.desc.endsWith("/Mixin;")) for (int i = 0; i < an.values.size(); i += 2) { Object v = an.values.get(i + 1); if (an.values.get(i).equals("value")) for (Object o : (List<?>) v) targets.add(((Type) o).getClassName()); if (an.values.get(i).equals("targets")) for (Object o : (List<?>) v) targets.add(o.toString().replace('/', '.')); } } }

@@ -7,7 +7,8 @@ here="$(cd "$(dirname "$0")" && pwd)"; source "$here/../env.sh"; b="$ROOT/out/pr
 python3 -I "$here/genshim.py" "$b/src"
 for s in IMixinServiceBootstrap:Boot IMixinService:Service IGlobalPropertyService:Props; do echo "MixinCheck\$${s#*:}" > "$b/cls/META-INF/services/org.spongepowered.asm.service.${s%:*}"; done
 CP="$ROOT/out/classes:$ROOT/src/main/resources:$(cat $MC/compile.cp)"
-[ -n "$SODIUM" ] && { CP="$CP:$MC/x/sodium_mod:$(ls $MC/x/sodium/META-INF/jarjar/*.jar | tr '\n' ':')"; EXTRA="sodium-common.mixins.json sodium-neoforge.mixins.json"; }
+[ -n "$SODIUM" ] && { mkdir -p "$b/me"; (cd "$b/me"; for j in $MC/libraries/net/neoforged/neoforge/*/neoforge-*-universal.jar; do unzip -oqj "$j" "META-INF/jarjar/mixinextras*"; done) # NeoForge carries MixinExtras inside, Sodium keeps a few classes in its outer jar
+  CP="$CP:$MC/x/sodium_mod:$MC/x/sodium:$(ls "$b"/me/*.jar | tr '\n' ':')$(ls $MC/x/sodium/META-INF/jarjar/*.jar | tr '\n' ':')"; EXTRA="sodium-common.mixins.json sodium-neoforge.mixins.json"; }
 javac -nowarn -proc:none --enable-preview --release 21 -d "$b/shim" $(find "$b/src" -name '*.java') 2>&1 | grep -v '^Note'
 javac -nowarn -proc:none --enable-preview --source 21 -d "$b/cls" -cp "$b/shim:$CP" "$here"/*.java 2>&1 | grep -vE '^Note|warning|^ .*Unsafe|^ *\^$'
 [ "$1" = pictures ] && set -- pictures "$(realpath -m "$2")"; cd "$b"
