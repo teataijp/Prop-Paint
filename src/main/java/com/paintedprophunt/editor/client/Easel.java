@@ -46,6 +46,10 @@ class Easel implements ClientServices.CameraOverride {
     private UUID target;
     FormMesh rest = FormMesh.EMPTY; private FormMesh posed;
     private boolean truth, suppressed;
+    /** Facing of the picture the model lies in, or null. */
+    private net.minecraft.core.Direction wall;
+    /** So far in front of the picture is the point the camera looks at. */
+    private static final double BEFORE = 0.16;
     private View view;
     private float partial;
     private long stamp;
@@ -55,10 +59,11 @@ class Easel implements ClientServices.CameraOverride {
     // ---- life ----
     void begin(UUID who) {
         unsuppress();
-        target = who; view = null; posed = null; rest = FormMesh.EMPTY; turn.reset(); turn.snap(); truth = false; tightFor = 0; stamp = System.nanoTime();
+        target = who; view = null; posed = null; rest = FormMesh.EMPTY; turn.reset(); turn.snap(); truth = false; tightFor = 0; wall = null; stamp = System.nanoTime();
         locate(1); tick();
         CameraFrame f = CameraFrame.last(); turn.centre(p);
         orbit.begin(f.yaw(), f.pitch(), f.position().distanceTo(new Vec3(p[0], p[1], p[2])), turn.radius(), f.fov());
+        if (wall != null) orbit.face(wall.getOpposite().toYRot(), true, turn.radius(), f.fov());
         ClientServices.cameras.override(this);
     }
     void end() { unsuppress(); ClientServices.cameras.override(null); ClientServices.forms.release(KEY); target = null; view = null; posed = null; rest = FormMesh.EMPTY; }
@@ -89,6 +94,15 @@ class Easel implements ClientServices.CameraOverride {
         }
         Vec3 at = Services.forms.origin(e, v, partial);
         turn.place(at.x, at.y, at.z, Services.forms.yaw(e, v, partial));
+        var now = v.sunk() ? v.lock().get().sunk().facing() : null;
+        turn.flat = now != null;
+        if (now != null) {
+            // The full model, for the turned view, floats just before the picture; its middle is what the camera circles.
+            turn.centre(p);
+            double go = BEFORE - (p[0] - at.x) * now.getStepX() - (p[2] - at.z) * now.getStepZ();
+            turn.place(at.x + now.getStepX() * go, at.y, at.z + now.getStepZ() * go, turn.yaw());
+        }
+        if (now != wall) { wall = now; if (view != null) { if (now == null) orbit.free(); else orbit.face(now.getOpposite().toYRot(), false, turn.radius(), CameraFrame.last().fov()); } }
     }
 
     /** First of the three calls the camera makes in every frame. */

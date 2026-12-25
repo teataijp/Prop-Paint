@@ -21,6 +21,8 @@ import java.util.Set;
 public final class Shape {
     /** Render layers. Block layers use block shading, entity layers the entity shader. */
     static final int SOLID = 0, CUTOUT = 1, MIPPED = 2, TRANSLUCENT = 3, ENTITY = 4, ENTITY_TRANSLUCENT = 5, LAYERS = 6;
+    /** Render types for bodies in pictures; no face has them as its layer. */
+    static final int PRESSED = 6, PRESSED_TRANSLUCENT = 7, TYPES = 8;
 
     static final class Face {
         final int id, w, h, layer; final String name;

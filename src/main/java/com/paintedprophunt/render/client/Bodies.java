@@ -50,7 +50,7 @@ public final class Bodies {
             case PAINTED -> {
                 if (e.distanceToSqr(camX, camY, camZ) > 256 * 256) yield false;
                 Shape s = FormsImpl.INSTANCE.form(v.appearance(), v.id()).shape; double r = s.radius * 1.45 + .8;
-                Vec3 p = v.lock().isPresent() && v.appearance().kind() == Appearance.Kind.BLOCK ? Vec3.atBottomCenterOf(v.lock().get().cell()) : e.position();
+                Vec3 p = v.gridBlock() ? Vec3.atBottomCenterOf(v.lock().get().cell()) : e.position();
                 yield frustum.isVisible(new AABB(p.x - r, p.y + s.minY - .5, p.z - r, p.x + r, p.y + s.maxY + .5, p.z + r));
             }
         };
@@ -76,7 +76,7 @@ public final class Bodies {
             return true;
         }
         // A real cow has a round shadow. Its copy without one would stand out, so it gets exactly the shadow of the mob and never that of a player.
-        if (v.appearance().kind() == Appearance.Kind.ENTITY && forms.body(e, v, partial, false).dummy instanceof Entity mob
+        if (v.appearance().kind() == Appearance.Kind.ENTITY && !v.sunk() && forms.body(e, v, partial, false).dummy instanceof Entity mob
                 && mc.getEntityRenderDispatcher().getRenderer(mob) instanceof EntityRendererAccessor r) shadow(mc, e, x, y, z, partial, pose, buffers, r.pph$shadowStrength(), Math.min(32, r.pph$shadowRadius(mob)));
         if (amHider && e != mc.player && v.livingHider()) name(mc, forms, e, v, partial, pose, cam, buffers, x, y, z);
         return true;
