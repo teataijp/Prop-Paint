@@ -18,11 +18,13 @@ import java.util.Map;
 /** Meshes, letters and pictures of the demo map (tools/assets/scenery_demo.py) on real clients: looks, light beside real blocks, motion, bodies, bullets, eyedropper, reload, cost. Actor hides, Camera seeks and films. */
 final class TourScenery implements Tour.Scenario {
     private Tour o; private TestCtx t; private RealClient a, b;
+    /** The statistics in the lobby before anything was loaded: the lobby has scenery of its own. */
+    private String home = "";
     private static Vec3 v(double x, double y, double z) { return new Vec3(x, y + 80, z); }
 
     @Override public void run(Tour o) throws Exception {
         this.o = o; t = o.t; a = o.a; b = o.b; boolean pack = System.getProperty("paintedprophunt.flavour", "").equals("shaders");
-        o.step("map-from-a-folder", () -> { SceneryTests.install(t, SceneryTests.root(t), "scenery_demo", x -> {}); o.lobby(); t.log("before: " + b.op("scenery")); List<String> bad = t.get(() -> Services.maps.reload()); t.check(bad.isEmpty(), "no problems " + bad); o.cmd(a, "paint set map " + SceneryTests.ID); o.match(b, 1); });
+        o.step("map-from-a-folder", () -> { SceneryTests.install(t, SceneryTests.root(t), "scenery_demo", x -> {}); o.lobby(); home = b.op("scenery"); t.log("before: " + home); List<String> bad = t.get(() -> Services.maps.reload()); t.check(bad.isEmpty(), "no problems " + bad); o.cmd(a, "paint set map " + SceneryTests.ID); o.match(b, 1); });
         o.step("looks", () -> {
             o.film(b, v(36.5, 7.5, 24.8), v(36.5, 5.6, 33), "courtyard"); t.log("SCENERY " + b.op("scenery"));
             o.film(b, v(38.4, 5.2, 27.6), v(40.5, 5, 29.5), "lamp"); o.film(b, v(33.9, 5.6, 28.4), v(36.6, 5.2, 31.5), "arch"); o.film(b, v(32.6, 5.6, 32.4), v(32.5, 4.3, 34.5), "tilted-cube"); o.film(b, v(36.4, 5.8, 18.4), v(33.6, 4.8, 21), "slanted-wall");
@@ -57,7 +59,7 @@ final class TourScenery implements Tour.Scenario {
             t.log("SEEN behind the mesh " + t.get(() -> Services.view.viewTicks(a.player.getUUID()))); o.place(a, v(37, 4, 34), v(37, 4.8, 36)); o.place(b, v(37, 4, 29.4), v(37, 4.45, 34)); o.shoot(b, v(37, 4.45, 34)); t.ticks(5); o.shot(b, "shot-through-the-arch"); t.check(!t.get(() -> o.of(a).livingHider()), "and none stops it in the arch");
         });
         o.step("cleanup", o::end);
-        o.step("nothing-left", () -> { t.ticks(40); String s = b.op("scenery"); t.log("AFTER " + s); t.check(Integer.parseInt(word(s, "buffers")) <= 12 && t.get(() -> Scenery.at(Scenery.ARENA, false).decor().empty()), "buffers of the arena are gone: " + s); });
+        o.step("nothing-left", () -> { t.ticks(40); String s = b.op("scenery"); t.log("AFTER " + s); for (String k : List.of("buffers", "textures", "models")) t.check(!word(home, k).equals("0") && word(s, k).equals(word(home, k)), k + " as before the match, not one more: " + home + " / " + s); t.check( t.get(() -> Scenery.at(Scenery.ARENA, false).decor().empty()), "buffers of the arena are gone: " + s); });
     }
 
     private static String word(String s, String key) { for (String w : s.split(" ")) if (w.startsWith(key + "=")) return w.substring(key.length() + 1); return "0"; }

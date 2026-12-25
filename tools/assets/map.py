@@ -111,7 +111,7 @@ def kitchen(b):
     # breakfast table in the corner: prone sightline under it
     for x, z in ((9, 13), (11, 13), (9, 15), (11, 15)): b.set(x, 5, z, 'spruce_fence')
     b.fill(9, 6, 13, 11, 6, 15, 'spruce_slab[type=bottom]'); b.set(10, 7, 14, 'potted_red_tulip')
-    b.fill(12, 5, 14, 12, 5, 15, 'spruce_stairs[facing=east]')
+    b.fill(12, 5, 14, 12, 5, 15, 'spruce_stairs[facing=east]'); b.fill(13, 5, 15, 15, 5, 15, 'bookshelf')   # cookery books under the window
     # gallery: one wall of books, bales of canvas
     b.fill(9, 10, 8, 9, 11, 10, 'bookshelf'); b.set(13, 10, 6, 'white_wool'); b.set(14, 10, 6, 'white_wool'); b.set(13, 11, 6, 'white_wool')
     b.set(12, 12, 13, 'light[level=13]')
@@ -141,6 +141,7 @@ def porch(b):
     b.fill(8, 8, 19, 27, 8, 19, 'stripped_oak_log[axis=x]')
     for x in range(16, 21): b.set(x, 4, 20, 'oak_stairs[facing=north]')
     b.fill(10, 5, 17, 13, 5, 17, 'oak_stairs[facing=north]')            # bench
+    b.set(16, 8, 17, 'stripped_oak_log[axis=z]'); b.set(16, 7, 17, 'lantern[hanging=true]')     # porch lamp at the wall, low enough to become one
     b.set(20, 7, 17, 'spruce_wall_sign[facing=south,waterlogged=false]', dict(id='minecraft:sign', **text('', 'WET PAINT', 'mind the walls'))); b.set(20, 6, 17, 'stone_button[face=wall,facing=south]')
 
 def garage(b):
