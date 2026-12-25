@@ -19,7 +19,7 @@ WHITE = 'smooth_quartz'
 class Museum(Build):
     def __init__(s): super().__init__(); s.canvases, s.ropes, s.texts, s.scenery, s.props, s.mobs, s.npcs, s.frames = [], [], [], [], [], [], [], []
     def mesh(s, n, x, y, z, yaw=0, **k): s.scenery.append(dict(mesh='museum/' + n, pos=[round(x, 3), round(y, 3), round(z, 3)], yaw=yaw, **k))
-    def text(s, t, x, y, z, yaw=0, size=1., style='bold', color='#fff3d6', outline='#2b2440', **k): s.texts.append(dict(text=t, pos=[round(x, 3), round(y, 3), round(z, 3)], yaw=yaw, size=size, style=style, color=color, outline=outline, **k))
+    def text(s, t, x, y, z, yaw=0, size=1., style='bold', color='#fff3d6', outline='#2b2440', **k): s.texts.append(dict(text=t, pos=[round(x, 3), round(y, 3), round(z, 3)], yaw=yaw, size=size, style=style, color=color, **({'outline': outline} if outline else {}), **k))
     def painting(s, v, x, y, z, d): s.props.append({'type': 'minecraft:painting', 'pos': [x + .5, y + .5, z + .5], 'nbt': {'facing': ('south', 'west', 'north', 'east').index(d), 'variant': 'minecraft:' + v}})
     def room(s, x0, z0, x1, z1, top, floor, wall, foot=WHITE, sky=0):
         """One floor, one wall colour with a plain foot, a white ceiling; sky = distance of the glass from the walls."""

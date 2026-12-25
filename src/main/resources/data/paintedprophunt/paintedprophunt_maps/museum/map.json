@@ -332,13 +332,13 @@
       "outline": "#3a2a20",
       "depth": 0.16
     },
-    {"text": "BIG DAYS", "pos": [31.08, 9.5, 49], "yaw": -90, "size": 0.5, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "CAFE", "pos": [56.92, 9.5, 49], "yaw": 90, "size": 0.6, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "FACES & FIELDS", "pos": [31.08, 9.5, 28], "yaw": -90, "size": 0.4, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "MODERN", "pos": [56.92, 9.5, 28], "yaw": 90, "size": 0.55, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "TOWN & PATTERN", "pos": [25, 9.5, 19.08], "yaw": 0, "size": 0.36, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "CAFE", "pos": [64, 9.5, 61.08], "yaw": 0, "size": 0.6, "style": "bold", "color": "#3a3448", "outline": null, "depth": 0.12},
-    {"text": "NIGHT SHIFT", "pos": [75, 9.5, 14.92], "yaw": 180, "size": 0.55, "style": "marker", "color": "#c8402f", "outline": null, "depth": 0.12}
+    {"text": "BIG DAYS", "pos": [31.08, 9.5, 49], "yaw": -90, "size": 0.5, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "CAFE", "pos": [56.92, 9.5, 49], "yaw": 90, "size": 0.6, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "FACES & FIELDS", "pos": [31.08, 9.5, 28], "yaw": -90, "size": 0.4, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "MODERN", "pos": [56.92, 9.5, 28], "yaw": 90, "size": 0.55, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "TOWN & PATTERN", "pos": [25, 9.5, 19.08], "yaw": 0, "size": 0.36, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "CAFE", "pos": [64, 9.5, 61.08], "yaw": 0, "size": 0.6, "style": "bold", "color": "#3a3448", "depth": 0.12},
+    {"text": "NIGHT SHIFT", "pos": [75, 9.5, 14.92], "yaw": 180, "size": 0.55, "style": "marker", "color": "#c8402f", "depth": 0.12}
   ],
   "canvases": [
     {"id": "audience", "corner": [2, 4.5, 34], "facing": "east", "w": 12, "h": 6, "texture": "museum/audience"},
