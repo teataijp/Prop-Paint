@@ -36,7 +36,7 @@ public final class DevMod {
         bus.addListener(DevNet::register);
         Fixtures.registerAll();
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> start(e.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> { for (Bot b : BOTS) b.tick(); TestCtx.onTick(); });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (ServerTickEvent.Post e) -> { for (Bot b : BOTS) b.tick(); TestCtx.onTick(); });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> DevNet.CLIENTS.remove(e.getEntity().getUUID()));
     }
 
@@ -66,7 +66,7 @@ public final class DevMod {
                 try { ctx.cleanup(); } catch (Throwable ex) { PaintedPropHunt.LOG.error("[PPTEST] cleanup failed", ex); }
             }
             PaintedPropHunt.LOG.info("[PPTEST] SUITE {} passed={} skipped={} failed={} {}", !failed.isEmpty() || pass + skipped == 0 ? "FAIL" : pass > 0 ? "PASS" : "SKIP", pass, skipped, failed.size(), failed);
-            server.halt(false);
+            if (server.isDedicatedServer()) server.halt(false); else for (RealClient c : DevNet.CLIENTS.values()) c.quit();
         }, "dm-tests");
         t.setDaemon(true);
         t.start();
