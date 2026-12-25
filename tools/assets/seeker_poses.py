@@ -67,9 +67,9 @@ def first(o, img, skin):
     M = np.array(o['fp']).reshape(4, 4).T; q = fine(rifle(img, o['shot'], M), 2); r, rd, l, ld = [np.array(v) for v in o['hands']]
     for at, d, n in ((r, rd, 'right'), (l, ld, 'left')):
         # the arm's own y axis runs from the shoulder to the hand
-        y = -d; x = np.cross(y, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(x, y); k = .052 * 1.0
+        y = -d; x = np.cross(y, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(x, y); k = .044
         a, s, uv = ARMS[n]; R = np.stack([x, y, z], 1); c = np.array([a[0] + 2, 9.2, 0])
-        st = np.diag([k, k * 1.6, k]); q += fine(put(mbox(a, s, uv, skin), aff(R @ st, at - R @ st @ c), np.array(a) + np.array(s) / 2))
+        st = np.diag([k, k * 1.7, k]); q += fine(put(mbox(a, s, uv, skin), aff(R @ st, at - R @ st @ c), np.array(a) + np.array(s) / 2))
     return q
 
 if __name__ == '__main__':
@@ -106,4 +106,4 @@ going_down 1000 1000 .5 0 0 0 0 0 0"""
     fl = floor()
     sheet('third_right.png', lambda o: S.raster(fl + third(o, img, skin), (4.6, 3.0, -4.4), (0, 1.15, -.4), (330, 330), 38), 6)
     sheet('third_left.png', lambda o: S.raster(fl + third(o, img, skin), (-4.8, 2.4, -3.6), (0, 1.15, -.4), (330, 330), 38), 6)
-    sheet('first.png', lambda o: S.raster(first(o, img, skin), (0, 0, 0), (0, 0, -1), (480, 270), 70), 4)
+    sheet('first.png', lambda o: S.raster(first(o, img, skin), (0, 0, 0), (0, 0, -1), (640, 360), 70), 3)
