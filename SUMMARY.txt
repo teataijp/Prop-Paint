@@ -1,0 +1,36 @@
+commit 17e2e58395e2df49d2a54094ea41262aa0aacafe  tour/smoke+sodium  level type minecraft:flat  2026-12-25T01:38:20Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/smoke: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/smoke: Actor at (-5.5, -60.0, 9.5) in minecraft:overworld, window 1280x720
+[PPTEST]   tour/smoke: shot joined-actor brightness=132 varied=99%
+[PPTEST]   tour/smoke: shot joined-camera brightness=131 varied=99%
+[PPTEST]   tour/smoke: STEP OK joined 938 ms
+[PPTEST]   tour/smoke: shot film-camera brightness=86 varied=99%
+[PPTEST]   tour/smoke: shot through-actors-eyes brightness=148 varied=99%
+[PPTEST]   tour/smoke: STEP OK harness-projection 3027 ms
+[PPTEST]   tour/smoke: STEP OK harness-input 4158 ms
+[PPTEST]   tour/smoke: controls: Back to Game;218,92,204,20;true Advancements;218,116,98,20;true Statistics;324,116,98,20;true Give Feedback;218,140,98,20;true Report Bugs;324,140,98,20;true Options...;218,164,98,20;true Player Reporting;324,164,98,20;true Mods;218,188,204,20;true Disconnect;218,212,204,20;true Game Menu;0,40,640,9;false 
+[PPTEST]   tour/smoke: shot options-clicked brightness=95 varied=99%
+[PPTEST]   tour/smoke: STEP OK harness-screens 5834 ms
+[PPTEST]   tour/smoke: gui 1: scale=1.0
+[PPTEST]   tour/smoke: gui 2: scale=2.0
+[PPTEST]   tour/smoke: gui 3: scale=3.0
+[PPTEST]   tour/smoke: shot small-window brightness=130 varied=99%
+[PPTEST]   tour/smoke: STEP OK harness-window 1789 ms
+[PPTEST]   tour/smoke: PERF frames=85 avgMs=60.0 p50Ms=58.9 p95Ms=72.5 p99Ms=82.7 maxMs=82.7 (software rendering, compare between runs only)
+[PPTEST]   tour/smoke: STEP OK frame-time 5187 ms
+[PPTEST]   tour/smoke: STEP SKIP desk: game module is still the inert default
+[PPTEST]   tour/smoke: Actor glErrors={} heapMb=537
+[PPTEST]   tour/smoke: Camera glErrors={} heapMb=386
+[PPTEST]   tour/smoke: STEP OK gl-errors 149 ms
+[PPTEST]   tour/smoke: TOUR ok=6 skipped=1 failed=[]
+[PPTEST] SKIP tour/smoke : 1 of 7 steps skipped, 6 fine
+[PPTEST] SUITE SKIP passed=0 skipped=1 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
