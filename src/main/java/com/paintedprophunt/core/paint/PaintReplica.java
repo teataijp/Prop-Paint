@@ -160,6 +160,8 @@ public final class PaintReplica {
         drawing = true; gesture++; gestureSurface = surface; lastPoint = null;
         return true;
     }
+    /** The brush leaves the face or passes behind something: the next points start a new line in the same undo step. */
+    public void lift() { lastPoint = null; }
     public void endGesture() {
         if (!drawing) return;
         drawing = false; lastPoint = null;
