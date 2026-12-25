@@ -245,16 +245,16 @@ def scenery():
     def m(n, x, y, z, yaw=0, scale=1, **k): s.append({'mesh': 'detention/' + n, 'pos': [round(x, 3), round(y, 3), round(z, 3)], 'yaw': yaw, **({'scale': scale} if scale != 1 else {}), **k})
     def w(text, x, y, z, yaw, size=.6, color='#f6ecd2', outline='#2b2440', style='hand', depth=.06, **k): t.append({'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': style, 'color': color, 'outline': outline, 'depth': depth, **k})
     spin = lambda d: {'type': 'spin', 'axis': 'y', 'degrees_per_second': d}
-    m('dino', 47.8, 9.54, 58, -90)
+    m('dino', 47.8, 9.51, 58, -90)
     m('globe_stand', 9, 11.65, 11.5, 90, 1.4); m('globe_ball', 9, 11.65, 11.5, 90, 1.4, motion=spin(8))
     m('duck', 81.5, 7.01, 11.5, 65); m('solar', 81.5, 18.98, 32, motion=spin(5)); m('board_lines', 11.85, 10.6, 21.02)
     m('hoop', 14, 14.3, 36.03); m('hoop', 14, 14.3, 65.97, 180)
-    m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 8.01, 69.4) for i in range(4)]
+    m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 7.99, 69.4) for i in range(4)]
     for x, z, a in ((48, 68.05, 0), (48, 59.95, 180), (52.05, 64, -90), (43.95, 64, 90)): m('clock_face', x, 32.2, z, a)
-    x, z = TREE; m('crown_great', x + 1.5, 19.02, z + 1.5); m('slide', x + 6.09, 8.03, z - 1, -90)
-    for i, (x, z, h) in enumerate(OUTER + INNER): m('crown_' + ('orange', 'yellow', 'red')[(i * 7 + i // 3) % 3], x + .5, 8.02 + h, z + .5, 90 * (i % 4), 1.3)
-    for z in (30.5, 40.5): m('beam', 66.05, 13.97, z, -90)
-    for z in (40, 46, 52, 58): m('beam_gym', 6.06, 18.97, z, -90)
+    x, z = TREE; m('crown_great', x + 1.5, 19.02, z + 1.5); m('slide', x + 6.09, 8.01, z - 1, -90)
+    for i, (x, z, h) in enumerate(OUTER + INNER): m('crown_' + ('orange', 'yellow', 'red')[(i * 7 + i // 3) % 3], x + .5, 7.985 + h, z + .5, 90 * (i % 4), 1.3)
+    for z in (30.5, 40.5): m('beam', 66.05, 13.915, z, -90)
+    for z in (40, 46, 52, 58): m('beam_gym', 6.06, 18.915, z, -90)
     w('OLD OAK SCHOOL', 48, 15.05, 68.14, 0, 1.05, '#2c7a72', '#f8ecc8', 'bold', .18)
     for n, x, z, yaw in (('GEOGRAPHY', 25.06, 12, -90), ('DETENTION', 25.06, 27, -90), ('GYM', 25.06, 50, -90), ('THEATRE', 48, 19.06, 0), ('POOL', 70.94, 11, 90), ('LIBRARY', 70.94, 32.5, 90), ('ART', 70.94, 50, 90), ('CANTEEN', 30, 52.94, 180), ('HEADMASTER', 56.94, 58, 90)): w(n, x, 14.5 if n == 'HEADMASTER' else 13.5, z, yaw, .5)
     w('CLOSED SINCE 1987', 81, 14.6, 17.94, 180, .7, '#2f8f86', '#f6ecd2', 'marker')

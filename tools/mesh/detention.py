@@ -44,6 +44,9 @@ def board_lines():
 def news(c0='#d9d2be'):
     """Newspaper strips: grey lines of text on yellowed paper."""
     return paper(c0).on(lambda c: (c.v % 4 == 1) & (h(c.u // 3, c.v // 4, 5) > .3) & (c.u % 13 > 1), Mat('#8f8a80', edge=0, rough=.5))
+def flat(m): # everything near the ground stands exactly on it
+    def f(p): q = p.copy(); q[:, 1] = np.where(q[:, 1] < .07, 0, q[:, 1]); return q
+    return m.map(f, False)
 def dino():
     """Papier-mache tyrant with a school scarf, built by class 3B. Looks to +z, 8 long, 7.6 high."""
     skin = paper('#86c295', edge=1.2, ao=1.8).on(lambda c: h(np.floor(c.x * 1.7 + .3 * c.y), np.floor(c.y * 1.6), np.int64(3)) * .55 + h(np.floor(c.z * 1.5 + c.y * .4), np.floor(c.y * 1.6) + 40, 7) * .45 > .66, news())
@@ -66,7 +69,7 @@ def dino():
     for i in range(3, n - 2): p = path[i]; m += extrude([(-.22, 0), (.22, 0), (0, .5)], .08, cardboard(), bevel=0).at(0, 0, -.04).rot('y', 90).rot('x', -18).at(0, p[1] + rad[i] * .93, p[2]) if i % 2 else Mesh()
     sc = fabric(RED).stripes(fabric(MUSTARD), 4, 6, 'u'); m += torus(.72, .2, sc, 12, 6).rot('x', 38).at(0, 5.25, 1.2) + box(.38, 1.5, .1, sc, .02).rot('z', 7).at(.5, 3.75, 1.98) + box(.36, 1.1, .1, sc, .02).rot('z', -9).at(.15, 4.1, 1.95)
     m.boxes = [(-1.55, 0, -1.15, -.6, 2.6, .35), (.6, 0, -1.15, 1.55, 2.6, .35), (-1.1, 2.8, -2.4, 1.1, 5.2, 1.4), (-.65, 5.2, .9, .65, 7.3, 3.2)]
-    return m.jitter(.02, 5)
+    return flat(m.jitter(.02, 5))
 def globe_ball():
     def world(c):
         l = np.arctan2(c.x, c.z); y = c.y; x, zz = np.sin(l), np.cos(l); n = vn((x + 2) * 2.1, (y + 2) * 2.3, 31) * .5 + vn((zz + 2) * 2.2, (y + 2) * 1.9, 8) * .5 + (vn((x + 3) * 6, (y * 6 + zz * 5) + 30, 4) - .5) * .28; o = np.empty((len(x), 3)); pal = [mats.rgb(q) for q in ('#2b6fa3', '#3f8fbe', '#6fae4e', '#4f8f3a', '#dcb85a', '#f4f2ea')]
@@ -118,7 +121,7 @@ def slide():
         for s in (-1, 1): m += tube([(s * .8, 0, z), (s * .7, y, z)], .06, st, 6)
     m += tube([(-.74, 7.1, .1), (-.74, 8.1, .1), (.74, 8.1, .1), (.74, 7.1, .1)], .06, painted(MUSTARD), 6)
     for i in range(16): z0 = i * .5; y = float(np.interp(z0 + .25, [p[2] for p in P], [p[1] for p in P])); m.solid((-.7, max(0, y - .55), z0, .7, y + .08, z0 + .5))
-    return m
+    return flat(m)
 
 # ---- supporting pieces
 def bike(col=RED):
