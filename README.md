@@ -22,6 +22,12 @@ Sodium 0.8.15 and Iris 1.8.14 work and are optional.
 the game opens by itself and everybody arrives on the desk. In any other world an operator types `/paint lobby`; positions, inventories and game
 modes are stored and given back by `/paint leave` or `/paint close`. Worlds without a session are left alone.
 
+**Removing the mod.** Type `/paint close` first; that gives everybody who is online their things back (whoever is offline gets them at the next
+login, so keep the mod until they have been back). If the mod was removed with a session open, each player's belongings are still in
+`<world>/paintedprophunt/backup/<uuid>.dat`, a complete ordinary player file. Stop the server and copy it over `<world>/playerdata/<uuid>.dat`.
+In single player the owner's data is in `level.dat` instead: put the mod back, open the world and type `/paint close`, or replace `Data.Player` there
+with an NBT editor. The file disappears as soon as the things have been given back; a `.old.dat` is an earlier copy that was never collected.
+
 ## First match
 
 1. The first player to join is the host. Press **H** or the big red button in front of the sketchbook.
