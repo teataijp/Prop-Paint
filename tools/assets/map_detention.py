@@ -980,7 +980,7 @@ MAN = {
     'waiting': box(58, 8, 53, 68, 14, 63),
     'doors': [{'id': 'door_north', 'region': box(58, 9, 56, 58, 12, 57), 'motion': {'type': 'slide', 'direction': 'north', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.bell.use'}, {'id': 'door_south', 'region': box(58, 9, 58, 58, 12, 59), 'motion': {'type': 'slide', 'direction': 'south', 'distance': 2, 'ticks': 34}, 'sound': 'minecraft:block.wooden_door.open'}],
     'play': box(4, 0, 4, 91, 35, 75), 'spectate': box(-4, 0, -4, 99, 43, 81),
-    'protected': [{'name': n, 'region': box(*r)} for n, r in (('north roof', (4, 21, 4, 91, 35, 23)), ('north roof', (4, 21, 24, 76, 35, 27)), ('stair hut', (77, 25, 24, 91, 35, 28)), ('west roof', (4, 21, 24, 33, 35, 51)), ('south roof', (27, 21, 46, 67, 35, 51)), ('east roof', (62, 21, 24, 67, 35, 51)), ('kitchen roof', (4, 21, 52, 26, 35, 63)), ('attic roof', (27, 29, 52, 43, 35, 63)), ('attic roof', (52, 29, 52, 68, 35, 63)), ('front eaves', (4, 19, 64, 91, 35, 65)), ('maple', (34, 19, 26, 61, 35, 45)))],
+    'protected': [{'name': n, 'region': box(*r)} for n, r in (('north roof', (4, 21, 4, 91, 35, 23)), ('north roof', (4, 21, 24, 76, 35, 27)), ('stair hut', (77, 25, 24, 91, 35, 28)), ('west roof', (4, 21, 24, 33, 35, 51)), ('south roof', (27, 21, 46, 67, 35, 51)), ('east roof', (62, 21, 24, 67, 35, 51)), ('kitchen roof', (4, 21, 52, 26, 35, 63)), ('attic roof', (27, 29, 52, 43, 35, 63)), ('attic roof', (52, 29, 52, 68, 35, 63)), ('front eaves', (4, 19, 64, 91, 35, 65)), *(('attic roof', r) for r in ((27, 26, 52, 68, 35, 55), *((x0, y, z, x1, 25, z) for x0, x1 in ((27, 29), (35, 35), (41, 54), (60, 60), (66, 68)) for z, y in ((52, 23), (53, 24), (54, 25))))), ('maple', (34, 19, 26, 61, 35, 45)))],
     'scenery': SCENERY, 'texts': TEXTS,
     'dressing': {
         'mobs': [{'type': 'minecraft:chicken', 'pos': [x + .5, 8, z + .5], 'yaw': 40, 'area': box(19, 8, 71, 20, 9, 72)} for x, z in ((19, 71), (20, 72))] + [{'type': 'minecraft:cat', 'pos': [88.5, 15, 44.5], 'yaw': 120, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:british_shorthair'}}, {'type': 'minecraft:cat', 'pos': [22.5, 3, 44.5], 'yaw': 20, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:black'}}],
@@ -993,6 +993,7 @@ def school():
     b = Build(); R.seed(11)
     for f in (ground, shell, roofs, tower, cellar, openings, windows, stairs): f(b)
     for f in ROOMS: f(b)
+    b.set(86, 22, 51, None) # a way out of the corner behind the planter
     brighten(b); b.connect(); return b
 
 VIEWS = {'preview': (24, 34, 108, 50, 18.5, 54, 45), 'over_sw': (4, 62, 122, 46, 8, 38, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'front': (30, 10.4, 74, 50, 19, 60, 80), 'gate': (47.5, 10.4, 74.6, 48, 17.5, 60, 85),

@@ -240,12 +240,12 @@ def art_stars(a, c):
 
 if __name__ == '__main__':
     k = Kit('detention'); A = k.add
-    A('dino', dino(), budget=3000, dist=.45, hidden=False); A('globe_ball', globe_ball(), sheet='globe', ground=False); A('globe_stand', globe_stand().solid((-.9, -1.88, -.9, .9, 1.1, .9)), ground=False); A('clock_face', clock_face(), ground=False); A('gear_big', gear(1.7, 18, brass()), ground=False); A('gear_small', gear(.8, 9, copper(), .3, 4), ground=False)
+    A('dino', dino(), 'skin', res=.25, most=160, budget=3000, dist=.45, hidden=False); A('globe_ball', globe_ball(), sheet='globe', ground=False); A('globe_stand', globe_stand().solid((-.9, -1.88, -.9, .9, 1.1, .9)), ground=False); A('clock_face', clock_face(), ground=False); A('gear_big', gear(1.7, 18, brass()), ground=False); A('gear_small', gear(.8, 9, copper(), .3, 4), ground=False)
     A('bus', bus(), sheet='yard'); A('duck', duck(), sheet='yard'); A('slide', slide(), sheet='yard')
     for n, c, d, s in (('crown_orange', '#dd7a28', '#8f3f22', 3), ('crown_yellow', '#e8b23c', '#a8652a', 8), ('crown_red', '#c4452f', '#74262c', 14)): A(n, crown(c, d, s), sheet='leaves', ground=False, hidden=False, ao=False) if False else A(n, crown(c, d, s), sheet='leaves', ground=False, hidden=False)
     A('drift', drift(), sheet='leaves', hidden=False)
     A('scatter', scatter(), sheet='leaves', ground=False, hidden=False)
-    A('flasks', flasks()); A('piano', piano().solid((-.95, .72, -1.5, .95, 1.2, 1.2))); A('tuba', tuba(), hidden=False); A('drums', drums()); A('bass', bass()); A('skeleton', skeleton().solid((-.35, 0, -.25, .35, 1.9, .25))); A('microscope', microscope())
+    A('flasks', flasks()); A('piano', piano().solid((-.95, .72, -1.5, .95, 1.2, 1.2))); A('tuba', tuba().solid((-.3, 0, -.3, .3, 1.3, .3)), hidden=False); A('drums', drums().solid((-1, 0, -.6, 1, .95, 1))); A('bass', bass().solid((-.35, 0, -.16, .35, 1.9, .2))); A('skeleton', skeleton().solid((-.35, 0, -.25, .35, 1.9, .25))); A('microscope', microscope())
     A('bike', bike(), sheet='yard'); A('bike_teal', bike(TEAL), sheet='yard'); A('swing', swing(), sheet='yard'); A('swing_seat', swing_seat(), sheet='yard', ground=False); A('hoop', hoop(), ground=False)
     A('cup_gold', cup(0)); A('cup_silver', cup(1)); A('cup_copper', cup(2)); A('beam', beam(), sheet='light', ground=False, hidden=False); A('beam_low', beam(3, 3, 4.2, 1.), sheet='light', ground=False, hidden=False); A('planes', planes(), ground=False); A('solar', solar(), ground=False); A('wallclock', wallclock(), ground=False); A('extinguisher', extinguisher(), ground=False); A('pendant', pendant(), ground=False); A('pendant_red', pendant(RED), ground=False)
     A('board_lines', board_lines(), sheet='boards', ground=False); A('board_maths', board_maths(), sheet='boards', ground=False); A('board_menu', board_menu(), sheet='boards', ground=False)

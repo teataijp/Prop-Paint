@@ -57,11 +57,11 @@ class Mesh:
     def solid(self, *b): """Adds collision boxes (x0, y0, z0, x1, y1, z1); they follow later transforms."""; self.boxes = self.boxes + [tuple(map(float, x)) for x in b]; return self
     def solid_bounds(self, grow=0): lo, hi = self.bounds(); return self.solid((*(lo - grow), *(hi + grow)))
     # transforms, all return a new mesh
-    def map(self, fn, boxes=True):
-        """fn takes and returns an (n, 3) array. Turns faces around if fn mirrors."""
+    def map(self, fn, boxes=True, turns=None):
+        """fn takes and returns an (n, 3) array. Turns faces around if fn mirrors, which a look at the origin decides; turns: say so yourself when fn is not smooth there."""
         m = self.copy()
         if not m.f: return m
-        q = [fn(f.p) for f in m.f]; a, b = V(0, 0, 0), np.eye(3) * 1e-3; o = np.asarray(fn(np.vstack([a, b]))); flip = np.linalg.det((o[1:] - o[0]) * 1e3) < 0; ids = {}
+        q = [fn(f.p) for f in m.f]; a, b = V(0, 0, 0), np.eye(3) * 1e-3; o = np.asarray(fn(np.vstack([a, b]))); flip = np.linalg.det((o[1:] - o[0]) * 1e3) < 0 if turns is None else turns; ids = {}
         for f, p in zip(m.f, q):
             f.p = np.asarray(p, float); f.n = None
             if f.sm: f.sm = ids.setdefault(f.sm, newid())
@@ -85,7 +85,7 @@ class Mesh:
     def jitter(self, amount=.012, seed=1):
         """Hand made feel: moves each corner a little, equal corners equally."""
         def f(p): q = np.round(p * 512).astype(np.int64); a, b = q[:, 0] * 73 + q[:, 1] * 9973, q[:, 2] * 193 + q[:, 1]; return p + (np.column_stack([mats.h(a, b, seed + i) for i in range(3)]) - .5) * 2 * amount
-        return self.map(f, False)
+        return self.map(f, False, turns=False)
     def warp(self, fn, cuts=0):
         """fn(x, y, z) -> (x, y, z) on arrays. Split long faces first with .fine(size)."""
         return self.map(lambda p: np.column_stack(np.broadcast_arrays(*fn(p[:, 0], p[:, 1], p[:, 2]))), False).retex()
@@ -496,6 +496,30 @@ def tray(w, hh, d, wall, mat, inner=None, bevel=0):
     i = inner or mat; x, z = w / 2, d / 2; m = box(w, wall, d, mat, at=(0, 0, 0)); return m + boxes([(-x, wall, z - wall, x, hh, z), (-x, wall, -z, x, hh, -z + wall), (-x, wall, -z + wall, -x + wall, hh, z - wall), (x - wall, wall, -z + wall, x, hh, z - wall)], mat, bevel)
 
 # ---------------------------------------------------------------- collision
+def skin(mesh, res=.25, most=128):
+    """Boxes that follow the surface closely, for heroes people shoot past: cells the surface runs through, joined without filling anything in. Coarser cells until most is enough."""
+    P = []
+    for f in mesh.f:
+        for i in range(1, len(f.p) - 1): a, u, v = f.p[0], f.p[i] - f.p[0], f.p[i + 1] - f.p[0]; k = max(2, int(math.ceil(max(np.linalg.norm(u), np.linalg.norm(v)) / res * 5)) + 1); s, t = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); q = s + t <= 1 + 1e-9; P.append(a + s[q][:, None] * u + t[q][:, None] * v)
+    P = np.vstack(P); lo = P.min(0) - 1e-4
+    while True:
+        I = np.floor((P - lo) / res).astype(int); n = I.max(0) + 1; g = np.zeros(n, bool); g[tuple(I.T)] = True; left = g.copy(); own = np.full(n, -1); k = 0
+        for c in np.argwhere(g):
+            if not left[tuple(c)]: continue
+            best = None
+            for order in ((1, 0, 2), (0, 2, 1), (2, 1, 0)):
+                a, b = list(c), [v + 1 for v in c]
+                for x in order:
+                    while b[x] < n[x]:
+                        e, h = list(a), list(b); e[x], h[x] = b[x], b[x] + 1
+                        if not left[e[0]:h[0], e[1]:h[1], e[2]:h[2]].all(): break
+                        b[x] += 1
+                v = np.prod(np.subtract(b, a)); best = (v, a, b) if best is None or v > best[0] else best
+            _, a, b = best; w = tuple(slice(p, q) for p, q in zip(a, b)); left[w] = False; own[w] = k; k += 1
+        if k <= most: break
+        res *= 1.12
+    o = own[tuple(I.T)]; A, B = np.full((k, 3), 9e9), np.full((k, 3), -9e9); np.minimum.at(A, o, P); np.maximum.at(B, o, P); t = np.maximum(0, .06 - (B - A)) / 2
+    return [tuple(round(float(v), 3) for v in (*a, *b)) for a, b in zip(A - t, B + t)]
 def fit(mesh, res=.25, most=16, thin=True):
     """A few boxes around the shape. res: cell size in blocks. thin: also counts surfaces without a volume."""
     lo, hi = mesh.bounds(); n = np.maximum(1, np.ceil((hi - lo) / res - 1e-6)).astype(int); st = (hi - lo) / n; ax = [lo[i] + st[i] * (np.arange(n[i]) + .5) for i in range(3)]; X = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); g = mesh.contains(X).reshape(n)
@@ -647,8 +671,8 @@ class Kit:
     """Collects the meshes of one map and writes meshes and textures."""
     def __init__(self, map, out=OUT, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
     def add(self, name, mesh, collision=None, sheet='sheet', budget=3000, ground=True, hidden=True, res=.25, most=16, dist=.7):
-        """collision: None = the boxes set with .solid(...), 'fit' = found from the shape, or a list of boxes. sheet: meshes with the same sheet share a texture."""
-        b = fit(mesh, res, most) if collision == 'fit' else list(collision) if collision is not None else list(mesh.boxes); self.items[name] = dict(mesh=mesh, col=b, sheet=sheet, budget=budget, ground=ground, hidden=hidden, dist=dist); return mesh
+        """collision: None = the boxes set with .solid(...), 'fit' = found from the shape, 'skin' = close to the surface with many boxes, or a list of boxes. sheet: meshes with the same sheet share a texture."""
+        b = fit(mesh, res, most) if collision == 'fit' else skin(mesh, res, most) if collision == 'skin' else list(collision) if collision is not None else list(mesh.boxes); self.items[name] = dict(mesh=mesh, col=b, sheet=sheet, budget=budget, ground=ground, hidden=hidden, dist=dist); return mesh
     def write(self):
         sheets = {}; bad = []
         for n, i in self.items.items(): sheets.setdefault(i['sheet'], []).append(n)

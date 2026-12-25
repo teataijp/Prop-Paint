@@ -131,7 +131,7 @@ def kitchen(b):
     for i, (y, z) in enumerate(((17, 18), (17, 20), (15, 19), (18, 21), (14, 21))): b.set(30, y, z, ('stone_button', 'polished_blackstone_button', 'oak_button', 'crimson_button', 'warped_button')[i] + '[face=wall,facing=west]')
     sign(b, 30, 15, 21, 'west', 'EGGS', 'WOOL', 'CAT FOOD', 'WOOL', wood='mangrove')
     for y in (13, 19): b.fill(31, y, 18, 31, y, 22, 'light_blue_concrete'); b.fill(32, y, 12, 32, y, 12, 'light_blue_concrete')
-    b.fill(31, 8, 14, 31, 12, 14, 'ladder[facing=east]')
+    b.fill(31, 8, 12, 31, 12, 12, 'ladder[facing=east]') # at the far end, or a seeker who falls in behind it stays there
     # table, two stools, steps of flour and tins
     table(b, 21, 23, 30, 30, 12, 'birch_planks', 'stripped_birch_log', 'birch_planks')
     for x, z in ((19, 26), (25, 32)):
@@ -465,6 +465,8 @@ def bathroom(b):
     for x, z in ((96, 37), (101, 37), (96, 44), (101, 44)): b.set(x, 8, z, 'gold_block')
     b.fill(96, 9, 36, 101, 9, 45, 'cyan_concrete'); b.walls(96, 10, 36, 101, 11, 45, 'cyan_concrete'); b.walls(96, 12, 36, 101, 12, 45, 'smooth_quartz'); b.fill(97, 10, 37, 100, 11, 44, 'water')
     for x, z in ((97, 37), (98, 37), (97, 38), (100, 44), (99, 44), (100, 43), (97, 44), (100, 37)): b.set(x, 12, z, 'white_wool')
+    for x, z in ((97, 37), (100, 44), (97, 44), (100, 37)): b.fill(x, 10, z, x, 11, z, 'white_wool') # foam to climb out on
+    b.set(97, 10, 38, 'white_wool'); b.set(100, 10, 43, 'white_wool')
     b.set(98, 13, 37, 'white_wool'); b.fill(98, 13, 45, 98, 15, 45, 'gold_block'); b.set(99, 13, 45, 'gold_block'); b.set(98, 15, 44, 'gold_block')
     for i, c in enumerate(('pink_wool', 'light_blue_wool', 'white_wool', 'yellow_wool')): b.fill(95, 8, 44 - i, 95, 8 + i, 44 - i, c) if i < 4 else None
     b.fill(95, 8, 45, 95, 8, 45, 'white_wool'); b.set(94, 8, 41, 'white_wool'); b.set(94, 8, 42, 'light_blue_wool')
@@ -515,7 +517,7 @@ def bedroom(b):
     pile(b, 9, (77, 53, 'chest[facing=east]'), (77, 55, 'chest[facing=east]', 'chest[facing=east]'), (77, 57, 'white_concrete'), (79, 58, 'brown_wool', 'brown_wool'), (77, 59, 'barrel[facing=up]')); b.set(81, 8, 54, 'white_concrete'); b.set(81, 8, 53, 'white_concrete')
     sign(b, 81, 12, 57, 'east', 'WINTER', '', '(all year)')
     trim(b, 77, 8, 50, 80, 19, 60, 'birch_planks', 'stripped_oak_log'); trim(b, 98, 8, 68, 102, 11, 70, 'dark_oak_planks', 'stripped_oak_log'); trim(b, 99, 8, 50, 102, 11, 51, 'dark_oak_planks', 'stripped_oak_log')
-    b.set(97, 11, 69, 'warped_button[face=wall,facing=west]'); b.set(102, 9, 52, 'warped_button[face=wall,facing=south]'); b.set(81, 14, 57, 'warped_button[face=wall,facing=east]'); b.fill(101, 8, 52, 101, 12, 52, 'ladder[facing=south]')
+    b.set(97, 11, 69, 'warped_button[face=wall,facing=west]'); b.set(101, 9, 52, 'warped_button[face=wall,facing=south]'); b.set(81, 14, 57, 'warped_button[face=wall,facing=east]'); b.fill(102, 8, 52, 102, 11, 52, 'ladder[facing=south]')
     b.fill(77, 9, 61, 80, 9, 61, 'birch_trapdoor[facing=south,open=true]')
     # dressing table below the window
     window(b, 'south', 81, 90, 14, 20, ('light_blue_wool', 'white_wool'), 12)
@@ -594,6 +596,9 @@ def true_size(b):
 def furnish(b):
     R.seed(23)
     for f in (kitchen, pantry, mouse, dining, living, hall, sewing, bathroom, bedroom, attic, true_size): f(b)
+    # places behind other things where no bullet from any seeker's eye arrives (tools/preview/nooks.py), and a hole nobody climbs out of
+    for x, y, z in ((41, 11, 24), (41, 14, 14), (41, 14, 17), (41, 17, 20), (41, 17, 21), (45, 14, 20), (50, 14, 13), (50, 14, 21), (50, 14, 22), (50, 14, 27), (50, 15, 14), (50, 17, 13), (50, 17, 24), (50, 17, 25), (50, 17, 27), (41, 18, 21), (50, 18, 13)): b.set(x, y, z, 'barrel[facing=up]')
+    b.set(12, 19, 19, 'brown_terracotta'); b.set(102, 14, 17, 'magenta_wool'); b.set(102, 14, 22, 'orange_wool'); b.set(102, 17, 16, 'red_wool'); b.set(20, 9, 66, 'red_wool')
     # soft light on upper walls and ceilings
     for x0, z0, x1, z1, ys, v in ((14, 14, 36, 34, (13, 17, 20), 15), (55, 14, 72, 34, (13, 17, 20), 15), (79, 14, 100, 30, (13, 17, 20), 15), (79, 37, 100, 45, (13, 17, 20), 15), (79, 52, 100, 69, (13, 17, 20), 15), (14, 41, 49, 69, (13, 17, 20), 15), (62, 41, 72, 69, (14, 20, 26, 32), 15), (55, 52, 61, 69, (14, 20, 26, 31), 15), (56, 28, 101, 37, (29, 34), 14), (77, 41, 101, 55, (29, 35), 14)):
         nx, nz = max(1, round((x1 - x0) / 6)), max(1, round((z1 - z0) / 6))

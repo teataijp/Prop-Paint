@@ -11,9 +11,10 @@ def near(a, b, t, s): ok(abs(a - b) < t, '%s is %.4f, not %.4f' % (s, a, b))
 P = lambda n: n / 2 * sin(tau / n) # area of a regular polygon
 SH = {'box': (box(1, 1, 1, w), 1), 'bevel': (box(1, 1, 1, w, .1), None), 'cylinder': (cylinder(.5, 2, w, 12), P(12) * .25 * 2), 'cone': (cone(.5, 1, w, 12), P(12) * .25 / 3), 'sphere': (sphere(.5, w, 16, 12), None), 'dome': (dome(.5, w), None), 'torus': (torus(.5, .1, w), None),
       'tube': (tube(curve([(0, 0, 0), (0, 1, 0), (1, 1.5, 0)]), .1, w), None), 'extrude': (extrude([(0, 0), (1, 0), (1, 1), (.5, .4), (0, 1)], .3, w), .7 * .3), 'letters': (letters('Abg8', 1, .2, w), None), 'arch': (arch(1, 1.5, .4, .3, w), None), 'sweep': (sweep([(-.1, -.1), (.1, -.1), (.1, .1), (-.1, .1)], [(0, 0, 0), (0, 1, 0)], w), .04),
+      'jitter': (sphere(1, w, 7, 5).jitter(.18, 14), None), 'jitter2': (sphere(1, w, 7, 5).jitter(.02, 5), None),
       'mirror': (tube([(0, 0, 0), (1, 1, 0)], .1, w).mirror('x'), None), 'cut': (box(1, 1, 1, w).cut((0, .5, 0), (1, 1, 0), w), .5), 'minus': (box(1, 1, 1, w).minus(box(.5, 2, .5, w).at(0, -.5, 0)), .75), 'union': (box(1, 1, 1, w).union(box(1, 1, 1, w).at(.5, 0, 0)), 1.5), 'inter': (box(1, 1, 1, w).inter(box(1, 1, 1, w).at(.5, .5, 0)), .25), 'bend': (box(.2, 2, .2, w).fine(.25).bend(60), .08), 'frame': (frame(2, 1, [(0, 0), (0, .1), (.1, .1), (.1, 0)], w), None)}
 for n, (m, v) in SH.items():
-    ok(m.volume() > 0, n + ' is inside out'); q = outward(m); ok(q > .97 or n in ('frame', 'extrude', 'letters') and q > .8, '%s: only %.2f of the faces look outwards' % (n, q))
+    ok(m.volume() > 0, n + ' is inside out'); q = outward(m); ok(q > .97 or n in ('frame', 'extrude', 'letters') and q > .8 or n.startswith('jitter') and q > .6, '%s: only %.2f of the faces look outwards' % (n, q))
     if v is not None: near(m.volume(), v, .012, 'volume of ' + n)
 b = fit(box(1, 1, 1, w).at(0, 0, 0) + box(3, .5, 1, w), .25); near(sum((c[3] - c[0]) * (c[4] - c[1]) * (c[5] - c[2]) for c in b), 2.5, .05, 'fitted volume'); ok(len(b) <= 3, 'too many boxes')
 k = Kit('test', quiet=True); [k.add(n, m) for n, (m, _) in SH.items()]; inner = box(1, 1, 1, w) + box(.3, .3, .3, w).at(0, .3, 0); k.add('hidden', inner); k.write(); r = check(tmp + '/scenery/test/hidden.json'); ok(r['quads'] == 6, 'hidden faces were kept: %d' % r['quads'])

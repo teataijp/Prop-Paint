@@ -384,10 +384,12 @@ def sunset():
         for p in q: v += [round(float(t), 4) for t in (*p, *m)]
     for x0, x1, u0, u1 in ((-39, -26, 1, .5), (-26, -12.2, .5, 0)): w += [x0, 0, -4, u0, 0, 0, 1, 0, x0, 0, 12, u0, 1, 0, 1, 0, x1, 0, 12, u1, 1, 0, 1, 0, x1, 0, -4, u1, 0, 0, 1, 0]
     json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/dusk', mode='glow', smooth=False, vertices=v)], collision=[]), open(ASSETS + '/scenery/last_ride/dusk.json', 'w')); json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/glitter', mode='glow', smooth=False, vertices=w)], collision=[]), open(ASSETS + '/scenery/last_ride/glitter.json', 'w'))
+# things as large as a person stop bodies and bullets
+PROPS = dict(spare_hare=[(-.4, 0, -.4, .4, 2.3, .4)], misprint='fit', anchor=[(-.25, .1, -.18, .25, 3, .15), (-1.05, .1, -.18, 1.05, .9, .15)])
 def main():
     k = Kit('last_ride'); want = set(sys.argv[1:]); sheets = {v[1] for n, v in HERO.items() if n in want}
     for n, (f, sh, bud) in HERO.items():
-        if not want or sh in sheets: k.add(n, f(), sheet=sh, budget=bud, ground=n.startswith(('face', 'train', 'striker', 'cannon', 'icon', 'rowboat', 'ghost', 'spare', 'anchor', 'misprint', 'wagon')))
+        if not want or sh in sheets: k.add(n, f(), PROPS.get(n), sheet=sh, budget=bud, ground=n.startswith(('face', 'train', 'striker', 'cannon', 'icon', 'rowboat', 'ghost', 'spare', 'anchor', 'misprint', 'wagon')))
     if not want or 'track' in want:
         c = coaster(); [k.add(n, m, sheet='track' if n[1] == 'r' else 'timber', budget=3000, ground=False) for n, (m, o) in c.items()]; json.dump({n: [float(v) for v in o] for n, (m, o) in c.items()}, open(ROOT + '/tools/assets/map_ride_pieces.json', 'w'))
     k.write()

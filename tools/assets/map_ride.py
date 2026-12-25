@@ -622,7 +622,7 @@ def scatter(b):
 
 def ride():
     R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); gates(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); seaside(b); signs(b); trestles(b); carousel_rail(b)
-    below(b); tunnel_lights(b); scatter(b); b.connect(); return b
+    below(b); tunnel_lights(b); scatter(b); b.set(7, 10, 59, None); b.connect(); return b # without the pot nobody stays behind the barrel
 
 HIDERS = [(46.5, 9, 23.5, 0), (34.5, 9, 28.5, 0), (58.5, 9, 28.5, 0), (32.5, 9, 14.5, 90), (60.5, 9, 14.5, -90), (46.5, 9, 30.5, 0), (48.5, 9, 40.5, 0), (46.5, 9, 48.5, 0), (34.5, 9, 40.5, 90), (61.5, 9, 41.5, -90), (22.5, 9, 47, 90), (75.5, 9, 33.5, 0), (32.5, 9, 48.5, 0), (47.5, 9, 55.5, 0), (64.5, 9, 28.5, 0), (26.5, 9, 23.5, 0)]
 MAP = {

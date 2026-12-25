@@ -240,12 +240,13 @@ def balloons():
     return o.smooth() + box(.3, .4, .3, painted(TEAL), .04)
 
 k = Kit('closing_time')
+BODY = dict(collision=[(-.28, 0, -.22, .28, 1.9, .22)]) # mannequins stop a body and a bullet
 LIST = {
-    'gerald': (gerald, dict(collision=[(-1.6, 0, 1.4, -.7, 6, 2.5), (.7, 0, 1.4, 1.6, 6, 2.5), (-1.6, 0, -2.5, -.7, 6, -1.4), (.7, 0, -2.5, 1.6, 6, -1.4), (-1.2, 5.1, -2.7, 1.2, 7.5, 2.7), (-.75, 7.5, 1.6, .75, 17.2, 3.7), (-.6, 15.8, 3.7, .6, 17.1, 5)])),
+    'gerald': (gerald, dict(collision='skin', res=.25, most=160)),
     'escalator': (escalator, dict(collision=escalator_boxes(), ground=False)), 'bottle': (bottle, dict(collision=[])), 'bottle_stand': (bottle_stand, dict(collision=[(-1.4, 0, -1.4, 1.4, .92, 1.4), (-1.05, .9, -1.05, 1.05, 4.6, 1.05)])),
-    'rabbit': (rabbit, dict(collision='fit', res=.3, most=22)), 'carousel_frame': (carousel_frame, dict(collision=ring_boxes(2.35, 4.8, .9))), 'carousel_belt': (carousel_belt, dict(collision=[], ground=False)),
-    'lady_red': (lambda: mannequin(0, velvet('#b3263c'), 'skirt', velvet('#b3263c').stripes(velvet('#8c1a30'), 3)) + hat('#2a2733', RED).at(0, 1.91, 0), {}), 'lady_teal': (lambda: mannequin(1, fabric(TEAL), 'skirt', fabric(CREAM).check(fabric(TEAL), 3)) + hat('#e0a62e', TEAL).at(0, 1.91, 0), {}),
-    'gent': (lambda: mannequin(2, fabric('#3a4a7a').stripes(fabric('#53659c'), 1, 3), fabric('#3a4a7a')) + bag('#8a4b2a').scale(.8).at(0, .73, .36), {}),
+    'rabbit': (rabbit, dict(collision='skin', res=.25, most=120)), 'carousel_frame': (carousel_frame, dict(collision=ring_boxes(2.35, 4.8, .9))), 'carousel_belt': (carousel_belt, dict(collision=[], ground=False)),
+    'lady_red': (lambda: mannequin(0, velvet('#b3263c'), 'skirt', velvet('#b3263c').stripes(velvet('#8c1a30'), 3)) + hat('#2a2733', RED).at(0, 1.91, 0), BODY), 'lady_teal': (lambda: mannequin(1, fabric(TEAL), 'skirt', fabric(CREAM).check(fabric(TEAL), 3)) + hat('#e0a62e', TEAL).at(0, 1.91, 0), BODY),
+    'gent': (lambda: mannequin(2, fabric('#3a4a7a').stripes(fabric('#53659c'), 1, 3), fabric('#3a4a7a')) + bag('#8a4b2a').scale(.8).at(0, .73, .36), BODY),
     'trolley': (trolley, dict(collision=[(-.4, 0, -.75, .4, 1.05, .65)])), 'till': (till, dict(collision=[(-.35, 0, -.3, .35, .75, .3)])), 'bread': (bread, {}), 'fishes': (fishes, {}), 'bath': (bath, dict(collision=[(-1, 0, -.48, 1, .7, .48)])), 'toilet': (toilet, dict(collision=[(-.28, 0, -.42, .28, .9, .45)])),
     'parasol_red': (lambda: parasol(RED, CREAM), dict(collision=[(-.3, 0, -.3, .3, .14, .3), (-.06, 0, -.06, .06, 2.6, .06)])), 'parasol_teal': (lambda: parasol(TEAL, CREAM), dict(collision=[(-.3, 0, -.3, .3, .14, .3), (-.06, 0, -.06, .06, 2.6, .06)])),
     'forklift': (forklift, dict(collision=[(-.62, 0, -.95, .62, 1.2, .8), (-.55, 1.2, -.85, .55, 2.12, .5), (-.35, .25, .8, .35, .36, 1.75)])), 'pendant_red': (lambda: pendant(RED), {}), 'pendant_teal': (lambda: pendant(TEAL), {}), 'cloud': (cloud_, {}), 'plane': (plane, {}), 'tag_red': (lambda: tag('#e4574f'), {}), 'tag_yellow': (lambda: tag('#f4c93f'), {}),
