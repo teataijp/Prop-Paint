@@ -20,42 +20,48 @@ final class Boards {
         p.sheet(PICTURE_X - 8, PICTURE_Y - 8, PICTURE_W + 16, PICTURE_H + 16, Pen.SHEET, 3, 1);
         if (!picture) { p.fill(PICTURE_X, PICTURE_Y, PICTURE_W, PICTURE_H, 0xFFEBDDC2, 2); p.centred("?", 0, -86, 60, 100, true, 0x7075677B, 3); }
         p.art(Art.TAPE, PICTURE_X - 18, PICTURE_Y - 17, 62, 17, 0xE0FFC52E, 4); p.art(Art.TAPE, PICTURE_X + PICTURE_W - 44, PICTURE_Y - 17, 62, 17, 0xE086DCC8, 4);
-        float w = Math.min(280, p.width(name, 24, true) + 40);
-        p.art(Art.BRUSH, -w / 2, 36, w, 34, Pen.SUN, 1);
-        p.centred(name, 0, 40, 24, 250, true, Pen.INK, 2);
-        if (problem != null) p.paragraph(problem, 0, 80, 10, 15, 280, 3, Pen.RED_INK, 1);
+        // The lowest fifth of both pages stays free: START floats in front of it.
+        String[] title = p.width(name, 15, true) > 250 ? halves(name) : new String[]{name}; boolean two = title.length > 1; float cap = two ? 15 : 22, w = 0;
+        for (String t : title) w = Math.max(w, Math.min(280, p.width(t, cap, true) + 40));
+        p.art(Art.BRUSH, -w / 2, 27, w, two ? 41 : 32, Pen.SUN, 1);
+        for (int i = 0; i < title.length; i++) p.centred(title[i], 0, 31 + i * 18, cap, 250, true, Pen.INK, 2);
+        float y = two ? 74 : 65;
+        if (problem != null) p.paragraph(problem, 0, y, 10, 14, 280, two ? 2 : 3, Pen.RED_INK, 1);
         else {
-            p.paragraph(description, 0, 80, 9.5f, 14.5f, 284, 2, Pen.INK, 1);
+            p.paragraph(description, 0, y, 9.5f, 13.5f, 284, two ? 1 : 2, Pen.INK, 1);
             String n = min == max ? p.tr(K + "players_exact", min) : p.tr(K + "players", min, max); float x = -(p.width(n, 9, false) + 22) / 2;
-            p.art(Art.PEOPLE, x, 111, 17, 17, Pen.INK, 1); p.text(n, x + 22, 115, 9, false, Pen.INK, 1);
+            p.art(Art.PEOPLE, x, 93, 17, 17, Pen.INK, 1); p.text(n, x + 22, 97, 9, false, Pen.INK, 1);
         }
     }
+    /** A long name in two lines, broken at the space nearest to its middle. */
+    private static String[] halves(String s) {
+        int best = -1;
+        for (int i = s.indexOf(' '); i >= 0; i = s.indexOf(' ', i + 1)) if (best < 0 || Math.abs(i - s.length() / 2) < Math.abs(best - s.length() / 2)) best = i;
+        return best < 0 ? new String[]{s} : new String[]{s.substring(0, best), s.substring(best + 1)};
+    }
 
-    private static final String[] ROWS = {"seekers", "prepare", "hunt", "ammo", "taunts", "interval", "radius", "elimination", "ident", "copy", "together"};
-    /** Right page: the live settings and how to change them. */
+    private static final String[] ROWS = {"seekers", "prepare", "hunt", "ammo", "interval", "elimination"};
+    /** Right page: the six settings everybody asks about, large enough for a half size player at the spawn. The panel shows the others. */
     static void settings(Pen p, MatchSettings s, String key) {
         p.art(Art.BRUSH, -112, -143, 224, 34, Pen.MINT, 0);
         p.centred(p.tr(K + "settings"), 0, -138, 22, 240, true, Pen.INK, 1);
-        float y = -98;
-        for (int i = 0; i < ROWS.length; i++, y += 18.6f) {
-            boolean off = (i == 5 || i == 6) && !s.forcedTaunts(), on = i == 4 && s.forcedTaunts() || i == 9 && s.copyPaste() || i == 10 && s.collaboration() || i == 8 && s.ident().ordinal() != 0;
-            String v = off ? "–" : value(p, s, i), l = p.tr(U + "set." + ROWS[i]);
-            float vc = p.shrink(v, 10, 130, false); v = p.cut(v, vc, 130, false); float vw = p.width(v, vc, false);
-            float lc = p.shrink(l, 10, 268 - vw, false); l = p.cut(l, lc, 268 - vw, false);
-            if (on) p.art(Art.BRUSH, 136 - vw, y - 4, vw + 12, 18, Pen.LEAF, 0);
-            p.text(l, -140, y, lc, false, off ? Pen.SOFT : Pen.INK, 1); p.text(v, 142 - vw, y, vc, false, off ? Pen.SOFT : Pen.INK, 1);
-            for (float x = -136 + p.width(l, lc, false), end = 136 - vw; x < end; x += 6) p.fill(x, y + 8.5f, 1.6f, 1.6f, 0x9075677B, 0);
+        float y = -96;
+        for (int i = 0; i < ROWS.length; i++, y += 26) {
+            String v = value(p, s, i), l = p.tr(U + "set." + ROWS[i]);
+            float vc = p.shrink(v, 14, 140, false); v = p.cut(v, vc, 140, false); float vw = p.width(v, vc, false);
+            float lc = p.shrink(l, 14, 268 - vw, false); l = p.cut(l, lc, 268 - vw, false);
+            p.text(l, -140, y, lc, false, Pen.INK, 1); p.text(v, 142 - vw, y, vc, false, Pen.INK, 1);
+            for (float x = -134 + p.width(l, lc, false), end = 136 - vw; x < end; x += 7) p.fill(x, y + 11.5f, 2, 2, 0x9075677B, 0);
         }
-        p.art(Art.LINE_H, -140, 108, 280, 3, Pen.INK, 0);
-        p.paragraph(p.tr(K + "panel_hint", key), 0, 118, 9.5f, 14.5f, 280, 2, Pen.INK, 1);
+        p.art(Art.LINE_H, -140, 62, 280, 3, Pen.INK, 0);
+        p.paragraph(p.tr(K + "panel_hint", key), 0, 71, 10, 15, 280, 2, Pen.INK, 1);
     }
     private static String value(Pen p, MatchSettings s, int row) {
         return switch (row) {
             case 0 -> "" + s.seekers(); case 1 -> time(s.prepareSeconds()); case 2 -> time(s.huntSeconds());
             case 3 -> s.infiniteAmmo() ? p.tr(U + "ammo.infinite") : p.tr(U + (s.ammo() == 1 ? "ammo.one" : "ammo.each"), s.ammo());
-            case 4 -> p.tr(U + (s.forcedTaunts() ? "on" : "off")); case 5 -> time(s.tauntInterval()); case 6 -> p.tr(U + "blocks", s.tauntRadius());
-            case 7 -> p.tr(U + "elim." + s.elimination().name().toLowerCase(Locale.ROOT)); case 8 -> p.tr(U + "ident." + s.ident().name().toLowerCase(Locale.ROOT));
-            case 9 -> p.tr(U + (s.copyPaste() ? "on" : "off")); default -> p.tr(U + (s.collaboration() ? "on" : "off"));
+            case 4 -> s.forcedTaunts() ? time(s.tauntInterval()) : p.tr(U + "off");
+            default -> p.tr(U + "elim." + s.elimination().name().toLowerCase(Locale.ROOT));
         };
     }
     static String time(long seconds) { return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60; }
@@ -75,8 +81,12 @@ final class Boards {
         float c = p.shrink(s, 9, 88, false); s = p.cut(s, c, 88, false); float w = p.width(s, c, false) + 17;
         p.art(icon, -w / 2, y - 2, 13, 13, tint, 3); p.text(s, -w / 2 + 17, y + (9 - c) / 2, c, false, Pen.INK, 3);
     }
-    /** On the stands before the first match. */
-    static void empty(Pen p, String text) { p.sheet(-56, -26, 112, 52, Pen.SHEET, 2, 1); p.paragraph(text, 0, -14, 9, 15, 98, 2, Pen.INK, 3); }
+    /** Stands without a work: a blank sheet waits on them, 100 x 100 points, and the plate says for whom. */
+    static void waiting(Pen p, int tape) {
+        p.fill(-46, -44, 96, 96, 0x40241A30, 0); p.sheet(-48, -48, 96, 96, Pen.SHEET, 2.5f, 1); p.art(Art.TAPE, -22, -50, 44, 13, tape, 3);
+        p.centred("?", 0, -24, 50, 80, true, 0x8075677B, 3);
+    }
+    static void reserved(Pen p, String text) { p.sheet(-56, -26, 112, 52, Pen.SHEET, 2, 1); p.paragraph(text, 0, -14, 9, 15, 98, 2, Pen.INK, 3); }
     /** Name alone, for the back of a pot. */
     static void back(Pen p, String name) { p.sheet(-50, -16, 100, 32, Pen.SHEET, 2, 1); p.centred(name, 0, -8, 15, 90, true, Pen.INK, 3); }
     /** Arrow on a page button, 40 points wide. */

@@ -202,11 +202,6 @@ public final class LobbyClient {
 
     private static void cards(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f) {
         card(pose, buffers, cam, f, "practice", "practice", 4.2f); card(pose, buffers, cam, f, "taunts", "taunts", 4.2f);
-        if (WORKS.count() == 0) for (int i = 0; i < pots.length; i += 4) {
-            Spot s = pots[i]; Vec3 at = s.pos().add(-Math.sin(Math.toRadians(s.yaw())) * 1.5, -1, Math.cos(Math.toRadians(s.yaw())) * 1.5);
-            if (!face(pose, at, s.yaw(), Boards.PLATE, 1.6, 48, cam, f)) continue;
-            board("empty", 0, Boards.PLATE, p -> Boards.empty(p, p.tr("paintedprophunt.lobby.card.gallery"))).draw(pose, buffers, light(at, s.yaw())); pose.popPose();
-        }
     }
     private static void card(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String name, String text, float blocks) {
         Spot s = marks.get("card_" + name);
@@ -220,8 +215,9 @@ public final class LobbyClient {
         float age = (mc.level.getGameTime() % 24000) + partial, turn = age % 480 * .75f; // a full turn in 24 seconds
         for (int i = 0; i < pots.length; i++) {
             Works.Work w = WORKS.at(i); Spot s = pots[i]; Vec3 at = s.pos();
-            if (w == null || at.distanceToSqr(cam) > 90 * 90 || !f.isVisible(new AABB(at.x - 1.7, at.y - 2, at.z - 1.7, at.x + 1.7, at.y + 2.6, at.z + 1.7))) continue;
+            if (at.distanceToSqr(cam) > 90 * 90 || !f.isVisible(new AABB(at.x - 1.7, at.y - 2, at.z - 1.7, at.x + 1.7, at.y + 2.6, at.z + 1.7))) continue;
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(at.x, at.y + .5, at.z));
+            if (w == null) { if (WORKS.free(i)) waiting(pose, buffers, cam, f, s, i, light); continue; }
             var painting = w.painting();
             if (painting != null && w.fit()) {
                 pose.pushPose(); pose.translate(at.x, at.y, at.z); w.place(pose, turn + i * 40);
@@ -240,6 +236,13 @@ public final class LobbyClient {
         if (a != null && b != null && face(pose, a.pos().add(b.pos()).scale(.5).add(0, .6, 0), a.yaw(), Boards.PLATE, 1, 50, cam, f)) {
             board("page", WORKS.page() * 100 + WORKS.pages(), Boards.PLATE, p -> Boards.pageNumber(p, WORKS.page() + 1, WORKS.pages())).draw(pose, buffers, light(a.pos(), a.yaw())); pose.popPose();
         }
+    }
+    /** A stand nobody has earned yet. */
+    private static void waiting(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, Spot s, int i, int light) {
+        double nx = -Math.sin(Math.toRadians(s.yaw())), nz = Math.cos(Math.toRadians(s.yaw())); int k = i % TAPES.length;
+        WorldPen blank = board("waiting" + k, 0, Boards.PLATE, p -> Boards.waiting(p, TAPES[k]));
+        for (int side = 0; side < 2; side++) if (face(pose, s.pos().add(0, 1.25, 0), s.yaw() + side * 180, Boards.PLATE, 1.8, 90, cam, f)) { blank.draw(pose, buffers, light); pose.popPose(); }
+        if (face(pose, s.pos().add(nx * 1.5, -1, nz * 1.5), s.yaw(), Boards.PLATE, 1.6, 40, cam, f)) { board("reserved", 0, Boards.PLATE, p -> Boards.reserved(p, p.tr("paintedprophunt.lobby.card.gallery"))).draw(pose, buffers, light); pose.popPose(); }
     }
     private static void turner(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 cam, Frustum f, String mark, boolean forward) {
         Spot s = marks.get(mark);

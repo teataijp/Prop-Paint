@@ -78,7 +78,8 @@ public final class BoardsTest {
         for (String c : new String[]{"practice", "taunts"}) board("card_" + c, 4.2f * 16, 24, p -> Boards.card(p, p.tr("paintedprophunt.lobby.card." + c), 4.2f));
         board("plate", 120, 90, p -> Boards.plate(p, "Derek", 20 * 252 + 7, 20 * 41.5, false, 0xE0FFC52E));
         board("plate_win", 120, 90, p -> Boards.plate(p, "WWWWWWWWWWWWWWWW", 72000, 72000, true, 0xE086DCC8));
-        board("empty", 120, 74, p -> Boards.empty(p, p.tr("paintedprophunt.lobby.card.gallery")));
+        board("reserved", 120, 74, p -> Boards.reserved(p, p.tr("paintedprophunt.lobby.card.gallery"))); board("waiting", 104, 104, p -> Boards.waiting(p, 0xE0FFC52E));
+        for (String n : new String[]{"Grandma's House", "The Museum of Slightly Wrong Paintings", "Closing Time", "W".repeat(48), "The Wonderful Wandering Workshop Of Mister Wimble"}) board("name_" + n.length(), 304, 304, p -> Boards.map(p, n, longText, 6, 16, null, true));
         board("back", 120, 90, p -> Boards.back(p, "Derek"));
         board("next", 40, 40, p -> Boards.turner(p, true)); board("prev", 40, 40, p -> Boards.turner(p, false)); board("page", 60, 30, p -> Boards.pageNumber(p, 6, 6));
         // the drawn curve lies on the paper of the mesh, a hair above it
@@ -102,6 +103,8 @@ public final class BoardsTest {
         check(seen[0] > 60 && seen[1] > 60, "both leaves were measured");
         Page l = leaves[0]; check(Math.abs(l.normal().dot(l.up())) < .001 && Math.abs(l.right().dot(l.up())) < .001 && l.normal().y > 0, "a leaf is a right-angled frame leaning back");
         Vec3 eye = l.middle().add(l.normal().scale(3)); check(l.hit(eye, l.normal().scale(-1)) < 3 && l.hit(eye, l.normal()) > 1e9 && l.hit(eye.add(l.right().scale(9)), l.normal().scale(-1)) > 1e9, "aiming at a leaf");
+        double yaw = Math.toRadians(marks.getAsJsonObject("settings_board").get("yaw").getAsDouble()); Vec3 c = leaves[1].middle(), out = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), stand = new Vec3(c.x, 13 + 1.62, c.z).add(out.scale(5)), look = new Vec3(c.x, 16, c.z).add(out.scale(1.3)).subtract(stand).normalize();
+        check(leaves[1].hit(stand, look) < 4.4, "a player in front of the wooden rest reaches the page: " + leaves[1].hit(stand, look));
         // fitted sizes
         check(Boards.time(252).equals("4:12") && Boards.time(3600).equals("60:00") && Boards.time(5).equals("0:05"), "clock");
         check(Works.scale(.2f, .3f) == 2, "small forms at most double"); check(Works.scale(3, 1) * 3 <= 1.501f && Works.scale(.5f, 8) * 8 <= 2.401f, "large forms stay on their pot");

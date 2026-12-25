@@ -120,13 +120,13 @@ public final class LobbyTests {
     private static MapService.Desk desk(TestCtx t) { MapService.Desk d = t.get(() -> Services.maps.desk()); t.check(d != null, "desk loads"); return d; }
     private static void tp(Bot b, MapService.Desk d, Vec3 p) { b.player.teleportTo(d.level(), p.x, p.y, p.z, 0, 0); }
 
-    private static Appearance furnace() {
+    static Appearance furnace() {
         BlockState s = Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.LIT, true).setValue(FurnaceBlock.FACING, Direction.EAST);
         return Appearance.block(s).withTurn(Appearance.block(s).parts(), 1, 90);
     }
-    private static Snapshot snap(String name, Appearance a, Painting p) { return new Snapshot(UUID.nameUUIDFromBytes(name.getBytes()), name, a, p, 30, 5000, 812.5, name.equals("Ada")); }
+    static Snapshot snap(String name, Appearance a, Painting p) { return new Snapshot(UUID.nameUUIDFromBytes(name.getBytes()), name, a, p, 30, 5000, 812.5, name.equals("Ada")); }
     /** Noise does not compress, so a 200 pixel face needs several packets. */
-    private static Painting art(int seed, int side) {
+    static Painting art(int seed, int side) {
         Painting p = new Painting(); RandomSource r = RandomSource.create(seed); Canvas c = p.open(5, side, side), one = p.open(9, 64, 64);
         for (int i = 0; i < c.px.length; i++) if (i % 5 != 0) c.px[i] = 0xFF000000 | r.nextInt(0x1000000);
         Arrays.fill(one.px, 0xFF102030 + seed); p.revision = 40 + seed; return p;

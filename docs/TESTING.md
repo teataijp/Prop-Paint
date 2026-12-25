@@ -39,6 +39,7 @@ preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, other
 | `tour/solo` | `TourSolo` | `ci-solo` | one client creates a singleplayer world: integrated server, refused start, `/paint test` |
 | `tour/play` | `TourPlay` | `ci-play` | lock preview, stacking from the floor, support leaves, standing on a disguised stair, seeker outline at cover, time in view |
 | `tour/reconnect` | `TourReconnect` | `ci-reconnect` | client processes are killed and started again: late joiner, back alive, shot while away, only seeker leaves, host leaves |
+| `tour/lobby` | `TourLobby` | `ci-lobby` | the desk at eye level and at half size, empty and full gallery, paging, button, pages and bell clicked through the crosshair, every installed map on the left page, frame time |
 | `tour/scenery` | `TourScenery` | `ci-scenery` | custom meshes, letters and pictures of a folder map: light beside real blocks, motion, bodies, bullets, eyedropper, resource reload, cost of 100,000 quads |
 
 `+sodium` after a tour (`tour/core+sodium`, branch `ci-core-sodium`) installs Sodium 0.8.15 and Iris 1.8.14 on the clients, fetched by SHA-512
