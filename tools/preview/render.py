@@ -3,6 +3,7 @@
 
   render.py out.png --nbt a.nbt[@x,y,z] [--nbt b.nbt@...]  --cam ex,ey,ez,tx,ty,tz[,fov]   perspective from e to t (fov default 70)
   render.py out.png --map folder/with/map.json             --plan [y]                      top view, everything at or above y cut away
+Scenery meshes, texts, canvases and ropes of the map are drawn too. --fast: half size, one sample, good enough for layout. VANILLA_LIGHT=1 shows the light of the plain game.
 Options: --iso (three quarter overview), --size 960x540, --time 3000 (day time ticks), --hour not needed. Several --cam options give out_0.png, out_1.png ...
 From Python: Scene().add(Build), .entity(...), .shoot(path, cam=(ex,ey,ez,tx,ty,tz,fov), size=(960,540), time=3000, cut=None).
 The first call compiles trace.c and dumps the vanilla block table into out/preview (a few seconds)."""
@@ -10,7 +11,8 @@ import argparse, json, math, os, struct, subprocess, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
-import build as B
+import build as B, mapdata, pickle
+from scenery import Soup
 JAR = zipfile.ZipFile(B.MC + '/mc-dev.jar'); NAMES = set(JAR.namelist())
 N = B.DIR; DI = {(1, 0, 0): 0, (-1, 0, 0): 1, (0, 1, 0): 2, (0, -1, 0): 3, (0, 0, 1): 4, (0, 0, -1): 5}
 GRASS, FOLIAGE = (.569, .741, .349), (.467, .671, .184)
@@ -69,7 +71,16 @@ def refs(n, p):
     return [one(m['apply']) for m in d['multipart'] if 'when' not in m or ok(m['when'])]
 
 class Baker:
-    def __init__(self): self.tex = Tex(); self.cache = {}
+    """Quads of block states. What was baked once is kept in out/preview/cache."""
+    FILE = B.ROOT + '/out/preview/cache/baker.pkl'
+    def __init__(self):
+        self.tex = Tex(); self.cache = {}; src = os.path.getmtime(os.path.abspath(__file__))
+        try:
+            if os.path.getmtime(self.FILE) > src: self.cache, self.tex.id, self.tex.im = pickle.load(open(self.FILE, 'rb'))
+        except Exception: pass
+        self.size = len(self.cache)
+    def save(self):
+        if len(self.cache) > self.size: os.makedirs(os.path.dirname(self.FILE), exist_ok=True); t = '%s.%d' % (self.FILE, os.getpid()); pickle.dump((self.cache, self.tex.id, self.tex.im), open(t, 'wb'), 4); os.replace(t, self.FILE)
     def ref(self, r, col, translucent=False, same=False):
         t, els = model(r['model']); out = []
         def tx(k):
@@ -206,57 +217,64 @@ class Baker:
         return bx(self.tex('block/white_wool'), (0, 0), (-4, 8, -4), (8, 16, 8))  # unknown entity: a plain white block of its rough size
 
 class Scene:
-    def __init__(self): self.b = {}; self.ents = []
+    def __init__(self): self.b = {}; self.ents = []; self.grids = []; self.soup = Soup()
     def add(self, build, dx=0, dy=0, dz=0):
         for (x, y, z), v in build.b.items(): self.b[(x + dx, y + dy, z + dz)] = v
         for e in build.ents: self.ents.append(dict(e, pos=(e['pos'][0] + dx, e['pos'][1] + dy, e['pos'][2] + dz)))
         return self
-    def add_map(self, folder):
-        m = json.load(open(folder + '/map.json' if os.path.isdir(folder) else folder)); d = folder if os.path.isdir(folder) else os.path.dirname(folder)
-        for p in m['pieces']: self.add(B.Build.load(os.path.join(d, p['file']), p['origin']))
-        dr = m.get('dressing', {})
+    def add_map(self, folder, scenery=True, phase='hunt'):
+        d = mapdata.load(folder); m = d.m; self.grids.append(d); self.ents += d.ents; dr = m.get('dressing', {})
         for k in ('mobs', 'npcs', 'props'):
             for e in dr.get(k, []): self.entity(e['type'], *e['pos'], e.get('yaw', 0), **(e.get('nbt') or {}))
+        if scenery: self.soup.all(m, phase)
         return self
     def entity(self, type, x, y, z, yaw=0, **nbt): self.ents.append(dict(type=type, pos=(x, y, z), yaw=yaw, nbt=nbt)); return self
-    def bounds(self): k = np.array(list(self.b)); return k.min(0), k.max(0)
-    def shoot(self, shots, size=(960, 540), time=3000):
+    def bounds(self):
+        k = [d.lo for d in self.grids] + [d.lo + np.array(d.g.shape)[[2, 0, 1]] - 1 for d in self.grids]
+        if self.b: q = np.array(list(self.b)); k += [q.min(0), q.max(0)]
+        return np.min(k, 0), np.max(k, 0)
+    def shoot(self, shots, size=(960, 540), time=3000, fast=False):
         """shots: list of (path, (ex, ey, ez, tx, ty, tz[, fov]), cut or None). fov < 0 is an orthographic view height."""
-        bk = Baker(); lo, hi = self.bounds(); lo = lo - 1; hi = hi + 2; nx, ny, nz = (int(v) for v in hi - lo + 1); st = {('air',): 0}; recs = [struct.pack('<3i', 0, 0, 0)]; g = np.zeros((ny, nz, nx), '<u2')
-        for (x, y, z), (n, p) in self.b.items():
+        bk = Baker(); fast = fast or bool(os.environ.get('FAST')); size = (size[0] // 2, size[1] // 2) if fast else size; lo, hi = self.bounds(); lo = lo - 1; hi = hi + 2; nx, ny, nz = (int(v) for v in hi - lo + 1); st = {('air',): 0}; recs = [struct.pack('<3i', 0, 0, 0)]; g = np.zeros((ny, nz, nx), '<u2')
+        def idx(n, p):
             k = B.key(n, p)
             if k not in st:
                 q = bk.state(n, p)
                 if p.get('waterlogged') == 'true': q = q + bk.state('minecraft:water', B.parse('water')[1])
                 st[k] = len(recs); recs.append(struct.pack('<3i', int(B.opaque(n, p)), B.light(n, p), len(q)) + b''.join(map(pack, q)))
-            g[y - lo[1], z - lo[2], x - lo[0]] = st[k]
-        ex = []
+            return st[k]
+        for d in self.grids: o = d.lo - lo; m = np.array([0] + [idx(n, p) for n, p in d.keys[1:]], '<u2')[d.g]; a, b, c = m.shape; v = g[o[1]:o[1] + a, o[2]:o[2] + b, o[0]:o[0] + c]; v[m > 0] = m[m > 0]
+        for (x, y, z), (n, p) in self.b.items(): g[y - lo[1], z - lo[2], x - lo[0]] = idx(n, p)
+        bk.save(); ex = []
         for e in self.ents:
             for q in bk.entity(e): q[0] -= lo[0]; q[1] -= lo[1]; q[2] -= lo[2]; ex.append(pack(q))
         a = (time % 24000 / 12000) * math.pi; day = max(0, math.sin(a)) if time < 12600 else 0; s = np.array([math.cos(a), math.sin(a), .32]); s /= np.linalg.norm(s)
         if day <= .02: s = np.array([-.4, .8, .35]); s /= np.linalg.norm(s); sc, am, sa, sb = (.10, .13, .2), (.16, .19, .3), (.02, .03, .08), (.05, .07, .14)
         else: w = min(1, day * 2.2); sc = (.62, .40 + .18 * w, .22 + .3 * w); am = (.42 + .1 * w, .46 + .1 * w, .56 + .08 * w); sa, sb = (.36, .56, .92), (.62 + .25 * (1 - w), .76, .95 - .2 * (1 - w))
         td = tempfile.mkdtemp(); tr = B.ROOT + '/out/preview/trace'; src = B.HERE + '/trace.c'
-        if not os.path.exists(tr) or os.path.getmtime(tr) < os.path.getmtime(src): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', tr, src, '-lm', '-lpthread'], check=True)
+        if not os.path.exists(tr) or os.path.getmtime(tr) < max(os.path.getmtime(src), os.path.getmtime(B.HERE + '/bvh.h')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', tr, src, '-lm', '-lpthread'], check=True)
+        for i in self.soup.im: assert i.mode == 'RGBA'
         with open(td + '/s.bin', 'wb') as f:
-            f.write(struct.pack('<6i', nx, ny, nz, len(recs), len(bk.tex.im), len(ex)) + struct.pack('<15f', *s, *sc, *am, *sa, *sb) + b''.join(recs))
-            for im in bk.tex.im: f.write(struct.pack('<2i', *im.size) + im.tobytes())
-            f.write(g.tobytes() + b''.join(ex))
+            f.write(struct.pack('<6i', nx, ny, nz, len(recs), len(bk.tex.im) + len(self.soup.im), len(ex)) + struct.pack('<15f', *s, *sc, *am, *sa, *sb) + b''.join(recs))
+            for im in bk.tex.im + self.soup.im: f.write(struct.pack('<2i', *im.size) + im.tobytes())
+            f.write(g.tobytes() + b''.join(ex) + self.soup.pack(lo, len(bk.tex.im)))
         L = ''
         for i, (path, c, cut) in enumerate(shots):
             c = list(c) + [70] * (7 - len(c)); e = [c[k] - lo[k % 3] for k in range(6)]; L += '%s/%d.ppm %d %d %s %d\n' % (td, i, *size, ' '.join('%.4f' % v for v in e + [c[6]]), -999 if cut is None else cut - lo[1])
-        subprocess.run([tr, td + '/s.bin'], input=L, text=True, check=True)
+        subprocess.run([tr, td + '/s.bin'], input=L, text=True, check=True, env=dict(os.environ, **({'FAST': '1'} if fast else {})), preexec_fn=lambda: os.nice(10))
         for i, (path, c, cut) in enumerate(shots): os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); Image.open('%s/%d.ppm' % (td, i)).save(path)
-    def plan(self, path, cut=None, size=(1000, 1000), time=5500): lo, hi = self.bounds(); c = (lo + hi + 1) / 2; self.shoot([(path, (c[0], hi[1] + 40, c[2], c[0], 0, c[2] - .001, -(max(hi[2] - lo[2], (hi[0] - lo[0]) * size[1] / size[0]) + 3)), cut)], size, time)
+        import shutil; shutil.rmtree(td, ignore_errors=True)
+    def plan(self, path, cut=None, size=(1000, 1000), time=5500, fast=False): lo, hi = self.bounds(); c = (lo + hi + 1) / 2; self.shoot([(path, (c[0], hi[1] + 40, c[2], c[0], 0, c[2] - .001, -(max(hi[2] - lo[2], (hi[0] - lo[0]) * size[1] / size[0]) + 3)), cut)], size, time, fast)
     def iso(self, k=0, fov=38):
         lo, hi = self.bounds(); c = (lo + hi + 1) / 2; r = max(hi - lo) * 1.35; a = math.radians(45 + 90 * k); return (c[0] + math.cos(a) * r, c[1] + r * .8, c[2] + math.sin(a) * r, *c, fov)
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('out'); a.add_argument('--nbt', action='append', default=[]); a.add_argument('--map'); a.add_argument('--cam', action='append', default=[]); a.add_argument('--plan', nargs='?', const='', default=None)
-    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=3000); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
-    if o.map: s.add_map(o.map)
+    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=None); a.add_argument('--fast', action='store_true'); a.add_argument('--plain', action='store_true', help='without scenery'); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
+    if o.map: s.add_map(o.map, not o.plain); o.time = o.time if o.time is not None else s.grids[0].m.get('time')
     for n in o.nbt: f, _, at = n.partition('@'); s.add(B.Build.load(f, tuple(map(int, at.split(','))) if at else (0, 0, 0)))
-    if o.plan is not None: return s.plan(o.out, int(o.plan) if o.plan else None, size)
+    o.time = 3000 if o.time is None else o.time
+    if o.plan is not None: return s.plan(o.out, int(o.plan) if o.plan else None, size, fast=o.fast)
     cams = [tuple(map(float, c.split(','))) for c in o.cam] or [s.iso()]; root, ext = os.path.splitext(o.out)
-    s.shoot([(o.out if len(cams) == 1 else '%s_%d%s' % (root, i, ext), c, None) for i, c in enumerate(cams)], size, o.time)
+    s.shoot([(o.out if len(cams) == 1 else '%s_%d%s' % (root, i, ext), c, None) for i, c in enumerate(cams)], size, o.time, o.fast)
 if __name__ == '__main__': main()
