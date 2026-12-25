@@ -36,8 +36,8 @@ public final class Stance {
     public final Joint head = new Joint(), body = new Joint(), right = new Joint(), left = new Joint(), rightLeg = new Joint(), leftLeg = new Joint();
     /** The rifle's frame in the model's pixels. */
     public final Matrix4f rifle = new Matrix4f();
-    /** Root, in blocks above the model's own flip: move back by this, up by this, then tip about the feet. Degrees. */
-    public float rootBack, rootUp, rootTip, rootSway;
+    /** Root, in blocks above the model's own flip: turn about the vertical, move back and up, then tip about the feet. Degrees. */
+    public float rootTurn, rootBack, rootUp, rootTip;
     /** How far each hand misses what it should hold, in pixels. For the tests. */
     public float rightMiss, leftMiss;
 
@@ -49,17 +49,20 @@ public final class Stance {
         float p = Motion.smooth(in.prone, 0, 1), k = Motion.recoil(in.shot), carry = Motion.smooth(in.carry, 0, 1), low = Motion.lowered(in.equip), lean = Motion.lean(in.shot), breath = Motion.breath(in.age);
         float step = (float) Math.sin(in.limb * 0.6662f) * in.stride, bounce = (float) Math.abs(Math.cos(in.limb * 0.6662f)) * in.stride;
         // The way the body lies: tipped forward about the feet, neck above where the feet stood, so head and eyes stay in the body's box.
-        rootBack = 24 * UNIT * p; rootUp = 2 * UNIT * p; rootTip = -90 * p; rootSway = 5 * p * step;
+        rootBack = 24 * UNIT * p; rootUp = 2 * UNIT * p; rootTip = -90 * p; 
+        // A lying body turns as a whole towards the look, a standing one at the waist.
+        rootTurn = 4 * p * step - p * in.yaw / DEG;
+        float look = in.yaw * (1 - p);
         tip.translation(0, 24 - 2 * p, 24 * p).rotateX(90 * DEG * p).translate(0, -24, 0);
         tip.invert(untip);
 
         // Torso: left shoulder forward, following the look at the waist.
-        float twist = (Math.clamp(in.yaw, -1.2f, 1.2f) * 0.85f + 0.55f * (1 - 0.45f * carry)) * (1 - p) - 0.06f * k * (1 - p);
+        float twist = (Math.clamp(look, -1.2f, 1.2f) * 0.85f + 0.55f * (1 - 0.45f * carry)) * (1 - p) - 0.06f * k * (1 - p);
         body.x = body.y = body.z = 0; body.rx = 0; body.ry = twist; body.rz = 0;
         shoulder(right, -5, twist, breath * 0.12f); shoulder(left, 5, twist, breath * 0.12f);
 
         // Head: the look, in a frame that may be tipped.
-        turn.rotationY(in.yaw).rotateX(in.pitch - 0.05f * k);
+        turn.rotationY(look).rotateX(in.pitch - 0.05f * k);
         if (p > 0) turn.mulLocal(untip.get3x3(new Matrix3f()));
         turn.getEulerAnglesZYX(v);
         head.x = head.y = head.z = 0; head.rx = v.x; head.ry = v.y; head.rz = v.z;
@@ -68,11 +71,11 @@ public final class Stance {
 
         // Aimed: exactly where the server lets the bullet start. Eye height 1.62 of 1.8 standing, 0.6 blocks lying.
         float eye = 24 - (float) (1.62 * 1.5 + (0.6 - 1.62 * 1.5) * p) / UNIT, drop = (float) (Ballistics.DROP + (Ballistics.DROP_PRONE - Ballistics.DROP) * p) / UNIT, side = (float) Ballistics.SIDE / UNIT;
-        float c = (float) Math.cos(in.yaw), s = (float) Math.sin(in.yaw);
-        float ax = -side * c, ay = eye + drop + breath * 0.10f, az = side * s, yaw = in.yaw, pitch = in.pitch + breath * 0.006f;
+        float c = (float) Math.cos(look), s = (float) Math.sin(look);
+        float ax = -side * c, ay = eye + drop + breath * 0.10f, az = side * s, yaw = look, pitch = in.pitch + breath * 0.006f;
         // Carried: butt at the right hip, barrel up across the chest; lying, it just lies in front.
         float hip = carry * (1 - p);
-        float cx = -5.4f, cy = 9.6f + bounce * 0.5f, cz = 1.2f + step * 0.5f, cyaw = -0.62f + in.yaw * 0.25f + step * 0.05f, cpitch = -0.66f + bounce * 0.05f;
+        float cx = -5.4f, cy = 9.6f + bounce * 0.5f, cz = 1.2f + step * 0.5f, cyaw = -0.62f + look * 0.25f + step * 0.05f, cpitch = -0.66f + bounce * 0.05f;
         ax += (cx - ax) * hip; ay += (cy - ay) * hip; az += (cz - az) * hip; yaw += (cyaw - yaw) * hip; pitch += (cpitch - pitch) * hip;
         // Coming up from below, tipped by recoil, held back by a wall.
         ay += low * 7 * (1 - p); pitch += low * 0.9f * (1 - p);

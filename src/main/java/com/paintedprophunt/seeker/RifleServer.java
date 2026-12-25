@@ -136,7 +136,11 @@ public final class RifleServer implements SeekerService, GameListener {
     @Override public void phase(Phase from, Phase to) { if (to != Phase.HUNT) drop(); }
     @Override public void paused(boolean on) { if (on) for (Map.Entry<UUID, Rifle> e : rifles.entrySet()) { e.getValue().down = false; refuse(e.getKey(), e.getValue()); } }
     @Override public void role(Participant p) { if (!p.livingSeeker()) unequip(p); }
-    @Override public void sync(Participant p) { own(p, 0, false); }
+    @Override public void sync(Participant p) {
+        Rifle r = rifles.get(p.id);
+        if (r != null) r.clock.rejoined();
+        own(p, 0, false);
+    }
     /** The stand-in keeps lying where it lay; the key is up when its owner returns. */
     @Override public void left(Participant p) { Rifle r = rifles.get(p.id); if (r != null) { r.waiting = null; r.down = false; } }
     @Override public void removed(Participant p) { unequip(p); }

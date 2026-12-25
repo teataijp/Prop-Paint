@@ -1,5 +1,6 @@
 package com.paintedprophunt.seeker;
 
+import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
 import com.paintedprophunt.api.FormService;
 import com.paintedprophunt.api.Services;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
@@ -38,6 +40,19 @@ public record WorldScene(Level level, Entity shooter) implements Ballistics.Scen
         if (e != null) return new Ballistics.Impact(onBox(e.getEntity(), from, end), null);
         return h != null ? new Ballistics.Impact(end, h) : block != null ? new Ballistics.Impact(block, null) : null;
     }
+
+    /**
+     * What a barrel visibly bumps into: blocks, and forms that imitate solid blocks. A disguise as a flower or a cow is left out on purpose,
+     * because the rifle does not mind real ones and must not give the false ones away.
+     */
+    Ballistics.Impact scenery(Vec3 from, Vec3 to) {
+        Vec3 block = block(from, to);
+        FormService.Hit h = Services.forms.trace(level, from, block == null ? to : block, v -> v.livingHider() && v.appearance().kind() == Appearance.Kind.BLOCK && solid(v.appearance()));
+        return h != null ? new Ballistics.Impact(h.point(), h) : block != null ? new Ballistics.Impact(block, null) : null;
+    }
+    private static boolean solid(Appearance a) { return !a.anchor().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(); }
+    /** 0: the barrel is free, 1: no room for it at all. */
+    public float blocked(Vec3 eye, float yaw, float pitch, boolean prone) { return Ballistics.blocked(this::scenery, eye, yaw, pitch, prone); }
 
     private static Vec3 onBox(Entity e, Vec3 from, Vec3 to) { return e.getBoundingBox().clip(from, to).orElse(from); }
 

@@ -46,7 +46,7 @@ def rifle(img, m, M):
     return out
 def third(o, img, skin):
     flip = aff(np.diag([-U, -U, U]), (0, 24 * U, 0)); b, up, tip, sway = o['root']
-    W = aff(t=(0, up, b)) @ aff(rot('y', math.radians(sway))) @ aff(rot('x', math.radians(tip))) @ flip; q = []
+    W = aff(rot('y', math.radians(sway))) @ aff(t=(0, up, b)) @ aff(rot('x', math.radians(tip))) @ flip; q = []
     for n, (a, s, uv) in {'head': ((-4, -8, -4), (8, 8, 8), (0, 0)), 'body': ((-4, 0, -2), (8, 12, 4), (16, 16)), 'rightLeg': ((-2, 0, -2), (4, 12, 4), (0, 16)), 'leftLeg': ((-2, 0, -2), (4, 12, 4), (16, 48)), **ARMS}.items():
         q += put(mbox(a, s, uv, skin), W @ joint(o[n]), np.array(a) + np.array(s) / 2)
     M = np.array(o['rifle']).reshape(4, 4).T; return q + rifle(img, o['shot'], W @ M)

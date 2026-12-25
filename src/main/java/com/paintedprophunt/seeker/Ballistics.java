@@ -24,11 +24,17 @@ public final class Ballistics {
     /** from: where the bullet leaves; dir: unit; impact: what it meets, or null; to: the end of the tracer. */
     public record Shot(Vec3 from, Vec3 dir, Vec3 to, Impact impact) {}
 
+    /** Vanilla looks sines up in a table that is off by a centimetre at a hundred blocks; a button is not much bigger. */
+    public static Vec3 direction(float pitch, float yaw) {
+        double p = Math.toRadians(pitch), y = Math.toRadians(yaw), c = Math.cos(p);
+        return new Vec3(-Math.sin(y) * c, -Math.sin(p), Math.cos(y) * c);
+    }
+
     public static Vec3 shoulder(Vec3 eye, float yaw, boolean prone) {
         double r = Math.toRadians(yaw);
         return eye.add(-Math.cos(r) * SIDE, -(prone ? DROP_PRONE : DROP), -Math.sin(r) * SIDE);
     }
-    public static Vec3 muzzle(Vec3 eye, float yaw, float pitch, boolean prone) { return shoulder(eye, yaw, prone).add(Vec3.directionFromRotation(pitch, yaw).scale(LENGTH)); }
+    public static Vec3 muzzle(Vec3 eye, float yaw, float pitch, boolean prone) { return shoulder(eye, yaw, prone).add(direction(pitch, yaw).scale(LENGTH)); }
 
     /** May a client that stands here honestly see through this camera? moved: how far the body travels in a tick. */
     public static boolean plausible(Vec3 eye, Vec3 cam, float yaw, float pitch, float bodyYaw, float bodyPitch, double moved) {
@@ -36,7 +42,7 @@ public final class Ballistics {
         float turn = Math.abs((yaw - bodyYaw) % 360);
         if (Math.min(turn, 360 - turn) > ANGLE && Math.abs(bodyPitch) < 80 || Math.abs(pitch - bodyPitch) > ANGLE) return false;
         double slack = SLACK + Math.min(4, moved * 2);
-        Vec3 c = cam.subtract(eye), d = Vec3.directionFromRotation(pitch, yaw);
+        Vec3 c = cam.subtract(eye), d = direction(pitch, yaw);
         double flat = d.x * d.x + d.z * d.z, boom, height;
         // The boom runs backwards along the view to a pivot straight above or below the eye.
         if (flat > 0.02) { boom = -(c.x * d.x + c.z * d.z) / flat; height = c.y + d.y * boom; }
@@ -56,7 +62,7 @@ public final class Ballistics {
     }
 
     public static Shot solve(Scene s, Vec3 eye, Vec3 cam, float yaw, float pitch, boolean prone) {
-        Vec3 dir = Vec3.directionFromRotation(pitch, yaw), aim = aim(s, eye, cam, dir);
+        Vec3 dir = direction(pitch, yaw), aim = aim(s, eye, cam, dir);
         Vec3 from = clear(s, eye, muzzle(eye, yaw, pitch, prone)), d = aim.subtract(from);
         if (d.dot(dir) < 0.35) {
             // Closer than the end of the barrel, or beside it. Aiming back would turn the shot around, so it starts at the eye.

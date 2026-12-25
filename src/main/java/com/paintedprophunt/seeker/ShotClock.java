@@ -22,5 +22,7 @@ public final class ShotClock {
         return left == 0 ? Answer.NOW : left <= EARLY ? Answer.WAIT : Answer.NO;
     }
 
+    /** A new connection may count from one again. */
+    public void rejoined() { lastSeq = 0; }
     public void fired(long now) { ready = now + CYCLE; }
 }
