@@ -250,13 +250,14 @@ public final class MatchTests {
         t.log(map + ": floor for seekers " + floor.get(Role.SEEKER).size() + ", for hiders " + floor.get(Role.HIDER).size());
         Map<Role, Vec3> home = Map.of(Role.SEEKER, a.conversions().getFirst().pos(), Role.HIDER, a.hiders().getFirst().pos());
         t.run(() -> t.server.tickRateManager().setTickRate(400)); Random rnd = new Random(7); Map<Pal, Mind> minds = new HashMap<>(); Map<String, Integer> out = new TreeMap<>(), stuck = new TreeMap<>(); int[] n = {0, 0};
+        boolean hop = !Boolean.getBoolean("roam.walk"); // -Droam.walk=true: nobody jumps, so edges that hold a walker stay out of the count
         Consumer<ServerTickEvent.Post> think = e -> { for (Pal p : all) {
             p.log.clear(); p.heard.clear(); // hours of packets
             Mind m = minds.computeIfAbsent(p, k -> new Mind()); ServerPlayer sp = p.sp(); if (p.me() == null || !p.me().alive) continue; n[1]++; List<Vec3> l = floor.get(p.me().role); Vec3 at = sp.position();
             if (m.last != null && at.distanceTo(m.last) > 2.5 && m.age > 3) { out.merge(p.me().role + " near " + at(new Vec3(Math.floor((m.last.x - off.x) / 8) * 8 + 4 + off.x, Math.round(m.last.y), Math.floor((m.last.z - off.z) / 8) * 8 + 4 + off.z)), 1, Integer::sum); m.age = 9999; }
             if (m.base == null || at.distanceTo(m.base) > 2) { m.base = at; m.quiet = 0; } else if (++m.quiet == 500) stuck.merge(p.me().role + " " + at(at) + (path(sp, at.add(0, .01, 0), v -> v.distanceTo(home.get(p.me().role)) < 2) == null ? " NO WAY OUT on foot" : " slow") + " (from " + at(m.start) + ")", 1, Integer::sum);
             if (m.age == 0 || m.age > 700 && m.quiet < 100 || m.age > 1200) { Vec3 to = l.get(rnd.nextInt(l.size())); sp.connection.teleport(to.x, to.y, to.z, rnd.nextInt(360), 0); sp.setDeltaMovement(Vec3.ZERO); m.start = to; m.base = null; m.quiet = 0; m.age = 0; m.last = null; n[0]++; p.bot.real = true; p.bot.physics = false; } else m.last = at;
-            m.age++; if (--m.left <= 0) { m.left = 5 + rnd.nextInt(m.quiet > 150 ? 25 : 60); sp.setYRot(rnd.nextInt(360)); p.bot.jump = rnd.nextInt(m.quiet > 150 ? 2 : 4) == 0; p.bot.forward = 1; } else if (sp.horizontalCollision && rnd.nextInt(6) == 0) p.bot.jump = true;
+            m.age++; if (--m.left <= 0) { m.left = 5 + rnd.nextInt(m.quiet > 150 ? 25 : 60); sp.setYRot(rnd.nextInt(360)); p.bot.jump = hop && rnd.nextInt(m.quiet > 150 ? 2 : 4) == 0; p.bot.forward = 1; } else if (hop && sp.horizontalCollision && rnd.nextInt(6) == 0) p.bot.jump = true;
         } };
         t.run(() -> NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerTickEvent.Post.class, think)); long end = System.nanoTime() + Long.getLong("roam.minutes", 4) * 60_000_000_000L + 1;
         while (System.nanoTime() < end) { Thread.sleep(2000); t.run(() -> { if (Services.game.remainingTicks() < 8000) t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint time set 3600"); }); }

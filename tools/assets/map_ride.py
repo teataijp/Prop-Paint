@@ -24,14 +24,12 @@ PIER = [(6, 33, 90, 57), (41, 58, 52, 66), (28, 67, 66, 89), (67, 68, 69, 74), (
 BEACH = [(6, 58, 32, 66), (6, 67, 27, 80)]
 inside = lambda rs, x, z: any(a <= x <= c and b <= z <= d for a, b, c, d in rs)
 pier = lambda x, z: inside(PIER, x, z)
-def noise(x, z, size, seed=0):
-    h = lambda i, j: ((i * 374761393 + j * 668265263 + seed * 1442695041) * 1274126177 >> 7 & 0xffff) / 65535.
-    a, b = x / size, z / size; i, j = math.floor(a), math.floor(b); p, q = a - i, b - j; p, q = p * p * (3 - 2 * p), q * q * (3 - 2 * q)
-    return (h(i, j) * (1 - p) + h(i + 1, j) * p) * (1 - q) + (h(i, j + 1) * (1 - p) + h(i + 1, j + 1) * p) * q
-def beach(x, z):
-    """Sand with a soft waterline in the west and south."""
-    return inside(BEACH, x, z) and x - 6 > 2.6 * noise(z, 3, 5) and 80 - z > 2.6 * noise(x, 9, 5)
+beach = lambda x, z: inside(BEACH, x, z)
 WALK = lambda x: 44 <= x <= 48
+
+def shore_cells():
+    """(quay and pier, beach) as cells; everything else round them is sea."""
+    return {(x, z) for x in range(6, 91) for z in range(7, 90) if z < 33 or pier(x, z)}, {(x, z) for x in range(6, 34) for z in range(58, 81) if beach(x, z) and not pier(x, z)}
 
 def ground(b):
     b.fill(0, 0, 0, W, 0, D, 'sandstone'); b.fill(0, 1, 6, W, 1, D, 'sand'); b.fill(0, 2, 6, W, 3, D, 'water')
@@ -154,7 +152,7 @@ def carousel(b):
             if d < 1.6: b.fill(x, 9, z, x, 13, z, TEAL if x == 19 or z == 44 else WHITE)
     ring = {(x, z) for x in range(8, 32) for z in range(33, 57) if dist(x, z) < 7.6}
     for x, z in {(x + i, z + j) for x, z in ring for i in (-1, 0, 1) for j in (-1, 0, 1)} - ring: b.set(x, 9, z, 'birch_fence')
-    b.fill(18, 9, 34, 20, 9, 34, 'spruce_stairs[facing=north]'); b.fill(18, 9, 55, 20, 9, 55, 'spruce_stairs[facing=south]')
+    b.fill(18, 9, 33, 20, 9, 33, 'spruce_stairs[facing=north]'); b.fill(18, 9, 56, 20, 9, 56, 'spruce_stairs[facing=south]')
     b.fill(7, 9, 41, 7, 9, 47, 'barrel[facing=up]')
 
 TENT = (75., 44.5)
@@ -202,7 +200,7 @@ MAP = {
     'play': box(6, 3, 6, 92, 26, 90), 'spectate': box(1, 3, 1, 94, 44, 94),
     'dressing': {'mobs': [{'type': 'minecraft:pig', 'pos': [75.5, 9, 44.5], 'yaw': 90, 'area': box(72, 9, 42, 78, 10, 46)}, {'type': 'minecraft:cat', 'pos': [30.5, 9, 86.5], 'yaw': 60, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:red'}}],
                  'npcs': [{'type': 'minecraft:villager', 'name': n, 'pos': q, 'yaw': y, 'nbt': {'VillagerData': {'type': 'minecraft:' + t, 'profession': 'minecraft:' + j, 'level': 1}}} for n, q, y, t, j in (('Prize lady', [70.5, 9, 10.5], 0, 'plains', 'shepherd'), ('Ringmaster', [82.5, 9, 44.5], 90, 'savanna', 'cleric'), ('Angler', [57.5, 9, 86.5], 0, 'swamp', 'fisherman'))]},
-    'protected': [{'name': 'sea', 'region': box(0, 0, 6, W, 3, D)}, {'name': 'theatre roof', 'region': box(38, 16, 6, 54, 26, 14)}, {'name': 'carousel', 'region': box(12, 9, 40, 26, 14, 48)}, {'name': 'carousel north', 'region': box(15, 9, 37, 23, 14, 39)}, {'name': 'carousel south', 'region': box(15, 9, 49, 23, 14, 51)}]}
+    'protected': [{'name': 'sea', 'region': box(0, 0, 6, W, 3, D)}, {'name': 'theatre roof', 'region': box(38, 16, 6, 54, 26, 14)}, *[{'name': 'carousel %d' % z, 'region': box(min(c), 9, z, max(c), 14, z)} for z in range(33, 57) for c in [[x for x in range(8, 32) if math.hypot(x + .5 - CAR[0], z + .5 - CAR[1]) < 7.6]] if c]]}
 
 def room(kind, *a): return {'box': list(a), 'kind': kind}
 MAP['_rooms'] = {'theatre': room('side', 40, 9, 7, 52, 14, 12), 'court': room('outdoor', 33, 9, 14, 60, 24, 32), 'huts': room('outdoor', 6, 9, 7, 32, 24, 32), 'stalls': room('outdoor', 61, 9, 8, 90, 24, 30), 'plaza': room('outdoor', 31, 9, 33, 60, 24, 57), 'carousel': room('outdoor', 6, 9, 33, 30, 24, 57),
@@ -210,7 +208,7 @@ MAP['_rooms'] = {'theatre': room('side', 40, 9, 7, 52, 14, 12), 'court': room('o
 HUB = [46.5, 27.7, 78.5]
 def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}))
 def scenery():
-    l = [M('face', 46.5, 9.01, 27.5, 180), M('title', 46.5, 15.4, 14.02, 0, .5), M('tent_roof', *(TENT[0] + .5, 9, TENT[1])), M('cannon', 84.75, 10.01, 44.5, 90), M('train', 92.1, 9.268, 65, 90),
+    l = [M('kerb', 48, 9, 48), M('kerb_beach', 48, 5, 48), M('face', 46.5, 9.01, 27.5, 180), M('title', 46.5, 15.4, 14.02, 0, .5), M('tent_roof', *(TENT[0] + .5, 9, TENT[1])), M('cannon', 84.75, 10.01, 44.5, 90), M('train', 92.1, 9.268, 65, 90),
          M('carousel_ride', CAR[0], 9.505, CAR[1], type='spin', axis='y', degrees_per_second=14), M('carousel_top', CAR[0], 9.1, CAR[1], type='spin', axis='y', degrees_per_second=14),
          M('legs', HUB[0], 9.01, HUB[2]), M('wheel', *HUB, type='spin', axis='z', degrees_per_second=5), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4), M('dusk', 48, 0, 48, 0, 4), M('glitter', 48, 3.95, 48, 0, 4)]
     l += [M('gondola_' + ('red', 'gold', 'teal')[i % 3], *HUB, type='orbit', axis='z', degrees_per_second=5, radius=13, phase=round(i / 12, 4)) for i in range(12)]
@@ -225,6 +223,7 @@ MAP['scenery'] = scenery(); MAP['texts'] = [TX('BIG TOP', 61.0, 14.42, 44.5, 90,
 
 VIEWS = {'court': (46.5, 11.4, 14.5, 46.5, 13.5, 27, 84), 'huts': (33, 11.4, 24, 16, 11, 11, 78), 'stalls': (62.5, 11.4, 25, 78, 11, 12, 78), 'plaza': (46.5, 11.4, 30.5, 46.5, 13.5, 60, 84), 'plaza_back': (52, 11.4, 56, 44, 14, 27, 80), 'carousel': (33, 11.4, 52, 19, 11.5, 43, 80), 'tent_out': (52, 11.4, 52, 76, 14, 43, 78), 'tent': (64.5, 11.4, 44.5, 84, 13.5, 44.5, 84), 'tent2': (75.5, 11.4, 55.5, 78, 12.6, 38, 88),
          'avenue': (46.5, 11.4, 57, 46.5, 17, 80, 80), 'head': (30.5, 11.4, 87, 55, 17, 74, 84), 'quay': (74.5, 11.4, 70.5, 94, 12, 62, 84), 'quay2': (75, 11.4, 61, 100, 15, 80, 80), 'beach': (22.5, 7.4, 65.5, 12, 6.4, 74, 84), 'beach2': (16, 7.4, 78.5, 34, 10, 62, 82), 'theatre': (51.5, 11.4, 11.8, 43, 11, 7.5, 88), 'theatre_out': (46.5, 11.4, 25, 46.5, 14, 13, 80), 'seaside': (88, 11.4, 21, 74, 12, 46, 80), 'prone': (46.5, 9.6, 50, 20, 10.5, 44, 80),
+         'hider_sea': (31.5, 9.8, 80, 10, 9.6, 72, 78), 'hider_head': (46.5, 9.8, 84.5, 40, 9.7, 100, 78), 'hider_beach': (14, 5.8, 74.5, 0, 5.6, 76, 80), 'edge': (31, 11.4, 84.5, 20, 8, 66, 80),
          'overview': (108, 62, 112, 46, 6, 46, 48), 'overview2': (-14, 58, 104, 46, 6, 46, 48), 'preview': (-6, 25, 106, 48, 12, 50, 52)}
 
 def posed(q):

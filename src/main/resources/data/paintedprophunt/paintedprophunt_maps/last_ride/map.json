@@ -97,9 +97,21 @@
   "protected": [
     {"name": "sea", "region": {"from": [0, 0, 6], "to": [95, 3, 95]}},
     {"name": "theatre roof", "region": {"from": [38, 16, 6], "to": [54, 26, 14]}},
-    {"name": "carousel", "region": {"from": [12, 9, 40], "to": [26, 14, 48]}},
-    {"name": "carousel north", "region": {"from": [15, 9, 37], "to": [23, 14, 39]}},
-    {"name": "carousel south", "region": {"from": [15, 9, 49], "to": [23, 14, 51]}}
+    {"name": "carousel 37", "region": {"from": [17, 9, 37], "to": [21, 14, 37]}},
+    {"name": "carousel 38", "region": {"from": [15, 9, 38], "to": [23, 14, 38]}},
+    {"name": "carousel 39", "region": {"from": [14, 9, 39], "to": [24, 14, 39]}},
+    {"name": "carousel 40", "region": {"from": [13, 9, 40], "to": [25, 14, 40]}},
+    {"name": "carousel 41", "region": {"from": [13, 9, 41], "to": [25, 14, 41]}},
+    {"name": "carousel 42", "region": {"from": [12, 9, 42], "to": [26, 14, 42]}},
+    {"name": "carousel 43", "region": {"from": [12, 9, 43], "to": [26, 14, 43]}},
+    {"name": "carousel 44", "region": {"from": [12, 9, 44], "to": [26, 14, 44]}},
+    {"name": "carousel 45", "region": {"from": [12, 9, 45], "to": [26, 14, 45]}},
+    {"name": "carousel 46", "region": {"from": [12, 9, 46], "to": [26, 14, 46]}},
+    {"name": "carousel 47", "region": {"from": [13, 9, 47], "to": [25, 14, 47]}},
+    {"name": "carousel 48", "region": {"from": [13, 9, 48], "to": [25, 14, 48]}},
+    {"name": "carousel 49", "region": {"from": [14, 9, 49], "to": [24, 14, 49]}},
+    {"name": "carousel 50", "region": {"from": [15, 9, 50], "to": [23, 14, 50]}},
+    {"name": "carousel 51", "region": {"from": [17, 9, 51], "to": [21, 14, 51]}}
   ],
   "_rooms": {
     "theatre": {"box": [40, 9, 7, 52, 14, 12], "kind": "side"},
@@ -114,6 +126,8 @@
     "beach": {"box": [6, 5, 58, 32, 20, 80], "kind": "outdoor"}
   },
   "scenery": [
+    {"mesh": "last_ride/kerb", "pos": [48, 9, 48], "yaw": 0},
+    {"mesh": "last_ride/kerb_beach", "pos": [48, 5, 48], "yaw": 0},
     {"mesh": "last_ride/face", "pos": [46.5, 9.01, 27.5], "yaw": 180},
     {"mesh": "last_ride/title", "pos": [46.5, 15.4, 14.02], "yaw": 0, "scale": 0.5},
     {"mesh": "last_ride/tent_roof", "pos": [75.5, 9, 44.5], "yaw": 0},

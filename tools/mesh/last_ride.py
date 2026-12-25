@@ -209,6 +209,29 @@ def lighthouse():
 def sailboat(col): return rowboat(TEAL).scale(1.6, 1.4, 1.8) + tube([(0, .8, .3), (0, 7.0, .3)], .08, wood(), 5) + sheet(lambda s, t: (.35 * sin(s * pi) * (1 - t * .5), 6.7 - 5.0 * t, .2 - s * 3.0 * (t + .04) - .05), 5, 5, fabric(col)) + sheet(lambda s, t: (.25 * sin(s * pi), 5.9 - 4.2 * t, .45 + s * 2.1 * (t + .05)), 4, 4, fabric(CREAM))
 def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r * .6, 8, 5) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
 
+KERB = .66                       # a step climbs .6, a hider's eye is at .8: nobody walks over it, everybody looks over it
+def kerb(beach):
+    """One plain beam along every edge above the sea, a hand's breadth inside its face. Relative to the middle of the map."""
+    sys.path[:0] = [ROOT + '/tools/assets', ROOT + '/tools/preview']; import map_ride as A
+    deck, sand = A.shore_cells(); cells = lambda s: unary_union([rect(x, z, x + 1, z + 1) for x, z in s]); land = cells(deck | sand); own = cells(sand if beach else deck)
+    sea = rect(-9, 7, 120, 120).difference(land); strip = own.intersection(sea.buffer(.49, join_style=2)).difference(sea.buffer(.05, join_style=2)).intersection(own.buffer(-.05, join_style=2)).intersection(rect(0, 7.02, 99, 99))
+    xs, zs = (sorted({round(v, 4) for g in (strip.geoms if hasattr(strip, 'geoms') else [strip]) for ring in [g.exterior, *g.interiors] for v in np.array(ring.coords)[:, k]}) for k in (0, 1)); inn = {(i, j) for i in range(len(xs) - 1) for j in range(len(zs) - 1) if strip.contains(Point((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2))}; m = Mesh(); boxes = []
+    while inn: # largest beams first
+        best = None
+        for i, j in inn:
+            a = i
+            while (a + 1, j) in inn: a += 1
+            b = j
+            while (i, b + 1) in inn: b += 1
+            for q in ((xs[a + 1] - xs[i], i, j, a, j), (zs[b + 1] - zs[j], i, j, i, b)):
+                if best is None or q[0] > best[0] + 1e-6: best = q
+        _, i, j, a, b = best; inn -= {(u, v) for u in range(i, a + 1) for v in range(j, b + 1)}; boxes.append((xs[i], zs[j], xs[a + 1], zs[b + 1]))
+    grain, along = Block('stripped_dark_oak_log'), Block('stripped_dark_oak_log', turn=True)
+    for x0, z0, x1, z1 in boxes:
+        lx = x1 - x0 >= z1 - z0; n = max(1, round(max(x1 - x0, z1 - z0) / 12)); w, d = (x1 - x0) / (n if lx else 1), (z1 - z0) / (1 if lx else n)
+        for k in range(n): m += box(w, KERB, d, along, top=along if lx else grain, at=(x0 + w / 2 + (k * w if lx else 0) - 48, 0, z0 + d / 2 + (0 if lx else k * d) - 48))
+        m.solid((x0 - 48, 0, z0 - 48, x1 - 48, KERB, z1 - 48))
+    return m
 def horizon():
     """Sunset clouds, stored at a quarter of their size round the middle of the map."""
     return sum((cloudbank().scale(k / 4, k / 4, k / 4, False).yaw(w).at((x - 48) / 4, y / 4, (z - 48) / 4) for x, y, z, w, k in ((-104, 24, 20, -90, 1.2), (-86, 40, 150, -45, 1.), (110, 34, 190, 0, 1.2), (-112, 47, 92, -80, .8))), Mesh()).paint(cloud('#f6c3a0', rough=.05).glow())
@@ -224,7 +247,7 @@ def coaster():
     for j in range(3): l = spots[len(spots) * j // 3:len(spots) * (j + 1) // 3]; o = np.round([l[len(l) // 2][0], 9, l[len(l) // 2][1]]); out['timber_%d' % j] = (bents(l, o), o)
     return out
 
-HERO = dict(face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs, 'wheel', 1500), gondola_red=(lambda: gondola(RED), 'gondola', 600), gondola_teal=(lambda: gondola(TEAL), 'gondola', 600), gondola_gold=(lambda: gondola(GOLD), 'gondola', 600), carousel_ride=(carousel_ride, 'carousel', 3000), carousel_top=(carousel_top, 'carousel_top', 2000),
+HERO = dict(kerb=(lambda: kerb(False), 'kerb', 900), kerb_beach=(lambda: kerb(True), 'kerb', 900), face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs, 'wheel', 1500), gondola_red=(lambda: gondola(RED), 'gondola', 600), gondola_teal=(lambda: gondola(TEAL), 'gondola', 600), gondola_gold=(lambda: gondola(GOLD), 'gondola', 600), carousel_ride=(carousel_ride, 'carousel', 3000), carousel_top=(carousel_top, 'carousel_top', 2000),
             tent_roof=(tent_roof, 'tent', 2500), train=(train, 'train', 1500), title=(title, 'title', 3000), awning=(lambda: awning(RED, 26), 'cloth', 1300), parasol_red=(lambda: parasol(RED), 'cloth', 300), parasol_teal=(lambda: parasol(TEAL), 'cloth', 300), deckchair_red=(lambda: deckchair(RED), 'cloth', 200), deckchair_teal=(lambda: deckchair(TEAL), 'cloth', 200),
             cannon=(cannon, 'props', 700), rowboat_red=(lambda: rowboat(RED), 'props', 400), rowboat_teal=(lambda: rowboat(TEAL), 'props', 400), lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), horizon=(horizon, 'sky', 2000))
 def sea():
