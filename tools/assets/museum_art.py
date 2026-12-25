@@ -164,41 +164,35 @@ def pic(name, w, h, title, seed=0):
     return d
 
 # ==== the market, the biggest canvas of the house
-@pic('market', 12, 6, 'Market Day, Everybody Came', 3)
+@pic('market', 14, 7, 'Market Day, Everybody Came', 3)
 def market(p):
-    r = p.r; p.ramp(p.y < 40, 1 - p.y / 44, R('f6c88a f4dca8 c8dcc8 8cc4d0 5aa4c4')); clouds(p, 2, 26, R('e8c0a0 f6dcc0 fff4e0'), 4, .6)
-    for x, w, h, wl, rf, g in ((-4, 24, 30, WHITE, RED, 1), (20, 18, 38, GOLD, BROWN, 1), (38, 30, 27, PINK, TEAL, 0), (120, 26, 34, TEAL, RED, 1), (146, 20, 40, ORNG, BROWN, 1), (166, 30, 29, WHITE, BLUE, 0)): house(p, x, 46, w, h, wl, rf, r, g)
-    # town hall with a clock
-    p.ramp(p.box(72, 14, 116, 46), .8 - (p.x - 72) / 44 * .3, WHITE, .5); p.ramp(p.poly((69, 14), (94, 2), (119, 14)), .75 - (p.x - 70) / 50 * .5, TEAL, .4); p.rect(89, 0, 99, 14, WHITE[3]); p.rect(97, 0, 99, 14, WHITE[1]); p.put(p.ell(94, 7, 4), GOLD[4]); p.put(p.line((94, 7), (94, 4)), INK); p.put(p.line((94, 7), (96, 8)), INK)
-    for i in range(5): p.rect(75 + i * 9, 20, 79 + i * 9, 30, BLUE[1]); p.rect(75 + i * 9, 20, 79 + i * 9, 23, BLUE[3]); p.tube(p.box(73 + i * 9 - 1, 32, 73 + i * 9 + 3, 46), 74 + i * 9, 2, WHITE); p.rect(77 + i * 9, 34, 81 + i * 9, 46, BROWN[0])
-    # square
-    n = p.noise(14, 5, 3, 9); g = p.y >= 44; p.ramp(g, .42 + (p.y - 44) / 52 * .35 + (n - .5) * .4, R('8a6a5a a88a70 c4a882 dcc49a ecdcb4')); j = ((p.y.astype(int) - 44) % 5 == 0) | ((p.x.astype(int) + ((p.y.astype(int) - 44) // 5 % 2) * 5) % 10 == 0); p.put(g & j, '#9a7a66', .28)
-    # bunting
-    for a, b in ((0, 46), (46, 94), (94, 142), (142, 191)):
-        for t in np.linspace(0, 1, 10)[:-1]: x = a + (b - a) * t; y = 24 + 9 * (4 * t * (1 - t)); k = [RED, GOLD, TEAL, WHITE][int(x) % 4]; p.put(p.poly((x, y), (x + 4, y), (x + 2, y + 4)), k[3])
-    # stalls: awning, posts, crates
-    def stall(x, y, w, c, goods):
-        p.rect(x + 1, y - 24, x + 2, y, BROWN[1]); p.rect(x + w - 2, y - 24, x + w - 1, y, BROWN[1]); p.rect(x + 2, y - 18, x + w - 2, y - 8, mix(BROWN[1], INK, .35))
+    r = p.r; p.ramp(p.y < 50, 1 - p.y / 54, R('f6c88a f4dca8 c8dcc8 8cc4d0 5aa4c4'), .7); clouds(p, 2, 34, R('e8c0a0 f6dcc0 fff4e0'), 4, .6)
+    for x, w, h, wl, rf, g in ((-6, 26, 34, WHITE, RED, 1), (20, 20, 44, GOLD, BROWN, 1), (40, 26, 31, PINK, TEAL, 0), (66, 16, 40, BLUE, RED, 1), (138, 18, 42, WHITE, BROWN, 1), (156, 24, 33, TEAL, RED, 1), (180, 18, 46, ORNG, BROWN, 1), (198, 30, 34, WHITE, BLUE, 0)): house(p, x, 54, w, h, wl, rf, r, g)
+    p.ramp(p.box(84, 20, 136, 54), .8 - (p.x - 84) / 52 * .3, WHITE, .5); p.ramp(p.poly((81, 20), (110, 6), (139, 20)), .75 - (p.x - 82) / 60 * .5, TEAL, .4); p.rect(105, 0, 115, 19, WHITE[3]); p.rect(113, 0, 115, 19, WHITE[1]); p.put(p.ell(110, 9, 4.4), GOLD[4]); p.put(p.line((110, 9), (110, 6)), INK); p.put(p.line((110, 9), (112, 10)), INK)
+    for i in range(6): p.rect(88 + i * 8, 26, 92 + i * 8, 36, BLUE[1]); p.rect(88 + i * 8, 26, 92 + i * 8, 29, BLUE[3]); p.tube(p.box(86 + i * 8, 39, 90 + i * 8, 54), 88 + i * 8, 2, WHITE); i < 5 and p.rect(91 + i * 8, 42, 94 + i * 8, 54, BROWN[0])
+    n = p.noise(14, 5, 3, 9); g = p.y >= 52; p.ramp(g, .45 + (p.y - 52) / 60 * .32 + (n - .5) * .35, R('8a6a5a a88a70 c4a882 dcc49a ecdcb4'), .7); j = ((p.y.astype(int) - 52) % 5 == 0) | ((p.x.astype(int) + ((p.y.astype(int) - 52) // 5 % 2) * 5) % 10 == 0); p.put(g & j, '#9a7a66', .24)
+    for a, b in ((0, 45), (45, 90), (134, 179), (179, 223)):
+        for t in np.linspace(0, 1, 10)[:-1]: x = a + (b - a) * t; y = 30 + 9 * (4 * t * (1 - t)); k = [RED, GOLD, TEAL, WHITE][int(x) % 4]; p.put(p.poly((x, y), (x + 4, y), (x + 2, y + 4)), k[3])
+    S = ((3, 75, 38, RED, (ORNG, GREEN)), (48, 73, 36, TEAL, (RED, GOLD)), (138, 73, 36, GOLD, (PURP, GREEN)), (182, 75, 38, BLUE, (RED, ORNG)))
+    for x, y in [(int(a), 65 + int(r.integers(-3, 3))) for a in np.linspace(0, 212, 13) + r.integers(-3, 4, 13)]: crowd(p, r, x, y, dark=.18)
+    for x, y, w, c, goods in S:
+        p.rect(x + 1, y - 26, x + 2, y, BROWN[1]); p.rect(x + w - 2, y - 26, x + w - 1, y, BROWN[1]); p.rect(x + 2, y - 20, x + w - 2, y - 8, mix(BROWN[1], INK, .35))
+        for q in (.22, .64): crowd(p, r, x + w * q, y - 3, item=None, back=False, arm='fold', hat=str(r.choice(['none', 'bun', 'scarf', 'flat'])))
         for i in range(0, w, 4):
             k = c if i // 4 % 2 else WHITE
-            for q in range(8): p.rect(x + i - (q // 3), y - 28 + q, x + i + 4 + (q // 3 if i + 4 >= w else 0), y - 27 + q, k[4 - q // 3] if q < 7 else k[2])
-            p.put(p.ell(x + i + 2, y - 20, 2, 2.4) & (p.y >= y - 20), k[2])
-        for i, f in enumerate(goods): crate(p, x + 1 + i * ((w - 2) // len(goods)), y, f, (w - 2) // len(goods), 9)
-    for x, y in [(int(r.integers(4, 184)), 58 + int(r.integers(-3, 3))) for _ in range(9)]: crowd(p, r, x, y, dark=.18)
-    stall(4, 66, 36, RED, [ORNG, GREEN]); stall(50, 64, 34, TEAL, [RED, GOLD]); stall(108, 64, 34, GOLD, [PURP, GREEN]); stall(152, 67, 36, BLUE, [RED, ORNG])
-    for x in (12, 26, 60, 72, 118, 130, 162, 176): crowd(p, r, x, 61 if 50 < x < 140 else 63, item=None, back=False, arm='fold', hat=str(r.choice(['none', 'bun', 'scarf', 'flat'])))
-    [crate(p, *a) for a in ((5, 66, ORNG, 17, 9), (22, 66, GREEN, 17, 9), (51, 64, RED, 16, 9), (67, 64, GOLD, 16, 9), (109, 64, PURP, 16, 9), (125, 64, GREEN, 16, 9), (153, 67, RED, 17, 9), (170, 67, ORNG, 17, 9))]
-    # fountain
-    p.ball(96, 72, 17, 5.5, WHITE); p.put(p.ell(96, 71, 14, 3.6), BLUE[3]); p.put(p.ell(94, 70.5, 9, 2), BLUE[4]); p.tube(p.box(94, 54, 98, 71), 96, 2.4, WHITE); p.ball(96, 57, 7, 2.4, WHITE); p.put(p.ell(96, 56, 5.4, 1.2), BLUE[4]); p.ball(96, 51, 2.6, 2.6, GOLD)
-    for s in (-1, 1): p.put(p.curve([(96, 52), (96 + 8 * s, 50), (96 + 9 * s, 69)]), BLUE[4])
-    for x, y, f in ((2, 94, 0), (176, 94, 1)): crate(p, x, y, [ORNG, GREEN][f], 14, 11)
-    melon(p, 24, 88, 6.5); melon(p, 34, 90, 5.5); pumpkin(p, 164, 88, 7)
-    ps = [(int(a), int(b)) for b, m in ((78, 13), (87, 12), (96, 10)) for a in np.linspace(-2, 180, m) + r.integers(-4, 5, m)]
-    for x, y in ps:
-        if not (76 < x + 4 < 116 and y < 84) and not (y > 86 and (x < 42 or x > 154)): crowd(p, r, x, y, item='balloon' if (x, y) == ps[30] else [None, 'basket', 'loaf', 'cane', None, None][int(r.integers(6))])
-    for x in (52, 140): p.rect(x, 90, x + 8, 93, BROWN[3]); p.rect(x + (0 if x < 99 else 6), 87, x + (2 if x < 99 else 9), 91, BROWN[2]); p.rect(x + 1, 93, x + 2, 95, BROWN[1]); p.rect(x + 6, 93, x + 7, 95, BROWN[1]) # dogs
-    p.strokes(6)
-
+            for q in range(8): p.rect(x + i - (q // 3), y - 30 + q, x + i + 4 + (q // 3 if i + 4 >= w else 0), y - 29 + q, k[4 - q // 3] if q < 7 else k[2])
+            p.put(p.ell(x + i + 2, y - 22, 2, 2.4) & (p.y >= y - 22), k[2])
+        for i, f in enumerate(goods): crate(p, x + 1 + i * (w // 2 - 1), y, f, w // 2 - 1, 9)
+    p.ball(111, 83, 20, 6.5, WHITE); p.put(p.ell(111, 82, 17, 4.4), BLUE[3]); p.put(p.ell(109, 81.5, 11, 2.4), BLUE[4]); p.tube(p.box(109, 62, 113, 82), 111, 2.4, WHITE); p.ball(111, 66, 8, 2.8, WHITE); p.put(p.ell(111, 65, 6.4, 1.4), BLUE[4]); p.ball(111, 59, 3, 3, GOLD)
+    for q in (-1, 1): p.put(p.curve([(111, 60), (111 + 10 * q, 57), (111 + 11 * q, 80)]), BLUE[4])
+    ps = [(int(a), int(b)) for b, m in ((88, 15), (98, 14), (111, 13)) for a in np.linspace(0, 212, m) + r.integers(-4, 5, m)]
+    for i, (x, y) in enumerate(ps):
+        if (86 < x + 4 < 136 and y < 96) or (y > 100 and (x < 48 or x > 174)): continue
+        crowd(p, r, x, y, item='balloon' if i in (3, 24) else [None, 'basket', 'loaf', 'cane', None, None][int(r.integers(6))])
+    for x, f in ((2, ORNG), (208, GREEN)): crate(p, x, 110, f, 14, 11)
+    melon(p, 27, 103, 7); melon(p, 39, 105, 5.8); pumpkin(p, 185, 102, 8); pumpkin(p, 199, 105, 5.5)
+    for x, g in ((62, 1), (156, 0)): p.rect(x, 106, x + 8, 109, BROWN[3]); p.rect(x + (0 if g else 6), 103, x + (2 if g else 9), 107, BROWN[2]); p.rect(x + 1, 109, x + 2, 111, BROWN[1]); p.rect(x + 6, 109, x + 7, 111, BROWN[1])
+    p.strokes(5)
 # ==== teal gallery: people and places
 def bust(p, bg, coat, skin, hair, cx=None, cy=None, k=1., seed=0, lace=False, beard=False, hairdo='short', hat=None, smile=0, brow=0, glasses=False, bow=None, wide=1.):
     """Half length portrait, face about one block."""
@@ -263,14 +257,17 @@ def committee(p):
     p.ramp(p.y >= 53, .75 - (p.y - 53) / 14, GREEN[:4]); p.rect(0, 53, 128, 54, GREEN[4])
     for x in (12, 34, 58, 81, 104): p.rect(x, 56, x + 10, 61, WHITE[3]); p.rect(x, 56, x + 10, 57, WHITE[4]); [p.rect(x + 1, q, x + 8 - q % 3, q + 1, GREY[2]) for q in (58, 60)]
     lantern(p, 24, 58); lantern(p, 95, 58); p.rect(48, 52, 54, 57, BLUE[1]); p.rect(51, 47, 52, 52, WHITE[4]); p.aged()
-@pic('audience', 8, 4, 'The Audience Is Looking at You', 15)
+@pic('audience', 12, 6, 'The Audience Is Looking at You', 15)
 def audience(p):
-    r = p.r; p.ramp(p.y >= 0, .55 - p.y / 200 - np.abs(p.x - 64) / 160, R('2a0e20 461428 6e1c2c 962c30')); 
-    for x in range(0, 128, 32): p.rect(x + 2, 0, x + 30, 12, mix(RED[0], INK, .4)); p.put(p.ell(x + 16, 13, 14, 5), GOLD[2]); p.put(p.ell(x + 16, 12, 14, 4), GOLD[3]); crowd(p, r, x + 5, 14, item=None, arm='down', back=False); crowd(p, r, x + 18, 14, item=None, arm='fold', back=False); p.ramp(p.box(x + 2, 10, x + 30, 17), .8 - (p.x - x) / 60, RED); p.rect(x + 2, 10, x + 30, 11, GOLD[3]); p.ball(x, 14, 3, 5, GOLD)
-    for k, y in enumerate((31, 42, 53, 64)):
-        for x in range(-6 + (k % 2) * 6, 128, 12): crowd(p, r, x + 1, y + 3, item=None, back=False, arm=str(r.choice(['fold', 'down', 'fold', 'up' if k == 2 else 'down'])), dark=.3 - k * .1)
-        for x in range(-6 + (k % 2) * 6, 128, 12): p.ball(x + 5, y - 1, 6, 4, RED, hi=.85 - .1 * (3 - k)); p.box(0, 0, 0, 0); p.rect(x, y, x + 11, y + 6, RED[1] if k < 3 else RED[2])
-    p.aged(.6)
+    r = p.r; p.ramp(p.y >= 0, .55 - p.y / 260 - np.abs(p.x - 96) / 260, R('2a0e20 461428 6e1c2c 962c30'), .7)
+    for x in range(0, 192, 32):
+        p.rect(x + 2, 0, x + 30, 14, mix(RED[0], INK, .4)); p.put(p.ell(x + 16, 15, 14, 5), GOLD[2]); p.put(p.ell(x + 16, 14, 14, 4), GOLD[3]); crowd(p, r, x + 5, 17, item=None, arm='down', back=False); crowd(p, r, x + 18, 17, item=None, arm='fold', back=False)
+        p.ramp(p.box(x + 2, 12, x + 30, 21), .8 - (p.x - x) / 60, RED); p.rect(x + 2, 12, x + 30, 13, GOLD[3]); p.ball(x, 17, 3, 6, GOLD)
+    for k, y in enumerate((37, 49, 61, 74, 88)):
+        o = (k % 2) * 6
+        for x in range(-6 + o, 192, 13): crowd(p, r, x + 1, y + 4, item=None, back=False, arm=str(r.choice(['fold', 'down', 'fold', 'one' if k in (2, 4) else 'down'])), dark=.3 - k * .075)
+        for x in range(-6 + o, 192, 13): p.ball(x + 5, y, 6.4, 4.4, RED, hi=.6 + .08 * k); p.rect(x - 1, y + 1, x + 12, y + 9, RED[1] if k < 3 else RED[2]); p.rect(x + 11, y + 1, x + 12, y + 9, RED[0]); p.px(x + 5, y + 4, GOLD[3])
+    p.aged(.5)
 @pic('harbour', 8, 4, 'Harbour, Before Supper', 16)
 def harbour(p):
     r = p.r; hz = 27; p.ramp(p.y < hz, 1 - p.y / hz * .95, R('fbe6a0 f8c07c ee9474 b8748c 6a5a94')[::1][::-1][::-1]); p.ball(88, 19, 7, 7, R('f8c07c fbe08a fff4c4 fffbe4')); clouds(p, 0, 22, R('b06a80 e88a78 fcc890'), 2, .57, 30)
@@ -418,20 +415,18 @@ def fish(p, x, y, L, c, k, flip=False, tall=.55):
     g = -1 if flip else 1; h = L * tall / 2; m = p.ball(x, y, L / 2, h, c); p.ramp(p.poly((x - g * L * .42, y), (x - g * L * .72, y - h * 1.1), (x - g * L * .64, y), (x - g * L * .72, y + h * 1.1)), .6, c); p.ramp(p.poly((x - L * .15, y - h * .8), (x, y - h * 1.6), (x + L * .2, y - h * .8)), .7, k)
     for q in (-.15, .12): p.put(m & (np.abs(p.x - (x + g * q * L)) < max(.8, L * .055)), k[3])
     p.rect(x + g * L * .3 - 1, y - 2, x + g * L * .3 + 1, y, WHITE[4]); p.px(x + g * L * .3 - (0 if flip else 0), y - 1, INK)
-@pic('sea', 10, 5, 'The Sea, From the Fish Side', 42)
+@pic('sea', 14, 7, 'The Sea, From the Fish Side', 42)
 def sea(p):
-    p.ramp(p.y >= 0, 1 - p.y / 78 + (p.noise(24, 5, 3, 1) - .5) * .25, R('10264e 164a78 1e76a0 3aaabc 8edcd0')); 
-    for x in (18, 52, 96, 128): p.put(p.poly((x, 0), (x + 12, 0), (x - 8, 70), (x - 26, 70)), '#d4f4e0', .16)
-    h = 66 + np.sin(p.x / 13) * 3; p.ramp(p.y >= h, .9 - (p.y - h) / 22 + (p.noise(6, 2, 2, 5) - .5) * .5, R('8a6a60 c49a74 e8c890 fbe8b8'))
-    for x, H_, c in ((6, 34, GREEN), (13, 24, GREEN), (60, 22, GREEN), (112, 30, TEAL), (119, 22, GREEN), (152, 40, GREEN), (145, 26, TEAL)):
-        for y in range(H_): p.rect(x + math.sin(y * .3 + x) * 2.4, 70 - y, x + math.sin(y * .3 + x) * 2.4 + 3, 71 - y, c[1 + (y // 4) % 3])
-    for x, y, r_, c in ((28, 68, 8, PINK), (40, 71, 6, ORNG), (92, 70, 9, RED), (104, 73, 6, PURP), (132, 71, 7, GOLD)): p.ball(x, y, r_, r_ * .85, c); [p.ball(x + math.cos(a) * r_ * .7, y - abs(math.sin(a)) * r_ * .8, r_ * .33, r_ * .33, c) for a in np.linspace(.2, 2.9, 5)]
-    for a in ((32, 20, 24, ORNG, WHITE, 0), (74, 13, 17, GOLD, BLUE, 1), (118, 24, 28, RED, GOLD, 1), (62, 42, 19, PURP, GOLD, 0), (146, 9, 15, TEAL, ORNG, 0), (18, 47, 15, BLUE, GOLD, 1), (96, 48, 17, PINK, WHITE, 0), (134, 50, 17, GOLD, RED, 1), (46, 58, 13, TEAL, WHITE, 1), (82, 30, 14, GREEN, GOLD, 0)): fish(p, *a[:5], flip=bool(a[5]), tall=.62)
-    # a diver who took a wrong turn
-    person(p, 68, 74, top=GREY, low=GREY, arm='one', hat='none'); p.ball(72, 60, 5, 5, GOLD); p.put(p.ell(72.4, 60, 3), BLUE[3]); p.rect(71, 59, 72, 61, INK); p.rect(74, 59, 75, 61, INK)
-    for x, y in ((79, 52), (81, 46), (78, 41), (36, 12), (122, 13), (22, 38)): p.rim(p.ell(x, y, 2.2), WHITE[4], inner=True)
-    # laid in small tiles
-    p.put((p.x.astype(int) % 4 == 3) | (p.y.astype(int) % 4 == 3), '#0e2440', .13)
+    p.ramp(p.y >= 0, 1 - p.y / 108 + (p.noise(30, 7, 3, 1) - .5) * .22, R('10264e 164a78 1e76a0 3aaabc 8edcd0'), .8)
+    for x in (22, 70, 128, 186): p.put(p.poly((x, 0), (x + 16, 0), (x - 12, 100), (x - 36, 100)), '#d4f4e0', .13)
+    h = 94 + np.sin(p.x / 15) * 3; p.ramp(p.y >= h, .9 - (p.y - h) / 28 + (p.noise(6, 2, 2, 5) - .5) * .4, R('8a6a60 c49a74 e8c890 fbe8b8'))
+    for x, H_, c in ((6, 52, GREEN), (14, 36, GREEN), (22, 24, TEAL), (84, 28, GREEN), (92, 38, TEAL), (152, 42, TEAL), (160, 30, GREEN), (206, 58, GREEN), (214, 40, TEAL)):
+        for y in range(H_): p.rect(x + math.sin(y * .22 + x) * 2.8, 99 - y, x + math.sin(y * .22 + x) * 2.8 + 4, 100 - y, c[1 + (y // 5) % 3])
+    for x, y, r_, c in ((38, 97, 11, PINK), (54, 102, 8, ORNG), (122, 99, 12, RED), (138, 103, 8, PURP), (186, 100, 10, GOLD)): p.ball(x, y, r_, r_ * .85, c); [p.ball(x + math.cos(a) * r_ * .7, y - abs(math.sin(a)) * r_ * .8, r_ * .33, r_ * .33, c) for a in np.linspace(.2, 2.9, 5)]
+    for a in ((48, 30, 44, ORNG, WHITE, 0), (108, 18, 24, GOLD, BLUE, 1), (170, 36, 52, RED, GOLD, 1), (96, 56, 32, PURP, GOLD, 0), (206, 14, 22, TEAL, ORNG, 0), (26, 66, 24, BLUE, GOLD, 1), (138, 70, 26, PINK, WHITE, 0), (188, 72, 26, GOLD, RED, 1), (68, 78, 20, TEAL, WHITE, 1), (124, 42, 20, GREEN, GOLD, 0), (12, 14, 18, PINK, GOLD, 0), (78, 40, 16, BLUE, WHITE, 1)): fish(p, *a[:5], flip=bool(a[5]), tall=.62)
+    person(p, 100, 104, top=GREY, low=GREY, arm='one', hat='none'); p.ball(104, 90, 5, 5, GOLD); p.put(p.ell(104.4, 90, 3), BLUE[3]); p.rect(103, 89, 104, 91, INK); p.rect(106, 89, 107, 91, INK)
+    for x, y in ((111, 82), (113, 75), (110, 68), (72, 24), (200, 34), (40, 58)): p.rim(p.ell(x, y, 2.4), WHITE[4], inner=True)
+    p.put((p.x.astype(int) % 4 == 3) | (p.y.astype(int) % 4 == 3), '#0e2440', .1)
 @pic('savannah', 12, 5, 'Savannah, Painted From Memory', 43)
 def savannah(p):
     p.ramp(p.y < 50, 1 - p.y / 56, R('fff0b8 fcd088 f0a068 d87a68 a05c78')[::1]); p.ball(140, 30, 12, 12, R('fcd088 fff0b8 fffbe0')); clouds(p, 0, 26, R('c87078 e89878 fcc890'), 2, .6, 40)
@@ -610,13 +605,13 @@ def buttons(p):
         for i in range(6): 
             if (i, j) in ((4, 2),): continue
             x, y = i * 16 + 8, j * 16 + 8; c = cs[(i * 3 + j * 5 + (i * j) // 3) % 8]; p.put(p.ell(x + 1, y + 1.4, 7), '#122840'); p.ball(x, y, 7, 7, c, lo=.35); p.rim(p.ell(x, y, 4.8), c[1], .8, True); n = 2 if (i + j) % 3 else 4; [p.rect(x + a, y + b, x + a + 1.5, y + b + 1.5, c[0]) for a, b in ((-2, -2), (1, 1), (1, -2), (-2, 1))[:n]]
-@pic('sneeze', 10, 5, 'Somebody Sneezed', 66)
+@pic('sneeze', 14, 7, 'Somebody Sneezed', 66)
 def sneeze(p):
     p.ramp(p.y >= 0, .8 + (p.noise(24, 24, 2, 1) - .5) * .4, R('dcd4c0 ece4d0 f6f0e0')); r = p.r; cs = ['#1c1826', '#d8503a', '#2f62a8', '#e8b844', '#3aa79a', '#ec9a9c', '#1c1826', '#fffaf0', '#744690']
-    for k in range(150):
-        x, y = r.integers(0, 160), r.integers(0, 80); a = r.random() * 6.3; L = r.integers(8, 46); c = cs[r.integers(len(cs))]; w = int(r.choice([1, 1, 1, 2, 2, 3])); q = [(x, y), (x + math.cos(a) * L * .5 + r.normal(0, 9), y + math.sin(a) * L * .5 + r.normal(0, 9)), (x + math.cos(a + .6) * L, y + math.sin(a + .6) * L * .7)]; p.put(p.curve(q, w), c)
-    for k in range(75):
-        x, y, s, c = r.integers(0, 160), r.integers(0, 80), r.choice([1, 1.5, 2, 3, 4, 5.5]), cs[r.integers(len(cs))]; m = p.ell(x, y, s, s * .9); p.put(m, c)
+    for k in range(210):
+        x, y = r.integers(0, 224), r.integers(0, 112); a = r.random() * 6.3; L = r.integers(12, 70); c = cs[r.integers(len(cs))]; w = int(r.choice([1, 1, 2, 2, 3, 5])); q = [(x, y), (x + math.cos(a) * L * .5 + r.normal(0, 13), y + math.sin(a) * L * .5 + r.normal(0, 13)), (x + math.cos(a + .6) * L, y + math.sin(a + .6) * L * .7)]; p.put(p.curve(q, w), c)
+    for k in range(95):
+        x, y, s, c = r.integers(0, 224), r.integers(0, 112), r.choice([1, 1.5, 2, 3, 4.5, 6, 8]), cs[r.integers(len(cs))]; m = p.ell(x, y, s, s * .9); p.put(m, c)
         if s > 2.5: p.rect(x, y, x + 1, y + s * r.integers(1, 4), c); p.px(x - 1, y - 1, '#ffffff')
 @pic('face', 6, 6, 'Portrait, Seen by a Potato', 67)
 def face(p):
@@ -626,6 +621,22 @@ def face(p):
         for i, c in enumerate(l): p.rect(i * 8, j * 8, i * 8 + 8, j * 8 + 8, C(k[c]) + ((i * 7 + j * 13) % 5 - 2) * 3.5)
 @pic('untitled_modern', 6, 4, 'Untitled No. 7 (No. 1 to 6 Are Better)', 68)
 def u4(p): blank(p)
+
+# ==== the wall painting of the hall, seen from far below: few, large shapes
+@pic('night_swim', 16, 5, 'It Was Here First', 71)
+def night_swim(p):
+    r = p.r; hz = 44; p.ramp(p.y < hz, p.y / 60, R('1a2450 24346c 34508c 5478a8 88a4b8'), .6)
+    for _ in range(70): x, y = r.integers(0, 256), r.integers(0, 32); s_ = 1 + (r.random() < .25); p.rect(x, y, x + s_, y + s_, WHITE[4] if r.random() < .6 else GOLD[4])
+    p.put(p.ell(186, 23, 21), '#40609c', .7); p.ball(186, 23, 17, 17, R('d8c890 f0e0a8 fcf0c8 fffbe4'), lo=.45); p.put(p.ell(180, 18, 3.4) | p.ell(192, 28, 4.6) | p.ell(191, 15, 2), '#dcc890')
+    p.ramp(p.y >= hz, .12 + (p.y - hz) / 60 + (p.noise(26, 2.4, 3, 3) - .5) * .7, R('101c44 183468 24568c 3a84a8 74b8c0'), .7)
+    p.put((p.y >= hz) & (np.abs(p.x - 186 + np.sin(p.y * 1.3) * 5) < 7 + (p.y - hz) * .35) & (p.y.astype(int) % 3 != 0), '#fcecb0')
+    p.ramp((p.y < hz) & (p.y > hz - 9 - np.sin(p.x / 23) * 4) & (p.x < 86), .3, R('141c3c 1c2a50'))
+    for i, (x, h) in enumerate(((3, 17), (15, 23), (27, 15), (38, 20), (50, 14), (62, 18), (73, 12))): c = [ORNG, PINK, TEAL, GOLD, WHITE, RED, TEAL][i]; p.rect(x, hz - h, x + 11, hz + 1, mix(c[1], INK, .25)); p.put(p.poly((x - 1, hz - h), (x + 5.5, hz - h - 7), (x + 12, hz - h)), mix(RED[1], INK, .3)); [p.rect(x + 2 + q % 2 * 5, hz - h + 3 + q // 2 * 6, x + 4 + q % 2 * 5, hz - h + 6 + q // 2 * 6, GOLD[4]) for q in range(2 * max(1, h // 7)) if (q + i) % 3]
+    w = R('0c1430 162450 24407c 3c6ca0') # the tail, as large as a ship
+    p.ramp(p.poly((116, 58), (122, 34), (118, 22), (128, 22), (130, 36), (140, 60)), .75 - (p.x - 114) / 40, w); p.ramp(p.poly((123, 27), (108, 21), (92, 6), (110, 7), (124, 15), (138, 5), (157, 3), (143, 19), (127, 27)), .85 - (p.x - 92) / 90 - (p.y - 3) / 60, w); p.put(p.line((93, 6), (110, 8), (124, 16), (138, 6), (156, 4)), '#7cacc4')
+    for q in range(5): p.put(p.ell(127, 60 + q, 22 - q * 2, 2.4) & ~p.ell(127, 59 + q, 20 - q * 2, 1.8), '#cfe8e4', .8)
+    def boat(x, y, s_): p.put(p.poly((x, y - 4 * s_), (x + 16 * s_, y - 4 * s_), (x + 13 * s_, y), (x + 3 * s_, y)), BROWN[1]); p.rect(x, y - 4 * s_, x + 16 * s_, y - 4 * s_ + 1, BROWN[3]); p.rect(x + 7 * s_, y - 13 * s_, x + 7 * s_ + 1, y - 4 * s_, BROWN[2]); p.put(p.ell(x + 7 * s_, y - 12 * s_, 5), GOLD[3], .35); p.ball(x + 7 * s_, y - 12 * s_, 2.4, 2.4, R('f0b040 fce490 fffbe4')); p.put(p.box(x + 3, y + 1, x + 14, y + 6) & (p.y.astype(int) % 2 == 0), GOLD[3], .6)
+    boat(44, 68, 1.5); boat(80, 58, 1); boat(212, 70, 1.6); boat(158, 74, 1.2); boat(12, 60, 1); p.strokes(5)
 
 def main():
     a = sys.argv[1:]
