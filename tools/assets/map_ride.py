@@ -21,7 +21,7 @@ RED, WHITE, TEAL, GOLD, POST = 'red_concrete', 'white_concrete', 'warped_planks'
 
 # ---------------------------------------------------------------- ground
 PIER = [(6, 33, 90, 57), (41, 58, 52, 66), (28, 67, 66, 89), (67, 68, 69, 74), (70, 58, 90, 74)]
-BEACH = [(6, 58, 40, 66), (6, 67, 27, 80)]
+BEACH = [(6, 58, 32, 66), (6, 67, 27, 80)]
 inside = lambda rs, x, z: any(a <= x <= c and b <= z <= d for a, b, c, d in rs)
 pier = lambda x, z: inside(PIER, x, z)
 def noise(x, z, size, seed=0):
@@ -49,7 +49,7 @@ def ground(b):
             if edge and any(beach(x + i, z + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): b.fill(x, 1, z, x, 7, z, 'stone_bricks')
             elif x % 6 == 0 and z % 6 == 3: b.fill(x, 1, z, x, 7, z, 'spruce_log')
             elif z % 6 == 3: b.set(x, 7, z, 'stripped_spruce_log[axis=x]')
-    for x in range(6, 41):
+    for x in range(6, 34):
         for z in range(58, 81):
             if beach(x, z): b.fill(x, 1, z, x, 4, z, 'sand')
     # the golden sun in the middle of the plaza
@@ -75,6 +75,7 @@ def town(b):
 
 def lamp(b, x, z, y=9): b.set(x, y, z, 'prismarine_wall'); b.fill(x, y + 1, z, x, y + 4, z, 'dark_oak_fence'); b.set(x, y + 5, z, 'lantern')
 def lamps(b):
+    for x in (42, 50): b.set(x, 12, 23, 'light[level=12]')                       # footlights of the face
     for x, z in ((33, 21), (59, 21), (33, 31), (59, 31), (30, 56), (63, 56), (42, 62), (51, 62), (30, 69), (64, 69), (30, 88), (64, 88), (72, 60), (72, 73), (8, 30), (62, 14), (89, 30), (89, 14), (8, 56)): lamp(b, x, z)
 def stack(b, x, z, s, plan, y=9):
     """One pile of equal blocks. plan: heights per cell, rows run south."""
@@ -159,21 +160,22 @@ def tent(b):
                 f = OPP[('west' if dx > 0 else 'east') if abs(dx) > abs(dz) else ('north' if dz > 0 else 'south')]
                 if d < 9.6: b.set(x, 9, z, 'spruce_stairs[facing=%s]' % f)
                 else: b.set(x, 9, z, 'spruce_planks'); b.set(x, 10, z, 'spruce_stairs[facing=%s]' % f)
-    for z in (39, 49): b.fill(75, 9, z, 75, 23, z, 'stripped_oak_log'); [b.set(75 + i, 12, z, 'lantern') if False else None for i in (-1, 1)]
+    for z in (39, 49): b.fill(75, 9, z, 75, 23, z, 'stripped_oak_log');
+    for x, z in ((68, 38), (68, 51), (75, 34), (75, 44), (75, 55), (82, 38), (82, 51), (85, 44)): b.set(x, 13, z, 'light[level=15]')   # canvas lets the evening in
     b.fill(83, 9, 42, 85, 9, 46, 'red_wool')                                          # stage of the cannon
-    stack(b, 80, 52, GOLD, ['21', '1.'.replace('.', '0')])
+    stack(b, 80, 52, GOLD, ['21', '10'])
 
 def head(b):
-    for x in (34, 41, 49, 56): b.fill(x, 9, 88, x + 2, 9, 88, 'spruce_stairs[facing=south]') if x not in (41, 49) else None
+    for x in (34, 56): b.fill(x, 9, 88, x + 2, 9, 88, 'spruce_stairs[facing=south]')
     stack(b, 30, 73, 'spruce_planks', ['221', '220']); stack(b, 62, 80, 'barrel[facing=up]', ['12', '22'])
 def quay(b):
     stack(b, 73, 64, 'oak_log[axis=x]', ['22', '22', '22']); b.fill(80, 9, 73, 82, 9, 73, 'spruce_stairs[facing=south]')
 def shore(b):
     # one sand castle, five wide
-    b.walls(31, 5, 60, 35, 5, 64, 'smooth_sandstone'); b.fill(33, 5, 64, 33, 5, 64, None)
-    for x in (31, 35):
+    b.walls(26, 5, 60, 30, 5, 64, 'smooth_sandstone'); b.set(28, 5, 64, None)
+    for x in (26, 30):
         for z in (60, 64): b.fill(x, 5, z, x, 6, z, 'cut_sandstone'); b.set(x, 7, z, 'sandstone_slab')
-    stack(b, 23, 60, 'barrel[facing=up]', ['22', '21'], 5); stack(b, 9, 64, 'spruce_planks', ['22', '22'], 5)
+    stack(b, 8, 70, 'barrel[facing=up]', ['22', '21'], 5); stack(b, 9, 62, 'spruce_planks', ['22', '22'], 5)
 
 def ride():
     R.seed(11); b = Build(); ground(b); town(b); theatre(b); court(b); huts(b); stalls(b); plaza(b); carousel(b); tent(b); head(b); quay(b); shore(b); lamps(b); b.connect(); return b
@@ -204,7 +206,7 @@ def scenery():
     l += [M('lighthouse', -46, 4.4, 118, 30), M('sailboat', -34, 3.6, 62, 110, 1.6), M('sailboat', 58, 3.6, 136, 60, 1.6)]
     return l
 def TX(t, x, y, z, yaw=0, size=1., color='#f4ead2', outline='#2b2440', style='bold', **k): return dict(text=t, pos=[x, y, z], yaw=yaw, size=size, style=style, color=color, outline=outline, **k)
-MAP['scenery'] = scenery(); MAP['texts'] = [TX('BIG TOP', 61.2, 15.2, 44.5, 90, 1.6, '#ffd45a')]
+MAP['scenery'] = scenery(); MAP['texts'] = [TX('BIG TOP', 61.0, 14.42, 44.5, 90, 1.6, '#ffd45a')]
 
 VIEWS = {'court': (46.5, 11.4, 14.5, 46.5, 13.5, 27, 84), 'huts': (33, 11.4, 24, 16, 11, 11, 78), 'stalls': (62.5, 11.4, 25, 78, 11, 12, 78), 'plaza': (46.5, 11.4, 30.5, 46.5, 13.5, 60, 84), 'plaza_back': (52, 11.4, 56, 44, 14, 27, 80), 'carousel': (33, 11.4, 52, 19, 11.5, 43, 80), 'tent_out': (52, 11.4, 52, 76, 14, 43, 78), 'tent': (64.5, 11.4, 44.5, 84, 13.5, 44.5, 84), 'tent2': (75.5, 11.4, 55.5, 73, 13, 38, 84),
          'avenue': (46.5, 11.4, 57, 46.5, 17, 80, 80), 'head': (30.5, 11.4, 87, 55, 17, 74, 84), 'quay': (71.5, 11.4, 73, 96, 14, 64, 82), 'quay2': (72, 11.4, 60, 100, 15, 80, 80), 'beach': (39, 7.4, 60, 14, 6.5, 74, 80), 'beach2': (16, 7.4, 78.5, 34, 10, 62, 82), 'theatre': (51.5, 11.4, 11.8, 43, 11, 7.5, 88), 'theatre_out': (46.5, 11.4, 25, 46.5, 14, 13, 80), 'seaside': (88, 11.4, 21, 74, 12, 46, 80), 'prone': (46.5, 9.6, 50, 20, 10.5, 44, 80),
