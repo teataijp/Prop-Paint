@@ -99,6 +99,7 @@ final class TourCanvas implements Tour.Scenario {
             // Paint up to 0.9 pixels before the picture is seen a screen pixel beside it, so rows along the borders of texels differ and nothing else may. A block's texels fit the picture's, those of limbs do not quite.
             String[] f = r.split("[= ]"); double over = Double.parseDouble(f[5]); int near = Integer.parseInt(f[7]); good &= over < .01 && (!name.equals("block") || near <= 3);
         }
+        t.log("WHITE " + name + " " + b.op("white", t.get(() -> o.p(a).getId()), num(art.corner()), "0,1", "all"));
         t.check(good || pack, "a painted hider is the picture: " + all);
     }
 
