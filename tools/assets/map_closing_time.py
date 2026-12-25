@@ -159,7 +159,7 @@ def toys(b):
     for x, z, c in ((33, 7, 'yellow'), (33, 4, 'red'), (29, 7, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
     for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
     b.fill(30, 14, 7, 31, 15, 7, None) # its gate
-    b.fill(66, 14, 6, 66, 16, 11, 'red_shulker_box[facing=up]') # eighteen equal boxes
+    b.fill(66, 14, 6, 66, 17, 8, 'red_shulker_box[facing=up]') # twelve equal boxes
 def fashion(b):
     b.fill(38, 13, 56, 57, 13, 59, 'red_wool')
     for x in [*range(38, 45), *range(51, 58)]: b.set(x, 14, 46, 'birch_stairs[facing=north]') # the audience, its back to the atrium
@@ -270,7 +270,7 @@ MAP = {
 
 # eye of a hunter: 2.4 above the floor
 VIEWS = {
-    'preview': (58.6, 16.6, 47.4, 46, 12.8, 26, 88), 'entrance': (52.2, 7.4, 57.4, 47.4, 9.4, 36, 85), 'release': (66, 7.4, 33.5, 48, 11, 32, 90), 'gallery': (33, 16.4, 43, 52, 13, 27, 88), 'landing': (48.3, 16.4, 46.4, 48, 17.5, 32, 88), 'gallery_north': (43, 16.4, 16.5, 49, 14, 40, 88), 'gallery_east': (64.5, 16.4, 33, 40, 15, 31, 88), 'ground_west': (31.5, 7.4, 36, 52, 11, 30, 88),
+    'preview': (62.6, 16.8, 46.6, 45, 12.4, 27, 86), 'entrance': (52.2, 7.4, 57.4, 47.4, 9.4, 36, 85), 'release': (66, 7.4, 33.5, 48, 11, 32, 90), 'gallery': (33, 16.4, 43, 52, 13, 27, 88), 'landing': (48.3, 16.4, 46.4, 48, 17.5, 32, 88), 'gallery_north': (43, 16.4, 16.5, 49, 14, 40, 88), 'gallery_east': (64.5, 16.4, 33, 40, 15, 31, 88), 'ground_west': (31.5, 7.4, 36, 52, 11, 30, 88),
     'perfume': (31, 7.4, 45.5, 52, 6.4, 54, 85), 'windows': (45, 7.4, 53.5, 36, 7, 60, 80), 'cloth': (48, 7.4, 20, 47, 7, 4, 90), 'food_hall': (25.6, 7.4, 48.5, 10, 6.4, 24, 85), 'food_hall_north': (15.5, 7.4, 44, 15.5, 6.8, 5, 80), 'bakery': (22, 7.4, 14.5, 16, 6.4, 4, 85), 'checkouts': (24, 7.4, 57.5, 9, 6, 46, 85),
     'stock': (70, 7.4, 23, 79, 6.6, 5, 88), 'loading': (71, 7.4, 40, 82, 6.8, 54, 88), 'security': (70, 7.4, 35.6, 79, 6.6, 28, 90),
     'toys': (55, 16.4, 20 - 2.6, 45, 16, 6, 90), 'toys_west': (62, 16.4, 16, 38, 15.4, 8, 85), 'fashion': (33.5, 16.4, 48, 52, 15.2, 57, 88), 'garden': (69, 16.4, 27, 80, 17.5, 12, 90), 'living': (69.5, 16.4, 41, 84, 15, 47, 95), 'living_south': (70, 16.4, 57.6, 85, 15, 45, 90), 'car_park': (10, 16.4, 57, 21, 17.5, 28, 85), 'car_park_north': (12, 16.4, 8.5, 20, 17, 40, 85)}
