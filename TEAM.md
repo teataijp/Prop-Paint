@@ -4,6 +4,7 @@ Spec: `docs/design/Master-Prompt.md` (binding, cite its § numbers). Text under 
 Never silently change a rule to make a test pass; report the conflict instead. The core joke must work live: copy a furnace, paint the front, a seeker walks around to the white back.
 
 ## Workflow
+- (V2 map teams: you own your map folder, its scenery, generator, design document and fixture; see docs/design/Maps-V2.md.)
 - You own ONE module: package `com.paintedprophunt.<module>` (client code in `<module>/client`, mixins in `<module>/mixin`, registered in `paintedprophunt.<module>.mixins.json`), `src/main/lang/<module>.json`
   (flat key/value, all player-facing text is translatable), fixtures `src/dev/java/com/paintedprophunt/dev/<Module>Tests.java` (`public static void register()`), pure tests `src/test/java/com/paintedprophunt/<module>/*Test.java`
   (plain `main` that throws), asset script `tools/assets/<module>.py`. Do not edit other modules, `api/`, `client/` or build scripts. In `core/` only the files your brief names. `accesstransformer.cfg`: append only.
