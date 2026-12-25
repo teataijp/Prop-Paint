@@ -16,12 +16,12 @@ def roof(z): return 25 + max(0, min(z - 10, 72 - z)) // 2
 PAPER = {  # skirting, dado, rail, stripes, cornice, floor
     'kitchen': ('calcite', ['white_concrete', 'red_concrete'], 'stripped_birch_log', ['smooth_sandstone', 'smooth_sandstone', 'smooth_quartz', 'smooth_quartz'], 'birch_planks'),
     'pantry': ('stone_bricks', ['diorite', 'calcite', 'polished_diorite'], 'spruce_planks', ['calcite', 'calcite', 'diorite', 'calcite', 'calcite'], 'spruce_planks'),
-    'dining': ('calcite', ['stripped_dark_oak_log', 'dark_oak_planks', 'dark_oak_planks'], 'stripped_dark_oak_log', ['stripped_crimson_hyphae', 'stripped_crimson_hyphae', 'crimson_planks'], 'dark_oak_planks'),
+    'dining': ('calcite', ['stripped_oak_log', 'oak_planks', 'oak_planks'], 'stripped_oak_log', ['stripped_crimson_hyphae', 'stripped_crimson_hyphae', 'pink_terracotta', 'smooth_sandstone'], 'birch_planks'),
     'sewing': ('calcite', ['white_terracotta', 'cherry_planks'], 'stripped_birch_log', ['cherry_planks', 'cherry_planks', 'stripped_cherry_log', 'stripped_cherry_log'], 'birch_planks'),
     'bathroom': ('polished_diorite', ['light_blue_concrete', 'white_concrete'], 'quartz_pillar', ['white_concrete', 'quartz_bricks', 'white_concrete', 'light_blue_terracotta'], 'smooth_quartz'),
-    'bedroom': ('calcite', ['birch_planks', 'stripped_birch_log', 'birch_planks'], 'calcite', ['light_blue_terracotta', 'light_blue_terracotta', 'blue_terracotta', 'blue_terracotta'], 'birch_planks'),
-    'living': ('calcite', ['stripped_dark_oak_log', 'dark_oak_planks', 'dark_oak_planks', 'dark_oak_planks'], 'stripped_dark_oak_log', ['stripped_warped_hyphae', 'stripped_warped_hyphae', 'stripped_warped_hyphae', 'warped_planks'], 'dark_oak_planks'),
-    'hall': ('calcite', ['stripped_spruce_log', 'spruce_planks', 'spruce_planks'], 'stripped_spruce_log', ['yellow_terracotta', 'yellow_terracotta', 'smooth_sandstone', 'smooth_sandstone'], 'spruce_planks')}
+    'bedroom': ('calcite', ['birch_planks', 'stripped_birch_log', 'birch_planks'], 'calcite', ['light_blue_terracotta', 'light_blue_terracotta', 'calcite', 'calcite'], 'birch_planks'),
+    'living': ('calcite', ['stripped_oak_log', 'oak_planks', 'oak_planks', 'oak_planks'], 'stripped_oak_log', ['stripped_warped_hyphae', 'stripped_warped_hyphae', 'smooth_sandstone', 'smooth_sandstone'], 'oak_planks'),
+    'hall': ('calcite', ['stripped_oak_log', 'oak_planks', 'oak_planks'], 'stripped_oak_log', ['yellow_terracotta', 'yellow_terracotta', 'smooth_sandstone', 'smooth_sandstone'], 'spruce_planks')}
 def paper(room, u, y, top):
     sk, dado, rail, st, corn = PAPER[room]
     if y < F + 2: return sk
@@ -33,7 +33,6 @@ def paper(room, u, y, top):
     s = st[u % len(st)]
     if room == 'bedroom' and (u % 8, y % 6) in ((1, 0), (5, 3)): return 'yellow_terracotta'      # little stars
     if room == 'dining' and u % 6 == 2 and y % 5 == 1: return 'pink_terracotta'
-    if room == 'living' and u % 8 == 3 and y % 6 == 3: return 'prismarine_bricks'
     if room == 'sewing' and u % 8 == 5 and y % 4 == 0: return 'pink_terracotta'
     return s
 R = random.Random(11)
@@ -49,7 +48,7 @@ FLOOR = {
     'bathroom': lambda x, z: 'polished_diorite' if x % 3 and z % 3 else 'light_blue_terracotta' if not x % 3 and not z % 3 else 'smooth_quartz',
     'bedroom': lambda x, z: board(x, z, ['oak_planks', 'oak_planks', 'stripped_oak_log[axis=x]'], 5),
     'living': lambda x, z: board(x, z, ['oak_planks', 'spruce_planks', 'oak_planks', 'stripped_oak_log[axis=x]', 'stripped_spruce_log[axis=x]'], 1),
-    'hall': lambda x, z: 'dark_oak_planks' if (x + z) % 4 < 2 else 'spruce_planks'}
+    'hall': lambda x, z: 'spruce_planks' if (x + z) % 4 < 2 else 'oak_planks'}
 
 def shell(b):
     b.fill(0, 4, 0, W, 6, D, 'dirt'); b.fill(0, 7, 0, W, 7, D, 'grass_block')
@@ -182,10 +181,19 @@ def house():
 
 def spot(x, y, z, yaw): return {'pos': [x, y, z], 'yaw': yaw}
 def box(*a): return {'from': list(a[:3]), 'to': list(a[3:])}
-def manifest():
+def settle(b, spots, w, h):
+    """Puts feet on top of carpets and names every spot without room."""
+    import build as K; out = []
+    for q in spots:
+        x, y, z = q['pos']; cells = [(i, k) for i in range(int(x - w / 2 + .001), int(x + w / 2 - .001) + 1) for k in range(int(z - w / 2 + .001), int(z + w / 2 - .001) + 1)]; y0 = int(y)
+        tops = [c[4] for i, k in cells for c in K.boxes(*b.get(i, y0, k)) if b.get(i, y0, k)[0] != 'minecraft:air']; t = max(tops, default=0)
+        if t > .1 or any(K.boxes(*b.get(i, y0 + j, k)) for i, k in cells for j in range(1, int(h) + 1) if b.get(i, y0 + j, k)[0] != 'minecraft:air'): print('no room at', q, [b.get(i, y0, k)[0] for i, k in cells])
+        out.append(dict(q, pos=[x, y0 + t, z]))
+    return out
+def manifest(b):
     import grandma_rooms as G
     return {'format': 1, 'id': 'paintedprophunt:grandmas_house', 'name': "Grandma's House", 'description': "You are as tall as a teacup. It rains, the fire is lit, the cat is asleep and everything has been knitted, labelled and dusted. Mind the clock.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
-            'pieces': [], 'bounds': box(0, 4, 0, W, H, D), 'time': 13200, 'weather': 'rain', 'safe': spot(63.5, F, 55.5, 180), 'spawns': G.SPAWNS,
+            'pieces': [], 'bounds': box(0, 4, 0, W, H, D), 'time': 13200, 'weather': 'rain', 'safe': settle(b, [spot(63.5, F, 55.5, 180)], .9, 2.7)[0], 'spawns': {k: settle(b, v, *((.45, .9) if k == 'hiders' else (.9, 2.7))) for k, v in G.SPAWNS.items()},
             'waiting': box(54, 7, 39, 60, 17, 49), 'doors': G.RELEASE, 'play': box(11, 7, 11, 103, 40, 71), 'spectate': box(11, 7, 11, 103, 40, 71),
             'protected': [{'name': 'clockwork', 'region': box(54, 18, 39, 60, 34, 49)}], 'dressing': G.DRESSING}
 
@@ -209,9 +217,9 @@ def main():
         s = scene(); want = a[2:] or list(G.VIEWS); sz = tuple(map(int, os.environ.get('SIZE', '720x405').split('x')))
         s.shoot([('%s/%s.png' % (a[1], v), G.VIEWS[v], G.CUTS.get(v)) for v in want if v in G.VIEWS], sz, 13200); return
     b = house()
-    if a[:1] == ['check']: import grandma_check; return grandma_check.report(b, manifest(), a[1:])
+    if a[:1] == ['check']: import grandma_check; return grandma_check.report(b, manifest(b), a[1:])
     from map import write
-    os.makedirs(OUT, exist_ok=True); m = pieces(b, manifest(), OUT)
+    os.makedirs(OUT, exist_ok=True); m = pieces(b, manifest(b), OUT)
     if os.path.exists(HERE + '/grandma_props.py'): import grandma_props as P; m.update(P.placed())
     write(m, OUT + '/map.json')
     from PIL import Image

@@ -1,7 +1,7 @@
 """Furniture and stories of Grandma's House, room by room. Every route climbs one block at a time and leaves 3 blocks of height for seekers."""
 import json, math, random
 import nbt
-from build import DIR
+from build import Build, DIR
 F, A = 8, 24
 R = random.Random(23)
 pick = lambda *s: R.choice(s)
@@ -19,6 +19,19 @@ def pile(b, y, *cells):
 def lamp(b, *spots, level=15):
     for x, y, z in spots:
         if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=%d]' % level)
+def turned(b, o, f):
+    """Pastes furniture built elsewhere, f maps x, z to the new x, z."""
+    for (x, y, z), v in o.b.items(): X, Z = f(x, z); b.b[(X, y, Z)] = v
+def trim(b, x0, y0, z0, x1, y1, z1, planks, log):
+    """Frames furniture: planks on an open edge become a stripped log along that edge."""
+    n = 'minecraft:' + planks; free = lambda p: b.get(*p)[0] in ('minecraft:air', 'minecraft:light') or not b.get(*p)[0].endswith(('planks', 'log', 'wood', 'concrete', 'granite')); todo = []
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            for z in range(z0, z1 + 1):
+                if b.get(x, y, z)[0] != n: continue
+                ax = [any(free((x + s * i, y + s * j, z + s * k)) for s in (-1, 1)) for i, j, k in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+                if sum(ax) >= 2: todo.append((x, y, z, 'xyz'[ax.index(False)] if False in ax else 'y'))
+    for x, y, z, a in todo: b.set(x, y, z, '%s[axis=%s]' % (log, a))
 def disc(b, cx, y, cz, r, f):
     for x in range(int(cx - r - 1), int(cx + r + 2)):
         for z in range(int(cz - r - 1), int(cz + r + 2)):
@@ -117,6 +130,8 @@ def kitchen(b):
     # magnets on the door and the shopping list
     for i, (y, z) in enumerate(((17, 18), (17, 20), (15, 19), (18, 21), (14, 21))): b.set(30, y, z, ('stone_button', 'polished_blackstone_button', 'oak_button', 'crimson_button', 'warped_button')[i] + '[face=wall,facing=west]')
     sign(b, 30, 15, 21, 'west', 'EGGS', 'WOOL', 'CAT FOOD', 'WOOL', wood='mangrove')
+    for y in (13, 19): b.fill(31, y, 18, 31, y, 22, 'light_blue_concrete'); b.fill(32, y, 12, 32, y, 12, 'light_blue_concrete')
+    b.fill(31, 8, 14, 31, 12, 14, 'ladder[facing=east]')
     # table, two stools, steps of flour and tins
     table(b, 21, 23, 30, 30, 12, 'birch_planks', 'stripped_birch_log', 'birch_planks')
     for x, z in ((19, 26), (25, 32)):
@@ -129,7 +144,7 @@ def kitchen(b):
         for z in range(22, 32): (x, F, z) in b.b or R.random() < .06 and b.set(x, F, z, 'white_carpet')
     # corners: apples, cat's bowl, broom, bin, sacks
     pile(b, 8, (36, 33, 'barrel[facing=up]', 'red_wool'), (37, 33, 'barrel[facing=up]', 'lime_wool'), (37, 34, 'spruce_planks', 'spruce_planks', 'red_concrete'), (36, 34, 'spruce_planks', 'barrel[facing=west]'), (37, 35, 'spruce_planks', 'spruce_planks', 'spruce_planks'), (35, 35, 'melon'), (36, 35, 'pumpkin'), (37, 32, 'melon'), (34, 35, 'potted_azalea_bush'),
-         (18, 34, 'brown_concrete', 'brown_concrete', 'brown_concrete'), (19, 34, 'brown_concrete', 'brown_concrete'), (18, 35, 'brown_concrete', 'brown_concrete', 'brown_concrete', 'hay_block[axis=x]'), (19, 35, 'brown_concrete', 'melon'), (36, 19, 'water_cauldron[level=2]'), (36, 21, 'light_blue_concrete'), (36, 20, 'light_blue_concrete'), (37, 20, 'light_blue_concrete'), (37, 19, 'light_blue_concrete'), (37, 21, 'light_blue_concrete'))
+         (18, 34, 'packed_mud', 'packed_mud', 'packed_mud'), (19, 34, 'packed_mud', 'packed_mud'), (18, 35, 'packed_mud', 'packed_mud', 'packed_mud', 'hay_block[axis=x]'), (19, 35, 'packed_mud', 'melon'), (36, 19, 'water_cauldron[level=2]'), (36, 21, 'light_blue_concrete'), (36, 20, 'light_blue_concrete'), (37, 20, 'light_blue_concrete'), (37, 19, 'light_blue_concrete'), (37, 21, 'light_blue_concrete'))
     rug(b, 34, 18, 35, 22, lambda u, v, e: 'light_blue' if (u + v) % 2 else 'white'); sign(b, 35, 8, 20, 'west', '', 'CAT', '(ours)')
     # high shelf over the pantry door with preserving pots
     b.fill(35, 19, 25, 37, 19, 34, 'birch_slab[type=top]')
@@ -138,7 +153,7 @@ def kitchen(b):
 
 # ---- pantry: dense pocket
 def pantry(b):
-    fill = ['orange_stained_glass', 'red_stained_glass', 'magenta_stained_glass', 'lime_stained_glass', 'yellow_stained_glass', 'purple_stained_glass', 'honey_block', 'brown_concrete', 'white_concrete']
+    fill = ['orange_stained_glass', 'red_stained_glass', 'magenta_stained_glass', 'lime_stained_glass', 'yellow_stained_glass', 'purple_stained_glass', 'honey_block', 'packed_mud', 'white_concrete']
     def rack(x0, x1, z0, z1, face, tops=(10, 13, 16, 19)):
         for y in tops: b.fill(x0, y, z0, x1, y, z1, 'spruce_planks')
         for z in (z0, z1): b.fill(x0, 8, z, x1, 21, z, 'stripped_spruce_log')
@@ -214,6 +229,9 @@ def dining(b):
     for y in (12, 13): b.fill(72, y, 33, 72, y, 34, None)
     # family portraits: glazed squares in dark frames on the west wall
     leaf(b, 60, 35, 'z', -1, 3, 10, 'dark_oak_planks', 'crimson_planks'); leaf(b, 67, 35, 'z', -1, 3, 10, 'dark_oak_planks', 'crimson_planks')
+    trim(b, 57, 8, 12, 70, 12, 13, 'dark_oak_planks', 'stripped_oak_log'); trim(b, 72, 8, 27, 73, 20, 35, 'dark_oak_planks', 'stripped_oak_log')
+    for x in (59, 62, 65, 68): b.set(x, 10, 14, 'warped_button[face=wall,facing=south]')
+    b.fill(68, 8, 14, 68, 12, 14, 'ladder[facing=south]')
     # serving trolley in the corner, dropped napkins
     b.fill(55, 9, 33, 58, 9, 35, 'spruce_slab[type=top]'); [b.set(x, 8, z, 'spruce_fence') for x in (55, 58) for z in (33, 35)]; pile(b, 10, (55, 34, 'cake'), (56, 35, 'melon'), (57, 33, 'flower_pot'), (58, 35, 'water_cauldron[level=3]'))
     rug(b, 56, 14, 71, 31, lambda u, v, e: ('red', 'yellow', 'red', 'black', 'red')[min(e, 4)] if e < 4 else ('red', 'pink')[(u // 2 + v // 2) % 2])
@@ -240,26 +258,34 @@ def living(b):
     pile(b, 8, (17, 47, 'cauldron'), (17, 59, 'barrel[facing=up]', 'spruce_log'), (16, 58, None))
     # round braided rug
     ring = ['red', 'red', 'orange', 'yellow', 'white', 'cyan', 'cyan', 'white', 'red', 'orange', 'white', 'cyan']
-    disc(b, 24.5, F, 53.5, 11.5, lambda d, x, z: x > 18 and ring[int(d)] + '_carpet')
-    # sofa
+    disc(b, 29, F, 50, 11.5, lambda d, x, z: x > 18 and ring[int(d)] + '_carpet')
+    # sofa, built facing west and turned to face north, so the clock's back door shows the whole room
+    house, b = b, Build()
     red = lambda x, y, z: 'red_wool' if (x + y + z) % 7 else 'red_terracotta'
     for x in (30, 38):
         for z in (45, 53, 62): b.set(x, 8, z, 'stripped_dark_oak_log')
     b.fill(30, 9, 45, 38, 9, 62, 'dark_oak_planks'); b.fill(30, 10, 47, 36, 10, 60, red); b.fill(36, 10, 45, 38, 15, 62, red); b.fill(37, 16, 46, 38, 16, 61, red)
     for z in (45, 46, 61, 62): b.fill(30, 10, z, 36, 12 if z in (45, 62) else 13, z, red)
     for z in (51, 56): b.fill(30, 10, z, 35, 10, z, 'red_terracotta')
+    for p in [q for q, v in b.b.items() if v[0].endswith(('red_wool', 'red_terracotta')) and sum((q[0] + i, q[1] + j, q[2] + k) not in b.b for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1))) >= 2]: b.set(*p, 'pink_wool')   # piping
+    for x in range(30, 39):
+        for z in range(45, 63): (x in (30, 38) or z in (45, 62)) and b.set(x, 9, z, ('yellow_wool', 'orange_wool')[(x + z) % 2])   # fringe
     for x in range(30, 39):                                    # the granny blanket: over the back, the seat and down the front
         for z in range(50, 60):
             for y in (17, 16, 15, 14, 13, 12, 11, 10, 9, 8):
                 p = (x, y, z)
-                if p in b.b and b.b[p][0].endswith(('red_wool', 'red_terracotta', 'dark_oak_planks')) and ((x, y + 1, z) not in b.b or x in (30, 36, 38) and (x - 1 if x < 38 else x + 1, y, z) not in b.b): b.set(*p, granny(z, x + y if x < 38 else 47 - y))
+                if p in b.b and b.b[p][0].endswith(('red_wool', 'red_terracotta', 'pink_wool', 'yellow_wool', 'orange_wool')) and ((x, y + 1, z) not in b.b or x in (30, 36, 38) and (x - 1 if x < 38 else x + 1, y, z) not in b.b): b.set(*p, granny(z, x + y if x < 38 else 47 - y))
     pile(b, 11, (34, 47, 'yellow_wool', 'yellow_wool'), (35, 47, 'yellow_wool', 'yellow_wool', 'yellow_wool'), (35, 48, 'cyan_wool', 'cyan_wool'), (34, 48, 'cyan_wool'), (35, 60, 'magenta_glazed_terracotta', 'magenta_glazed_terracotta'), (34, 60, 'magenta_glazed_terracotta')); pile(b, 14, (35, 46, 'red_wool'), (35, 61, 'red_wool')); b.set(35, 15, 61, 'red_wool')
     # way up: cushion, wool box, sofa
     pile(b, 8, (28, 46, 'yellow_wool'), (28, 47, 'yellow_wool'), (29, 46, 'yellow_wool', 'light_blue_wool'), (29, 47, 'yellow_wool', 'light_blue_wool'), (28, 61, 'barrel[facing=up]'), (29, 61, 'barrel[facing=up]', 'barrel[facing=up]'), (29, 62, 'barrel[facing=up]', 'lime_wool'), (28, 62, 'pink_wool'))
-    # coffee table with tea
+    pile(b, 8, (39, 47, 'barrel[facing=up]', 'barrel[facing=up]'), (39, 57, 'pink_wool', 'light_blue_wool'))
+    sofa, b = b, house; turned(b, sofa, lambda x, z: (z - 22, x + 25)); b.fill(41, 8, 59, 41, 13, 59, 'ladder[facing=east]')
+    # coffee table with tea, turned like the sofa
+    b = Build()
     table(b, 21, 49, 26, 58, 11, 'spruce_planks', 'stripped_spruce_log', 'dark_oak_planks')
     pile(b, 12, (22, 50, 'cake'), (25, 50, 'candle[candles=2,lit=true]'), (22, 57, 'cake[bites=2]'), (22, 58, 'potted_oxeye_daisy'), (21, 55, 'quartz_slab')); book(b, 24, 55, 26, 57, 12, 'cyan_glazed_terracotta', 'x0', 2)
-    pile(b, 8, (21, 47, 'bookshelf', 'bookshelf', 'bookshelf'), (22, 47, 'bookshelf', 'red_terracotta'), (23, 47, 'cyan_glazed_terracotta'), (21, 48, 'bookshelf', 'cyan_glazed_terracotta', 'bookshelf'), (22, 48, 'bookshelf', 'bookshelf'), (23, 48, 'bookshelf'))
+    tea, b = b, house; turned(b, tea, lambda x, z: (z - 24, x + 26))
+    pile(b, 8, (24, 48, 'bookshelf', 'bookshelf', 'bookshelf'), (23, 48, 'bookshelf', 'red_terracotta'), (22, 48, 'cyan_glazed_terracotta'), (24, 49, 'bookshelf', 'cyan_glazed_terracotta', 'bookshelf'), (23, 49, 'bookshelf', 'bookshelf'), (22, 49, 'bookshelf'))
     # television with a test card, video tapes as steps
     b.fill(29, 8, 39, 41, 10, 43, lambda x, y, z: 'dark_oak_planks' if y in (8, 10) or x in (29, 35, 41) else None); b.fill(30, 9, 39, 40, 9, 40, 'dark_oak_planks')
     b.fill(30, 11, 39, 40, 18, 43, 'spruce_planks')
@@ -296,17 +322,20 @@ def living(b):
     T = ['red_concrete', 'blue_concrete', 'yellow_concrete', 'lime_concrete', 'orange_concrete', 'magenta_glazed_terracotta', 'yellow_glazed_terracotta', 'light_blue_glazed_terracotta']
     pile(b, 8, (41, 70, T[0], T[2], T[1], T[5]), (42, 70, T[3], T[6]), (43, 70, T[1]), (50, 70, T[4], T[7], T[0]), (49, 70, T[2]), (50, 63, T[5], T[1]), (41, 62, T[2]), (40, 61, T[7]), (50, 69, T[3], T[4]))
     # behind the sofa: basket, side table with the standard lamp, parcels
-    pile(b, 8, (39, 47, 'barrel[facing=up]', 'barrel[facing=up]'), (39, 49, 'white_wool'), (39, 56, 'hay_block'), (40, 57, 'yellow_wool'), (39, 57, 'pink_wool', 'light_blue_wool'), (40, 47, 'spruce_planks'), (48, 40, 'brown_concrete', 'brown_concrete'), (49, 40, 'brown_concrete', 'brown_concrete', 'white_wool'), (50, 40, 'brown_concrete', 'barrel[facing=up]', 'barrel[facing=up]'), (49, 41, 'barrel[facing=south]'), (50, 52, 'potted_fern'), (50, 51, 'decorated_pot[facing=west]', None))
-    table(b, 41, 49, 45, 52, 11, 'oak_planks', 'oak_fence', None, 0); pile(b, 12, (41, 49, 'potted_red_tulip'), (45, 52, 'candle[candles=3,lit=true]'), (41, 52, 'cake')); pile(b, 8, (46, 50, 'spruce_planks', 'barrel[facing=up]', 'spruce_planks'), (47, 50, 'barrel[facing=up]', 'spruce_planks'), (48, 50, 'spruce_planks'), (46, 51, 'barrel[facing=up]', 'spruce_planks'))
-    b.fill(43, 12, 50, 43, 16, 50, 'stripped_oak_log'); lamp(b, (43, 18, 50)); rug(b, 40, 48, 47, 53, lambda u, v, e: 'cyan' if e else 'yellow')
-    leaf(b, 21, 39, 'z', 1, 4)
+    pile(b, 8, (48, 40, 'packed_mud', 'packed_mud'), (49, 40, 'packed_mud', 'packed_mud', 'white_wool'), (50, 40, 'packed_mud', 'barrel[facing=up]', 'barrel[facing=up]'), (49, 41, 'barrel[facing=south]'), (50, 52, 'potted_fern'), (50, 51, 'decorated_pot[facing=west]', None))
+    table(b, 43, 55, 47, 58, 11, 'oak_planks', 'oak_fence', None, 0); pile(b, 12, (43, 57, 'potted_red_tulip'), (47, 58, 'candle[candles=3,lit=true]'), (47, 55, 'cake'))
+    pile(b, 8, (43, 54, 'spruce_planks', 'barrel[facing=up]', 'spruce_planks'), (43, 53, 'barrel[facing=up]', 'spruce_planks'), (43, 52, 'spruce_planks'), (44, 54, 'barrel[facing=up]', 'spruce_planks'), (44, 53, 'spruce_planks'))
+    b.fill(45, 12, 56, 45, 16, 56, 'stripped_oak_log'); lamp(b, (45, 18, 56)); rug(b, 42, 52, 48, 59, lambda u, v, e: 'cyan' if e else 'yellow'); leaf(b, 21, 39, 'z', 1, 4)
     # beams
-    for x in range(17, 50, 8): b.fill(x, 23, 39, x, 23, 70, 'stripped_dark_oak_log[axis=z]')
+    for x in range(17, 50, 8): b.fill(x, 23, 39, x, 23, 70, 'stripped_oak_log[axis=z]')
+    trim(b, 29, 8, 39, 41, 18, 43, 'spruce_planks', 'stripped_oak_log'); trim(b, 29, 8, 66, 40, 21, 70, 'dark_oak_planks', 'stripped_oak_log'); trim(b, 29, 8, 39, 41, 10, 43, 'dark_oak_planks', 'stripped_oak_log')
+    # the mouse's front door beside Grandma's: a real one, two blocks high
+    b.door(46, 8, 39, 'warped_door', 'south'); b.set(45, 8, 39, 'potted_red_tulip')
     lamp(b, (24, 20, 44), (24, 18, 64), (45, 18, 64), (34, 20, 54), (46, 17, 42), (24, 17, 53), level=12)
 
 # ---- hall with the clock
 def clock(b):
-    W0, W1 = 'mangrove_planks', 'stripped_mangrove_log'
+    W0, W1 = 'mangrove_planks', 'stripped_oak_log'
     b.walls(54, 8, 39, 60, 34, 49, W0); b.fill(55, 8, 40, 59, 33, 48, None); b.fill(55, 14, 40, 59, 17, 48, W0); b.fill(54, 7, 39, 60, 7, 49, 'polished_blackstone')
     for z in (39, 49, 41, 47): b.fill(60, 8, z, 60, 34, z, W1 + '[axis=y]')
     for x in (54, 57, 60): b.fill(x, 8, 49, x, 34, 49, W1 + '[axis=y]')
@@ -354,7 +383,7 @@ def hall(b):
     # cupboard under the stairs: vacuum hose, hats, boots
     b.fill(68, 8, 49, 68, 11, 52, None); b.set(68, 8, 57, None)
     b.fill(69, 8, 47, 73, 21, 47, 'spruce_planks')
-    pile(b, 8, (73, 48, 'barrel[facing=up]', 'barrel[facing=up]', 'black_wool'), (72, 48, 'brown_wool', 'brown_wool'), (73, 49, 'spruce_planks', 'brown_concrete'), (73, 51, 'red_wool', 'red_concrete', 'black_concrete'), (73, 52, 'red_wool', 'red_wool'), (72, 52, 'red_wool'), (73, 54, 'black_concrete', 'black_concrete'), (73, 55, 'black_concrete'), (72, 55, 'yellow_concrete'), (70, 56, 'bookshelf'), (71, 56, 'white_wool'), (70, 48, 'cauldron')); b.set(71, 14, 50, 'lantern[hanging=true]') ; b.set(71, 15, 50, 'chain'); b.set(71, 11, 55, 'lantern[hanging=true]') ; sign(b, 67, 11, 48, 'west', 'HATS', '', 'and other', 'hats', wood='spruce')
+    pile(b, 8, (73, 48, 'barrel[facing=up]', 'barrel[facing=up]', 'black_wool'), (72, 48, 'brown_wool', 'brown_wool'), (73, 49, 'spruce_planks', 'packed_mud'), (73, 51, 'red_wool', 'red_concrete', 'black_concrete'), (73, 52, 'red_wool', 'red_wool'), (72, 52, 'red_wool'), (73, 54, 'black_concrete', 'black_concrete'), (73, 55, 'black_concrete'), (72, 55, 'yellow_concrete'), (70, 56, 'bookshelf'), (71, 56, 'white_wool'), (70, 48, 'cauldron')); b.set(71, 14, 50, 'lantern[hanging=true]') ; b.set(71, 15, 50, 'chain'); b.set(71, 11, 55, 'lantern[hanging=true]') ; sign(b, 67, 11, 48, 'west', 'HATS', '', 'and other', 'hats', wood='spruce')
     lamp(b, (71, 10, 52), level=9)
     # front door with a stained fan, mat, letters
     b.fill(58, 8, 71, 63, 18, 71, 'red_concrete'); b.fill(59, 13, 71, 62, 17, 71, 'red_terracotta'); b.fill(59, 9, 71, 62, 11, 71, 'red_terracotta'); b.fill(57, 8, 71, 57, 19, 71, 'smooth_quartz'); b.fill(64, 8, 71, 64, 19, 71, 'smooth_quartz'); b.fill(57, 19, 71, 64, 19, 71, 'smooth_quartz')
@@ -369,9 +398,9 @@ def hall(b):
     b.walls(70, 8, 68, 73, 11, 70, 'cut_copper'); b.fill(71, 8, 69, 72, 11, 69, None); b.fill(71, 8, 69, 71, 14, 69, 'spruce_fence'); b.fill(71, 12, 69, 71, 16, 69, 'blue_wool'); b.set(71, 17, 69, 'spruce_fence'); b.fill(72, 8, 69, 72, 15, 69, 'yellow_wool')
     b.fill(54, 18, 70, 56, 18, 70, 'stripped_spruce_log[axis=x]'); b.fill(54, 9, 70, 55, 17, 70, 'green_wool'); b.fill(54, 11, 69, 55, 15, 69, 'green_wool'); b.fill(54, 16, 69, 55, 16, 69, 'yellow_wool')
     b.fill(66, 18, 70, 73, 18, 70, 'stripped_spruce_log[axis=x]'); b.fill(66, 14, 70, 67, 17, 70, 'light_blue_wool')
-    table(b, 54, 63, 56, 67, 11, 'spruce_planks', 'spruce_fence', None, 0); pile(b, 12, (54, 63, 'potted_white_tulip'), (54, 65, 'lantern'), (55, 66, 'white_carpet'), (54, 67, 'red_wool', 'white_wool')); pile(b, 8, (57, 63, 'brown_concrete'), (57, 64, 'brown_concrete', 'brown_concrete'), (55, 62, 'brown_concrete', 'barrel[facing=up]', 'white_concrete'), (56, 62, 'barrel[facing=up]', 'brown_concrete'), (57, 62, 'white_wool'))
+    table(b, 54, 63, 56, 67, 11, 'spruce_planks', 'spruce_fence', None, 0); pile(b, 12, (54, 63, 'potted_white_tulip'), (54, 65, 'lantern'), (55, 66, 'white_carpet'), (54, 67, 'red_wool', 'white_wool')); pile(b, 8, (57, 63, 'packed_mud'), (57, 64, 'packed_mud', 'packed_mud'), (55, 62, 'packed_mud', 'barrel[facing=up]', 'white_concrete'), (56, 62, 'barrel[facing=up]', 'packed_mud'), (57, 62, 'white_wool'))
     # parcels at the foot of the clock, plant, bench by the dining door
-    pile(b, 8, (55, 51, 'barrel[facing=up]', 'white_wool'), (54, 51, 'brown_concrete', 'brown_concrete', 'red_wool'), (54, 52, 'brown_concrete'), (56, 51, 'brown_concrete'), (73, 39, 'terracotta', 'terracotta', 'flowering_azalea_leaves[persistent=true]'), (72, 39, 'terracotta', 'azalea_leaves[persistent=true]'), (70, 39, 'bookshelf', 'bookshelf'), (71, 39, 'bookshelf'), (67, 64, 'barrel[facing=up]'), (67, 65, 'barrel[facing=up]', 'potted_fern'))
+    pile(b, 8, (55, 51, 'barrel[facing=up]', 'white_wool'), (54, 51, 'packed_mud', 'packed_mud', 'red_wool'), (54, 52, 'packed_mud'), (56, 51, 'packed_mud'), (73, 39, 'terracotta', 'terracotta', 'flowering_azalea_leaves[persistent=true]'), (72, 39, 'terracotta', 'azalea_leaves[persistent=true]'), (70, 39, 'bookshelf', 'bookshelf'), (71, 39, 'bookshelf'), (67, 64, 'barrel[facing=up]'), (67, 65, 'barrel[facing=up]', 'potted_fern'))
     for x, y, z in ((64, 30, 56), (64, 24, 64), (57, 27, 58)): b.fill(x, y + 1, z, x, 24 + min(z - 10, 72 - z) // 2, z, 'chain'); b.set(x, y, z, 'lantern[hanging=true]')
     lamp(b, (64, 28, 56), (64, 22, 64), (57, 25, 58), (64, 16, 44), (64, 34, 46), level=14); lamp(b, (71, 18, 42), (65, 14, 64), (57, 15, 55), (71, 13, 65), level=11)
 
@@ -471,20 +500,23 @@ def bedroom(b):
     # side tables, one tall with the lamp, one with the glass of teeth
     b.fill(98, 8, 68, 102, 11, 70, 'dark_oak_planks'); b.fill(99, 9, 68, 101, 10, 69, None); b.fill(98, 12, 68, 102, 12, 70, 'polished_granite'); b.set(99, 9, 69, 'bookshelf'); b.set(101, 9, 69, 'red_wool')
     pile(b, 8, (97, 70, 'bookshelf', 'bookshelf', 'bookshelf', 'bookshelf'), (96, 70, 'bookshelf', 'cyan_glazed_terracotta', 'bookshelf'), (95, 70, 'red_terracotta', 'bookshelf'), (94, 70, 'bookshelf')); pile(b, 13, (98, 70, 'light_blue_stained_glass', 'light_blue_stained_glass'), (102, 68, 'candle[candles=3,lit=true]')); b.set(100, 13, 69, 'stripped_birch_log'); lamp(b, (100, 16, 69))
-    b.fill(99, 8, 50, 102, 11, 51, 'dark_oak_planks'); b.fill(99, 8, 50, 100, 9, 51, None); b.fill(99, 12, 50, 102, 12, 51, 'polished_granite'); pile(b, 13, (99, 50, 'bell'), (102, 51, 'candle[candles=1,lit=true]')); pile(b, 8, (98, 50, 'chest[facing=south]', 'red_concrete', 'barrel[facing=up]'), (97, 50, 'red_concrete', 'barrel[facing=up]'), (98, 51, 'barrel[facing=up]') )
+    b.fill(99, 8, 50, 102, 11, 51, 'dark_oak_planks'); b.fill(99, 8, 50, 100, 9, 51, None); b.fill(99, 12, 50, 102, 12, 51, 'polished_granite'); pile(b, 13, (99, 50, 'bell'), (102, 51, 'candle[candles=1,lit=true]')); pile(b, 8, (98, 50, 'chest[facing=south]', 'red_concrete', 'barrel[facing=up]', 'yellow_wool'), (97, 50, 'red_concrete', 'barrel[facing=up]', 'white_wool'), (97, 51, 'barrel[facing=up]', 'pink_wool'), (96, 51, 'barrel[facing=up]'))
     # wardrobe, one door ajar
     b.fill(77, 8, 50, 80, 19, 60, 'birch_planks'); b.fill(77, 9, 51, 80, 18, 59, None); b.fill(80, 9, 56, 80, 18, 59, lambda x, y, z: 'stripped_birch_log' if y in (9, 18) or z in (56, 59) else 'birch_planks'); b.fill(81, 9, 51, 84, 18, 51, lambda x, y, z: 'stripped_birch_log' if y in (9, 18) or x in (81, 84) else 'light_blue_terracotta')
     b.fill(77, 20, 50, 80, 20, 60, 'birch_slab'); b.fill(78, 17, 51, 78, 17, 59, 'stripped_oak_log[axis=z]')
     for z, c in ((52, 'magenta'), (54, 'cyan'), (56, 'yellow'), (58, 'red')): b.fill(77, 12, z, 79, 16, z, c + '_wool'); b.set(78, 11, z, c + '_wool')
     pile(b, 9, (77, 53, 'chest[facing=east]'), (77, 55, 'chest[facing=east]', 'chest[facing=east]'), (77, 57, 'white_concrete'), (79, 58, 'brown_wool', 'brown_wool'), (77, 59, 'barrel[facing=up]')); b.set(81, 8, 54, 'white_concrete'); b.set(81, 8, 53, 'white_concrete')
     sign(b, 81, 12, 57, 'east', 'WINTER', '', '(all year)')
+    trim(b, 77, 8, 50, 80, 19, 60, 'birch_planks', 'stripped_oak_log'); trim(b, 98, 8, 68, 102, 11, 70, 'dark_oak_planks', 'stripped_oak_log'); trim(b, 99, 8, 50, 102, 11, 51, 'dark_oak_planks', 'stripped_oak_log')
+    b.set(97, 11, 69, 'warped_button[face=wall,facing=west]'); b.set(102, 9, 52, 'warped_button[face=wall,facing=south]'); b.set(81, 14, 57, 'warped_button[face=wall,facing=east]'); b.fill(101, 8, 52, 101, 12, 52, 'ladder[facing=south]')
+    b.fill(77, 9, 61, 80, 9, 61, 'birch_trapdoor[facing=south,open=true]')
     # dressing table below the window
     window(b, 'south', 81, 90, 14, 20, ('light_blue_wool', 'white_wool'), 12)
     table(b, 80, 67, 88, 70, 11, 'birch_planks', 'stripped_birch_log', 'stripped_birch_log[axis=x]', 0)
     pile(b, 12, (81, 69, 'pink_stained_glass', 'gold_block'), (82, 70, 'magenta_stained_glass'), (84, 69, 'purple_candle[candles=3]'), (86, 69, 'light_blue_glazed_terracotta'), (87, 70, 'red_concrete', 'yellow_candle[candles=2]'), (88, 68, 'potted_white_tulip'), (80, 70, 'yellow_glazed_terracotta', 'yellow_glazed_terracotta')); pile(b, 8, (79, 70, 'pink_wool', 'pink_wool', 'pink_wool'), (79, 69, 'pink_wool', 'pink_wool'), (79, 68, 'white_wool'))
     b.fill(83, 10, 65, 85, 10, 66, 'pink_wool'); [b.fill(x, 8, z, x, 9, z, 'birch_fence') for x in (83, 85) for z in (65, 66)]; b.set(82, 8, 65, 'yellow_wool'); b.set(82, 8, 66, 'yellow_wool'); b.set(82, 9, 66, 'orange_wool')
     # shoeboxes, blanket chest, knitted things under the bed
-    pile(b, 8, (90, 56, 'chest[facing=west]'), (93, 60, 'white_wool'), (94, 60, 'white_wool'), (96, 63, 'barrel[facing=west]'), (97, 57, 'brown_concrete', 'brown_concrete'), (97, 58, 'brown_concrete'), (95, 62, 'gray_wool'), (91, 64, 'yellow_wool'), (99, 60, 'white_concrete'), (99, 61, 'white_concrete', 'white_concrete'), (93, 55, 'light_gray_carpet'))
+    pile(b, 8, (90, 56, 'chest[facing=west]'), (93, 60, 'white_wool'), (94, 60, 'white_wool'), (96, 63, 'barrel[facing=west]'), (97, 57, 'packed_mud', 'packed_mud'), (97, 58, 'packed_mud'), (95, 62, 'gray_wool'), (91, 64, 'yellow_wool'), (99, 60, 'white_concrete'), (99, 61, 'white_concrete', 'white_concrete'), (93, 55, 'light_gray_carpet'))
     pile(b, 8, (89, 50, 'spruce_planks'), (90, 50, 'spruce_planks', 'red_wool'), (91, 50, 'spruce_planks', 'yellow_wool'), (92, 50, 'spruce_planks'), (81, 62, 'pink_wool'))
     rug(b, 79, 53, 87, 65, lambda u, v, e: ('blue', 'light_blue', 'white')[e] if e < 3 else ('light_blue', 'blue')[(u // 2 + v // 2) % 2])
     lamp(b, (92, 19, 60), level=14); lamp(b, (80, 18, 64), (79, 10, 54), (94, 10, 52), (95, 9, 59), (90, 18, 68), level=11)
@@ -523,8 +555,8 @@ def attic(b):
     def crate(x, z, w, h, c, *t, side='south'):
         b.fill(x, 24, z, x + w, 23 + h, z + w, c)
         if t: sign(b, x + w // 2, 25 if h > 1 else 24, z + w + 1, 'south', *t, wood='spruce')
-    crate(72, 27, 2, 3, 'brown_concrete', 'STRING,', 'TOO SHORT', 'TO USE'); crate(83, 27, 2, 2, 'barrel[facing=up]', 'TAX', '1962-1987'); crate(55, 33, 1, 2, 'brown_concrete', '', 'DUST', '(spare)'); crate(76, 43, 1, 2, 'spruce_planks', 'LIDS', '(no jars)'); crate(100, 54, 1, 2, 'barrel[facing=up]'); crate(87, 53, 1, 2, 'brown_concrete', 'JARS', '(no lids)'); crate(100, 34, 1, 3, 'brown_concrete', 'DO NOT OPEN', '', 'wool')
-    pile(b, 24, (85, 29, 'barrel[facing=up]', 'hay_block'), (86, 28, 'barrel[facing=east]'), (74, 30, 'brown_concrete'), (70, 27, 'bookshelf', 'bookshelf', 'bookshelf'), (71, 27, 'bookshelf', 'bookshelf'), (69, 35, 'cauldron'), (78, 34, 'water_cauldron[level=2]'), (91, 37, 'cauldron'), (90, 52, 'hay_block'), (77, 45, 'spruce_planks'), (75, 55, 'carved_pumpkin[facing=east]', None), (76, 55, 'jack_o_lantern[facing=north]'), (75, 54, 'pumpkin'), (102, 38, 'decorated_pot[facing=west]'), (59, 33, 'decorated_pot[facing=south]'), (102, 45, 'anvil'), (101, 47, 'loom[facing=west]'), (82, 34, 'spruce_planks', 'barrel[facing=up]'), (83, 34, 'spruce_planks'))
+    crate(72, 27, 2, 3, 'packed_mud', 'STRING,', 'TOO SHORT', 'TO USE'); crate(83, 27, 2, 2, 'barrel[facing=up]', 'TAX', '1962-1987'); crate(55, 33, 1, 2, 'packed_mud', '', 'DUST', '(spare)'); crate(76, 43, 1, 2, 'spruce_planks', 'LIDS', '(no jars)'); crate(100, 54, 1, 2, 'barrel[facing=up]'); crate(87, 53, 1, 2, 'packed_mud', 'JARS', '(no lids)'); crate(100, 34, 1, 3, 'packed_mud', 'DO NOT OPEN', '', 'wool')
+    pile(b, 24, (85, 29, 'barrel[facing=up]', 'hay_block'), (86, 28, 'barrel[facing=east]'), (74, 30, 'packed_mud'), (70, 27, 'bookshelf', 'bookshelf', 'bookshelf'), (71, 27, 'bookshelf', 'bookshelf'), (69, 35, 'cauldron'), (78, 34, 'water_cauldron[level=2]'), (91, 37, 'cauldron'), (90, 52, 'hay_block'), (77, 45, 'spruce_planks'), (75, 55, 'carved_pumpkin[facing=east]', None), (76, 55, 'jack_o_lantern[facing=north]'), (75, 54, 'pumpkin'), (102, 38, 'decorated_pot[facing=west]'), (59, 33, 'decorated_pot[facing=south]'), (102, 45, 'anvil'), (101, 47, 'loom[facing=west]'), (82, 34, 'spruce_planks', 'barrel[facing=up]'), (83, 34, 'spruce_planks'))
     # washing line of quilts, suitcases, an old carpet down the middle
     b.fill(79, 31, 27, 79, 31, 38, 'chain[axis=z]')
     for z in range(28, 38):
@@ -549,8 +581,8 @@ def furnish(b):
     R.seed(23)
     for f in (kitchen, pantry, mouse, dining, living, hall, sewing, bathroom, bedroom, attic): f(b)
     # soft light on upper walls and ceilings
-    for x0, z0, x1, z1, ys, v in ((14, 14, 36, 34, (15, 20), 13), (55, 14, 72, 34, (15, 20), 13), (79, 14, 100, 30, (15, 20), 13), (79, 37, 100, 45, (15, 20), 13), (79, 52, 100, 69, (15, 20), 13), (14, 41, 49, 69, (15, 20), 13), (62, 41, 72, 69, (14, 20, 26, 32), 13), (55, 52, 61, 69, (14, 20, 26, 31), 13), (56, 28, 101, 37, (29, 34), 14), (77, 41, 101, 55, (29, 35), 14)):
-        nx, nz = max(1, round((x1 - x0) / 7)), max(1, round((z1 - z0) / 7))
+    for x0, z0, x1, z1, ys, v in ((14, 14, 36, 34, (13, 17, 20), 15), (55, 14, 72, 34, (13, 17, 20), 15), (79, 14, 100, 30, (13, 17, 20), 15), (79, 37, 100, 45, (13, 17, 20), 15), (79, 52, 100, 69, (13, 17, 20), 15), (14, 41, 49, 69, (13, 17, 20), 15), (62, 41, 72, 69, (14, 20, 26, 32), 15), (55, 52, 61, 69, (14, 20, 26, 31), 15), (56, 28, 101, 37, (29, 34), 14), (77, 41, 101, 55, (29, 35), 14)):
+        nx, nz = max(1, round((x1 - x0) / 6)), max(1, round((z1 - z0) / 6))
         for i in range(nx + 1):
             for j in range(nz + 1):
                 for y in ys: lamp(b, (round(x0 + (x1 - x0) * i / nx), y, round(z0 + (z1 - z0) * j / nz)), level=v)
@@ -561,14 +593,14 @@ def box(*a): return {'from': list(a[:3]), 'to': list(a[3:])}
 SPAWNS = {
     'hiders': [spot(63.5, 8, 57.5, 180), spot(65.5, 8, 52.5, 90), spot(48.5, 8, 57.5, 90), spot(20.5, 8, 46.5, -45), spot(27.5, 8, 64.5, 180), spot(47.5, 8, 48.5, 180), spot(24.5, 8, 33.5, 180), spot(18.5, 8, 22.5, 0), spot(47.5, 8, 28.5, 180), spot(55.5, 8, 23.5, -90), spot(71.5, 8, 16.5, 90), spot(82.5, 8, 26.5, -90), spot(97.5, 8, 24.5, 90), spot(85.5, 8, 41.5, -90), spot(82.5, 8, 63.5, -90), spot(92.5, 8, 52.5, 90), spot(71.5, 24, 34.5, -90), spot(85.5, 24, 47.5, 90)],
     'seekers': [spot(x + .5, 8, z + .5, -90) for x, z in ((58, 43), (58, 45), (56, 43), (56, 45), (58, 41), (58, 47), (56, 41), (56, 47))],
-    'conversions': [spot(63.5, 8, 47.5, 0), spot(65.5, 8, 60.5, 180), spot(46.5, 8, 57.5, 90), spot(63.5, 8, 33.5, 180), spot(71.5, 24, 42.5, 180)]}
+    'conversions': [spot(63.5, 8, 47.5, 0), spot(65.5, 8, 60.5, 180), spot(47.5, 8, 50.5, 90), spot(63.5, 8, 33.5, 180), spot(71.5, 24, 42.5, 180)]}
 BELL = 'minecraft:block.bell.use'
 RELEASE = [{'id': 'clock_front', 'region': box(60, 8, 42, 60, 12, 46), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': BELL}, {'id': 'clock_back', 'region': box(54, 8, 42, 54, 12, 46), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.wooden_door.open'},
            {'id': 'clock_dial', 'region': box(60, 27, 41, 60, 33, 47), 'motion': {'type': 'toggle', 'property': 'lit'}, 'sound': BELL}]
 DRESSING = {'mobs': [], 'npcs': [], 'props': []}
-PEOPLE = [(64.5, 8, 48.5, 40, 1.5), (66.5, 8, 54.5, 60, .5), (24.5, 8, 46.5, 30, 1.5), (27.5, 8, 48.5, 60, .5), (24.5, 8, 21.5, 160, 1.5), (56, 8, 24.5, -90, 1.5), (90.5, 8, 25.5, 180, 1.5), (92.5, 8, 41.5, 90, 1.5), (92.5, 8, 52.4, 100, 1.5), (74.5, 24, 34.5, -90, 1.5), (25, 13, 26, 20, .5)]
-VIEWS = {'preview': (43.2, 19.6, 64.6, 19.5, 11, 49.5, 60), 'top': (57, 92, 41.01, 57, 0, 41, 50),
-         'living_door': (24.6, 10.4, 40.2, 33, 11.5, 60, 68), 'living_fire': (29.2, 13.2, 48.6, 14, 13.5, 55, 72), 'living_cat': (28, 10.4, 46.5, 18, 9.3, 42.6, 60), 'living_village': (39.5, 10.4, 58.2, 46.5, 8.8, 66.5, 66), 'living_shelf': (28.4, 10.4, 51.5, 30, 13, 69, 70),
+PEOPLE = [(64.5, 8, 48.5, 40, 1.5), (66.5, 8, 54.5, 60, .5), (37.5, 8, 47.5, 70, 1.5), (36.3, 8, 49.5, 60, .5), (24.5, 8, 21.5, 160, 1.5), (56, 8, 24.5, -90, 1.5), (90.5, 8, 25.5, 180, 1.5), (92.5, 8, 41.5, 90, 1.5), (92.5, 8, 52.4, 100, 1.5), (74.5, 24, 34.5, -90, 1.5), (25, 13, 26, 20, .5)]
+VIEWS = {'release': (50.6, 10.5, 43.6, 24, 11.6, 54, 76), 'living_top': (43.5, 19.5, 45.5, 25, 10, 55, 66), 'preview': (43.5, 19.5, 45.5, 25, 10, 55, 66), 'top': (57, 92, 41.01, 57, 0, 41, 50),
+         'living_door': (24.6, 10.4, 40.2, 31, 11.8, 60, 72), 'living_fire': (33.4, 14.0, 48.2, 14, 13.2, 53, 70), 'living_cat': (28, 10.4, 46.5, 18, 9.3, 42.6, 60), 'living_village': (39.5, 10.4, 58.2, 46.5, 8.8, 66.5, 66), 'living_shelf': (36.5, 10.4, 45, 32, 12.5, 66, 72),
          'hall': (61.0, 10.4, 69.2, 64, 16, 44, 72), 'clock': (66.6, 10.4, 59.4, 59.6, 21, 44, 74), 'gallery': (67.2, 26.4, 37.5, 63, 12, 62, 70), 'front_door': (64, 10.4, 52, 61, 12.5, 70, 66),
          'kitchen': (36.4, 12.4, 31.5, 17, 11.5, 17, 66), 'kitchen_counter': (13.5, 15.4, 22.6, 30, 11.5, 20, 68), 'kitchen_floor': (22, 8.8, 34.4, 26, 10, 18, 70), 'pantry': (48, 10.4, 29.5, 43, 11.5, 13, 66), 'mezz': (43.5, 14.4, 33.2, 47.5, 11, 14, 70),
          'dining': (72.6, 10.4, 15.5, 60, 13.5, 27, 70), 'dining_table': (62.3, 13.9, 27.4, 65.5, 14.4, 13, 70), 'dining_under': (56, 8.6, 21.5, 72, 9, 24, 60),
@@ -576,4 +608,4 @@ VIEWS = {'preview': (43.2, 19.6, 64.6, 19.5, 11, 49.5, 60), 'top': (57, 92, 41.0
          'attic_w': (100.5, 26.4, 33, 60, 26, 33, 62), 'attic_doll': (88.4, 26.4, 56.4, 94.4, 27.6, 44, 70), 'attic_horse': (71.5, 26.4, 36.8, 60, 26, 31, 66), 'mouse': (41.6, 9.2, 34.6, 50, 8.8, 36.6, 75)}
 CUTS = {'top': 22}
 # zones, wanted block light on every walkable cell, strength of the added lights
-LIT = [((12, 8, 12, 37, 21, 35), 9, 14), ((41, 8, 12, 50, 21, 31), 8, 13), ((54, 8, 12, 73, 21, 35), 9, 14), ((77, 8, 12, 102, 21, 31), 10, 15), ((77, 8, 35, 102, 21, 46), 10, 15), ((77, 8, 50, 102, 21, 70), 9, 14), ((12, 8, 39, 50, 21, 70), 9, 14), ((61, 8, 39, 73, 21, 70), 9, 14), ((54, 8, 50, 60, 21, 70), 9, 14), ((54, 24, 27, 102, 34, 56), 10, 14), ((54, 24, 24, 102, 25, 59), 6, 9), ((38, 8, 32, 53, 21, 38), 6, 11)]
+LIT = [((12, 8, 12, 37, 21, 35), 12, 15), ((41, 8, 12, 50, 21, 31), 11, 14), ((54, 8, 12, 73, 21, 35), 12, 15), ((77, 8, 12, 102, 21, 31), 12, 15), ((77, 8, 35, 102, 21, 46), 12, 15), ((77, 8, 50, 102, 21, 70), 12, 15), ((12, 8, 39, 50, 21, 70), 12, 15), ((61, 8, 39, 73, 21, 70), 12, 15), ((54, 8, 50, 60, 21, 70), 12, 15), ((54, 24, 27, 102, 34, 56), 10, 14), ((54, 24, 24, 102, 25, 59), 6, 9), ((38, 8, 32, 53, 21, 38), 6, 11)]
