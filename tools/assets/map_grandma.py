@@ -43,7 +43,7 @@ def garden(b):
             if x < 2 or z < 2 or x > W - 2 or z > D - 2: b.fill(x, 8, z, x, 20, z, 'oak_leaves[persistent=true]')
     for x, z in ((34, 5), (72, 5), (104, 5), (5, 58), (34, 82), (103, 82), (126, 57)): b.fill(x, 8, z, x, 25, z, 'polished_blackstone_wall'); b.set(x, 26, z, 'ochre_froglight')
 
-PLANES = (11, 14, 17, 20, 23, 26, 29)
+PLANES = (10, 13, 16, 19, 22, 25, 28)
 def light(b):
     """Complete planes of hidden light from wall to wall, three apart: nearly the same brightness everywhere, no spots and no bands. The floor below big furniture gets its own dim plane."""
     import grandma_rooms as G
@@ -53,7 +53,7 @@ def light(b):
     for x0, z0, x1, z1 in list(ROOMS.values()) + DOORS:
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
-                for y in PLANES: (x, y, z) in b.b or b.set(x, y, z, 'light[level=14]')
+                for y in PLANES: (x, y, z) in b.b or b.set(x, y, z, 'light[level=15]')
 
 def house():
     import grandma_rooms as G

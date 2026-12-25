@@ -20,12 +20,12 @@ Nine cluttered rooms on two floors become six on one: pantry, dining room, attic
 
 | Room | What do I look at first? | What to become | Beside it, quiet |
 |---|---|---|---|
-| Living room 46 x 34 | The cat asleep in the red armchair, across an empty floor | twelve toy bricks in one corner, books on the long shelf, the armchair itself | fire, standard lamp |
-| Kitchen 46 x 28 | The teapot on the long table | six tins, jars on the counter, table and chairs | counter with sink and window |
-| Hall 24 x 36 | The grandfather clock, pendulum swinging. Seekers wait behind its door | six parcels by the front door | runner, one portrait |
-| Sewing room 24 x 26 | The sewing machine under the window | wool in a low shelf, three spools on the table | a ball of yarn |
-| Bathroom 34 x 26 | The tub with the duck | folded towels on a bench, soap dishes | bath mat |
-| Bedroom 34 x 36 | The bed with the patchwork quilt | shoe boxes under the bed, quilt, pillows | wardrobe, bedside lamp |
+| Living room 46 x 34 | The cat asleep in the red armchair, across an empty floor | twelve toy bricks in one corner, books on the long shelf, the armchair itself | footstool with two balls of yarn, fire, standard lamp |
+| Kitchen 46 x 28 | The teapot on the long table | six tins, a crate of potatoes, seven jars and a stack of plates on the counter, table and chairs | counter with sink and window |
+| Hall 24 x 36 | The grandfather clock, pendulum swinging. Seekers wait behind its door | three pairs of boots, six parcels by the front door | runner, one portrait |
+| Sewing room 24 x 26 | The sewing machine under the window | wool in a low shelf, six spools in a row | table drawers |
+| Bathroom 34 x 26 | The tub with the duck | towels on and under a bench, a pile of laundry | bath mat |
+| Bedroom 34 x 36 | The bed with the patchwork quilt | six boxes under the bed, six hat boxes, quilt, pillows | wardrobe, bedside lamp |
 
 **Surfaces.** One oak floor in the whole house (bathroom: plain stone), white dado and ceiling, one wall colour per room. Rugs lie flush in the floor. Pattern exists only on the quilt.
 **Up.** One idea everywhere: Grandma built low birch steps for the old cat, to the armchair, the table, the sewing table, the bed and the tub.
@@ -33,43 +33,43 @@ Nine cluttered rooms on two floors become six on one: pantry, dining room, attic
 **Gone.** Striped wallpaper, patchwork floors, ladders, stairs of books and wool, dishes, labels, garlands, dust sheets, train and village, about seventy meshes.
 
 ## 3. Built
-Generator `tools/assets/map_grandma.py` (shell, light, package), `grandma_rooms.py` (furniture, spawns, views), `grandma_props.py` (24 meshes, one text), `tools/mesh/grandma.py` (16 meshes), `grandma_plan.py`.
-Rebuild: `tools/mesh/grandma.py`, then `map_grandma.py`. Time is a wet late afternoon, so windows are bright; hidden lights stand one block off every surface, where nothing locks.
+Generator `tools/assets/map_grandma.py` (shell, light, package), `grandma_rooms.py` (furniture, spawns, views), `grandma_props.py` (28 meshes, one text), `tools/mesh/grandma.py` (19 meshes), `grandma_plan.py`.
+Rebuild: `tools/mesh/grandma.py`, then `map_grandma.py`. Time is a wet late afternoon, so windows are bright; hidden light fills complete planes three blocks apart from wall to wall, so no surface shows spots. The lock code treats light blocks as air.
 Seekers wait in the clock's case and the hollow behind the chimney; one door, five wide and five high, opens into the hall, from which three rooms lead off. The four main hours of the dial light up.
 Renders: `docs/design/maps/grandmas_house/` (plain game light).
 
 ## 4. Measured
 ```
 == open paintedprophunt:grandmas_house   against d8c105f
-PASS loose props   0.7 per 100 m2 (2.0.0: 13.7 per 100 m2); 47 (2.0.0: 631) props (rule: half of before)
-PASS open floor    86% (2.0.0: 33%) of what the walls allow has 2 free blocks on every side (rule: 55); of all floor 62% (2.0.0: 17%), empty rooms would have 72% (2.0.0: 52%)
+PASS loose props   1.1 per 100 m2 (2.0.0: 13.5 per 100 m2); 70 (2.0.0: 625) props (rule: half of before)
+PASS open floor    85% (2.0.0: 33%) of what the walls allow has 2 free blocks on every side (rule: 55); of all floor 61% (2.0.0: 17%), empty rooms would have 72% (2.0.0: 52%)
 PASS ceiling       21.2 (2.0.0: 11.8) mean height indoors (rule: 6); 100% (2.0.0: 100%) of the floor is indoors
-PASS meshes        24 placed, 16 kinds  (2.0.0: 93, 44) (rule: fewer)
+PASS meshes        28 placed, 19 kinds  (2.0.0: 93, 44) (rule: fewer)
 PASS low lamps     0 (2.0.0: 3) lamps, bells, garlands hang lower than 4.5
 PASS size          7260 m2, standing floor 5.3 x the test arena (rules: 4104 and 3)
-INFO piers         20 (2.0.0: 52) free-standing piers and shelves from floor to ceiling height
-INFO kinds         39 (2.0.0: 208) different blocks to be seen in the whole map
-PASS rooms         6 of 6 rooms keep their rules
+INFO piers         21 (2.0.0: 52) free-standing piers and shelves from floor to ceiling height
+INFO kinds         38 (2.0.0: 208) different blocks to be seen in the whole map
+FAIL rooms         5 of 6 rooms keep their rules
      room                   kind      floor   open  (all) ceiling  loose kinds  sets piers   low  mesh   before: open loose kinds
-     kitchen                main       1118    72%    54%    21.5    0.9    14     2    11     0     6     29%  11.8  82
-     living                 main       1406    94%    68%    22.6    1.1    14     7     2     0     3     40%  12.7  80
-     sewing                 main        623    77%    53%    21.4    0.8    10     2     3     0     3     31%  15.3  64
-     hall                   main        853    99%    74%    23.6    0.1    13     1     0     0     5     68%   9.5  57
-     bathroom               main        842    83%    49%    22.3    1.2    10     3     1     0     2     10%  13.6  40
-     bedroom                main       1410    87%    69%    17.8    0.4    13     4     3     0     5     38%  13.6  55
-all rules pass
-== fit paintedprophunt:grandmas_house: 24 meshes of 16 kinds, 3 texts, 0 pictures
+     kitchen                main       1097    70%    54%    21.6    1.0    14     4    11     0     7     29%  11.8  82   ! open 70% < 70
+     living                 main       1374    90%    65%    22.5    2.3    14     9     3     0     6     40%  12.6  80
+     sewing                 main        622    80%    55%    21.4    0.6     9     3     3     0     2     31%  15.3  64
+     hall                   main        829    95%    69%    23.6    0.8    12     1     0     0     5     68%   9.5  57
+     bathroom               main        842    83%    49%    22.3    1.4    10     5     1     0     2     10%  13.6  40
+     bedroom                main       1410    87%    69%    17.8    0.4    13     4     3     0     6     38%  13.5  55
+1 rules failed
+== fit paintedprophunt:grandmas_house: 28 meshes of 19 kinds, 3 texts, 0 pictures
 PASS: nothing overlaps, flickers or floats
 PASS footprint     7260 m2 (rule: 4200)
-PASS floor         6527 m2 for standing seekers, 5.3 x the test arena (rule: 3); crawling 6918, hiders 6926
+PASS floor         6461 m2 for standing seekers, 5.3 x the test arena (rule: 3); crawling 6857, hiders 6865
 PASS spawns        all connected with open doors
 PASS hiders only   no place out of seekers' reach
-PASS light         darkest floor 5, spots per level 0-4:0 5-7:72 8-11:1448 12-15:5406
+PASS light         darkest floor 7, spots per level 0-4:0 5-7:4 8-11:203 12-15:6658
 PASS dead ends     no part of 20 spots or more hangs on a single passage
-PASS empty walk    longest 8.8 s with nothing within 3 blocks (a view or a goal should fill more than 14) around 42.5,8,63.5; empty floor 73%
+PASS empty walk    longest 7.9 s with nothing within 3 blocks (a view or a goal should fill more than 14) around 62.5,8,75.5; empty floor 70%
 PASS in sight      every hider spot is seen from somewhere legal; 0 spots from fewer than 6 places
-PASS quads         7655 in 24 meshes of 16 kinds (rule: 150000), up to 3503 in view at 117.5,15,62.5 (rule: 40000)
+PASS quads         8526 in 28 meshes of 19 kinds (rule: 150000), up to 4697 in view at 116.5,14,57.5 (rule: 40000)
 PASS blocks        98% of the surface in reach is ordinary blocks (rule: 85)
-PASS files         0.4 MB (rule: 6)
+PASS files         0.5 MB (rule: 6)
 all rules pass
 ```
