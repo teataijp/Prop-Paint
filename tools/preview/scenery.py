@@ -39,7 +39,7 @@ class Soup:
         import kit; fl = 1 | 32 if glow else 0; lines = text.split('\n'); depth = min(.12, size * .3) if depth is None else depth
         for i, t in enumerate(lines):
             if not t.strip(): continue
-            o = kit.outline(t, style, size, 2); y = size * 1.55 * ((len(lines) - 1) / 2 - i) - size / 2; z0 = -depth / 2 + (depth * .72 if outline else 0); dark = lambda c: kit.rgb(c) * .72
+            o = kit.outline(t, style, size, 2, size * .117 if outline else 0); y = size * 1.55 * ((len(lines) - 1) / 2 - i) - size / 2; z0 = depth / 2 - min(depth * .35, size * .104) if outline else -depth / 2; dark = lambda c: kit.rgb(c) * .72
             def put(m, face, side):
                 for col, w in ((face, lambda c, n: n[2] > .9), (side, lambda c, n: n[2] <= .9)): self.kit(m.drop(lambda c, n, w=w: not w(c, n)), pos, yaw, col, fl, pitch)
             put(kit.extrude(o, depth / 2 - z0, None, back=not outline).at(0, y, z0), kit.rgb(color), dark(color))

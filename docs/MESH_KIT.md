@@ -88,3 +88,21 @@ hider spots nobody can see, quads in view through walls and doors, share of ordi
 WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
 
 `tools/mesh/test.py [folder]` checks the kit after a change to it.
+
+## Does it fit? (`tools/preview/fit.py`)
+```
+python3 tools/preview/fit.py --map museum                     every finding, worst first, [x,y,z] is the place. Must end with PASS
+python3 tools/preview/fit.py --map museum --piece bench       only pieces whose name contains "bench" (seconds)
+python3 tools/preview/fit.py --map museum --sizes             plus the real size of every mesh kind, to judge the scale
+python3 tools/preview/fit.py --map museum --shots out/fit     plus close-ups of the worst findings
+```
+`--map desk` is the lobby. Blocks count with their real model (a stair is two boxes, a lantern is small, plants count where they have texels), props like paintings, armour stands, people who stand, and sliding doors with their whole way too.
+| Word | Meaning | Usual cure |
+|---|---|---|
+| OVERLAP | more than 0.005 inside a block, prop or other mesh, or a block swallowed by a mesh; moving pieces over their whole path | move it, shorten it, take the block away. Joints touch, they do not go into each other: end an axle at the hub, a rope at its ring, a carpet before the foot |
+| FLUSH | a face within 0.004 of the plane of a visible block or mesh face, looking the same way: it flickers | 0.01 to 0.03 in front |
+| FLOATS | nothing within 0.03: no floor, wall, ceiling, no standing mesh | hang it higher, add a rod or chain up to the ceiling, move it to the wall. Bobbing and orbiting things and texts may fly |
+| FEET | it stands, but some lowest points have nothing below | off the edge of a rug or step, or a crooked foot in the mesh |
+| WALL | a picture without full blocks behind it, or with blocks right in front | |
+
+Light cones and sun beams (translucent) may touch but not enter blocks and meshes: end them at the first thing they meet. Shading laid flat on a floor may run under other things.
