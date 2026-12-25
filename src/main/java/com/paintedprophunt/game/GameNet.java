@@ -41,7 +41,7 @@ public final class GameNet {
     /** Clocks and flags of one receiver. Sent on every change and once a second; the client counts on in between. */
     public record State(int matchId, Phase phase, int remaining, long hunt, int flags, Component pause, Optional<Role> winner) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(PaintedPropHunt.id("game/state"));
-        static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((b, s) -> {
+        public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((b, s) -> {
             b.writeVarInt(s.matchId); b.writeEnum(s.phase); b.writeVarInt(s.remaining); b.writeVarLong(s.hunt); b.writeByte(s.flags);
             ComponentSerialization.STREAM_CODEC.encode(b, s.pause); b.writeByte(s.winner.map(Role::ordinal).orElse(-1));
         }, b -> new State(b.readVarInt(), b.readEnum(Phase.class), b.readVarInt(), b.readVarLong(), b.readByte(), ComponentSerialization.STREAM_CODEC.decode(b), role(b.readByte())));
@@ -59,14 +59,14 @@ public final class GameNet {
 
     public record Settings(MatchSettings settings, List<Component> problems) implements CustomPacketPayload {
         public static final Type<Settings> TYPE = new Type<>(PaintedPropHunt.id("game/settings"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Settings> CODEC = StreamCodec.composite(SETTINGS, Settings::settings, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(16)), Settings::problems, Settings::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Settings> CODEC = StreamCodec.composite(SETTINGS, Settings::settings, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(16)), Settings::problems, Settings::new);
         @Override public Type<Settings> type() { return TYPE; }
     }
 
     /** fresh: forget everything known before. */
     public record Bodies(boolean fresh, List<BodyView> bodies, List<UUID> gone) implements CustomPacketPayload {
         public static final Type<Bodies> TYPE = new Type<>(PaintedPropHunt.id("game/bodies"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Bodies> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Bodies::fresh, BodyView.CODEC.apply(ByteBufCodecs.list()), Bodies::bodies,
+        public static final StreamCodec<RegistryFriendlyByteBuf, Bodies> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Bodies::fresh, BodyView.CODEC.apply(ByteBufCodecs.list()), Bodies::bodies,
                 UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()), Bodies::gone, Bodies::new);
         @Override public Type<Bodies> type() { return TYPE; }
     }
@@ -74,7 +74,7 @@ public final class GameNet {
     /** One piece of one entry of the results; entry is its place out of entries. */
     public record Result(int matchId, int entry, int entries, int piece, int pieces, byte[] data) implements CustomPacketPayload {
         public static final Type<Result> TYPE = new Type<>(PaintedPropHunt.id("game/result"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Result> CODEC = StreamCodec.of((b, r) -> {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Result> CODEC = StreamCodec.of((b, r) -> {
             b.writeVarInt(r.matchId); b.writeVarInt(r.entry); b.writeVarInt(r.entries); b.writeVarInt(r.piece); b.writeVarInt(r.pieces); b.writeByteArray(r.data);
         }, b -> new Result(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readByteArray(PIECE)));
         @Override public Type<Result> type() { return TYPE; }
@@ -82,7 +82,7 @@ public final class GameNet {
 
     public record Choose(int matchId, MatchSettings settings) implements CustomPacketPayload {
         public static final Type<Choose> TYPE = new Type<>(PaintedPropHunt.id("game/choose"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Choose::matchId, SETTINGS, Choose::settings, Choose::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Choose::matchId, SETTINGS, Choose::settings, Choose::new);
         @Override public Type<Choose> type() { return TYPE; }
     }
 
@@ -90,13 +90,13 @@ public final class GameNet {
     /** target is NOBODY unless the act names someone. */
     public record Action(int matchId, Act act, UUID target) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(PaintedPropHunt.id("game/action"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((b, a) -> { b.writeVarInt(a.matchId); b.writeEnum(a.act); b.writeUUID(a.target); }, b -> new Action(b.readVarInt(), b.readEnum(Act.class), b.readUUID()));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of((b, a) -> { b.writeVarInt(a.matchId); b.writeEnum(a.act); b.writeUUID(a.target); }, b -> new Action(b.readVarInt(), b.readEnum(Act.class), b.readUUID()));
         @Override public Type<Action> type() { return TYPE; }
     }
 
     public record Follow(int matchId, UUID target) implements CustomPacketPayload {
         public static final Type<Follow> TYPE = new Type<>(PaintedPropHunt.id("game/follow"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Follow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Follow::matchId, UUIDUtil.STREAM_CODEC, Follow::target, Follow::new);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Follow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Follow::matchId, UUIDUtil.STREAM_CODEC, Follow::target, Follow::new);
         @Override public Type<Follow> type() { return TYPE; }
     }
 
