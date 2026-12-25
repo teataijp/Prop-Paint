@@ -2,7 +2,7 @@
 import hashlib, json, math, os, pickle
 import numpy as np
 import build as B
-ASSETS = B.ROOT + '/src/main/resources/assets/paintedprophunt'
+ASSETS = os.environ.get('PPH_ASSETS') or B.ROOT + '/src/main/resources/assets/paintedprophunt'
 MAPS = B.ROOT + '/src/main/resources/data/paintedprophunt/paintedprophunt_maps'
 def find(name):
     """Folder and json of 'museum', 'desk', a folder or a json file."""
@@ -39,8 +39,20 @@ def mesh(id, assets=None):
     if p not in _mesh: _mesh[p] = json.load(open(p))
     return _mesh[p]
 def solids(m, assets=None):
-    """Collision boxes of all scenery in map space, turned boxes take their bounding box."""
+    """Collision boxes of all scenery in map space, as the game makes them: odd angles become strips, turning pieces the disc they sweep, tilted ones their bounding box."""
     out = []
     for s in m.get('scenery', []):
-        for b in mesh(s['mesh'], assets).get('collision', []): c = turned([[b[i], b[j], b[k]] for i in (0, 3) for j in (1, 4) for k in (2, 5)], s.get('yaw', 0), s.get('pitch', 0), s.get('scale', 1), s['pos']); out.append((*c.min(0), *c.max(0)))
+        if not s.get('solid', True): continue
+        yaw, k, q = s.get('yaw', 0), s.get('scale', 1), s['pos']; mo = s.get('motion') or {}
+        for b in mesh(s['mesh'], assets).get('collision', []):
+            c = turned([[b[i], b[j], b[l]] for i, l in ((0, 2), (3, 2), (3, 5), (0, 5)) for j in (1, 4)], yaw, s.get('pitch', 0), k, q); lo, hi = c.min(0), c.max(0); e = c[::2][:, [0, 2]]
+            if mo.get('type') in ('spin', 'orbit'):
+                pv = turned(mo.get('pivot', [0, 0, 0]), yaw, 0, 1, q)[[0, 2]]; r = np.linalg.norm(e - pv, axis=1).max() + mo.get('radius', 0); n = max(2, math.ceil(r * 8)); X = np.linspace(-r, r, n + 1)
+                out += [(pv[0] + a, lo[1], pv[1] - w, pv[0] + d, hi[1], pv[1] + w) for a, d in zip(X, X[1:]) for w in [math.sqrt(max(0, r * r - ((a + d) / 2) ** 2))] if w > 0]
+            elif s.get('pitch', 0) or abs(yaw / 90 - round(yaw / 90)) < 1e-4: out.append((*lo, *hi))
+            else:
+                n = min(256, max(1, math.ceil((hi[0] - lo[0]) / .25))); X = np.linspace(lo[0], hi[0], n + 1)
+                for a, d in zip(X, X[1:]):
+                    m_ = (a + d) / 2; z = [p[1] + (r[1] - p[1]) * (m_ - p[0]) / (r[0] - p[0]) for p, r in zip(e, np.roll(e, -1, 0)) if abs(p[0] - r[0]) > 1e-9 and min(p[0], r[0]) <= m_ <= max(p[0], r[0])]
+                    if len(z) > 1 and max(z) - min(z) > 1e-3: out.append((a, lo[1], min(z), d, hi[1], max(z)))
     return out

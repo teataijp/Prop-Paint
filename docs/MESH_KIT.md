@@ -23,6 +23,8 @@ python3 tools/mesh/museum.py && python3 tools/mesh/look.py museum/table out/tabl
 ```
 `look.py` shows four views on a one block checker floor with a seeker and a hider for scale. `--boxes` draws the collision, `--zoom 2` goes nearer, `--night`, `--alone`, several meshes give several rows, `look.py --all museum out/dir` does a whole folder.
 
+Everything in one picture: `look.py --contact museum out.png`. Experiments that should not land in the resources: `PPH_ASSETS=/tmp/x`, for the script and for `look.py`. The shapes: [shapes](mesh/shapes.jpg), materials: [materials](mesh/materials.jpg).
+
 ## Space
 Blocks, y up, the front looks to +z (south, yaw 0). Shapes stand on y = 0 and are centred on x and z unless noted. Everything returns a new mesh, so chain freely:
 `.at(x, y, z)`, `.rot('x'|'y'|'z', degrees)`, `.yaw(d)`, `.aim(direction)` (turns +y there), `.scale(x, y, z)`, `.mirror('x')`, `.both('x')` (mesh and mirror), `.array(n, dx, dy, dz)`, `.radial(n)`, `a + b`, `sum([...], Mesh())`.
@@ -56,12 +58,31 @@ Changing shapes: `.fine(size)` splits long faces, then `.bend(deg)`, `.twist(deg
 - Your own: `Mat('#884422', lambda c: ...level per texel...)`, `paint(lambda c: rgb_array)`. `palette('gold_block')` gives a ramp sampled from a vanilla texture.
 Pick two or three materials per piece: one calm, one with pattern, one accent. Colours next to vanilla blocks look right at medium saturation; keep white at `#f2efe6` and black at `#2a2733`.
 
+Fields see `c.x c.y c.z` in the finished mesh's own space, so `.band(b, .4, .5)` means 40 to 50 cm above the ground of the piece, wherever the part was built.
+
+## Shared pieces (`common.py`, [picture](mesh/common.jpg))
+Place them directly as `common/<name>`: `stanchion velvet_rope_2 velvet_rope_3 velvet_rope_blue frame_baroque_3x2 frame_baroque_2x3 frame_classic_2x2 frame_classic_1x1 frame_modern_3x2 frame_white_2x2 frame_rustic_2x1 frame_poster_1x2
+lamp_dome_teal lamp_dome_red lamp_dome_mustard lamp_globe lamp_cage lamp_paper_red lamp_paper_mustard lamp_chandelier bunting_4 bunting_6 bunting_8 curtains_3x4 curtains_teal_3x4 arrow_sign arrow_signpost clock spotlight spotlight_tripod
+bench bench_teal table_round urn_blue urn_red fern fern_small palm box_pile carton carton_open trolley cable cable_coil cloud_1..3 balloon_red balloon_mustard balloon_teal balloons`.
+Lamps, buntings and the hanging spotlight have their origin at the hook. A velvet rope of 2 or 3 goes in the middle between two stanchions that far apart (rope along x). Frames stand on the lower edge of their moulding, back at z = 0:
+the opening starts .3 above it for baroque, .21 classic, .14 white, .17 rustic, .05 modern, .03 poster.
+Other sizes and colours: `from common import *` in your own script, then `k.add('frame_hall', picture_frame(6, 4, 'baroque'))`, `lamp_dome(2.5, NAVY)`, `bunting(12, 1.2)`, `arrow_sign(4, 1.6, RED, 'EXIT')`, `curtains(5, 6, TEAL)`, `urn(1.8, '#f3e6cf', '#2b5a8c')`, `carton(...)`, `fern(seed, radius)`.
+
 ## Collision
 `collision=[(x0, y0, z0, x1, y1, z1), ...]`, `'fit'` (finds boxes, `res=.25`, `most=16`), or nothing plus `.solid(...)` / `.solid_bounds()` on parts, which move along with them. Decoration above head height or thinner than a hand needs none.
-Boxes are axis aligned: place big meshes at yaw 0, 90, 180, 270.
+Boxes are axis aligned; at odd angles the game cuts them into strips of a quarter block, so place big meshes at yaw 0, 90, 180, 270 when you can.
 
 ## Budget
-200 to 3000 quads per mesh, 40,000 in view, 150,000 per map. Twelve segments are enough for a barrel, eight for a lamp, six for a pipe, four for wire. `k.add(..., budget=4500)` if a hero really needs it.
+200 to 3000 quads per mesh, 40,000 in view, 150,000 per map. Twelve segments are enough for a barrel, eight for a lamp, six for a pipe, four for wire. `k.add(..., budget=4500)` if a hero really needs it; the game refuses more than 6000. Leave out what nobody sees: `.drop(lambda centre, normal: normal[2] < -.5)` for things on a wall. Closed-in faces go by themselves (`hidden=False` keeps them).
 
 ## Seeing it in the map
 `tools/preview/render.py out.png --map museum --cam ex,ey,ez,tx,ty,tz,fov [--fast]` draws blocks, meshes, pictures, texts and ropes together. `--fast` for layout, full quality for judging. `VANILLA_LIGHT=1` shows the plain game's light.
+Shots from Python: `render.Scene().add_map('museum').shoot([(path, (ex, ey, ez, tx, ty, tz, fov), None), ...], (960, 540), time)`; many shots in one call are much cheaper than many calls. Blocks are cached, unchanged maps load at once.
+`--boxes` shows mesh collision in red (also in `look.py`). `--plan 8` cuts at y = 8.
+
+## Checking a map
+`tools/preview/audit.py --map museum --png out/audit.png` measures the rules of Maps-V2: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
+hider spots nobody can see, quads, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision.
+WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
+
+`tools/mesh/test.py [folder]` checks the kit after a change to it.

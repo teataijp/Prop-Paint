@@ -1,25 +1,15 @@
-"""Level design check: which floor spots a body of a given size can walk, step or jump to. reach(build, start, width, height) -> set of (x, z, feet y).
-Bodies move between cell centres, climb at most a jump (1.2 blocks) and may drop."""
-import math
-import build as B
-def reach(b, start, w=.9, h=2.7, box=None, jump=1.2):
-    solid = {}
-    def cols(x, y, z):
-        k = (x, y, z)
-        if k not in solid: n, p = b.get(x, y, z); solid[k] = [] if n == 'minecraft:air' else [(x + a[0], y + a[1], z + a[2], x + a[3], y + a[4], z + a[5]) for a in B.boxes(n, p)]
-        return solid[k]
-    def near(a): return [c for x in range(math.floor(a[0]), math.floor(a[3]) + 1) for y in range(math.floor(a[1]) - 1, math.floor(a[4]) + 1) for z in range(math.floor(a[2]), math.floor(a[5]) + 1) for c in cols(x, y, z)]
-    def free(a): e = 1e-3; return not any(c[0] < a[3] - e and c[3] > a[0] + e and c[1] < a[4] - e and c[4] > a[1] + e and c[2] < a[5] - e and c[5] > a[2] + e for c in near(a))
-    r = w / 2; body = lambda x, y, z: (x - r, y, z - r, x + r, y + h, z + r)
-    def floors(x, z, top): return sorted({c[4] for c in near((x - r + .01, top - 30, z - r + .01, x + r - .01, top, z + r - .01)) if c[4] <= top}, reverse=True)
-    seen, q = set(), [start]
-    while q:
-        x, y, z = q.pop()
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, nz = x + dx, z + dz
-            if box and not (box[0] <= nx <= box[2] and box[1] <= nz <= box[3]): continue
-            for f in floors(nx, nz, y + jump):
-                if (nx, nz, f) in seen: break
-                up = max(y, f); path = (min(x, nx) - r, up, min(z, nz) - r, max(x, nx) + r, up + h, max(z, nz) + r)
-                if free(body(nx, f, nz)) and free(body(x, up, z)) and free(path): seen.add((nx, nz, f)); q.append((nx, f, nz)); break
-    return seen
+#!/usr/bin/env python3
+"""Level design check: which floor spots a body of a given size can walk, climb, step or jump to. Collision boxes of scenery meshes count.
+  reach.py --map museum [--from x,y,z]      spots for the three bodies of the game: hider .45x.9, crawling seeker .9x.9, standing seeker .9x2.7
+From Python: reach(build, start, width, height) -> set of (x, z, feet y); more in level.World. Bodies move between cell centres, climb at most a jump (1.2 blocks) and may drop."""
+import argparse
+import level
+BODIES = (('hider', .45, .9), ('crawl', .9, .9), ('stand', .9, 2.7))
+def reach(b, start, w=.9, h=2.7, box=None, jump=1.2, solids=()):
+    """box: (x0, z0, x1, z1) limits."""
+    W = level.World(b, solids); p = None if box is None else (box[0], W.lo[1], box[1], box[2], W.lo[1] + W.g.shape[0], box[3]); s, _ = W.reach([start], w, h, jump, p); return {(float(x), float(z), round(float(y), 4)) for x, y, z in s}
+if __name__ == '__main__':
+    import mapdata
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--map', required=True); a.add_argument('--from', dest='at'); o = a.parse_args(); d = mapdata.load(o.map); m = d.m; W = level.World(d, mapdata.solids(m), [q['region'] for q in m.get('doors', [])]); p = m.get('play') or m['bounds']; p = [*p['from'], *[v + 1 for v in p['to']]]
+    s = [list(map(float, o.at.split(',')))] if o.at else [q['pos'] for q in m['spawns']['hiders'][:1]] if 'spawns' in m else [m['markers']['spawn']['pos']]
+    for n, w, h in BODIES: r, _ = W.reach(s, w, h, 1.2, p, [[*q['region']['from'], *[v + 1 for v in q['region']['to']]] for q in m.get('protected', [])]); print('%-6s %.2f x %.2f  %6d spots  y %s' % (n, w, h, len(r), ', '.join('%g:%d' % (y, (r[:, 1].round(2) == y).sum()) for y in sorted(set(r[:, 1].round(2).tolist()), key=lambda y: -(r[:, 1].round(2) == y).sum())[:8])))

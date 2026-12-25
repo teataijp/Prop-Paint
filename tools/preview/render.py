@@ -3,7 +3,7 @@
 
   render.py out.png --nbt a.nbt[@x,y,z] [--nbt b.nbt@...]  --cam ex,ey,ez,tx,ty,tz[,fov]   perspective from e to t (fov default 70)
   render.py out.png --map folder/with/map.json             --plan [y]                      top view, everything at or above y cut away
-Scenery meshes, texts, canvases and ropes of the map are drawn too. --fast: half size, one sample, good enough for layout. VANILLA_LIGHT=1 shows the light of the plain game.
+Scenery meshes, texts and canvases of the map are drawn too (motion at rest). --fast: half size, one sample, good enough for layout. VANILLA_LIGHT=1 shows the light of the plain game.
 Options: --iso (three quarter overview), --size 960x540, --time 3000 (day time ticks), --hour not needed. Several --cam options give out_0.png, out_1.png ...
 From Python: Scene().add(Build), .entity(...), .shoot(path, cam=(ex,ey,ez,tx,ty,tz,fov), size=(960,540), time=3000, cut=None).
 The first call compiles trace.c and dumps the vanilla block table into out/preview (a few seconds)."""
@@ -270,8 +270,9 @@ class Scene:
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('out'); a.add_argument('--nbt', action='append', default=[]); a.add_argument('--map'); a.add_argument('--cam', action='append', default=[]); a.add_argument('--plan', nargs='?', const='', default=None)
-    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=None); a.add_argument('--fast', action='store_true'); a.add_argument('--plain', action='store_true', help='without scenery'); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
+    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=None); a.add_argument('--fast', action='store_true'); a.add_argument('--boxes', action='store_true', help='collision boxes of meshes in red, ropes for seekers in blue'); a.add_argument('--plain', action='store_true', help='without scenery'); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
     if o.map: s.add_map(o.map, not o.plain); o.time = o.time if o.time is not None else s.grids[0].m.get('time')
+    if o.boxes and o.map: s.soup.boxes(mapdata.solids(s.grids[0].m)); s.soup.boxes([(*np.minimum(r['from'], r['to']), *np.maximum(r['from'], r['to'])) for r in s.grids[0].m.get('ropes', [])], (60, 120, 255, 110))
     for n in o.nbt: f, _, at = n.partition('@'); s.add(B.Build.load(f, tuple(map(int, at.split(','))) if at else (0, 0, 0)))
     o.time = 3000 if o.time is None else o.time
     if o.plan is not None: return s.plan(o.out, int(o.plan) if o.plan else None, size, fast=o.fast)
