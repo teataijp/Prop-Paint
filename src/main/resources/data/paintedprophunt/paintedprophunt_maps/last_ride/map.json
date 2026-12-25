@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "paintedprophunt:last_ride",
+  "name": "Last Ride",
+  "description": "A seaside pier fair on its last evening. The rides are still turning, the prizes are still waiting, and one of the barrels is you.",
+  "players": {"min": 6, "max": 16},
+  "preview": "preview.png",
+  "pieces": [
+    {"file": "pieces/part_0_0.nbt", "origin": [0, 0, 0]},
+    {"file": "pieces/part_0_1.nbt", "origin": [0, 0, 48]},
+    {"file": "pieces/part_1_0.nbt", "origin": [48, 0, 0]},
+    {"file": "pieces/part_1_1.nbt", "origin": [48, 0, 48]}
+  ],
+  "bounds": {"from": [0, 0, 0], "to": [95, 45, 95]},
+  "time": 12200,
+  "weather": "clear",
+  "safe": {"pos": [46.5, 9, 23.5], "yaw": 0},
+  "spawns": {
+    "hiders": [
+      {"pos": [46.5, 9, 23.5], "yaw": 0},
+      {"pos": [34.5, 9, 28.5], "yaw": 0},
+      {"pos": [58.5, 9, 28.5], "yaw": 0},
+      {"pos": [32.5, 9, 14.5], "yaw": 90},
+      {"pos": [60.5, 9, 14.5], "yaw": -90},
+      {"pos": [46.5, 9, 30.5], "yaw": 0},
+      {"pos": [48.5, 9, 40.5], "yaw": 0},
+      {"pos": [46.5, 9, 48.5], "yaw": 0},
+      {"pos": [34.5, 9, 40.5], "yaw": 90},
+      {"pos": [61.5, 9, 41.5], "yaw": -90},
+      {"pos": [22.5, 9, 47], "yaw": 90},
+      {"pos": [75.5, 9, 33.5], "yaw": 0},
+      {"pos": [32.5, 9, 48.5], "yaw": 0},
+      {"pos": [47.5, 9, 55.5], "yaw": 0},
+      {"pos": [64.5, 9, 28.5], "yaw": 0},
+      {"pos": [26.5, 9, 23.5], "yaw": 0}
+    ],
+    "seekers": [
+      {"pos": [46.5, 10.0625, 11.5], "yaw": 0},
+      {"pos": [44.5, 10.0625, 11.5], "yaw": 0},
+      {"pos": [48.5, 10.0625, 11.5], "yaw": 0},
+      {"pos": [42.5, 10.0625, 11.5], "yaw": 0},
+      {"pos": [50.5, 10.0625, 11.5], "yaw": 0},
+      {"pos": [46.5, 10, 9.5], "yaw": 0},
+      {"pos": [44.5, 10, 9.5], "yaw": 0},
+      {"pos": [48.5, 10, 9.5], "yaw": 0},
+      {"pos": [42.5, 10, 9.5], "yaw": 0},
+      {"pos": [50.5, 10, 9.5], "yaw": 0}
+    ],
+    "conversions": [
+      {"pos": [46.5, 9, 16.5], "yaw": 0},
+      {"pos": [43.5, 9, 16.5], "yaw": 0},
+      {"pos": [49.5, 9, 16.5], "yaw": 0},
+      {"pos": [47.5, 9, 74], "yaw": 180},
+      {"pos": [90, 9, 30.5], "yaw": 90}
+    ]
+  },
+  "waiting": {"from": [39, 9, 7], "to": [53, 14, 13]},
+  "doors": [
+    {
+      "id": "wagon",
+      "region": {"from": [41, 10, 13], "to": [51, 13, 13]},
+      "motion": {"type": "slide", "direction": "up", "distance": 4, "ticks": 60},
+      "sound": "minecraft:block.wooden_trapdoor.open"
+    }
+  ],
+  "play": {"from": [6, 3, 6], "to": [92, 26, 90]},
+  "spectate": {"from": [1, 3, 1], "to": [94, 44, 94]},
+  "protected": [
+    {"name": "sea", "region": {"from": [0, 0, 32], "to": [95, 3, 95]}},
+    {"name": "wagon roof", "region": {"from": [39, 14, 6], "to": [53, 26, 13]}},
+    {"name": "station roof", "region": {"from": [38, 19, 59], "to": [58, 26, 69]}},
+    {"name": "workshop roof", "region": {"from": [7, 13, 6], "to": [22, 26, 18]}}
+  ]
+}
