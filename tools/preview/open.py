@@ -3,7 +3,7 @@
   open.py --map museum [--base d8c105f] [--rooms] [--png out/open.png] [--strict]        --map desk for the lobby; --base none = no comparison
 Standing floor   where a standing seeker (0.9 x 2.7) gets to, in connected levels of 20 m2 or more; tops of crates and tables do not count.
 Loose props      things that stand on that floor and end below the ceiling, less than 4 high: a group of touching equal blocks is one prop (a stack of six equal crates 1, six different
-                 things 6; what stands on a table counts too), a mesh is one prop. Not counted: walls and piers, things flat on the floor (carpets, rails, plates), wild grass, things fixed to walls or ceilings.
+                 things 6; what stands on a table counts too), a mesh is one prop, equal meshes at most 4 apart are one row and count once. Not counted: walls and piers, things flat on the floor (carpets, rails, plates), wild grass, things fixed to walls or ceilings (pictures and cloths whose rail comes down to the floor too).
 Open             floor spots with at least 2 free blocks on every side (nothing between 0.6 and 2.7 above the floor), as a share of the spots that would have them if the same rooms were empty.
                  Reason: next to a wall no spot can have 2 free blocks, an empty room of 25 x 19 has them on only 66 % of its floor. The share of all floor is printed too, "(all)".
 Ceiling          mean height up to the first block above, indoors. Low lamps: lamps, bells, garlands, hanging meshes with their lowest point 1.8 to 4.5 above a floor spot people walk on (lamps
@@ -23,7 +23,7 @@ def base(ref, name):
     out = B.ROOT + '/out/preview/base/' + ref; rel = 'src/main/resources/data/paintedprophunt/' + ('desk' if name == 'desk' else 'paintedprophunt_maps/' + name)
     if not os.path.exists(out + '/' + rel):
         if subprocess.run(['git', '-C', B.ROOT, 'cat-file', '-e', '%s:%s' % (ref, rel)], stderr=subprocess.DEVNULL).returncode: return None
-        os.makedirs(out, exist_ok=True); a = subprocess.Popen(['git', '-C', B.ROOT, 'archive', ref, rel, 'src/main/resources/assets/paintedprophunt/scenery'], stdout=subprocess.PIPE); subprocess.run(['tar', '-x', '-C', out], stdin=a.stdout, check=True)
+        os.makedirs(out, exist_ok=True); a = subprocess.Popen(['git', '-C', B.ROOT, 'archive', ref, rel, 'src/main/resources/assets/paintedprophunt/scenery', 'src/main/resources/assets/paintedprophunt/textures/scenery'], stdout=subprocess.PIPE); subprocess.run(['tar', '-x', '-C', out], stdin=a.stdout, check=True)
     return out + '/' + rel
 def plain(n):
     n = n.replace('_wall_', '_').replace('wall_torch', 'torch').replace('waxed_', '')
@@ -91,12 +91,20 @@ class Open:
             fx.setdefault((x, z), []).append(y)
             if c >= 1: free.setdefault((x, z), []).append(y)
         over = lambda x, z, y: any(q <= y - 1.8 and q > y - 4.5 for q in free.get((int(x - W.lo[0] // 1), int(z - W.lo[2] // 1)), []))
+        row = []
         for s in m.get('scenery', []):
             v = np.concatenate([np.array(q['vertices'], float).reshape(-1, 8)[:, :3] for q in mapdata.mesh(s['mesh'])['groups']]); v = mapdata.turned(v, s.get('yaw', 0), s.get('pitch', 0), s.get('scale', 1), s['pos']); a, b = v.min(0), v.max(0); c = (a + b) / 2; self.pieces.append((s['mesh'], c, a, b)); r = max(1, int(max(b[0] - a[0], b[2] - a[2]) / 2) + 2); i = int(c[0] - W.lo[0] // 1), int(c[2] - W.lo[2] // 1); ys = [y for dx in range(-min(r, 6), min(r, 6) + 1) for dz in range(-min(r, 6), min(r, 6) + 1) for y in fx.get((i[0] + dx, i[1] + dz), []) if y <= a[1] + .6]
             if not ys: continue
-            f = max(ys)
-            if a[1] - f < .35 and b[1] - f > .2: self.props.append((s['mesh'], 1, np.array([c[0], a[1], c[2]]), None))
+            f = max(ys); t = 0 if b[0] - a[0] < b[2] - a[2] else 2; e = np.zeros(3); e[t] = .6
+            if b[t] - a[t] < .45 and b[1] - a[1] > .8 and any(all(0 <= j < k for j, k in zip(q, (ny, nz, nx))) and body[tuple(q)] for q in (np.floor(c + g_ * e - W.lo).astype(int)[[1, 2, 0]] for g_ in (1, -1))): continue   # a picture or cloth on a wall
+            if a[1] - f < .35 and b[1] - f > .2: row.append((s['mesh'], a, b))
             elif over(c[0], c[2], a[1]) and 1.8 <= a[1] - f < 4.5 and max(b[0] - a[0], b[2] - a[2]) < 12: self.low.append((s['mesh'], np.array([c[0], a[1], c[2]])))
+        while row: # equal meshes at most 4 apart are one row of chairs, posts, ropes
+            g_ = [row.pop()]; i = 0
+            while i < len(g_):
+                for q in [q for q in row if q[0] == g_[i][0] and np.maximum(q[1] - g_[i][2], g_[i][1] - q[2]).max() <= 4]: g_.append(q); row = [w for w in row if w is not q]
+                i += 1
+            c = np.mean([(a + b) / 2 for _, a, b in g_], 0); self.props.append((g_[0][0], len(g_), np.array([c[0], min(a[1] for _, a, _ in g_), c[2]]), None))
         hang = np.array([any(t in q for t in ('lantern', 'chain', 'candle', 'torch', 'bell', 'end_rod')) for q in names])[g] & ~prop
         for y, z, x in np.argwhere(hang):
             if y and hang[y - 1, z, x]: continue
@@ -150,8 +158,8 @@ def main():
         p = base(o.base, name)
         if p: old = Open(p); q0 = old.measure()
     ar = len(audit.analyse('test_arena')[5]['stand'][0]); new = Open(o.map); q = new.measure(); r = audit.Report(); same = lambda k, f: (f + ' (2.0.0: ' + f + ')') % (q[k], q0[k]) if old else f % q[k]; mus = name == 'museum'; print('== open %s%s' % (new.m.get('id', o.map), '   against ' + o.base if old else ''))
-    r.rule(old is None or q['loose'] <= q0['loose'] * .5 + 1e-9, 'loose props', same('loose', '%.1f per 100 m2') + '; %s props' % same('props', '%d') + ' (rule: half of before)'); r.rule(q['open'] >= 55, 'open floor', same('open', '%.0f%%') + ' of what the walls allow has 2 free blocks on every side (rule: 55); of all floor %s, empty rooms would have %s' % (same('raw', '%.0f%%'), same('bare', '%.0f%%'))); r.rule(q['high'] >= 6 or q['indoor'] < 10, 'ceiling', same('high', '%.1f') + ' mean height indoors (rule: 6); %s of the floor is indoors' % same('indoor', '%.0f%%'))
-    r.rule(old is None or len(new.pieces) < len(old.pieces) or not len(old.pieces), 'meshes', '%d placed, %d kinds%s (rule: fewer)' % (len(new.pieces), len({p[0] for p in new.pieces}), '  (2.0.0: %d, %d)' % (len(old.pieces), len({p[0] for p in old.pieces})) if old else '')); r.rule(not q['low'], 'low lamps', same('low', '%d') + ' lamps, bells, garlands hang lower than 4.5' + ('; ' + ', '.join('%s @ %s' % (n, audit.at(c)) for n, c in new.low[:5]) if new.low else ''))
+    r.line('INFO', 'loose props', same('loose', '%.1f per 100 m2') + '; %d props, nothing to compare with' % q['props']) if old is None else r.rule(q['loose'] <= q0['loose'] * .5 + 1e-9, 'loose props', same('loose', '%.1f per 100 m2') + '; %s props' % same('props', '%d') + ' (rule: half of before)'); r.rule(q['open'] >= 55, 'open floor', same('open', '%.0f%%') + ' of what the walls allow has 2 free blocks on every side (rule: 55); of all floor %s, empty rooms would have %s' % (same('raw', '%.0f%%'), same('bare', '%.0f%%'))); r.rule(q['high'] >= 6 or q['indoor'] < 10, 'ceiling', same('high', '%.1f') + ' mean height indoors (rule: 6); %s of the floor is indoors' % same('indoor', '%.0f%%') if q['indoor'] >= 1 else 'no floor under a roof')
+    r.line('INFO', 'meshes', '%d placed, %d kinds' % (len(new.pieces), len({p[0] for p in new.pieces}))) if old is None else r.rule(len(new.pieces) < len(old.pieces) or not len(old.pieces), 'meshes', '%d placed, %d kinds%s (rule: fewer)' % (len(new.pieces), len({p[0] for p in new.pieces}), '  (2.0.0: %d, %d)' % (len(old.pieces), len({p[0] for p in old.pieces})) if old else '')); r.rule(not q['low'], 'low lamps', same('low', '%d') + ' lamps, bells, garlands hang lower than 4.5' + ('; ' + ', '.join('%s @ %s' % (n, audit.at(c)) for n, c in new.low[:5]) if new.low else ''))
     if name != 'desk': fp = int((new.b - new.a)[0] * (new.b - new.a)[2]); r.rule(fp >= 4104 and len(new.stand) >= 3 * ar, 'size', '%d m2, standing floor %.1f x the test arena (rules: 4104 and 3)' % (fp, len(new.stand) / ar))
     r.line('INFO', 'piers', same('piers', '%d') + ' free-standing piers and shelves from floor to ceiling height')
     r.line('INFO', 'kinds', same('kinds', '%d') + ' different blocks to be seen in the whole map'); R = [(n, v, new.measure(v['box'])) for n, v in new.rooms.items()]; R = [x for x in R if x[2]['floor'] >= 6]; bad = []
