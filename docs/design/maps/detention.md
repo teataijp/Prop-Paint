@@ -24,7 +24,7 @@ z 4 +--------+--+------------------------------+--+--------+
 |---|---|---|---|
 | Hall | 18 x 19, 12 high | the paper dinosaur, free in the middle on a low plinth | two long planters (12 quartz, 12 azaleas), plinth slabs |
 | Headmaster (release) | 10 x 11, 7 high | the big desk with the bell | wall of books, desk blocks |
-| Detention | 17 x 20, 8 high | twelve equal desks before the board with the hundred lines, the globe in the free corner | desks, chairs |
+| Detention | 17 x 20, 8 high | eight equal desks in pairs before the board with the hundred lines, the globe in the free corner | desks, chairs, low row of six shelves at the back |
 | Gym | 17 x 23, 11 high | the empty court with its blue circle | stand, mats, hay bales, bench of eight |
 | Canteen | 30 x 11, 7 high | three long tables | tables, benches, counter with eight cakes |
 | Theatre | 30 x 11, 11 high | the painted sunset on the stage | benches, stage crates, banners |
@@ -44,11 +44,11 @@ crawlspace under it, gym stand, pool basin.
 ## Measured (open.py against 2.0.0, audit.py, fit.py, nooks.py)
 | Measure | 2.0.0 | now | Rule |
 |---|---|---|---|
-| Loose props per 100 m2 | 22.0 | 3.7 | half |
-| Open floor | 9 % | 56 % | 55 % |
+| Loose props per 100 m2 | 21.9 | 3.5 | half |
+| Open floor | 9 % | 58 % | 55 % |
 | Mean ceiling indoors | 5.6 | 8.2 | 6 |
 | Block kinds in the whole map | 239 | about 45 | 14 per room, kept |
 | Meshes placed / kinds | 169 / 45 | 43 / 18 | fewer |
 | Play area, standing floor | 6336 m2, 7.7 x arena | 6688 m2, 4.4 x arena | 4104 m2, 3 x |
 
-fit.py: nothing overlaps, flickers or floats. Two main rooms stay below 70 % open floor on purpose: the classroom (26 %, twelve desks were asked for, aisles two blocks, a six wide way beside them) and the hall (65 %, the dinosaur stands free in its middle).
+fit.py: nothing overlaps, flickers or floats. inside.py: nobody can vanish inside a mesh. Two main rooms stay below 70 % open floor: the classroom (60 %, eight desks in pairs, a free side ten blocks wide) and the hall (68 %, the dinosaur stands free in its middle).

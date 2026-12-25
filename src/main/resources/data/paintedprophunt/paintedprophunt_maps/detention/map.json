@@ -121,10 +121,10 @@
   },
   "scenery": [
     {"mesh": "detention/dino", "pos": [47.35, 9.51, 57.5], "yaw": -90, "scale": 0.9},
-    {"mesh": "detention/globe_stand", "pos": [7.4, 11.65, 8.6], "yaw": 90, "scale": 1.4},
+    {"mesh": "detention/globe_stand", "pos": [7.4, 11.65, 7.82], "yaw": 90, "scale": 1.4},
     {
       "mesh": "detention/globe_ball",
-      "pos": [7.4, 11.65, 8.6],
+      "pos": [7.4, 11.65, 7.82],
       "yaw": 90,
       "scale": 1.4,
       "motion": {"type": "spin", "axis": "y", "degrees_per_second": 8}
