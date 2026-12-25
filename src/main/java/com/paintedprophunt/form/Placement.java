@@ -72,22 +72,24 @@ public final class Placement {
 
     // ---- choosing a spot ----
 
+    /** Highest top a hider may lock onto from below: one ordinary jump above the feet. */
+    static final double HOP = 1.25;
+
     /** The spot under the crosshair for this form. yaw is the body yaw, which decides the quarter turn. */
     public Result aim(Appearance a, Vec3 eye, Vec3 aim, double reach, float yaw) {
         Vec3 d = aim.subtract(eye);
         double len = d.length();
         if (len < 1e-4) return Result.no(Reason.NO_SURFACE);
-        Vec3 end = eye.add(d.scale(Math.min(reach, len + 0.2) / len));
-        BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
-        double best = hit.getType() == HitResult.Type.MISS || hit.isInside() ? Double.MAX_VALUE : eye.distanceToSqr(hit.getLocation());
-        for (Map.Entry<BlockPos, BlockState> e : filled.entrySet()) {
-            VoxelShape s = FormShape.collision(e.getValue(), e.getKey(), CollisionContext.empty());
-            if (s.isEmpty()) continue;
-            BlockHitResult h = s.move(-e.getKey().getX(), -e.getKey().getY(), -e.getKey().getZ()).clip(eye, end, e.getKey());
-            if (h == null || h.isInside() || eye.distanceToSqr(h.getLocation()) >= best) continue;
-            best = eye.distanceToSqr(h.getLocation()); hit = h;
+        BlockHitResult hit = surface(eye, eye.add(d.scale(Math.min(reach, len + 0.2) / len)));
+        if (!top(hit, aim)) {
+            double rise = aim.y - self.getY();
+            // The camera sees a top face the eyes do not: judged as if the body had hopped up to it.
+            if (rise > 1e-4 && rise <= HOP + 1e-6 && top(surface(aim.add(0, 0.05, 0), aim.add(0, -0.05, 0)), aim)) {
+                hit = hop(eye, aim, reach, rise);
+                if (hit == null) return Result.no(Reason.NO_ROOM);
+            }
         }
-        if (best == Double.MAX_VALUE) return Result.no(Reason.NO_SURFACE);
+        if (hit == null) return Result.no(Reason.NO_SURFACE);
         Direction face = hit.getDirection();
         if (a.kind() != Appearance.Kind.BLOCK) {
             Vec3 l = hit.getLocation();
@@ -107,6 +109,37 @@ public final class Placement {
             if (first == null) first = r;
         }
         return first;
+    }
+
+    /** First solid surface of the world or of a locked disguise, or null; also null when the line starts inside one. */
+    private BlockHitResult surface(Vec3 from, Vec3 to) {
+        BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
+        double best = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.isInside() ? 0 : from.distanceToSqr(hit.getLocation());
+        for (Map.Entry<BlockPos, BlockState> e : filled.entrySet()) {
+            VoxelShape s = FormShape.collision(e.getValue(), e.getKey(), CollisionContext.empty());
+            if (s.isEmpty()) continue;
+            BlockHitResult h = s.move(-e.getKey().getX(), -e.getKey().getY(), -e.getKey().getZ()).clip(from, to, e.getKey());
+            if (h == null) continue;
+            double q = h.isInside() ? 0 : from.distanceToSqr(h.getLocation());
+            if (q < best) { best = q; hit = h; }
+        }
+        return best == Double.MAX_VALUE || hit.isInside() ? null : hit;
+    }
+
+    private static boolean top(BlockHitResult hit, Vec3 at) { return hit != null && hit.getDirection() == Direction.UP && hit.getLocation().distanceToSqr(at) < 1e-6; }
+
+    /** The top face at aim, reached by rising that far and crossing over. Null when the body has no headroom or something stands in between. */
+    private BlockHitResult hop(Vec3 eye, Vec3 aim, double reach, double rise) {
+        AABB body = self.getBoundingBox();
+        AABB way = body.expandTowards(0, rise, 0).deflate(1e-5);
+        for (VoxelShape s : solids(way)) for (AABB b : s.toAabbs()) if (b.intersects(way)) return null;
+        Vec3 up = eye.add(0, rise, 0), d = aim.subtract(up);
+        double len = d.length();
+        if (len > reach || len < 1e-4) return null;
+        BlockHitResult hit = surface(up, up.add(d.scale((len + 0.05) / len)));
+        // The middle of the body has to get across as well, not only the look.
+        double mid = body.getYsize() / 2;
+        return top(hit, aim) && surface(self.position().add(0, rise + mid, 0), aim.add(0, mid, 0)) == null ? hit : null;
     }
 
     /** A block form with its anchor in this cell, carried from this side. */

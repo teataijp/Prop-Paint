@@ -8,14 +8,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Steps, swimming and the like of a hider are not sent to anybody; their own client still plays them. Taunts do not come this way. */
+/** Moving hiders step, splash and land as audibly as anybody. A locked one is a thing and makes no sound at all, not even for itself. Taunts do not come this way. */
 @Mixin(Player.class)
 abstract class QuietPlayerMixin {
     @Inject(method = "playSound(Lnet/minecraft/sounds/SoundEvent;FF)V", at = @At("HEAD"), cancellable = true)
     private void paintedprophunt$silent(SoundEvent s, float volume, float pitch, CallbackInfo ci) {
         Player me = (Player) (Object) this;
-        if (me.level().isClientSide) return;
         BodyView v = BodyView.of(me);
-        if (v != null && v.livingHider()) ci.cancel();
+        if (v != null && v.livingHider() && v.lock().isPresent()) ci.cancel();
     }
 }
