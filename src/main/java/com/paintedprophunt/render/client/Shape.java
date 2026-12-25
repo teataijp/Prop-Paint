@@ -26,6 +26,8 @@ public final class Shape {
         final int id, w, h, layer; final String name;
         boolean twoSided, shade = true, glow; BitSet mask; byte[] alpha; int[] base;
         int x, y;
+        /** Which of the source quad's corners is this canvas' top left. */
+        int rot;
         Face(String name, int w, int h, int layer) { this.name = name; this.w = w; this.h = h; this.layer = layer; id = SurfaceId.of(name); }
         boolean opaque() { return mask == null; }
     }

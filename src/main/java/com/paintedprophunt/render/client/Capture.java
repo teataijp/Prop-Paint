@@ -75,29 +75,42 @@ public final class Capture implements MultiBufferSource {
         // the same cube at the same place again is another texture layer over it, not another surface
         Vector3f[] first = ci.faces.getFirst().p();
         for (int u = 0; u < ci.uses; u++) {
-            boolean same = true;
-            for (int c = 0; c < 3 && same; c++) { m.transformPosition(first[c], v); int i = slots[u] * 12 + c * 3; same = Math.abs(out.p[i] - v.x) + Math.abs(out.p[i + 1] - v.y) + Math.abs(out.p[i + 2] - v.z) < 1e-5f; }
+            boolean same = true; int rot = shape.faces.get(slots[u]).rot;
+            for (int c = 0; c < 3 && same; c++) { m.transformPosition(first[c + rot & 3], v); int i = slots[u] * 12 + c * 3; same = Math.abs(out.p[i] - v.x) + Math.abs(out.p[i + 1] - v.y) + Math.abs(out.p[i + 2] - v.z) < 1e-5f; }
             if (!same) continue;
             if (shape.firstMerge(new Merge(ci, sprite != null ? sprite : s.tex.id))) for (int i = 0; i < ci.faces.size(); i++) {
-                Shape.Face f = shape.faces.get(slots[u] + i); if (f.mask != null) { Shape.Face t = new Shape.Face("", f.w, f.h, f.layer); texture(t, ci.faces.get(i).uv(), sprite, s.tex); shape.merge(f, t.mask); }
+                Shape.Face f = shape.faces.get(slots[u] + i); if (f.mask != null) { Shape.Face t = new Shape.Face("", f.w, f.h, f.layer); texture(t, turned(ci.faces.get(i).uv(), f.rot), sprite, s.tex); shape.merge(f, t.mask); }
             }
             return true;
         }
         int use = ci.uses++;
-        if (use >= slots.length) { slots = Arrays.copyOf(slots, use + 1); slots[use] = learn(ci, use, sprite, s.tex); shape.cubes.get(part).put(ci, slots); }
+        if (use >= slots.length) { slots = Arrays.copyOf(slots, use + 1); slots[use] = learn(ci, use, sprite, s.tex, pose); shape.cubes.get(part).put(ci, slots); }
         int f = slots[use]; out.size(shape.faces.size());
         for (CubeInfo.Face face : ci.faces) {
-            for (int c = 0; c < 4; c++) { m.transformPosition(face.p()[c], v); out.set(f, c, v.x, v.y, v.z); }
+            int rot = shape.faces.get(f).rot;
+            for (int c = 0; c < 4; c++) { m.transformPosition(face.p()[c + rot & 3], v); out.set(f, c, v.x, v.y, v.z); }
             pose.transformNormal(face.normal().x, face.normal().y, face.normal().z, v); out.normal(f++, v.x, v.y, v.z);
         }
         return true;
     }
 
-    private int learn(CubeInfo ci, int use, TextureAtlasSprite sprite, Tex t) {
+    /**
+     * Upright faces of the resting form get canvases that stand upright, whichever way the model was built (chests are upside down). Tops and
+     * bottoms keep the model's own direction, because up there "upright" would depend on the facing.
+     */
+    private int upright(CubeInfo.Face c, PoseStack.Pose pose) {
+        if (out != shape.rest) return 0;
+        Vector3f[] v = new Vector3f[4]; for (int i = 0; i < 4; i++) v[i] = pose.pose().transformPosition(c.p()[i], new Vector3f());
+        Vector3f n = FaceGeo.normal(v); return Math.abs(n.y) > .75f ? 0 : FaceGeo.topLeft(v, n);
+    }
+    private static float[] turned(float[] uv, int rot) { if (rot == 0) return uv; float[] o = new float[8]; for (int i = 0; i < 8; i++) o[i] = uv[i + rot * 2 & 7]; return o; }
+
+    private int learn(CubeInfo ci, int use, TextureAtlasSprite sprite, Tex t, PoseStack.Pose pose) {
         int first = shape.faces.size(); boolean solid = true;
         for (CubeInfo.Face c : ci.faces) {
-            Shape.Face f = new Shape.Face(prefix + ci.name + "/" + c.dir().getSerializedName() + "/" + c.w() + "x" + c.h() + (use > 0 ? "~" + use : ""), c.w(), c.h(), t.translucent ? Shape.ENTITY_TRANSLUCENT : Shape.ENTITY);
-            texture(f, c.uv(), sprite, t); solid &= f.mask == null && f.alpha == null; shape.add(f);
+            int rot = upright(c, pose), w = rot % 2 == 0 ? c.w() : c.h(), h = rot % 2 == 0 ? c.h() : c.w();
+            Shape.Face f = new Shape.Face(prefix + ci.name + "/" + c.dir().getSerializedName() + "/" + w + "x" + h + (use > 0 ? "~" + use : ""), w, h, t.translucent ? Shape.ENTITY_TRANSLUCENT : Shape.ENTITY);
+            f.rot = rot; texture(f, turned(c.uv(), rot), sprite, t); solid &= f.mask == null && f.alpha == null; shape.add(f);
         }
         if (t.noCull && !ci.flat && !(ci.closed && solid)) for (int i = first; i < shape.faces.size(); i++) shape.faces.get(i).twoSided = true;
         return first;
