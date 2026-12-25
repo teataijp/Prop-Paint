@@ -47,15 +47,15 @@ final class TourMuseumPlay implements Tour.Scenario {
         o.step("rope-before-every-picture", this::ropes);
         o.step("looks-from-the-rope", () -> {
             Canvas m = art("market"); Vec3 body = middle();
-            for (double[] w : new double[][]{{.5, 0}, {.2, 1}, {.92, 2}}) { Vec3 q = stand(m, w[0], 1.97); o.place(b, q, body); t.ticks(4); o.aim(b, body); b.op("settle", 6000); o.shot(b, "from-the-rope-" + (int) w[1] + "-seeker"); }
+            for (double[] w : new double[][]{{.5, 0}, {.2, 1}, {.92, 2}}) { Vec3 q = need(stand(m, w[0], 1.97)); o.place(b, q, body); t.ticks(4); o.aim(b, body); b.op("settle", 6000); o.shot(b, "from-the-rope-" + (int) w[1] + "-seeker"); }
             t.log("SEEN " + t.get(() -> Services.view.viewTicks(a.player.getUUID()))); t.check(t.get(() -> Services.view.viewTicks(a.player.getUUID())) > 5, "time in view counts");
         });
         o.step("steps-out-in-the-hunt", () -> {
-            o.place(b, front(art("market"), .8, 6), middle()); c.op("hud", "off"); c.op("track", t.get(() -> o.p(a).getId()), 3.2, 1, 150); o.tap(a, "space"); t.ticks(12); t.check(!o.locked(a), "out"); o.shot(a, "stepped-out-hider"); o.shot(c, "stepped-out-free"); Vec3 was = t.get(() -> o.p(a).position());
+            o.place(b, need(stand(art("market"), .8, 5)), middle()); c.op("hud", "off"); c.op("track", t.get(() -> o.p(a).getId()), 3.2, 1, 150); o.tap(a, "space"); t.ticks(12); t.check(!o.locked(a), "out"); o.shot(a, "stepped-out-hider"); o.shot(c, "stepped-out-free"); Vec3 was = t.get(() -> o.p(a).position());
             Canvas m = art("market"); walk(front(m, .25, 2.4), "in-the-hunt"); t.check(t.get(() -> o.p(a).position()).distanceTo(was) > 1.5, "and moves"); sink(m, on(m, .25, .3), "again"); match(m); near(m, "second-place");
         });
         o.step("shot-in-the-picture", () -> {
-            Canvas m = art("market"); o.place(b, stand(m, .3, 3.5), middle()); t.ticks(6); o.aim(b, middle()); o.shot(b, "before-the-shot-seeker"); Vec3 n = Vec3.atLowerCornerOf(m.facing().getNormal()), look = middle().add(n.scale(1)); o.film(c, look.add(m.right().scale(4.5)).add(n.scale(1.2)).add(0, .8, 0), look, "before-the-shot-free"); t.ticks(42);
+            Canvas m = art("market"); o.place(b, need(stand(m, .3, 3.5)), middle()); t.ticks(6); o.aim(b, middle()); o.shot(b, "before-the-shot-seeker"); Vec3 n = Vec3.atLowerCornerOf(m.facing().getNormal()), look = middle().add(n.scale(1)); o.film(c, look.add(m.right().scale(4.5)).add(n.scale(1.2)).add(0, .8, 0), look, "before-the-shot-free"); t.ticks(42);
             o.pace(5); try { var f = c.go("burst", "shot-free", "0,1,2,3,5,7,10,14,20,28"); var g = b.go("burst", "shot-seeker", "0,1,2,4,7,12"); b.op("mouse", 0, "hold", 1); f.done(); g.done(); } finally { o.pace(20); }
             t.check(!t.get(() -> o.of(a).livingHider()), "the bullet passes the rope and hits"); t.ticks(60); o.shot(c, "body-free"); o.shot(b, "body-seeker"); o.shot(a, "found-hider");
         });
@@ -67,8 +67,11 @@ final class TourMuseumPlay implements Tour.Scenario {
     private Canvas art(String id) { return t.get(() -> Services.maps.canvases(o.level()).stream().filter(x -> x.id().endsWith(id)).findFirst().orElseThrow()); }
     /** Point of a picture, from its lower left corner, 0 to 1 each way. */
     private static Vec3 on(Canvas m, double x, double y) { return m.corner().add(m.right().scale(m.w() * x)).add(0, m.h() * y, 0); }
-    /** Floor before a picture. */
-    private Vec3 front(Canvas m, double x, double out) { Vec3 p = on(m, x, 0).add(Vec3.atLowerCornerOf(m.facing().getNormal()).scale(out)); return t.get(() -> new Vec3(p.x, floor(p.x, p.y + .8, p.z, .3, .9), p.z)); }
+    /** Floor before a picture for a hider, as near to the wanted spot along it as the furniture allows. */
+    private Vec3 front(Canvas m, double x, double out) {
+        Vec3 at = t.get(() -> { for (int i = 0; i < 24; i++) { Vec3 p = on(m, x + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * .25 / m.w(), 0).add(Vec3.atLowerCornerOf(m.facing().getNormal()).scale(out)); double y = floor(p.x, p.y + .8, p.z, .6, .9); if (!Double.isNaN(y)) return new Vec3(p.x, y, p.z); } return null; });
+        t.check(at != null, "a place for a hider before " + m.id()); return at;
+    }
     private Lock.Sunk sunk() { return t.get(() -> o.of(a).lock.map(Lock::sunk).orElse(null)); }
     private Vec3 middle() { return t.get(() -> { ServerPlayer p = o.p(a); BodyView w = BodyView.of(p); return Services.forms.origin(p, w, 1).add(0, Services.forms.height(w) * .55, 0); }); }
     private void leave() throws Exception { t.run(() -> Services.forms.unlock(o.of(a))); t.ticks(4); if (!o.form(a).equals("humanoid")) o.tap(a, "r"); }
@@ -140,13 +143,14 @@ final class TourMuseumPlay implements Tour.Scenario {
 
     // ---- ropes
 
-    /** A place for a standing seeker this far before the picture, as near to the wanted spot along it as the furniture allows. Null when there is none. */
+    private Vec3 need(Vec3 place) { t.check(place != null, "a place for the seeker"); return place; }
+    /** A place for a standing seeker this far before the picture, on the floor or on furniture (crates stand close before the parcel), as near to the wanted spot along it as there is room. Null when there is none. */
     private Vec3 stand(Canvas m, double x, double out) {
         return t.get(() -> {
             Vec3 n = Vec3.atLowerCornerOf(m.facing().getNormal());
             for (double more : new double[]{0, .5, 1, 1.5, 2}) for (int i = 0; i < 24; i++) {
                 double s = x + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 / 24.0; if (s < .03 || s > .97) continue;
-                Vec3 p = on(m, s, 0).add(n.scale(out + more)); double y = floor(p.x, m.corner().y + .2, p.z, .92, 2.72); if (Double.isNaN(y) || m.corner().y - y > 3) continue;
+                Vec3 p = on(m, s, 0).add(n.scale(out + more)); double y = Double.NaN; for (int up = 0; up < 4 && Double.isNaN(y); up++) y = floor(p.x, m.corner().y + .2 + up, p.z, .92, 2.72); if (Double.isNaN(y) || m.corner().y - y > 3) continue;
                 Vec3 q = new Vec3(p.x, y, p.z); if (Services.maps.ropes(o.level()).stream().noneMatch(r -> r.intersects(new AABB(q.x - .44, q.y + .1, q.z - .44, q.x + .44, q.y + 2.6, q.z + .44)))) return q;
             }
             return null;
