@@ -2,7 +2,7 @@
   "format": 1,
   "id": "paintedprophunt:test_arena",
   "name": "Test Arena",
-  "description": "A painter's back yard: studio, kitchen, greenhouse, garage. Small, bright, and full of things that could be you.",
+  "description": "A painter's back yard, full of things that could be you.",
   "players": {"min": 2, "max": 12},
   "preview": "preview.png",
   "pieces": [{"file": "pieces/part_0_0.nbt", "origin": [0, 0, 0]}],

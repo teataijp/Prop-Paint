@@ -16,7 +16,7 @@ abstract class Types extends RenderType {
         switch (mode) {
             case SOLID -> s.setShaderState(RENDERTYPE_SOLID_SHADER);
             case CUTOUT, GLOW -> s.setShaderState(RENDERTYPE_CUTOUT_MIPPED_SHADER);
-            case TRANSLUCENT -> s.setShaderState(RENDERTYPE_TRANSLUCENT_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY);
+            case TRANSLUCENT -> s.setShaderState(RENDERTYPE_TRANSLUCENT_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE); // a beam of light must not hide what is drawn after it
         }
         if (flush) s.setLayeringState(POLYGON_OFFSET_LAYERING);
         return create("pph_scenery_" + mode.name().toLowerCase(java.util.Locale.ROOT), DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 1536, false, false, s.createCompositeState(false));

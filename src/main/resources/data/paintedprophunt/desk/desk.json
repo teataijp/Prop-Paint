@@ -85,9 +85,9 @@
   "texts": [
     {
       "text": "START",
-      "pos": [31.817, 15.5, 19.058],
+      "pos": [31.817, 15.36, 19.058],
       "yaw": 0,
-      "size": 0.85,
+      "size": 0.8,
       "style": "marker",
       "color": "#fff1cf",
       "outline": "#2b2140",

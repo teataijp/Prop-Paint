@@ -2,7 +2,7 @@
   "format": 1,
   "id": "paintedprophunt:museum",
   "name": "Do Not Touch",
-  "description": "The museum is closed, the pictures are not empty. Sink into a painting, stand on a plinth, be art. Mind the ropes.",
+  "description": "The museum is closed. The pictures are not empty.",
   "players": {"min": 4, "max": 16},
   "preview": "preview.png",
   "pieces": [
