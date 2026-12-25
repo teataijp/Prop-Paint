@@ -668,6 +668,15 @@ def labels(b):
         for r in ((at + w + gap, at - 1 - gap) if right > 0 else (at - 1 - gap, at + w + gap)): # beside it, right hand first
             p, back = ((r, v, q), (r, v, q - oz)) if oz else ((q, v, r), (q - ox, v, r))
             if p not in b.b and back in b.b and not any(g == f and pl == plane and a2 - .6 < r + .5 < a2 + w2 + .6 and y2 - 1 < v < y2 + h2 + .5 for _, g, pl, a2, y2, w2, h2, _ in b.frames): b.set(*p, 'dark_oak_wall_sign[facing=%s]' % f, sign(*L[:4], colour='yellow')); break
+        else: # no room on the wall: a little stand on the floor beside the frame
+            gy = G if y < 12 else U; o = 0 if (ox + oz) > 0 else -1
+            for r in ((at + w, at - 1) if right > 0 else (at - 1, at + w)):
+                p = (r, gy, int(plane) + o) if oz else (int(plane) + o, gy, r)
+                if p not in b.b and not any(g == f and pl == plane and a2 <= r < a2 + w2 and abs(y2 - y) < 6 for _, g, pl, a2, y2, w2, _, _ in b.frames): b.set(*p, 'birch_sign[rotation=%d]' % {'south': 0, 'west': 4, 'north': 8, 'east': 12}[f], sign(*L[:4])); break
+            else: # between two pilasters: on the pilaster's side, facing the picture's viewers
+                p = (at + w, gy + 1, int(plane) + 1) if f == 'south' else None
+                if p and p not in b.b: b.set(*p, 'dark_oak_wall_sign[facing=south]', sign(*L[:4], colour='yellow'))
+                else: print('no label for', name)
         top = y + h + .62 # brass lamps where the ceiling leaves room
         if fr != 'tape' and top + .4 < (10 if y < 12 else 20):
             n = max(1, round(w / 4))

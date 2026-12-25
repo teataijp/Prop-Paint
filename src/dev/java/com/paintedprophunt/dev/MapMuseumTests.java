@@ -68,6 +68,6 @@ public final class MapMuseumTests {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(a.play().minX, a.play().minY, a.play().minZ), BlockPos.containing(a.play().maxX, a.play().maxY, a.play().maxZ)))
             if (a.level().getBlockEntity(p) instanceof SignBlockEntity s && !s.getFrontText().getMessage(0, false).getString().isEmpty()) n++;
-        return n >= 30;
+        return n >= 37;
     }
 }
