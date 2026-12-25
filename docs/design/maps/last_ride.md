@@ -1,80 +1,76 @@
-# Last Ride (`paintedprophunt:last_ride`)
+# Last Ride (`paintedprophunt:last_ride`), version 3: the open promenade
 
-## 1. Concept
-**Pitch.** The last evening of the season on an old seaside pier. The sun sits on the water, the first bulbs glow, and nobody has told the rides to stop. The seekers wait in the showman's wagon; its painted side
-goes up like a stage curtain, and the first thing they see is a giant ticket-booth face laughing at them. Every way into the fair goes past that face, or right through its mouth.
+**Pitch.** The last evening of the season on a wide, swept seaside pier. The sun sits on the water, a few big old rides turn against the sky, and there is a lot of floor between them.
+**Palette.** Honey boards and pale stone, one red walk, red and white canvas, teal iron, bulb gold. **Hour.** 12200, clear.
 
-**Palette.** Dominant: red and paper white stripes over honey-coloured boards. Support: teal (oxidized copper, warped wood, cyan terracotta). Accent: mustard and bulb gold. Sea and dusk sky do the rest.
-**Hour.** 12200, clear: low golden sun in the west behind the ferris wheel, lamps already matter in corners, tents and under the pier.
+## 1. Plan (`last_ride/plan_v3.png`)
+One red walk, five wide, leads from the theatre through the mouth of the face, over the plaza and the avenue to the wheel at the head of the pier. Everything else lies left and right of it with air around it.
 
-**Landmarks** (seen over the roofs, one per direction): ferris wheel SW, big top E, LAST RIDE letters on the arcade roof S, laughing face N, balloon at the pier head; the coaster track ties them together overhead.
-
-| Area | Purpose | Block families (3 to 6 each) | The joke |
+| Place | Size | What do I look at first? | Sets (hiding places) |
 |---|---|---|---|
-| Ticket plaza | release view, first choice of four ways | ticket booths of concrete, barrels as bins, flower pots, lanterns, queue fences, wool bunting | The face laughs in front and sleeps behind |
-| Storage yard and workshop | dense, tall cover | crates (planks), barrels, hay, logs, wool bales, copper bulbs, anvils and tool blocks | Rejected letters, a carousel animal on holiday |
-| Food row | stalls and a raised terrace | cakes, pumpkins and melons, pink and white wool (candy floss), mushroom blocks, cauldrons, barrels | A pie shop whose tables are all cake |
-| Carousel square | open centre with an island in it | striped panels, benches (stairs), potted plants, lanterns, carpets | Photo wall: put your head in the hole |
-| Midway | long sightline broken by kiosks, 6 stalls, back lanes | wool prizes, heads, decorated pots, glazed terracotta, targets and hay, cauldrons | Every stall is rigged and says so |
-| Hall of mirrors | dense colour maze, cubes everywhere | coloured concrete, terracotta, glass, wool | Mirrors that make you short |
-| Big top | ring, stands, crawl room under the seats | stairs, wool cubes, barrels, hay, drums (note blocks), carpets | The clown cannon is aimed at the food row |
-| Ferris square | queue maze and machinery | fences, crates, copper, buttons, lanterns | |
-| Arcade, station on its roof | repeated machines below, vertical play above | cabinets of concrete, glass and buttons, note blocks, jukeboxes, carpets | All machines are out of order |
-| Ghost train | moderately dim, funny | pumpkins, skulls, coffins (barrels), candles, bookshelves, bone blocks | The ghost is afraid of the visitors |
-| Pier head | sea view, huts, balloon, boat dock | barrels, crates, dried kelp, wool sacks, lanterns, trapdoors | A telescope that looks at the arcade |
-| Under the pier | low route by the water | logs, barrels, mossy stone, crates, sponges, lanterns | Lost-property heap: everything ever dropped through the boards |
+| Theatre (release room) | 13 x 6, 7 high | The red curtain that is about to rise | bench, bales |
+| Entrance court | 32 x 18 | The laughing face, alone against the sky | two equal ticket booths, a stack of bales |
+| Hut green | 24 x 22 | Four beach huts in a row | the huts, a barrel pile, crates by the quay |
+| Stall promenade | 28 x 20 | One tidy row of five prize stalls | shelves of eight equal prizes per stall |
+| Grand plaza | 30 x 24 | The golden sun in the floor, and all rides at once | four equal planters with benches at the corners |
+| Carousel | 22 x 24 | Eight original animals going round | the drum, two benches |
+| Big top | 26 across, open to the canvas | The empty ring under a huge canvas | two arcs of benches, six podiums, hay outside |
+| Avenue | 12 wide | The wheel at its end | lamps |
+| Pier head | 39 x 23 | The ferris wheel, you walk under it | crates, benches to the sea |
+| Coaster quay | 21 x 17 | The train beside the quay like a boat, its track out over the open sea | crates, baggage |
+| Beach | 27 x 23, four lower | The sunset | boats, parasols, deck chairs, one sand castle, barrels, crates |
 
-**Hero meshes.** Laughing face arch, ferris wheel (turns), carousel with original animals (revolves), coaster track and train, big top roof, hot-air balloon. **Supporting.** High striker, wonky mirrors, stall awnings, shop
-figures (ice cream, ghost, fish), lamp posts with bulbs, bunting, ghost cars, wagon wheels, rowing boats, clown cannon, telescope, gulls.
+**What goes.** Storage yard and workshop, food row and terrace, midway, hall of mirrors, arcade and station roof, ghost train and its roof, fishing huts, balloon, boat dock, engine cellar, lost property, tide tunnel, all bridges,
+all railings except the ring round the carousel, trestles on the pier, two thirds of the custom meshes and nearly all signs. The coaster leaves the pier completely.
 
-## 2. Plan
-Two pictures: `last_ride/plan_top.png` (roofs, boards), `last_ride/plan_low.png` (the route by the water). Cyan dots are hider spawns, red squares conversions, magenta lines the main loops. Regenerate with `tools/assets/map_ride.py plans`.
+**Loops.** Plaza - avenue - pier head - coaster quay - plaza. Pier head - beach - plaza. Court - huts - carousel - plaza. Court - stalls - straight through the big top - plaza.
+**Levels.** 9 everywhere, beach 5, reached by two stairs seven wide.
 
-**Levels.** Water 3.9, low route 5, quay and boards 9, food terrace 10, station and ghost roof 14. Four ways between low and boards (beach steps, shaft beside the big top, two dock stairs), five between boards and
-roofs (queue ramp, back stairs, wheel stairs, ghost stairs, bridge). The bridge joins both roofs, so the upper level is a loop too.
+## 2. As built (`last_ride/plan.png`, cut at the canopies)
+Generator `tools/assets/map_ride.py`, coaster numbers `map_ride_track.py`, meshes `tools/mesh/last_ride.py`; run the mesh script first after a change of the track. Changes against the plan:
+- **Big top**: no king poles. The canvas stands on short poles on the ring wall; benches, six podiums and the cannon's stage stand at the wall, hay lies outside round the tent.
+- **Tidy sets** stand at the edges only: crates, barrels in a row, logs, bales, planters in pairs, prize boxes beside the stalls. Avenue and plaza stay free, which is why the audit's `families` line warns there.
+- **Light**: whole layers of hidden light in the theatre, stalls, huts, tent and under the carousel canopy, a sheet of it on either side of the face. Darkest floor 8.
+- **Meshes that fit**: the wheel is wider than its cabins and each cabin has its own axle; track in one piece, carried beside the quay by a ledge and over the sea by trestles that stand on the sea bed; awning in one piece; the body of the face follows its outline.
+- **Sizes**: carousel animals about 1.2 at the back, cabins 2.1 wide and 2.4 high (two to four people), deck chair 1.1, boat 3.4 long, coaster car 2.3 long. The lowest cabin passes 3.2 above the boards.
+- The carousel platform is a show: the only railing on the map, protected inside, because its animals pass there.
 
-**Loops.** Plaza - mouth of the face - midway - lane by the big top. Plaza - carousel - promenade behind the mirrors - wheel. Food row - straight through the big top - ghost train. Yard - beach - cellar - dock - pier head.
-Every stall is open at both sides, so each back lane joins the midway every nine blocks. All rooms have two to four exits.
-
-**Sightlines.** The only long ones are intended: midway (26, cut by three islands), food street (27, cut by lamp and trolley), promenade along the sea (30) and the roofs, which look down on everything but are exposed themselves.
-The plaza is cleared by no single glance: booths, clock planter, stage wall and queue fences each hide a quarter of it.
-
-**Seekers.** Routes are 3 high. Crawl: tide tunnel below the midway (1 high, side entrances), under the big top stands (2 high), under the workbench and crates. The sea is a protected region: whoever falls in is back on his last footing at once.
-
-**Release.** The wagon's flank (11 x 4, painted as a sunset) slides up over 3 seconds and stops above the roof as the wagon's billboard, 13 blocks from the laughing face.
-
-## 3. Blockout
-Generator `tools/assets/map_ride.py` (blocks, manifest, views, `reach`, `plans`, `preview`), coaster numbers `map_ride_track.py`, meshes `tools/mesh/last_ride.py`. Order after a change of the track: map, meshes, map.
-
-## 4. What changed on the way
-- The arch first frowned; the mouth is now a grin whose lower jaw is the passage. In front it laughs, HA on either side; behind it sleeps.
-- The wheel hangs 1.2 higher, so its lowest cabin clears every head. The coaster keeps 3 blocks above every floor a seeker reaches (`reach` prints the lowest value). The carousel platform is a show: rail round it, protected inside, because its animals pass there.
-- Trestles span the streets as portals instead of standing in them.
-- Evening: time 12200. A dithered pixel sunset, clouds, sun glitter, hills, lighthouse and open sea are meshes round the blocks, so nobody sees an edge. The preview's low sun at 11600 to 12600 is a look of the offline renderer; the plain game has no cast shadows.
-
-## 5. Audit (`tools/preview/audit.py --map last_ride`)
+## 3. Checks
 ```
-== paintedprophunt:last_ride  87x24x85
-PASS footprint     7395 m2 (rule: 4200)
-PASS floor         7166 m2 for standing seekers, 5.9 x the test arena (rule: 3); crawling 7648, hiders 7675
-PASS spawns        all connected with open doors
-PASS hiders only   no place out of seekers' reach
-INFO crawlspaces   131 spots only on hands and knees: 72 @ 46.5,5,59.5; 13 @ 18.5,10.5,80.5; 6 @ 59.5,5,34.5; 3 @ 75.5,9,69.5; 2 @ 60.5,7,35.5; 2 @ 68.5,9,79.5 ...
-PASS light         darkest floor 7, spots per level 0-4:0 5-7:24 8-11:1422 12-15:6229
-PASS dead ends     no part of 20 spots or more hangs on a single passage
-PASS empty walk    longest 0.0 s without props around (rule: 6); empty floor 0%
-PASS families      5766 props of 183 kinds, 86 kinds with 8 or more; most: stripped_dark_oak_log 618, spruce_fence 480, dark_oak_fence 316, white_wool 233, dark_oak_slab 194, red_wool 170, lantern 163, barrel 160
-     props / families per 16 x 16 area (north on top, x from 6, z from 6), . = no floor
-        237/19  164/16  150/19  186/16  210/20   76/10
-        145/15  155/19  126/16  196/24  197/17   84/11
-        245/24  218/25  199/18  256/20  186/11   91/8 
-        246/20  264/25  276/23  268/25  192/18   99/9 
-        200/16  193/20  215/15  256/22  208/18   77/7 
-          .      23/2    86/5    42/2     .       .   
-PASS in sight      every hider spot is seen from somewhere legal; 1 spots from fewer than 6 places
-PASS quads         38193 in 132 meshes of 66 kinds (rule: 150000), up to 25144 in view at 44.5,9,15.5 (rule: 40000)
-PASS blocks        97% of the surface in reach is ordinary blocks (rule: 85)
-PASS files         5.8 MB (rule: 6)
+== open paintedprophunt:last_ride   against d8c105f
+PASS loose props   2.4 per 100 m2 (2.0.0: 23.1 per 100 m2); 131 (2.0.0: 1464) props (rule: half of before)
+PASS open floor    62% (2.0.0: 7%) of what the walls allow has 2 free blocks on every side (rule: 55); of all floor 57% (2.0.0: 6%), empty rooms would have 91% (2.0.0: 86%)
+PASS ceiling       5.4 (2.0.0: 3.5) mean height indoors (rule: 6); 5% (2.0.0: 37%) of the floor is indoors
+PASS meshes        42 placed, 29 kinds  (2.0.0: 132, 66) (rule: fewer)
+PASS low lamps     0 (2.0.0: 35) lamps, bells, garlands hang lower than 4.5
+PASS size          7395 m2, standing floor 4.6 x the test arena (rules: 4104 and 3)
+INFO piers         39 (2.0.0: 247) free-standing piers and shelves from floor to ceiling height
+INFO kinds         48 (2.0.0: 184) different blocks to be seen in the whole map
+PASS rooms         10 of 10 rooms keep their rules
+     room                   kind      floor   open  (all) ceiling  loose kinds  sets piers   low  mesh   before: open loose kinds
+     theatre                side         72    75%    33%     6.0    2.8     7     0     0     0     0   -
+     court                  outdoor     474    61%    58%     sky    1.5    13     0    12     0     2   -
+     huts                   outdoor     615    57%    54%     sky    1.0    14     2     5     0     0   -
+     stalls                 outdoor     613    79%    70%     sky    1.1    14     2     9     0     1   -
+     plaza                  outdoor     702    73%    73%     sky    2.8    13     8     0     0     0   -
+     carousel               outdoor     369    36%    36%     sky    9.8    13     6     2     0     2   -
+     big top                main        344    70%    62%     sky    2.3     6     2     2     0     1   -
+     pier head              outdoor     844    63%    63%     sky    0.8     8     4     4     0     1   -
+     coaster quay           outdoor     337    64%    63%     sky    1.2     8     3     2     0     0   -
+     beach                  outdoor     486    59%    51%     sky    5.6    14     5     1     0     9   -
 all rules pass
+PASS: nothing overlaps, flickers or floats
+PASS footprint     7395 m2 (rule: 4200)
+PASS floor         5662 m2 for standing seekers, 4.6 x the test arena (rule: 3); crawling 5675, hiders 5706
+PASS spawns        all connected with open doors
+PASS hiders only   1 spots no seeker comes near: 1 @ 86.5,10,44.5
+PASS light         darkest floor 8, spots per level 0-4:0 5-7:0 8-11:105 12-15:5601
+PASS dead ends     no part of 20 spots or more hangs on a single passage
+PASS empty walk    longest 5.6 s with nothing within 3 blocks (a view or a goal should fill more than 14) around 46.5,9,27.5; empty floor 41%
+WARN families      1401 props of 37 kinds, 27 kinds with 8 or more; most: stripped_dark_oak_log 253, red_wool 118, spruce_stairs 115, white_wool 113, white_terracotta 72, dark_oak_slab 70, birch_fence
+PASS in sight      every hider spot is seen from somewhere legal; 0 spots from fewer than 6 places
+PASS quads         23555 in 42 meshes of 29 kinds (rule: 150000), up to 20680 in view at 9.5,5,77.5 (rule: 40000)
+PASS blocks        98% of the surface in reach is ordinary blocks (rule: 85)
+PASS files         4.6 MB (rule: 6)
 ```
-Fixtures `map/ride_info` and `map/ride_play` (`MapRideTests`) pass on a dedicated server: loads, spawns fit, wagon holds until release, flank rises, seeker walks out, pig stays in the ring.
+Fixtures `map/ride_info`, `map/ride_play` and `match/last_ride` pass on a dedicated server.
