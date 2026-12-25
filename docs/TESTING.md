@@ -60,7 +60,10 @@ the server's pixels (`PaintSum`), then that the other client holds the same.
 
     public Map<String, int[]> controls()   // name -> {x, y, width, height} in GUI pixels, only what is visible now
 
-Expected names in the editor: `pencil`, `eraser`, `eyedropper`, `fill`, `undo`, `redo`, `reset`, swatches as `#rrggbb`. On the host panel anything
+Names in the editor (`EditorLayout`): tools `pencil`, `eraser`, `eyedropper`, `fill`; brush `larger`, `size` (drag or wheel), `smaller`; `undo`, `redo`, `help`; palette `fold` and 256 swatches as `#rrggbb`
+(absent while folded); `recent 1` to `recent 16`, as many as fit; turning the model `turn_left`, `turn_right`, `turn_up`, `turn_down`, `turn` (a pad to drag) and, only while turned or panned, `reset`.
+With copying allowed: `select`, `copy`, `paste`, `flip_h`, `flip_v`, `rotate`. With painting teammates allowed: `partners` opens the list with `ask NAME`, `accept NAME`, `decline NAME`, `paint NAME`, `stop NAME`; `own` goes
+back to the own disguise. Nothing is listed while Space is held. `tools/editor_preview.sh` draws the editor offline in many sizes with the shipped code. On the host panel anything
 containing `map` opens the browser; results have `continue`. `LAYOUT` lines report controls outside the window or on top of each other.
 
 Limits: about 25 frames a second in an empty world and far fewer in a full one, so pictures at an exact tick can miss it; `pace` slows both sides
