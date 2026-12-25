@@ -105,6 +105,7 @@ def main():
     from map import write
     os.makedirs(OUT, exist_ok=True); m = pieces(b, manifest(b), OUT)
     if os.path.exists(HERE + '/grandma_props.py'): import grandma_props as P; m.update(P.placed())
+    m['_rooms'] = {n: {'box': [x0, F, z0, x1, C - 1, z1], 'kind': 'main'} for n, (x0, z0, x1, z1) in ROOMS.items()}
     write(m, OUT + '/map.json')
     from PIL import Image
     p = OUT + '/preview.png'

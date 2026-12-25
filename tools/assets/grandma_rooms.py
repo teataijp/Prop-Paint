@@ -62,7 +62,7 @@ def kitchen(b):
     # counter nine high under the window
     b.fill(14, 8, 12, 45, 8, 16, 'birch_planks'); b.fill(14, 9, 12, 45, 15, 17, lambda x, y, z: 'birch_planks' if (x - 14) % 8 in (0, 7) or y in (9, 15) else 'stripped_warped_hyphae'); b.fill(14, 16, 12, 45, 16, 17, 'smooth_stone')
     b.fill(18, 16, 13, 25, 16, 16, 'water'); b.fill(18, 15, 13, 25, 15, 16, 'smooth_stone')
-    b.fill(30, 9, 17, 37, 15, 17, 'white_concrete'); b.fill(31, 10, 17, 36, 13, 17, 'black_concrete')
+    b.fill(30, 9, 17, 37, 15, 17, 'white_concrete'); b.fill(31, 10, 17, 36, 13, 17, 'smooth_stone')
     M.window(b, 'north', 16, 27, 20, 29, 'red_wool')
     for x in range(39, 44): b.set(x, 17, 13, 'decorated_pot[facing=south]')
     b.fill(49, 8, 12, 55, 25, 17, 'white_concrete'); b.fill(49, 20, 17, 55, 20, 17, 'smooth_stone')
@@ -73,12 +73,13 @@ def kitchen(b):
 def sewing(b):
     import map_grandma as M
     M.window(b, 'north', 66, 77, 19, 29, 'white_wool')
-    table(b, 66, 13, 77, 19); steps(b, 60, 15, 'east', 6); chair(b, 74, 18)
+    table(b, 66, 13, 77, 19); steps(b, 60, 15, 'east', 6); b.fill(73, 8, 13, 77, 13, 19, 'birch_planks')
+    for y in (9, 12): b.set(75, y, 20, 'stone_button[face=wall,facing=south]')
     # wool in a low shelf, one colour to a board
     b.fill(81, 8, 30, 83, 19, 37, 'birch_planks')
     for k, y in enumerate((8, 12, 16)): b.fill(81, y, 31, 82, y + 2, 36, None); b.fill(82, y, 31, 82, y, 35 - k, ('red_wool', 'white_wool', 'cyan_wool')[k])
     for y in (11, 15): b.fill(81, y, 31, 83, y, 36, 'birch_planks')
-    for x in range(60, 65): b.set(x, 8, 37, 'barrel[facing=up]')
+    for x in (75, 76, 77): b.set(x, 15, 14, 'barrel[facing=up]')
     rug(b, 'sewing', 'white_wool', 'red_wool')
 
 def hall(b):
@@ -142,7 +143,7 @@ def furnish(b):
 # ---- plan data: rugs lie flush in the floor
 RUGS = {'living': (28, 57, 45, 72), 'sewing': (66, 25, 77, 33), 'hall': (68, 43, 74, 73), 'bathroom': (98, 29, 108, 34), 'bedroom': (88, 50, 95, 65)}
 PIECES = [('ARMCHAIR + CAT', (14, 60, 22, 69), 'hero'), ('steps', (18, 57, 22, 59), 'calm'), ('books', (13, 42, 34, 44), 'set'), ('fire', (52, 43, 57, 56), 'calm'), ('bricks', (52, 74, 56, 75), 'set'), ('TEAPOT TABLE', (20, 25, 33, 32), 'hero'), ('counter, sink, stove, jars', (14, 12, 45, 17), 'calm'), ('fridge', (49, 12, 55, 17), 'calm'), ('tins', (53, 38, 55, 39), 'set'),
-          ('SEWING MACHINE', (66, 13, 77, 19), 'hero'), ('wool', (81, 30, 83, 37), 'set'), ('spools', (60, 36, 64, 37), 'set'), ('CLOCK', (60, 47, 63, 53), 'hero'), ('parcels', (80, 74, 82, 75), 'set'), ('TUB + DUCK', (95, 16, 111, 23), 'hero'), ('towels', (88, 34, 99, 37), 'set'), ('BED', (99, 50, 119, 63), 'hero'), ('wardrobe', (87, 40, 98, 45), 'calm'), ('hat boxes', (87, 74, 89, 75), 'set'), ('laundry', (115, 36, 117, 37), 'set'), ('lamp', (115, 42, 119, 46), 'calm')]
+          ('SEWING MACHINE', (66, 13, 77, 19), 'hero'), ('wool', (81, 30, 83, 37), 'set'), ('CLOCK', (60, 47, 63, 53), 'hero'), ('parcels', (80, 74, 82, 75), 'set'), ('TUB + DUCK', (95, 16, 111, 23), 'hero'), ('towels', (88, 34, 99, 37), 'set'), ('BED', (99, 50, 119, 63), 'hero'), ('wardrobe', (87, 40, 98, 45), 'calm'), ('hat boxes', (87, 74, 89, 75), 'set'), ('laundry', (115, 36, 117, 37), 'set'), ('lamp', (115, 42, 119, 46), 'calm')]
 
 def spot(x, y, z, yaw=0): return {'pos': [x, y, z], 'yaw': yaw}
 def box(*a): return {'from': list(a[:3]), 'to': list(a[3:])}

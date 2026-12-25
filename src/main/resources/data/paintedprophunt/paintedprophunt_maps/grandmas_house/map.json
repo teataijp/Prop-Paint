@@ -87,7 +87,7 @@
     {"mesh": "grandma/kettle", "pos": [33.5, 17.012, 14.6], "yaw": 0, "scale": 0.9},
     {"mesh": "grandma/pendant", "pos": [35, 32, 27], "yaw": 0},
     {"mesh": "grandma/sewing_machine", "pos": [70.2, 15.012, 16.2], "yaw": 0, "scale": 0.52},
-    {"mesh": "grandma/yarn", "pos": [70.6, 8.012, 22], "yaw": 0, "scale": 0.6},
+    {"mesh": "grandma/yarn", "pos": [61.2, 8.005, 35.4], "yaw": 0, "scale": 0.6},
     {"mesh": "grandma/pendant", "pos": [72, 32, 26], "yaw": 0},
     {
       "mesh": "grandma/pendulum",
@@ -142,5 +142,13 @@
       "depth": 0.12,
       "both_sides": false
     }
-  ]
+  ],
+  "_rooms": {
+    "kitchen": {"box": [12, 8, 12, 57, 31, 39], "kind": "main"},
+    "living": {"box": [12, 8, 42, 57, 31, 75], "kind": "main"},
+    "sewing": {"box": [60, 8, 12, 83, 31, 37], "kind": "main"},
+    "hall": {"box": [60, 8, 40, 83, 31, 75], "kind": "main"},
+    "bathroom": {"box": [86, 8, 12, 119, 31, 37], "kind": "main"},
+    "bedroom": {"box": [86, 8, 40, 119, 31, 75], "kind": "main"}
+  }
 }
