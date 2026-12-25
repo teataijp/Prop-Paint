@@ -80,11 +80,12 @@ final class TourMuseumPlay implements Tour.Scenario {
     private void alone(Canvas m, Vec3 at) { target = at; view(m, 3); c.op("keep", "alone-3"); view(m, 6); c.op("keep", "alone-6"); }
     private void view(Canvas m, double dist) { c.op("hud", "off"); Vec3 e = target.add(Vec3.atLowerCornerOf(m.facing().getNormal()).scale(dist)); c.op("cam", e.x, e.y, e.z, target.x, target.y, target.z); c.op("settle", 12000); }
     private void near(Canvas m, String name) { view(m, 3); o.shot(c, name + "-free"); }
-    /** From the rope line, 45 degrees and then as flat as the picture allows. */
+    /** From the rope line, 45 degrees and then as flat as the picture allows, from the side without a column between. */
     private void beside(Canvas m, String name) {
         Vec3 n = Vec3.atLowerCornerOf(m.facing().getNormal()), body = middle(); int i = 0;
-        for (double side : new double[]{1.6, 3.6}) { Vec3 e = body.add(n.scale(1.5)).add(m.right().scale(-side)).add(0, .7, 0); o.film(c, e, body, name + "-" + i++ + "-free"); }
+        for (double side : new double[]{1.6, 3.6}) { Vec3 l = body.add(n.scale(1.5)).add(m.right().scale(-side)).add(0, .7, 0), r = l.add(m.right().scale(2 * side)), e = t.get(() -> free(l, body.add(n.scale(.3)))) ? l : r; o.film(c, e, body, name + "-" + i++ + "-free"); }
     }
+    private boolean free(Vec3 eye, Vec3 at) { return o.level().clip(new net.minecraft.world.level.ClipContext(eye, at, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, o.p(a))).getType() == net.minecraft.world.phys.HitResult.Type.MISS; }
     private void sink(Canvas m, Vec3 at, String name) throws Exception {
         o.aim(a, at); a.op("key", "key.keyboard.left.shift", "down"); t.ticks(14); o.shot(a, "preview-" + name + "-hider"); a.op("key", "key.keyboard.left.shift", "up"); t.ticks(3); o.lock(a, "sinks"); t.check(sunk() != null && sunk().canvas().equals(m.id()), "into " + m.id() + ": " + sunk()); t.ticks(8); o.shot(a, "sunk-" + name + "-hider");
     }
