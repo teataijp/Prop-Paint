@@ -1,0 +1,16 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="paintedprophunt_dev"
+version="1.0.0"
+displayName="Painted Prop Hunt - developer fixtures"
+description='''Isolated test harness. Never install this in a live game.'''
+
+[[dependencies.paintedprophunt_dev]]
+modId="paintedprophunt"
+type="required"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"

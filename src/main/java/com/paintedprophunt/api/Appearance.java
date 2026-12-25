@@ -1,0 +1,52 @@
+package com.paintedprophunt.api;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The visible shape of a player, without any colour. Immutable, compared by value, sent to every participant.
+ * BLOCK: parts holds the whole object; offsets are relative to the anchor block (0,0,0). A quarter turn of the body is already applied to
+ * offsets and states, so what is stored is exactly what would stand in the world. visual tags hold only look-relevant block entity or
+ * entity data (no items, no owner). ENTITY: type and visual. HUMANOID: nothing else. SEEKER: the player's own skin.
+ */
+public record Appearance(Kind kind, List<Part> parts, Optional<EntityType<?>> entity, CompoundTag visual) {
+    public enum Kind { HUMANOID, SEEKER, BLOCK, ENTITY }
+    public record Part(BlockPos offset, BlockState state, CompoundTag visual) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Part> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Part::offset,
+                ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), Part::state, ByteBufCodecs.COMPOUND_TAG, Part::visual, Part::new);
+    }
+    public static final Appearance HUMANOID = new Appearance(Kind.HUMANOID, List.of(), Optional.empty(), new CompoundTag());
+    public static final Appearance SEEKER = new Appearance(Kind.SEEKER, List.of(), Optional.empty(), new CompoundTag());
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Appearance> CODEC = StreamCodec.composite(
+            ByteBufCodecs.idMapper(i -> Kind.values()[Math.floorMod(i, 4)], Kind::ordinal), Appearance::kind,
+            Part.CODEC.apply(ByteBufCodecs.list(64)), Appearance::parts,
+            ByteBufCodecs.optional(ByteBufCodecs.registry(Registries.ENTITY_TYPE)), Appearance::entity,
+            ByteBufCodecs.COMPOUND_TAG, Appearance::visual, Appearance::new);
+
+    public Appearance { parts = List.copyOf(parts); }
+
+    public static Appearance block(BlockState s) { return new Appearance(Kind.BLOCK, List.of(new Part(BlockPos.ZERO, s, new CompoundTag())), Optional.empty(), new CompoundTag()); }
+    public BlockState anchor() { return parts.isEmpty() ? null : parts.getFirst().state(); }
+
+    /** Painting key: one painting per block or entity type (oak and birch differ, lit and unlit furnace do not). */
+    public String formKey() {
+        return switch (kind) {
+            case HUMANOID -> "humanoid";
+            case SEEKER -> "seeker";
+            case BLOCK -> "block/" + BuiltInRegistries.BLOCK.getKey(anchor().getBlock());
+            case ENTITY -> "entity/" + BuiltInRegistries.ENTITY_TYPE.getKey(entity.orElseThrow());
+        };
+    }
+}

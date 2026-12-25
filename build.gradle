@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.+'
+}
+
+version = mod_version
+group = 'com.paintedprophunt'
+base { archivesName = 'paintedprophunt-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenCentral() }
+
+sourceSets {
+    dev { compileClasspath += main.output + main.compileClasspath; runtimeClasspath += main.output }
+    // Empty on purpose: game runs load the finished jars from their mods folder, exactly like a player's installation.
+    game {}
+}
+
+dependencies {
+    // Third-party jars are fetched by hash into libs/ (tools/fetch_deps.sh). Never committed or bundled.
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+    testCompileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.game
+    addModdingDependenciesTo sourceSets.test
+    runs {
+        client { client(); sourceSet = sourceSets.game }
+        server { server(); sourceSet = sourceSets.game }
+    }
+}
+
+tasks.register('mergeLang') {
+    def out = layout.buildDirectory.dir('lang')
+    inputs.dir 'src/main/lang'; outputs.dir out
+    doLast {
+        def all = new TreeMap()
+        fileTree('src/main/lang').files.sort().each { all.putAll(new groovy.json.JsonSlurper().parse(it, 'UTF-8')) }
+        def f = new File(out.get().asFile, 'assets/paintedprophunt/lang/en_us.json'); f.parentFile.mkdirs()
+        f.setText(groovy.json.JsonOutput.toJson(all), 'UTF-8')
+    }
+}
+processResources { from tasks.named('mergeLang') }
+tasks.register('devJar', Jar) { from sourceSets.dev.output; archiveClassifier = 'dev' }
+assemble.dependsOn devJar
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs << '-Xmaxerrs' << '200' }
+
+// Pure tests are plain main() classes named *Test (same convention as tools/unit.sh).
+test { enabled = false }
+tasks.register('unitTests') {
+    dependsOn testClasses
+    doLast {
+        def root = file('src/test/java')
+        def names = root.exists() ? fileTree(root).matching { include '**/*Test.java' }.files.collect { root.toPath().relativize(it.toPath()).toString().replace(File.separator, '.') - ~/\.java$/ }.sort() : []
+        names.each { n ->
+            project.javaexec { classpath = sourceSets.test.output + sourceSets.main.output + sourceSets.test.compileClasspath; mainClass = n }
+            println "PASS $n"
+        }
+        println "unit suites: ${names.size()}"
+    }
+}
+check.dependsOn unitTests
+
+// Writes build/launch/{client,server}.sh, so tools/client_run.sh can start several games without keeping Gradle in memory.
+// They are ModDevGradle's own launch scripts, minus the fixed working directory. GAME_JVM holds extra JVM flags.
+tasks.register('launchScripts') {
+    dependsOn 'createLaunchScripts', 'prepareClientRun', 'prepareServerRun'
+    doLast {
+        ['client', 'server'].each { name ->
+            def src = layout.buildDirectory.file("moddev/run${name.capitalize()}.sh").get().asFile.text
+            def f = layout.buildDirectory.file("launch/${name}.sh").get().asFile
+            f.parentFile.mkdirs()
+            def main = "'net.neoforged.devlaunch.Main'"
+            assert src.contains(main) && src.trim().endsWith(')')
+            f.text = '#!/bin/bash\n' + src.trim()[0..-2].replaceFirst(/\(cd '[^']*'; exec /, 'exec ').replace(main, '$GAME_JVM ' + main) + ' "$@"\n'
+            f.executable = true
+        }
+    }
+}

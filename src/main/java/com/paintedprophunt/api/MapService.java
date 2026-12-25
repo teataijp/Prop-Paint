@@ -1,0 +1,39 @@
+package com.paintedprophunt.api;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
+
+/** Arena catalogue, isolated arena instance, desk world, world rules. Implemented by the map module. */
+public interface MapService {
+    record Spot(Vec3 pos, float yaw) {}
+    /** Catalogue entry. problem is null for a playable map, otherwise a sentence for the host. preview is PNG bytes or empty. */
+    record Info(String id, String name, String description, int minPlayers, int maxPlayers, byte[] preview, String problem) {}
+    /** A placed arena in absolute coordinates. */
+    record Arena(Info info, ServerLevel level, AABB play, AABB spectate, List<Spot> hiders, List<Spot> seekers, List<Spot> conversions, Spot safe, AABB waiting) {}
+    /** Named markers of the desk world: spawn, panel, practice, trial_taunts, map_display, settings_board, exhibit_0..n, ... */
+    record Desk(ServerLevel level, Spot spawn, AABB bounds, Map<String, Spot> markers) {}
+
+    default List<Info> catalogue() { return List.of(); }
+    default Info info(String id) { return catalogue().stream().filter(i -> i.id().equals(id)).findFirst().orElse(null); }
+    /** Lobby only. Returns the problems found, empty = fine. */
+    default List<String> reload() { return List.of(); }
+    /** Builds a fresh isolated instance; done is called on the server thread with the arena, or null and a reason. Never blocks for long. */
+    default void prepare(String id, java.util.function.BiConsumer<Arena, String> done) { done.accept(null, "no map module"); }
+    default Arena arena() { return null; }
+    default void openDoors() {}
+    /** Clears the instance and everything spawned in it. Idempotent. */
+    default void discard() {}
+    default Desk desk() { return null; }
+    /** Desk or arena dimension. All world rules, input changes and rendering are scoped to these. Works on both sides. */
+    default boolean isGameLevel(Level l) { return false; }
+    /** Block belongs to the authored build and may be copied by a hider (also in the desk practice area). */
+    default boolean copyable(ServerLevel l, BlockPos p) { return true; }
+    default void sync(ServerPlayer p) {}
+}
