@@ -159,14 +159,13 @@ def toys(b):
     for x, z, c in ((34, 9, 'yellow'), (34, 5, 'red'), (29, 9, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
     for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
     b.fill(31, 14, 9, 32, 15, 9, None) # its gate
-    for x0 in (38, 53): b.fill(x0, 14, 4, x0 + 5, 15, 4, 'red_shulker_box[facing=up]') # equal boxes in two stacks beside the rabbit
+    b.fill(66, 14, 8, 66, 16, 13, 'red_shulker_box[facing=up]') # eighteen equal boxes
 def fashion(b):
     b.fill(38, 13, 50, 57, 13, 53, 'red_wool')
-    for x in range(43, 53): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
-    for x0 in (31,): # a row of suitcases
-        for x in range(x0, x0 + 6): b.set(x, 14, 59, 'chest[facing=north]')
+    for x in range(40, 56): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
+    b.fill(66, 14, 48, 66, 15, 55, 'chest[facing=west]') # suitcases, two high
     w = [['red_wool', 'white_wool'], ['white_wool', 'black_wool'], ['black_wool', 'red_wool']]
-    for x in (29, 66): shelf(b, line(x, 47, x, 57), 14, w, 4)
+    shelf(b, line(29, 47, 29, 57), 14, w, 4)
 def garden(b):
     X0, X1, Z0, Z1 = 68, 87, 4, 30
     b.walls(67, 14, 3, 88, 14, 31, PALE); b.fill(88, 15, 4, 88, 20, 30, lambda x, y, z: COP if z % 7 == 3 else 'glass'); b.fill(68, 15, 3, 87, 20, 3, lambda x, y, z: COP if x % 7 == 4 else 'glass')
