@@ -32,8 +32,8 @@ class World:
         try: lib().unworld(self.w)
         except Exception: pass
     def reach(self, starts, w=.9, h=2.7, jump=1.2, play=None, ban=()):
-        """Spots (n, 3) = x, feet y, z and their four neighbours."""
-        ny, nz, nx = self.g.shape; s = np.ascontiguousarray(np.array(starts, np.float32).reshape(-1, 3) - self.lo.astype(np.float32)); most = nx * nz * 6; out = np.zeros((most, 3), np.float32); nb = np.zeros((most, 4), np.int32); a = [0, 0, 0, nx, ny, nz] if play is None else [play[i] - self.lo[i % 3] for i in range(6)]; a = np.array(a, np.float32); b = np.ascontiguousarray(np.array(list(ban) or np.zeros((0, 6)), np.float32).reshape(-1, 6) - np.array([*self.lo, *self.lo], np.float32))
+        """Spots (n, 3) = x, feet y, z at cell centres, and their four neighbours."""
+        ny, nz, nx = self.g.shape; s = np.array(starts, float).reshape(-1, 3) - self.lo; s[:, [0, 2]] = np.floor(s[:, [0, 2]]) + .5; s = np.ascontiguousarray(s, np.float32); most = nx * nz * 6; out = np.zeros((most, 3), np.float32); nb = np.zeros((most, 4), np.int32); a = [0, 0, 0, nx, ny, nz] if play is None else [play[i] - self.lo[i % 3] for i in range(6)]; a = np.array(a, np.float32); b = np.ascontiguousarray(np.array(list(ban) or np.zeros((0, 6)), np.float32).reshape(-1, 6) - np.array([*self.lo, *self.lo], np.float32))
         n = lib().reach(self.w, len(s), p_(s), f_(w), f_(h), f_(jump), p_(a), len(b), p_(b), most, p_(out), p_(nb)); return out[:n] + self.lo, nb[:n].copy()
     def light(self):
         bl, sl = np.zeros(self.g.shape, np.uint8), np.zeros(self.g.shape, np.uint8); lib().light(self.w, p_(bl), p_(sl)); return bl, sl

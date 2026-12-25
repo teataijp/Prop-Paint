@@ -16,7 +16,10 @@ class MapData:
     def at(self, x, y, z):
         i = (y - self.lo[1], z - self.lo[2], x - self.lo[0]); return self.keys[self.g[i]] if all(0 <= a < b for a, b in zip(i, self.g.shape)) else ('minecraft:air', {})
 def load(name, cache=True):
-    folder, path = find(name); raw = open(path, 'rb').read(); m = json.loads(raw); h = hashlib.sha1(json.dumps(m['pieces']).encode() + b'2')
+    global ASSETS
+    folder, path = find(name); a = os.path.abspath(path).split('/data/paintedprophunt/')[0] + '/assets/paintedprophunt' # a map in another checkout brings its own meshes
+    if not os.environ.get('PPH_ASSETS') and '/data/paintedprophunt/' in os.path.abspath(path) and os.path.isdir(a): ASSETS = a
+    raw = open(path, 'rb').read(); m = json.loads(raw); h = hashlib.sha1(json.dumps(m['pieces']).encode() + b'2')
     for p in m['pieces']: h.update(open('%s/%s' % (folder, p['file']), 'rb').read())
     f = B.ROOT + '/out/preview/cache/%s.pkl' % h.hexdigest()[:16]
     if cache and os.path.exists(f): lo, g, keys, ents = pickle.load(open(f, 'rb')); os.utime(f)
