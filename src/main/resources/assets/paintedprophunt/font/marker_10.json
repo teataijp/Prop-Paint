@@ -1,0 +1,1 @@
+{"providers": [{"type": "ttf", "file": "paintedprophunt:marker.ttf", "size": 10, "oversample": 10, "shift": [0, 0]}, {"type": "reference", "id": "minecraft:include/space"}, {"type": "reference", "id": "minecraft:include/default", "filter": {"uniform": false}}, {"type": "reference", "id": "minecraft:include/unifont"}]}
