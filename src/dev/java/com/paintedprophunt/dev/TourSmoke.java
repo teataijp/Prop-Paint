@@ -63,7 +63,7 @@ final class TourSmoke implements Tour.Scenario {
             Vec3 spawn = desk.spawn().pos();
             o.film(b, new Vec3(m.x + r * .7, spawn.y + r * .5, m.z + r * .7), new Vec3(m.x, spawn.y, m.z), "desk-overview-a");
             o.film(b, new Vec3(m.x - r * .7, spawn.y + r * .5, m.z - r * .7), new Vec3(m.x, spawn.y, m.z), "desk-overview-b");
-            for (var e : desk.markers().entrySet()) if (!e.getKey().startsWith("exhibit") || e.getKey().equals("exhibit_0")) {
+            for (var e : desk.markers().entrySet()) if (e.getKey().matches("spawn|panel|practice|trial_taunts|map_display|settings_board|steam|page_next|exhibit_[03]")) {
                 Vec3 p = e.getValue().pos().add(0, 1.2, 0), d = spawn.subtract(p).multiply(1, 0, 1); d = d.length() < 1 ? new Vec3(4, 0, 4) : d.normalize().scale(5);
                 o.film(b, p.add(d).add(0, 1.6, 0), p, "desk-" + e.getKey().replaceAll("[^a-z0-9_]", "-"));
             }

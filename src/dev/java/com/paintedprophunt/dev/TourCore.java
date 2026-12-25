@@ -139,25 +139,34 @@ final class TourCore implements Tour.Scenario {
     private void hit() throws Exception {
         o.needPhase(Phase.HUNT); alive(); o.need(Services.seekers, "seeker");
         art = o.painting(a); key = o.form(a);
-        Vec3 target = o.opposite(b, a, 4); t.ticks(40); o.aim(b, target);
-        o.pace(5);
-        var x = a.go("burst", "hit-victim", "0,2,4,8,14,20"); var y = b.go("burst", "hit-seeker", "0,2,4,8,14,20");
-        b.op("mouse", 0, "hold", 2);
+        Vec3 target = o.opposite(b, a, 4); t.ticks(42); o.aim(b, target);
+        Vec3 shot = target.subtract(t.get(() -> o.p(b).getEyePosition())).multiply(1, 0, 1).normalize(), look = target.add(shot.scale(1.8)), eye = o.see(look, new Vec3(-shot.z, 0, shot.x), 5);
+        // the shooter still aims with its own camera while this one films from the side
+        b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 6000);
+        o.pace(4);
+        var x = a.go("burst", "hit-victim", "0,2,4,8,14,20"); var y = b.go("burst", "hit-side", "0,1,2,3,4,6,8,11,15,20,30");
+        b.op("mouse", 0, "hold", 1);
         t.until(30, "the hit eliminates the hider", () -> !o.of(a).alive);
         x.done(); y.done(); o.pace(20);
         t.check(b.state("body.Actor").split(",")[1].equals("false"), "the seeker's client knows it");
     }
 
+    private Vec3 lying() { return t.get(() -> { for (int i = 0; i < 64; i++) { var r = com.paintedprophunt.remains.RemainsServer.INSTANCE.rest(i); if (r != null) return r.torso(); } return null; }); }
+
     private void stays() throws Exception {
         o.needPhase(Phase.HUNT);
         if (t.get(() -> o.of(a).alive)) throw new DevMod.Skip("nobody was eliminated");
         o.need(Services.remains, "remains");
-        t.check(t.get(() -> Services.remains.count()) == 1, "one body");
-        Vec3 at = t.get(() -> o.p(b).position()); t.ticks(60);
-        o.film(b, at.add(2, 5, 2), at.add(b.player.getLookAngle().multiply(4, 0, 4)), "body-3s"); o.shot(a, "eliminated-view");
+        t.check(t.get(() -> Services.remains.count()) == 1, "one body"); t.ticks(100);
+        Vec3 at = lying(); t.check(at != null, "the server knows where it lies"); Vec3 from = t.get(() -> o.p(b).position());
+        t.log("body lies " + at + ", " + String.format("%.1f", at.distanceTo(from)) + " blocks from the shooter");
+        Vec3 up = at.add(0, .3, 0), side = o.see(up, from.subtract(at), 3);
+        o.film(b, side, up, "body-5s"); o.shot(a, "eliminated-view");
+        a.op("cam", side.x, side.y, side.z, up.x, up.y, up.z); t.ticks(5); o.shot(a, "body-seen-by-its-owner"); a.op("cam", "off");
+        a.op("mouse", 1, "hold", 1); t.ticks(10); // another spectate target must not move anything
         t.ticks(300);
-        t.check(t.get(() -> Services.remains.count()) == 1, "still exactly one body after 15 seconds");
-        o.film(b, at.add(2, 5, 2), at.add(b.player.getLookAngle().multiply(4, 0, 4)), "body-18s");
+        t.check(t.get(() -> Services.remains.count()) == 1, "still exactly one body after 20 seconds"); t.near(lying().distanceTo(at), 0, .6, "it has not moved");
+        o.film(b, side, up, "body-20s");
     }
 
     private void results() throws Exception {
