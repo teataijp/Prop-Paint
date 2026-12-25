@@ -1,76 +1,54 @@
-# Detention (`paintedprophunt:detention`)
+# Detention, version 3: open rooms
 
-## Concept
-A big old school on a bright autumn afternoon, ten minutes after the last bell. Low golden light, leaves in the yard, and nobody has tidied up: the ball pit leaks, the skeleton wears a scarf, the papier-mache dinosaur has eaten the
-school rules. The seekers sit in the headmaster's office. The bell rings, the double doors slide apart, and the hall with the dinosaur opens in front of them.
+Replaces the version 2 building. Brief: `docs/design/Maps-V3-Open.md`. One floor, nine large rooms round a lawn, a hall you can breathe in. Cellar, attic, terrace, upper floor and all half-walls are gone.
 
-- **Palette**: dominant warm brick, cream and oak; support school teal (copper lockers, warped wainscot, slate roofs); accent bus yellow and red.
-- **Time**: 9600, clear. Every room has tall windows or lamps, the cellar is warm and dim, never below light 5.
-- **Landmarks**: clock tower (yard, terrace, attic), the maple with its tree house (courtyard, seen from every corridor of the ring), dinosaur (hall), dome of the library, yellow bus (front yard).
+## Plan (x east, z south, feet level 9 indoors, 8 outdoors)
+```
+x 4        24 31                              64 71        91
+z 4 +--------+--+------------------------------+--+--------+
+    | DETEN- |  | THEATRE  (11 high)   | stage |  | POOL   |   one floor everywhere
+    | TION   |  |                              |  | glass  |   corridors 5 wide, 6 high,
+ 18 |        |  +------------------------------+  | roof   |   glass towards the lawn
+ 27 +--------+     corridor                       +--------+ 23
+    | GYM    |  +------------------------------+  | LIBRARY|
+    | 11 high|  | LAWN   great maple, slide    |  | 10 high|
+ 46 |        |  +--------- glass --------------+  +--------+
+ 53 +--------+-----corridor | HALL  |corridor     | ART    |
+    | CANTEEN               | 12 hi | HEADMASTER  |        |
+ 67 +-----------------------+-door--+-------------+--------+
+      front yard: lawn, path, bus        z 68..79
+```
 
-### Rooms
-| Level | Room | Purpose in play | Block families |
+## Rooms and their one subject
+| Room | Clear size | What I look at first | Sets a hider can join |
 |---|---|---|---|
-| G | Entrance hall | hub, two storeys, two flights | benches, potted plants, quartz plinths, banners, carpets |
-| G | Headmaster's office | release room | bookshelves, barrels, lectern, clocks |
-| G | Gym | big open room with galleries, ball pit | coloured wool and concrete, hay (vaulting), slabs, trapdoors, ladders |
-| G | Cafeteria, kitchen | dense pockets between tables | cakes, barrels, smokers, cauldrons, melons, pumpkins, slabs, stairs |
-| G | Theatre, backstage, under stage | painted backdrops, crawl | concrete colours, carpets, red wool, stairs, jack o'lanterns |
-| G | Music, staff room | tight pair with loop | note blocks, jukeboxes, bells, drums (scaffold, wool); cakes, pots, sofas |
-| G/U | Library with gallery | vertical room | bookshelves (3 kinds), lecterns, candles, globes |
-| G | Art room | paint everywhere | concrete, powder, glazed terracotta, candles, pots, carpets |
-| G | School museum | trophies, exhibits | decorated pots, gold, heads, copper, amethyst |
-| U | Maths, geography, detention | desk grids, each with other wood and props | block towers; biomes in crates, terracotta; dark oak, books |
-| U | Chemistry, biology, computers | benches in islands | brewing stands, glass, candles; plants, skulls, coral; observers, lamps |
-| U | Lost and found, costumes, corridor | side rooms with stairs | shulker boxes, beds, wool, chests |
-| A | Attic, roof terrace | long views, second way across | chests, crates, hay; flower pots, beehives, glass, barrels |
-| C | Boiler room, tunnel, old pool, archive | dim loop under everything | copper, barrels, furnaces, coal, bookshelves, prismarine |
-| Out | Courtyard, tree house, front yard | long lines, colour spots | leaves as carpets, pumpkins, hay, logs, sand, planters |
+| Hall | 18 x 19, 12 high | the paper dinosaur, free in the middle on a low plinth | two long planters (12 quartz, 12 azaleas), plinth slabs |
+| Headmaster (release) | 10 x 11, 7 high | the big desk with the bell | wall of books, desk blocks |
+| Detention | 17 x 20, 8 high | twelve equal desks before the board with the hundred lines, the globe in the free corner | desks, chairs |
+| Gym | 17 x 23, 11 high | the empty court with its blue circle | stand, mats, hay bales, bench of eight |
+| Canteen | 30 x 11, 7 high | three long tables | tables, benches, counter with eight cakes |
+| Theatre | 30 x 11, 11 high | the painted sunset on the stage | benches, stage crates, banners |
+| Pool | 17 x 16, 8 high | a giant duck in a dry basin | bench of eight, towels |
+| Library | 17 x 20, 10 high | walls of books up to 7 high, planets above ONE table | five shelf walls |
+| Art | 17 x 18, 7 high | the colour wall | row of eight easels, big table with four pots |
+| Corridors | 5 wide, 6 high | the lawn behind big windows | niches with eight lockers each, prize pots, benches at the north ends |
+| Lawn, yard | 32 x 20, 88 x 12 | the great maple; the yellow bus | pumpkins, benches, hay, planks |
 
-### Hero meshes
-Papier-mache dinosaur; slowly spinning globe (geography, small ones elsewhere); clock faces and turning gears (tower, attic); school bus; giant rubber duck in the dry pool; maple crown with slide.
-Supporting: flask set, piano, tuba, drum kit, easel, hanging skeleton, microscope, bicycle, swing, basketball hoop, trophy cups, pendant lamps, leaf drifts, paper planes, light shafts, chalk boards.
+## Surfaces and light
+Walls smooth quartz, ceilings white, one plain floor per room; the dado carries the room's colour. Hidden light lies in whole planes two blocks below each ceiling (a second plane in rooms over 8 high), so walls and ceilings are even.
 
-### What is funny
-A chalkboard with "I must not paint the furniture" a hundred times. A cake that has been "confiscated until further notice". The pool: "closed since 1987", with the duck still on duty. Missing posters for a chair.
+## Flow
+Corridor ring, plus doors from room to room (detention - gym - canteen - hall, pool - library - art), every room has two ways out. Long views: gate - hall - lawn - north corridor. Vertical play: tree house with stair and slide, stage and the
+crawlspace under it, gym stand, pool basin.
 
-## Plan
-x runs east, z south. Feet levels: cellar 3, yard 8, ground 9, upper 15, attic and terrace 21.
-```
-ground (x 4..91, z 4..63)                              upper
-+--------+--+------------+--+---------+  z4   +--------+--+---------+--+---------+
-| GYM    |st| THEATRE  ##|bk| MUSIC   |       | gym    |st|bal      |co| CHEMIS- |
-| (2 fl) |  | (2 fl) ##  |st| STAFF   |       | gallery|  | theatre |st| TRY     |
-+--------+--+------------+--+---------+  z19  +--------+--+---------+--+---------+
-| stairs |  corridor ring   | stairs  |       | stairs |   corridor ring | stairs |
-+--------+  +------------+  +---------+  z28  +--------+  +---------+  +---------+
-| CAFE-  |  | COURTYARD  |  | LIBRARY |       | MATHS  |==|tree hse |  | library |
-| TERIA  |  | maple      |  |         |       | GEOGRA.|  |         |  | gallery |
-|        +--+------------+--+---------+  z47  |        +--+---------+--+---------+
-+--------+  corridor        | ART     |       +--------+  corridor    | BIOLOGY |
-| KITCHEN|MUSEUM| HALL|OFFICE|        |  z63  | DETENT.|LOST | hall |COMP.|     |
-+--------+------+-----+------+--------+       +--------+-----+------+-----+-----+
-front yard with the bus, z 64..75            attic over the south front, terrace over library and biology
-```
-Loops: corridor ring on two floors; cellar loop boiler - tunnel - pool - archive with four ways up; roof loop attic - terrace - east stairs; tree house bridges between west and north corridor.
-Sightlines: each corridor arm is cut by an arch and an island; the longest free view is the hall to the courtyard door.
-Crawlspaces: under the stage, below the gym stand, bus underside, attic eaves, serving hatch.
-Release: office at the east side of the hall; door faces the dinosaur, seekers see nothing before.
+## Measured (open.py against 2.0.0, audit.py, fit.py, nooks.py)
+| Measure | 2.0.0 | now | Rule |
+|---|---|---|---|
+| Loose props per 100 m2 | 22.0 | 3.7 | half |
+| Open floor | 9 % | 56 % | 55 % |
+| Mean ceiling indoors | 5.6 | 8.2 | 6 |
+| Block kinds in the whole map | 239 | about 45 | 14 per room, kept |
+| Meshes placed / kinds | 169 / 45 | 43 / 18 | fewer |
+| Play area, standing floor | 6336 m2, 7.7 x arena | 6688 m2, 4.4 x arena | 4104 m2, 3 x |
 
-## Result
-Generator `tools/assets/map_detention.py`, meshes `tools/mesh/detention.py`, fixture `map/detention` (`MapDetentionTests`).
-
-| Measure (`tools/preview/audit.py --map detention`) | Value |
-|---|---|
-| Play box | 88 x 72, 6336 m2 (rule 4200), four levels |
-| Floor for standing seekers 0.9 x 2.7 | 9463 spots, 7.7 x the test arena (rule 3) |
-| Crawling 0.9 x 0.9 / hiders 0.45 x 0.9 | 9928 / 10038 |
-| Darkest floor in reach | light 7; routes are filled to 9, the cellar to 8 |
-| Block kinds in reach | 229, of them 111 with 8 or more copies |
-| Meshes | 45 kinds, 169 placed, 32966 quads, up to 9785 in view |
-| Ordinary blocks | 95 % of the surface in reach |
-
-- The roofs are protected regions. The attic and terrace are ordinary routes with three ways up: two attic stairs and the east stair.
-- Crawl-only places: under the stage (two front gaps, one at the back), under the bus, the serving hatch, the eaves of the attic. All are seen from legal spots.
-- Soft fill light comes from invisible `light` blocks placed by `brighten()`, only where a route would be darker than the target.
-- Left as they are: 28 spots on the wall bars of the gym that only hiders climb to (in plain sight), and the foot of the archive stair, which hangs on one passage.
+fit.py: nothing overlaps, flickers or floats. Two main rooms stay below 70 % open floor on purpose: the classroom (26 %, twelve desks were asked for, aisles two blocks, a six wide way beside them) and the hall (65 %, the dinosaur stands free in its middle).
