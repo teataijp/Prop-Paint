@@ -36,8 +36,8 @@ def frame(w, h, kind):
 
 # ---- ropes: a post at x = 0, the rope runs to x = length
 def post():
-    b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, .03), (.17, 0), (0, 0)], b, 8)
-def swag(l): return post() + tube(sag((.05, .8, 0), (l - .05, .8, 0), .24, 7), .045, velvet('#a01c30'), 5)
+    b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 7)
+def swag(l): return post() + tube(sag((.05, .8, 0), (l - .05, .8, 0), .24, 6), .045, velvet('#a01c30'), 4)
 
 # ---- hero pieces
 def whale():
@@ -120,7 +120,7 @@ def van():
 # ---- supporting pieces
 def chandelier():
     b = brass(); m = tube([(0, .5, 0), (0, 3., 0)], .03, b, 4) + lathe([(0, .62), (.12, .5), (.2, .3), (.1, .1), (.05, -.05), (0, -.12)], b, 8) + torus(1.0, .045, b, 16, 5).at(0, .2, 0)
-    arm = tube(curve([(.12, .3, 0), (.5, .05, 0), (1.0, .2, 0), (1.18, .32, 0)], 3), .03, b, 4) + cylinder(.1, .04, b, 6, .13).at(1.18, .32, 0) + cylinder(.05, .22, porcelain(), 6).at(1.18, .36, 0) + cone(.045, .14, bulb(), 5).at(1.18, .59, 0); return m + arm.radial(8)
+    arm = tube(curve([(.12, .3, 0), (.5, .05, 0), (1.0, .2, 0), (1.18, .32, 0)], 3), .03, b, 4) + cylinder(.1, .04, b, 6, .13).at(1.18, .32, 0) + cylinder(.05, .22, porcelain(), 6).at(1.18, .36, 0) + cone(.045, .14, bulb(), 5).at(1.18, .59, 0); return m + arm.radial(6)
 def globe():
     sea, land = painted('#3a8fa8'), painted('#d8b050'); E = sea.on(lambda c: vn3(c, .42, 8) > .55, land).on(lambda c: np.abs(c.ny) > .93, painted('#f2efe6')); w = wood('#6a3f26'); m = sphere(.72, E, 14, 10).rot('z', 20).at(0, 1.35, 0) + torus(.86, .04, brass(), 18, 5).rot('x', 90).rot('z', 20).at(0, 1.35, 0) + torus(.9, .06, w, 16, 4).at(0, 1.3, 0)
     leg = tube(curve([(.88, 1.28, 0), (.7, .7, 0), (.35, .4, 0), (.6, .04, 0)], 3), .05, w, 5); return (m + leg.radial(4) + cylinder(.36, .08, w, 10).at(0, .36, 0)).solid((-.7, 0, -.7, .7, 2.05, .7))

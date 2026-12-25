@@ -367,9 +367,9 @@ def shop(b):
     for i, x in enumerate(range(13, 21)): b.set(x, G, 48, pick('chest[facing=south]', 'barrel[facing=south]')); b.set(x, G + 1, 48, pick(*FLOWERS, 'lantern', 'cake', 'bell[attachment=floor,facing=south]'))
     for x in rows:
         for z in (50, 52, 54): b.set(x, G + 2, z, rows[x][(z + x) % len(rows[x])]); b.set(x, G + 3, z, R.choice(tops[x]))
-    for x in (3, 4, 5, 6, 7): b.set(x, G, 48, 'bookshelf' if x % 2 else 'decorated_pot[facing=south]'); b.set(x, G + 1, 48, pick('candle[candles=2]', 'cake', 'potted_cactus', 'lantern', 'decorated_pot[facing=south]'))
-    for i, (x, z, q) in enumerate(((16, 50, 'pumpkin'), (15, 50, 'melon'), (16, 51, 'hay_block'), (14, 53, 'white_wool'), (14, 52, 'light_blue_wool'), (7, 56, 'barrel[facing=up]'), (20, 57, 'chest[facing=north]'), (21, 57, 'barrel[facing=north]'), (22, 57, 'barrel[facing=up]'), (24, 57, 'red_glazed_terracotta'), (25, 57, 'green_glazed_terracotta'), (3, 57, 'potted_bamboo'), (4, 57, 'barrel[facing=up]'), (5, 57, 'loom[facing=north]'))): b.set(x, G, z, q)
-    put(b, [(7, G + 1, 56, 'potted_poppy'), (21, G + 1, 57, 'lantern'), (4, G + 1, 57, 'candle[candles=3,lit=true]'), (24, G + 1, 57, 'cyan_glazed_terracotta'), (22, G + 1, 57, 'decorated_pot[facing=north]')])
+    for x in (6, 7): b.set(x, G, 48, 'bookshelf' if x % 2 else 'decorated_pot[facing=south]'); b.set(x, G + 1, 48, pick('candle[candles=2]', 'cake', 'potted_cactus', 'lantern', 'decorated_pot[facing=south]'))
+    for i, (x, z, q) in enumerate(((16, 50, 'pumpkin'), (15, 50, 'melon'), (16, 51, 'hay_block'), (14, 53, 'white_wool'), (14, 52, 'light_blue_wool'), (7, 56, 'barrel[facing=up]'), (20, 57, 'chest[facing=north]'), (21, 57, 'barrel[facing=north]'), (22, 57, 'barrel[facing=up]'), (24, 57, 'red_glazed_terracotta'), (25, 57, 'green_glazed_terracotta'), (6, 57, 'potted_bamboo'), (5, 56, 'loom[facing=north]'))): b.set(x, G, z, q)
+    put(b, [(7, G + 1, 56, 'potted_poppy'), (21, G + 1, 57, 'lantern'), (5, G + 1, 56, 'candle[candles=3,lit=true]'), (24, G + 1, 57, 'cyan_glazed_terracotta'), (22, G + 1, 57, 'decorated_pot[facing=north]')])
     # till
     b.fill(26, G, 50, 26, G, 54, 'birch_planks'); put(b, [(26, G + 1, 50, 'lantern'), (26, G + 1, 52, 'bell[attachment=floor,facing=east]'), (26, G + 1, 54, 'cake'), (27, G, 57, 'chest[facing=west]'), (27, G, 56, 'chest[facing=west]'), (27, G + 1, 56, 'potted_fern'), (26, G + 1, 53, 'lectern[facing=west]')])
     b.mesh('postcards', 13.0, G, 51.5); b.mesh('postcards', 15.4, G, 54.2, 25); b.mesh('globe', 25, G, 47.0) if False else None
@@ -478,6 +478,8 @@ def dock(b):
     put(b, [(70, G, 15, 'chest[facing=north]'), (66, G + 1, 14, 'lantern') if False else (66, G + 2, 15, 'lantern'), (84, G, 15, 'barrel[facing=up]'), (85, G, 15, 'barrel[facing=up]'), (85, G + 1, 15, 'cake'), (72, G, 3, 'white_wool'), (72, G + 1, 3, 'white_wool'), (74, G, 2, stair('spruce', 'north')), (75, G, 2, stair('spruce', 'north')), (76, G, 2, 'crafting_table')])
     for x in (69, 74, 79, 84):
         for z in (5, 11): x < 80 and lamp(b, x, 8, z, 2) or b.set(x, 11, z, 'sea_lantern') if x > 80 else lamp(b, x, 8, z, 2)
+    for x in range(68, 86, 3):
+        for z in (3, 8, 13): (x, 9, z) not in b.b and b.set(x, 9, z, 'light[level=13]')
     for x in range(70, 80, 3): b.set(x, 11, 8, 'sea_lantern'); b.set(x + 1, 11, 8, 'sea_lantern')
     b.mesh('clock', 75, 8.2, 2.02, 0, scale=.8) if False else None
 
@@ -594,6 +596,8 @@ def forecourt(b):
     b.fill(82, 5, 60, 82, 11, 60, 'smooth_sandstone') if False else None
     for x in (82, 85): b.fill(x, G, 63, x, 11, 63, 'sandstone_wall')
     b.set(84, 11, 62, 'lantern[hanging=true]')
+    for x, q in ((2, 0), (6, 1), (24, 0), (28, 1), (31, 0), (55, 1), (61, 0), (70, 1)): b.set(x, G, 61, 'barrel[facing=up]' if q else 'terracotta'); b.set(x, G + 1, 61, pick(*FLOWERS, 'azalea', 'flowering_azalea'))
+    for x in (12, 14, 15): b.set(x, G, 67, pick('hay_block', 'pumpkin', 'melon')); b.set(x, G, 68, 'spruce_planks')
     # border
     for x in range(0, 88):
         if not 40 <= x <= 47 or True: b.set(x, G, 70, 'polished_andesite' if x % 6 == 0 else 'stone_bricks'); b.set(x, G + 1, 70, 'stone_brick_slab' if x % 6 else 'polished_andesite'); x % 12 == 0 and b.set(x, G + 2, 70, 'lantern')
@@ -706,12 +710,12 @@ def lights(b, want=9):
 MAN = {
     'format': 1, 'id': 'paintedprophunt:museum', 'name': 'Do Not Touch', 'description': 'The museum is closed, the pictures are not empty. Sink into a painting, stand on a plinth, be art. Mind the ropes.', 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(-14, 0, -8, 101, 41, 88), 'time': 10500, 'weather': 'clear', 'safe': spot(44, 4, 28, 180),
-    'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(61.5, 4, 8.5, 90), spot(62.5, 4, 12.5, 90)]},
+    'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(61.5, 4, 8.5, 90), spot(61.5, 4, 9.5, 90)]},
     'waiting': box(64, 3, 0, 87, 11, 17),
     'doors': [{'id': 'south_shutter', 'region': box(72, 4, 16, 77, 7, 17), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'},
               {'id': 'west_shutter', 'region': box(64, 4, 6, 65, 7, 9), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'}],
     'play': box(1, 3, 1, 86, 24, 69), 'spectate': box(-4, 3, -4, 91, 34, 74), 'protected': []}
-HSPAWN = [(44, 4, 48, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44, 4, 28, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 12.5, 90), (18.5, 4, 53.5, 90), (66.5, 4, 48.5, -90), (70.5, 4, 28.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 24.5, 90), (66.5, 13, 48.5, -90), (44, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
+HSPAWN = [(44, 4, 48, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44, 4, 28, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 9.5, 90), (16.5, 4, 55.5, 90), (66.5, 4, 48.5, -90), (70.5, 4, 28.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 20.5, 90), (62.5, 13, 43.5, -90), (44, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
 
 def museum():
     R.seed(11); b = Museum(); shell(b); ground(b); upper(b); roofs(b); windows(b); fronts(b); doors(b); pictures(b)
@@ -722,13 +726,13 @@ def manifest(b):
     m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [spot(*s) for s in HSPAWN]; m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
     m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
 
-VIEWS = {'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
+VIEWS = {'preview': (32, 16.2, 41.6, 47.5, 14.6, 50.5, 92), 'pv2': (52.5, 15.8, 46.5, 40, 16.2, 42, 95), 'pv3': (36, 6.6, 56, 45.5, 13.5, 43, 95), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
          'teal': (26.5, 6.5, 36, 8, 7, 18, 85), 'teal2': (3.5, 6.5, 25, 20, 7, 27, 85), 'teal3': (26, 6.5, 31, 6, 7, 36, 85), 'oxblood': (26.5, 6.5, 14, 10, 7, 2, 85), 'masters': (27, 6.5, 44, 12, 6, 40, 85), 'shop': (26.5, 6.5, 49, 6, 5.5, 56, 85), 'cafe': (84, 6.5, 56, 64, 6, 41, 85), 'history': (61, 6.5, 19, 84, 8, 34, 85), 'history_up': (61.5, 15.5, 36, 82, 8, 24, 85),
          'workshop': (31, 6.5, 14.5, 40, 6, 3, 85), 'depot': (47.5, 6.6, 9.5, 62, 6, 7, 85), 'dock': (84.5, 6.5, 14.5, 68, 6, 4, 85), 'mustard': (26.5, 15.5, 42, 6, 16, 56, 85), 'mustard2': (4, 15.5, 54, 24, 16, 41, 85), 'modern': (26.5, 15.5, 36, 6, 16, 20, 85), 'modern2': (3.8, 15.5, 25, 20, 16, 19, 85), 'terrace': (61, 15.5, 41, 84, 13, 56, 85), 'forecourt': (4, 6.5, 68, 60, 9, 58, 80)}
 def scene(b, people=True):
     import render; s = render.Scene().add(b)
     for e in b.props + b.mobs + b.npcs: s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {}))
-    m = manifest(b); m['ropes'] = []; m['canvases'] = [dict(c, corner={'south': lambda x, y, z, w: [x, y, z - 1], 'north': lambda x, y, z, w: [x - w, y, z], 'east': lambda x, y, z, w: [x - 1, y, z - w], 'west': lambda x, y, z, w: [x, y, z]}[c['facing']](*c['corner'], c['w'])) for c in m['canvases']]; s.soup.all(m)
+    s.soup.all(dict(manifest(b), ropes=[])) # the posts and cords are meshes already
     return s
 def look(d, views, size=(720, 405)):
     b = museum(); s = scene(b); s.shoot([('%s/%s.png' % (d, v), VIEWS[v], None) for v in views if v in VIEWS], size, MAN['time'])
@@ -799,4 +803,6 @@ def main():
         for w, h in ((.45, .9), (.9, .9), (.9, 2.7)): r = reachable(b, w, h); print('%.2f x %.1f: %d spots, %d ground, %d upper' % (w, h, len(r), sum(f < 11 for _, _, f in r), sum(f >= 11 for _, _, f in r)))
         return
     os.makedirs(RES, exist_ok=True); write(pieces(b, manifest(b), RES), RES + '/map.json')
+    from PIL import Image
+    s = scene(b); s.shoot([(RES + '/preview.png', VIEWS['preview'], None)], (1280, 720), MAN['time']); Image.open(RES + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
 if __name__ == '__main__': main()
