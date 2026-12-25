@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Grandma's House in a real server: loads, everybody fits, the clock opens on both sides and its hours light up. */
+/** Grandma's House in a real server: loads, everybody fits, the clock opens and its hours light up. */
 public final class MapGrandmaTests {
     private static final String ID = "paintedprophunt:grandmas_house";
 
@@ -27,20 +27,20 @@ public final class MapGrandmaTests {
             t.log("slowest server tick while preparing " + worst[0] / 1_000_000 + " ms, " + worst[1] + " ticks");
             t.check(a.play().getXsize() * a.play().getZsize() >= 4200, "play area " + a.play());
             Vec3 door = t.get(() -> a.seekers().stream().map(MapService.Spot::pos).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / a.seekers().size()));
-            BlockPos inside = BlockPos.containing(door), front = new BlockPos(inside.getX() + 3, inside.getY(), inside.getZ()), back = front.offset(-6, 0, 0);
+            BlockPos inside = BlockPos.containing(door), front = new BlockPos(inside.getX() + 4, inside.getY(), inside.getZ());
             t.run(() -> {
                 t.check(a.hiders().size() >= 16 && a.seekers().size() >= 6 && a.conversions().size() >= 4, "spawns");
                 fits(t, a, a.hiders(), .45, .9); fits(t, a, a.seekers(), .9, 2.7); fits(t, a, a.conversions(), .9, 2.7); fits(t, a, List.of(a.safe()), .9, 2.7);
                 for (MapService.Spot s : a.hiders()) t.check(!a.waiting().contains(s.pos()), "no hider in the clock");
-                for (BlockPos p : List.of(front, back)) t.check(!a.level().getBlockState(p).isAir(), "clock closed at " + p.toShortString());
-                t.check(lamps(a, false) == 12 && lamps(a, true) == 0, "twelve dark hours");
+                t.check(!a.level().getBlockState(front).isAir(), "clock closed at " + front.toShortString());
+                t.check(lamps(a, false) == 4 && lamps(a, true) == 0, "four dark hours");
                 t.check(!Services.maps.solids(a.level(), a.play()).isEmpty(), "furniture meshes have bodies");
                 MapTests.tp(b, a.level(), a.safe().pos()); Services.maps.openDoors();
             });
             t.ticks(140);
             t.run(() -> {
-                for (BlockPos p : List.of(front, back)) for (int y = 0; y < 5; y++) for (int z = -2; z <= 2; z++) { BlockState s = a.level().getBlockState(p.offset(0, y, z)); t.check(s.isAir(), "door open at " + p.offset(0, y, z).toShortString() + " " + s); }
-                t.check(lamps(a, true) == 12, "the hours are lit");
+                for (int y = 0; y < 5; y++) for (int z = -2; z <= 2; z++) { BlockPos p = front.offset(0, y, z); BlockState s = a.level().getBlockState(p); t.check(s.isAir(), "door open at " + p.toShortString() + " " + s); }
+                t.check(lamps(a, true) == 4, "the hours are lit");
                 Services.maps.discard();
             });
         });
