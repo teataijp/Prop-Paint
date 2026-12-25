@@ -57,7 +57,9 @@ public final class Tour {
         TOURS.forEach((name, s) -> DevMod.addManual("tour/" + name, t -> new Tour(t).run(s)));
     }
 
-    List<RealClient> clients() { return java.util.stream.Stream.of(a, b, c).filter(java.util.Objects::nonNull).toList(); }
+    /** Those who are connected right now. */
+    List<RealClient> clients() { return java.util.stream.Stream.of(a, b, c).filter(x -> x != null && DevNet.CLIENTS.containsValue(x)).distinct().toList(); }
+    private ServerPlayer anyone() { return p(clients().getFirst()); }
 
     void step(String name, Body body) throws InterruptedException {
         long t0 = System.nanoTime();
@@ -136,7 +138,7 @@ public final class Tour {
                 @Override public boolean acceptsFailure() { return true; }
                 @Override public boolean shouldInformAdmins() { return false; }
             };
-            t.server.getCommands().performPrefixedCommand(x.player.createCommandSourceStack().withSource(out).withPermission(4), line);
+            t.server.getCommands().performPrefixedCommand((t.server.getPlayerList().getPlayer(x.player.getUUID()) == null ? anyone() : p(x)).createCommandSourceStack().withSource(out).withPermission(4), line);
             t.log("/" + line + " -> " + s.toString().trim());
             return s.toString().trim();
         });
@@ -157,7 +159,7 @@ public final class Tour {
     /** Participant record; the server object of a client is replaced when it changes dimension, so always ask by id. Server thread. */
     Participant of(RealClient x) { return Services.game.get(x.player.getUUID()); }
     ServerPlayer p(RealClient x) { ServerPlayer p = t.server.getPlayerList().getPlayer(x.player.getUUID()); if (p == null) throw new AssertionError(x.name() + " left"); return p; }
-    ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : p(a).serverLevel(); }
+    ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : anyone().serverLevel(); }
 
     /** Starts a match and gives these clients their roles while preparing. Bots are the remaining hiders. */
     /* With seeker null every client hides and the first bot seeks. */
@@ -248,7 +250,7 @@ public final class Tour {
         for (BlockPos q : spots) {
             Vec3 feet = Vec3.atBottomCenterOf(q), eye = feet.add(0, eyes, 0);
             if (eye.distanceTo(mid) > 3.6 || !free(l, q, 2)) continue;
-            var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p(a)));
+            var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, anyone()));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(target) && (only == null || hit.getDirection() == only)) return new View(feet, mid, hit.getDirection());
         }
         return null;
@@ -281,7 +283,7 @@ public final class Tour {
                 Vec3 d = new Vec3(dir.x, 0, dir.z).normalize().yRot((float) Math.toRadians(turn * side)).add(0, up, 0).normalize();
                 Vec3 from = target.add(d.scale(.9)), to = target.add(d.scale(dist + .3));
                 if (!level().getBlockState(BlockPos.containing(from)).getVisualShape(level(), BlockPos.containing(from), net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty()) continue;
-                double free = level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p(a))).getLocation().distanceTo(target) - .3, v = free * 1.5 - turn / 25.0;
+                double free = level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, anyone())).getLocation().distanceTo(target) - .3, v = free * 1.5 - turn / 25.0;
                 if (v > score) { score = v; best = target.add(d.scale(free)); }
             }
             return best;
@@ -422,8 +424,12 @@ public final class Tour {
     int[] texels(RealClient x, String texture) { String[] s = x.op("texels", texture).split(" "); int[] r = new int[s.length]; for (int i = 0; i < s.length; i++) r[i] = i < 2 ? Integer.parseInt(s[i]) : Integer.parseInt(s[i], 16); return r; }
     /** Screen colours at world points, -1 outside the window. */
     int[] pixels(RealClient x, List<Vec3> at) {
-        StringBuilder s = new StringBuilder(); for (Vec3 p : at) s.append(s.isEmpty() ? "" : ";").append(p.x).append(',').append(p.y).append(',').append(p.z);
-        return java.util.Arrays.stream(x.op("pixels", s).split(" ")).mapToInt(v -> v.equals("none") ? -1 : Integer.parseInt(v, 16)).toArray();
+        int[] out = new int[at.size()];
+        for (int from = 0; from < at.size(); from += 600) { // one request has to fit into a 32 KB string
+            StringBuilder s = new StringBuilder(); for (Vec3 p : at.subList(from, Math.min(at.size(), from + 600))) s.append(s.isEmpty() ? "" : ";").append(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", p.x, p.y, p.z));
+            int i = from; for (String v : x.op("pixels", s).split(" ")) out[i++] = v.equals("none") ? -1 : Integer.parseInt(v, 16);
+        }
+        return out;
     }
     static double luma(int c) { return .299 * (c >> 16 & 255) + .587 * (c >> 8 & 255) + .114 * (c & 255); }
 

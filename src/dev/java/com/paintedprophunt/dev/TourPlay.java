@@ -71,7 +71,8 @@ final class TourPlay implements Tour.Scenario {
 
     private void stair() throws Exception {
         ready(Phase.PREPARE); String key = wear(b, "stairs", s -> s.getBlock() instanceof StairBlock && s.getValue(StairBlock.HALF) == net.minecraft.world.level.block.state.properties.Half.BOTTOM); t.check(key.contains("stairs"), "Camera is a stair: " + key);
-        BlockPos cell = floor.offset(3, 0, 4); walkTo(b, cell.offset(0, 0, -2), Vec3.atBottomCenterOf(cell)); o.aim(b, Vec3.atBottomCenterOf(cell)); o.lock(b, "the stair locks");
+        BlockPos cell = floor.offset(3, 0, 4); walkTo(a, floor, Vec3.atCenterOf(cell)); // out of the way
+        walkTo(b, cell.offset(0, 0, -2), Vec3.atBottomCenterOf(cell)); o.aim(b, Vec3.atBottomCenterOf(cell)); o.lock(b, "the stair locks");
         Direction up = t.get(() -> o.of(b).appearance.anchor().getValue(StairBlock.FACING)); BlockPos low = cell.relative(up.getOpposite(), 2);
         if (!o.form(a).equals("humanoid")) o.tap(a, "r");
         Vec3 beyond = Vec3.atBottomCenterOf(cell.relative(up, 4)).add(0, .8, 0); walkTo(a, low, beyond); double y = t.get(() -> o.p(a).getY());
