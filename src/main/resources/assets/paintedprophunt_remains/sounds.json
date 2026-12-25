@@ -1,0 +1,4 @@
+{
+  "burst": { "subtitle": "subtitles.paintedprophunt.burst", "sounds": ["paintedprophunt_remains:burst1", "paintedprophunt_remains:burst2", "paintedprophunt_remains:burst3"] },
+  "thud": { "subtitle": "subtitles.paintedprophunt.thud", "sounds": ["paintedprophunt_remains:thud1", "paintedprophunt_remains:thud2"] }
+}
