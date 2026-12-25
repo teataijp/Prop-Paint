@@ -1,0 +1,50 @@
+commit fabf67de871e2b3dc62841db68a648b3410dd070  tour/seeker+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T07:01:39Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-1.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/seeker: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/seeker: /paint start -> 
+[PPTEST]   tour/seeker: /paint role Actor seeker -> Actor is now a seeker.
+[PPTEST]   tour/seeker: /paint role Camera hider -> Camera is now a hider.
+[PPTEST]   tour/seeker: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/seeker: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/seeker: STEP OK match 10006 ms
+[PPTEST]   tour/seeker: shot first-person brightness=91 varied=99%
+[PPTEST]   tour/seeker: shot seeker-paints-third-person brightness=111 varied=99%
+[PPTEST]   tour/seeker: shot back-to-first-person brightness=94 varied=99%
+[PPTEST]   tour/seeker: STEP OK always-first-person 5081 ms
+[PPTEST]   tour/seeker: shot right-button-held brightness=95 varied=99%
+[PPTEST]   tour/seeker: STEP OK right-click-nothing 636 ms
+[PPTEST]   tour/seeker: shot rifle-20 brightness=93 varied=99%
+[PPTEST]   tour/seeker: shot rifle-90 brightness=89 varied=99%
+[PPTEST]   tour/seeker: shot rifle-200 brightness=95 varied=99%
+[PPTEST]   tour/seeker: STEP OK rifle-views 4560 ms
+[PPTEST]   tour/seeker: STEP OK firing-cycle 19517 ms
+[PPTEST]   tour/seeker: STEP FAIL two-second-cycle: clicking during the cycle fires nothing
+[PPTEST]   tour/seeker: shot prone-own-view brightness=95 varied=99%
+[PPTEST]   tour/seeker: speed standing 0.21470549411773182 prone 0.08549851490608251
+[PPTEST]   tour/seeker: shot prone-under-planks brightness=91 varied=99%
+[PPTEST]   tour/seeker: shot prone-under-planks-own brightness=76 varied=99%
+[PPTEST]   tour/seeker: STEP OK prone 17413 ms
+[PPTEST]   tour/seeker: shot on-stairs brightness=80 varied=99%
+[PPTEST]   tour/seeker: STEP OK stairs 1968 ms
+[PPTEST]   tour/seeker: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/seeker: shot teammate-cyan brightness=94 varied=99%
+[PPTEST]   tour/seeker: shot teammate-cyan-back brightness=94 varied=99%
+[PPTEST]   tour/seeker: GLOW cyan points 180 of 7560
+[PPTEST]   tour/seeker: STEP OK teammate-is-cyan 8110 ms
+[PPTEST]   tour/seeker: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/seeker: STEP OK cleanup 323 ms
+[PPTEST]   tour/seeker: Actor glErrors={} heapMb=437
+[PPTEST]   tour/seeker: Camera glErrors={} heapMb=554
+[PPTEST]   tour/seeker: STEP OK gl-errors 260 ms
+[PPTEST]   tour/seeker: TOUR ok=8 skipped=0 failed=[two-second-cycle]
+[PPTEST] FAIL tour/seeker : java.lang.AssertionError: tour steps failed: [two-second-cycle]
+[PPTEST] SUITE FAIL passed=0 skipped=0 failed=1 [tour/seeker]
+--- errors in server
+136:[07:01:33] [dm-tests/ERROR] [co.pa.PaintedPropHunt/]: fixture failed
+--- errors in client-Actor
+--- errors in client-Camera
