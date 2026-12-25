@@ -421,6 +421,17 @@ def drape(w, d, drop, mat, folds=6, over=.06):
     for i in range(N_ * 4):
         s, k = i % N_ / N_, i // N_; c = [(-w / 2, d / 2), (w / 2, d / 2), (w / 2, -d / 2), (-w / 2, -d / 2)]; a, b = V(*c[k]), V(*c[(k + 1) % 4]); q = a + (b - a) * s; nn = V((b - a)[1], -(b - a)[0]); nn = -unit(nn) if unit(nn) @ q < 0 else unit(nn); per.append((q, nn, sin(s * folds * tau)))
     rows = [[(q[0] + n[0] * (over * t * (1 + f)), -drop * t * (1 + .05 * f), q[1] + n[1] * (over * t * (1 + f))) for q, n, f in per + per[:1]] for t in (0, .12, .5, 1)]; m = surf(rows, mat); m += surf(np.array(rows)[:, ::-1] * V(.995, 1, .995), mat); p = np.array([(-w / 2, 0, -d / 2), (-w / 2, 0, d / 2), (w / 2, 0, d / 2), (w / 2, 0, -d / 2)]); return m + quad(p, mat)
+def frame(w, hh, prof, mat):
+    """Moulding around an opening w x h with mitred corners, standing on y = 0 below its lower rail, back at z = 0. prof: [(outward, z), ...] from the inner edge over the front to the outer back edge. mat: one, or one per step."""
+    o = max(a for a, _ in prof); g = [] # each profile point runs round the opening
+    for a, z in prof: x, y0, y1 = w / 2 + a, o - a, o + hh + a; g.append([(-x, y0, z), (x, y0, z), (x, y1, z), (-x, y1, z)])
+    m = Mesh(); v = 0
+    for i in range(len(prof) - 1):
+        a, b = np.array(g[i], float), np.array(g[i + 1], float); W = max(1, round(math.hypot(prof[i + 1][0] - prof[i][0], prof[i + 1][1] - prof[i][1]) * T)); mt = mat[i] if isinstance(mat, (list, tuple)) else mat
+        for k in range(4): # bottom, right, top, left
+            j = (k + 1) % 4; d = unit(a[j] - a[k]) if np.linalg.norm(a[j] - a[k]) > 1e-9 else unit(b[j] - b[k]); f = Face([a[k], b[k], b[j], a[j]], [((q @ d) * T, v if n < 2 else v + W) for q, n in ((a[k], 0), (b[k], 2), (b[j], 2), (a[j], 0))], mt, 0); m.f.append(f)
+        v += W
+    return m
 def arch(w, hh, depth, thick, mat, seg=10, foot=True, side=None):
     """Round arch: opening w wide, h high to its crown, wall thick around it, centred, standing on y = 0."""
     r = w / 2; s = max(0, hh - r); out = [(r + thick, 0)] if foot else []; inn = [(r, 0)] if foot else []
@@ -589,7 +600,7 @@ def pack(charts, most=2048):
     for a in charts:
         k = (a.shape, a.tobytes()); keys.append(k)
         if k not in seen: seen[k] = None; order.append((k, a))
-    order.sort(key=lambda q: (-q[1].shape[0], -q[1].shape[1])); area = sum((a.shape[0] + 2) * (a.shape[1] + 2) for _, a in order); wide = max([a.shape[1] + 2 for _, a in order] + [16]); s = 16
+    tone = lambda a: int(a[..., :3].mean(axis=(0, 1)) @ (1, 1.5, .8)) // 24; order.sort(key=lambda q: (-q[1].shape[0], tone(q[1]), -q[1].shape[1])); area = sum((a.shape[0] + 2) * (a.shape[1] + 2) for _, a in order); wide = max([a.shape[1] + 2 for _, a in order] + [16]); s = 16 # like colours side by side: the game's two mip levels mix neighbours
     while s < wide: s *= 2
     while True:
         for W, H in ((s, s // 2), (s, s)) if s >= 32 else ((s, s),):
@@ -605,10 +616,17 @@ def pack(charts, most=2048):
             if ok:
                 im = np.zeros((H, W, 4), np.uint8)
                 for k, a in order: x, y = seen[k]; im[y - 1:y + a.shape[0] + 1, x - 1:x + a.shape[1] + 1] = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge')
-                return im, [seen[k] for k in keys]
+                return spread(im), [seen[k] for k in keys]
         s *= 2
         if s > most: raise ValueError('charts do not fit into %d x %d: use more sheets' % (most, most))
-def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s else s; return '0' if s in ('-0', '') else s.replace('0.', '.', 1) if False else s
+def spread(im):
+    """Fills unused texels with their nearest neighbour, for the mip levels."""
+    e = im[..., 3] == 0
+    if e.any() and not e.all():
+        from scipy.ndimage import distance_transform_edt as edt
+        i = edt(e, return_distances=False, return_indices=True); q = im[tuple(i)]; free = np.ones(im.shape[:2], bool); im = np.where((e & free)[..., None], q, im) if not (im[..., 3][~e] < 250).any() else im
+    return im
+def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s else s; return '0' if s in ('-0', '') else s
 
 class Kit:
     """Collects the meshes of one map and writes meshes and textures."""
@@ -622,12 +640,15 @@ class Kit:
         md, td = '%s/scenery/%s' % (self.out, self.map), '%s/textures/scenery/%s' % (self.out, self.map); os.makedirs(md, exist_ok=True); os.makedirs(td, exist_ok=True)
         for sh, names in sheets.items():
             baked = [bake([(self.items[n]['mesh'], zlib.crc32(n.encode()) % 9973)], self.ao, ground=self.items[n]['ground'], hidden=self.items[n]['hidden'], dist=self.items[n]['dist'])[0] for n in names]; im, pl = pack([c for b in baked for _, c, _ in b]); H, W = im.shape[:2]; Image.fromarray(im).save('%s/%s.png' % (td, sh), optimize=True); at = 0
+            fine = {n for n in names if self.items[n]['mesh'].f and np.ptp(self.items[n]['mesh'].points(), 0).max() < .5}
             for n, b in zip(names, baked):
                 g = {}; it = self.items[n]
                 for f, c, loc in b:
                     x, y = pl[at]; at += 1; e = .01; q = np.column_stack([np.clip(loc[:, 0], e, c.shape[1] - e) + x, np.clip(loc[:, 1], e, c.shape[0] - e) + y]) / (W, H); nn = f.n if f.n is not None else np.repeat(f.normal()[None], len(f.p), 0); mode = f.mat.mode; mode = 'cutout' if mode == 'solid' and (c[..., 3] < 128).any() else mode; l = g.setdefault((mode, f.n is not None), []); m = len(f.p)
-                    for i in range(1, m - 1, 2): l.append([(f.p[j], q[j], nn[j]) for j in (0, i, i + 1, min(i + 2, m - 1))])
-                s = '{"groups":[' + ',\n'.join('{"texture":"paintedprophunt:scenery/%s/%s","mode":"%s","smooth":%s,"vertices":[%s]}' % (self.map, sh, k[0], str(k[1]).lower(), ','.join(','.join([*(num(v, 4) for v in p), *(num(v, 6) for v in t), *(num(v, 3) for v in o)]) for q in l for p, t, o in q)) for k, l in sorted(g.items())) + '],\n"collision":%s}\n' % json.dumps([[round(float(v), 4) for v in c] for c in it['col']]).replace(' ', '')
+                    for i in range(1, m - 1, 2):
+                        r = np.round([f.p[j] for j in (0, i, i + 1, min(i + 2, m - 1))], 3 if n not in fine else 5); cr = np.cross(r[2] - r[0], r[3] - r[1])
+                        if np.linalg.norm(cr) > 2e-6 and cr @ nn[0] > 0: l.append([(f.p[j], q[j], nn[j]) for j in (0, i, i + 1, min(i + 2, m - 1))])
+                s = '{"groups":[' + ',\n'.join('{"texture":"paintedprophunt:scenery/%s/%s","mode":"%s","smooth":%s,"vertices":[%s]}' % (self.map, sh, k[0], str(k[1]).lower(), ','.join(','.join([*(num(v, 3 if n not in fine else 5) for v in p), *(num(v, 5) for v in t), *(num(v, 3) for v in o)]) for q in l for p, t, o in q)) for k, l in sorted(g.items())) + '],\n"collision":%s}\n' % json.dumps([[round(float(v), 4) for v in c] for c in it['col']]).replace(' ', '')
                 open('%s/%s.json' % (md, n), 'w').write(s); r = check('%s/%s.json' % (md, n), it['budget'], (W, H)); bad += ['%s: %s' % (n, e) for e in r['errors']]
                 if not self.quiet: print('%-24s %5d quads  %2d boxes  %5.0f KB  %s%s' % (n, r['quads'], len(it['col']), len(s) / 1024, 'x'.join('%.2f' % v for v in r['size']), ''.join('\n   ! ' + e for e in r['errors'] + r['warnings'])))
             if not self.quiet: print('  texture %s/%s.png %dx%d' % (self.map, sh, W, H))
@@ -641,6 +662,7 @@ def check(path, budget=3000, tex=None):
         a = a.reshape(-1, 4, 8); q += len(a); p, uv, n = a[..., :3], a[..., 3:5], a[..., 5:]; ok = np.isfinite(a).all()
         if not ok: er.append('NaN or infinite numbers')
         if g['mode'] not in ('solid', 'cutout', 'translucent', 'glow'): er.append('unknown mode ' + g['mode'])
+        if np.abs(p).max() > 96: er.append('reaches more than 96 blocks from its origin')
         lo, hi = np.minimum(lo, p.min((0, 1))), np.maximum(hi, p.max((0, 1)))
         if uv.min() < 0 or uv.max() > 1: er.append('uv outside 0..1')
         c = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]) + np.cross(p[:, 2] - p[:, 0], p[:, 3] - p[:, 0]); l = np.linalg.norm(c, axis=1); w = (c * n.mean(1)).sum(1)
@@ -653,10 +675,12 @@ def check(path, budget=3000, tex=None):
             s = Image.open(f).size
             if any(v & (v - 1) for v in s): er.append('texture size %dx%d is no power of two' % s)
             if max(s) > 2048: er.append('texture larger than 2048')
-    if q > budget: er.append('%d quads, budget is %d' % (q, budget))
+    if q > 6000: er.append('%d quads, the game refuses more than 6000' % q)
+    elif q > budget: er.append('%d quads, budget is %d' % (q, budget))
     for b in d['collision']:
         if len(b) != 6 or any(b[i] >= b[i + 3] for i in range(3)): er.append('bad collision box %s' % b)
-    if len(d['collision']) > 32: wa.append('%d collision boxes' % len(d['collision']))
+    if len(d['collision']) > 256: er.append('more than 256 collision boxes')
+    elif len(d['collision']) > 32: wa.append('%d collision boxes' % len(d['collision']))
     return dict(quads=q, size=[round(float(v), 2) for v in hi - lo] if q else [0, 0, 0], errors=er, warnings=wa)
 def outward(mesh):
     """Share of faces of a closed mesh that point outwards; 1.0 is right."""
