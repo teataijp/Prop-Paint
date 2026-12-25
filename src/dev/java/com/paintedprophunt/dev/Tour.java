@@ -53,7 +53,7 @@ public final class Tour {
 
     public static void register() {
         TOURS.put("smoke", new TourSmoke()); TOURS.put("core", new TourCore()); TOURS.put("forms", new TourForms()); TOURS.put("editor", new TourEditor());
-        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo());
+        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo()); TOURS.put("play", new TourPlay()); TOURS.put("reconnect", new TourReconnect());
         TOURS.forEach((name, s) -> DevMod.addManual("tour/" + name, t -> new Tour(t).run(s)));
     }
 
@@ -89,6 +89,22 @@ public final class Tour {
         t.check(failed.isEmpty(), "tour steps failed: " + failed);
         if (skipped > 0) throw new DevMod.Skip(skipped + " of " + (ok + skipped) + " steps skipped, " + ok + " fine");
     }
+
+    // ---- client processes, started and killed by tools/client_run.sh on request
+
+    private void ctl(String what, String label) { PaintedPropHunt.LOG.info("[PPCTL] {} {}", what, label); }
+    private static java.io.File file(String label, String end) { return new java.io.File(System.getProperty("paintedprophunt.control", "."), label + end); }
+    /** Loads another process of a player ("Actor2") up to the title screen; it joins on enter(). */
+    void prepare(String label) throws Exception { ctl("prepare", label); long end = System.nanoTime() + 240_000_000_000L; while (!file(label, ".ready").exists()) { if (System.nanoTime() > end) throw new AssertionError(label + " did not reach the title screen"); Thread.sleep(500); } }
+    RealClient enter(String label) throws Exception {
+        String name = label.replaceAll("[0-9]", ""); file(label, ".go").createNewFile(); long end = System.nanoTime() + 60_000_000_000L; RealClient x;
+        while ((x = client(name)) == null) { if (System.nanoTime() > end) throw new AssertionError(label + " did not join"); Thread.sleep(200); }
+        t.ticks(10); x.op("settle", 40000); return x;
+    }
+    /** The process dies on the spot, without a goodbye. */
+    void kill(String label, RealClient x) throws Exception { java.util.UUID id = x.player.getUUID(); ctl("kill", label); long end = System.nanoTime() + 60_000_000_000L; while (t.get(() -> t.server.getPlayerList().getPlayer(id) != null)) { if (System.nanoTime() > end) throw new AssertionError(label + " is still online"); Thread.sleep(200); } t.ticks(3); }
+    /** The player quits the game normally. */
+    void leave(String label, RealClient x) throws Exception { java.util.UUID id = x.player.getUUID(); ctl("expect", label); x.quit(); long end = System.nanoTime() + 60_000_000_000L; while (t.get(() -> t.server.getPlayerList().getPlayer(id) != null)) { if (System.nanoTime() > end) throw new AssertionError(label + " is still online"); Thread.sleep(200); } t.ticks(3); }
 
     private static RealClient client(String name) { return DevNet.CLIENTS.values().stream().filter(x -> x.name().equals(name)).findFirst().orElse(null); }
 
@@ -356,7 +372,7 @@ public final class Tour {
     void scales(RealClient x, String name) throws InterruptedException {
         List<String> bad = new ArrayList<>();
         try {
-            for (int[] v : new int[][]{{1, 1280, 720}, {2, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {2, 854, 480}, {0, 640, 480}}) {
+            for (int[] v : new int[][]{{1, 1280, 720}, {2, 1280, 720}, {3, 1280, 720}, {4, 1920, 1000}, {4, 2560, 1440}, {2, 854, 480}, {0, 640, 480}}) {
                 x.op("size", v[1], v[2]); x.op("gui", v[0]); t.ticks(6);
                 String n = name + "-" + v[1] + "-gui" + (v[0] == 0 ? "auto" : v[0]); shot(x, n);
                 try { layout(x, n); } catch (AssertionError e) { bad.add(e.getMessage()); }

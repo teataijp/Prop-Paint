@@ -111,6 +111,14 @@ public final class ClientRunner {
     private void tick() {
         clientTicks++;
         if (Boolean.getBoolean("paintedprophunt.solo") && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { creating = true; createWorld(); return; }
+        String wait = System.getProperty("paintedprophunt.wait");
+        if (wait != null && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { // a second process of a player, loaded and waiting for its turn
+            File go = new File(wait + ".go"), ready = new File(wait + ".ready");
+            if (!go.exists()) { try { ready.createNewFile(); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); } return; }
+            creating = true; String at = System.getProperty("paintedprophunt.address");
+            net.minecraft.client.gui.screens.ConnectScreen.startConnecting(mc.screen, mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(at), new net.minecraft.client.multiplayer.ServerData("tour", at, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
+            return;
+        }
         if (mc.player == null || mc.getConnection() == null) { hello = false; Film.off(); return; }
         if (!hello && !(mc.screen instanceof ReceivingLevelScreen) && mc.getOverlay() == null) {
             hello = true;
@@ -293,6 +301,10 @@ public final class ClientRunner {
                 return done("unhandled");
             }
             case "look" -> { turn((float) d(a[0]), (float) d(a[1])); return done("ok"); }
+            case "glance" -> { // yaw | pitch | client ticks: looks there and then exactly back
+                float y = mc.player.getYRot(), p = mc.player.getXRot(); turn((float) d(a[0]), (float) d(a[1]));
+                return afterTicks(n(a[2]), () -> turn(y, p));
+            }
             case "aim" -> { // x|y|z: turns until the crosshair of the current gameplay camera is on this point, also in third person
                 Vec3 to = new Vec3(d(a[0]), d(a[1]), d(a[2])); List<Runnable> s = new ArrayList<>();
                 turn(Film.aim(mc.player.getEyePosition(), to));
