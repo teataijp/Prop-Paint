@@ -1,0 +1,103 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/editor  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:25:47Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/editor: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/editor: /paint start -> 
+[PPTEST]   tour/editor: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/editor: STEP OK match 6340 ms
+[PPTEST]   tour/editor: shot editor brightness=99 varied=99%
+[PPTEST]   tour/editor: STEP OK open 3515 ms
+[PPTEST]   tour/editor: shot editor-1280-gui1 brightness=81 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-1280-gui1: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-1280-gui2 brightness=99 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-1280-gui2: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-1280-gui3 brightness=114 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-1280-gui3: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-1920-gui4 brightness=108 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-1920-gui4: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-2560-gui4 brightness=97 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-2560-gui4: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-854-gui2 brightness=109 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-854-gui2: 272 controls, clean
+[PPTEST]   tour/editor: shot editor-640-guiauto brightness=116 varied=99%
+[PPTEST]   tour/editor: LAYOUT editor-640-guiauto: 272 controls, clean
+[PPTEST]   tour/editor: STEP OK layout 7623 ms
+[PPTEST]   tour/editor: shot tool-pencil brightness=88 varied=99%
+[PPTEST]   tour/editor: STEP OK pencil 2969 ms
+[PPTEST]   tour/editor: one mouse event across 64 pixels: 63080950:64x64:1936:144b8cf9
+[PPTEST]   tour/editor: STEP OK no-gaps 1103 ms
+[PPTEST]   tour/editor: STEP OK undo-redo 3296 ms
+[PPTEST]   tour/editor: shot tool-eraser brightness=88 varied=99%
+[PPTEST]   tour/editor: STEP OK eraser 1619 ms
+[PPTEST]   tour/editor: shot tool-fill brightness=82 varied=99%
+[PPTEST]   tour/editor: STEP OK fill-one-face 1774 ms
+[PPTEST]   tour/editor: shot tool-alt-sample brightness=82 varied=99%
+[PPTEST]   tour/editor: STEP OK eyedropper 2531 ms
+[PPTEST]   tour/editor: shot orbit brightness=86 varied=99%
+[PPTEST]   tour/editor: shot zoomed brightness=93 varied=99%
+[PPTEST]   tour/editor: STEP OK orbit-pan-zoom 2897 ms
+[PPTEST]   tour/editor: shot model-rotated brightness=86 varied=99%
+[PPTEST]   tour/editor: fill at the centre of the rotated model: 63080950:64x64:4096:a8b20001 -> -1357042097:64x64:4096:a8b20001 63080950:64x64:4096:a8b20001
+[PPTEST]   tour/editor: shot model-rotated-filled brightness=77 varied=99%
+[PPTEST]   tour/editor: shot model-reset brightness=86 varied=99%
+[PPTEST]   tour/editor: STEP OK rotate-model-underside 3627 ms
+[PPTEST]   tour/editor: shot space-held brightness=72 varied=99%
+[PPTEST]   tour/editor: STEP OK camouflage-check 783 ms
+[PPTEST]   tour/editor: shot others-see-editor brightness=79 varied=99%
+[PPTEST]   tour/editor: STEP OK invisible-to-others 1071 ms
+[PPTEST]   tour/editor: shot humanoid-painted brightness=86 varied=99%
+[PPTEST]   tour/editor: STEP OK limbs-independent 3779 ms
+[PPTEST]   tour/editor: STEP OK close-with-f 754 ms
+[PPTEST]   tour/editor: shot editor-seeker-waiting-room brightness=76 varied=99%
+[PPTEST]   tour/editor: STEP OK seeker-editor 1563 ms
+[PPTEST]   tour/editor: shot sample-in-the-sun brightness=82 varied=99%
+[PPTEST]   tour/editor: shot sample-in-the-dark brightness=5 varied=78%
+[PPTEST]   tour/editor: SAMPLE sun 7c4536 a9948d 733f31 8f503f 733f31 dark 7c4536 a9948d 733f31 8f503f 733f31 brightness on screen 46.656 and 3.484
+[PPTEST]   tour/editor: STEP OK sample-light-and-shadow 5067 ms
+[PPTEST]   tour/editor: STEP OK extras-hidden 699 ms
+[PPTEST]   tour/editor: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/editor: shot mid-stroke-victim brightness=100 varied=99%
+[PPTEST]   tour/editor: /paint skip -> Skipped to: Results.
+[PPTEST]   tour/editor: shot mid-stroke-results brightness=216 varied=99%
+[PPTEST]   tour/editor: STEP OK shot-mid-stroke 25454 ms
+[PPTEST]   tour/editor: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/editor: STEP OK cleanup 378 ms
+[PPTEST]   tour/editor: /paint set copypaste true -> copypaste is now true.
+[PPTEST]   tour/editor: /paint start -> 
+[PPTEST]   tour/editor: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/editor: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/editor: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/editor: shot paste-1-selected brightness=90 varied=99%
+[PPTEST]   tour/editor: shot paste-2-preview brightness=85 varied=99%
+[PPTEST]   tour/editor: shot paste-3-done brightness=86 varied=99%
+[PPTEST]   tour/editor: STEP OK copy-paste 14781 ms
+[PPTEST]   tour/editor: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/editor: /paint set collaboration true -> collaboration is now true.
+[PPTEST]   tour/editor: /paint start -> 
+[PPTEST]   tour/editor: /paint role Bot0 seeker -> Bot0 is now a seeker.
+[PPTEST]   tour/editor: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/editor: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/editor: shot partners-list brightness=91 varied=99%
+[PPTEST]   tour/editor: shot partners-asked brightness=91 varied=99%
+[PPTEST]   tour/editor: shot painting-a-friend brightness=93 varied=99%
+[PPTEST]   tour/editor: shot painted-a-friend brightness=93 varied=99%
+[PPTEST]   tour/editor: STEP OK collaboration 16958 ms
+[PPTEST]   tour/editor: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/editor: /paint set copypaste false -> copypaste is now false.
+[PPTEST]   tour/editor: /paint set collaboration false -> collaboration is now false.
+[PPTEST]   tour/editor: STEP OK cleanup 282 ms
+[PPTEST]   tour/editor: Actor glErrors={} heapMb=430
+[PPTEST]   tour/editor: Camera glErrors={} heapMb=783
+[PPTEST]   tour/editor: STEP OK gl-errors 163 ms
+[PPTEST]   tour/editor: TOUR ok=21 skipped=0 failed=[]
+[PPTEST] PASS tour/editor (171820 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+118:[23:25:33] [Render thread/ERROR] [co.pa.PaintedPropHunt/]: [PPCLIENT] point 5|-478194315|0.2|0.2
+119:java.lang.IllegalStateException: point 0.2,0.2 of player/head/0/down/32x32 is hidden from the camera by player/head/0/west/32x32
+149:[23:25:33] [Render thread/ERROR] [co.pa.PaintedPropHunt/]: [PPCLIENT] point 5|-76907159|0.8|0.8
+150:java.lang.IllegalStateException: point 0.8,0.8 of player/head/0/up/32x32 is hidden from the camera by player/right_arm/0/north/16x48
+--- errors in client-Camera
