@@ -15,6 +15,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 
@@ -104,7 +106,8 @@ public final class Bodies {
     static List<VoxelShape> collect(Appearance a, BlockPos cell, AABB box, CollisionContext ctx, List<VoxelShape> out) {
         for (Appearance.Part part : a.parts()) {
             VoxelShape s = FormShape.collision(part.state(), cell.offset(part.offset()), ctx);
-            if (s.isEmpty() || !s.bounds().inflate(1e-7).intersects(box)) continue;
+            // the shape itself has to be touched, not its bounding box: who stands on the lower step of a stair collides with nothing
+            if (s.isEmpty() || !s.bounds().inflate(1e-7).intersects(box) || !Shapes.joinIsNotEmpty(s, Shapes.create(box.inflate(1e-7)), BooleanOp.AND)) continue;
             if (out == null) out = new ArrayList<>();
             out.add(s);
         }
