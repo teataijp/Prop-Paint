@@ -45,7 +45,7 @@ Ropes 1.5 deep along every picture wall. Walls behind pictures are two solid blo
 | Measure | 2.0.0 | now |
 |---|---|---|
 | Loose props per 100 m2 | 19.7 | about 3 |
-| Meshes | 284 of 63 kinds | 156 of 50 kinds |
+| Meshes | 284 of 63 kinds | 154 of 50 kinds |
 | Kinds of blocks per gallery | 33 to 39 | 7 or 8 |
 | Standing floor | 5.4 x test arena | 4.5 x |
 | Pictures | 39 | 32, three of them blank and each to be seen from the bench of its gallery, four of them repainted larger (Market, Sea, Sneeze 14 x 7; Audience 12 x 6) |
