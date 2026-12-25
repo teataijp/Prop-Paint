@@ -41,6 +41,7 @@ public final class LobbyTests {
     public static void register() {
         DevMod.add("lobby/desk", t -> {
             long t0 = System.nanoTime(); MapService.Desk d = desk(t); t.log("desk ready in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+            t.until(400, "four calm animals", () -> d.level().getEntitiesOfClass(Mob.class, d.bounds()).size() == 4); // a new chunk lists its entities a little later
             t.run(() -> {
                 for (String m : MARKS) t.check(d.markers().containsKey(m) && d.bounds().contains(d.markers().get(m).pos()), "marker " + m);
                 int entities = 0, blockEntities = 0; ServerLevel l = d.level();

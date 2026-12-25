@@ -444,7 +444,7 @@ public final class ScenarioTests {
     /** Shot in the middle of a step while looking aside: that is how the results and the gallery show it. */
     private static void pose(TestCtx t, Play g) throws Exception {
         List<Pal> all = open(g, rules(1, 0, ElimMode.FOLLOW), "Ada", "Ben", "Cid"); g.start(all.getFirst()); Pal s = g.one(Role.SEEKER), h = g.hiders().get(0); g.console("paint time set 1"); g.phase(Phase.HUNT);
-        g.put(s, 18.5, 5, 8.5); g.put(h, 16.3, 5, 12.5); t.run(() -> h.bot.walk = new Vec3(.18, 0, 0)); t.ticks(12);
+        g.put(g.hiders().get(1), 12.5, 4, 30.5); /* one of the spawns is in the line of fire */ g.put(s, 18.5, 5, 8.5); g.put(h, 16.3, 5, 12.5); t.run(() -> h.bot.walk = new Vec3(.18, 0, 0)); t.ticks(12);
         t.run(() -> { h.sp().setYHeadRot(h.sp().yBodyRot + 40); h.sp().setXRot(-25); s.fire(h.sp().position().add(0, .45, 0), .5); }); t.ticks(2); t.check(!h.me().alive, "hit while walking: " + h.sp().position() + " by " + s.rifle);
         g.console("paint time set 1"); g.phase(Phase.RESULTS); FinalPose p = g.results(s).get(h.bot.id()).pose(); t.near(p.headTurn(), 40, .1, "head turned"); t.near(p.pitch(), -25, .1, "looking up"); t.check(p.stride() > .4 && p.limb() > 2, "in the middle of a step: " + p);
         int shows = t.get(() -> Lobby.INSTANCE.gallery().serial); g.console("paint skip"); g.phase(Phase.LOBBY); t.until(200, "gallery", () -> Lobby.INSTANCE.gallery().serial == shows + 1);
