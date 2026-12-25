@@ -31,7 +31,7 @@ final class MapPictures {
         byte[] b = m.preview();
         if (b != null && b.length > 24 && b[1] == 'P' && size(b, 16) <= 2048 && size(b, 20) <= 2048 && size(b, 16) > 0 && size(b, 20) > 0) {
             try {
-                NativeImage im = NativeImage.read(b);
+                NativeImage im = NativeImage.read(new java.io.ByteArrayInputStream(b)); // the byte[] variant copies onto a 64 KB stack and dies on a larger picture
                 ResourceLocation id = PaintedPropHunt.id("map_preview/" + serial++);
                 DynamicTexture t = new DynamicTexture(im);
                 t.setFilter(true, false);

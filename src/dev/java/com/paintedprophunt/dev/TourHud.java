@@ -11,6 +11,13 @@ final class TourHud implements Tour.Scenario {
     @Override public void run(Tour o) throws Exception {
         this.o = o; t = o.t; a = o.a; b = o.b;
         o.step("lobby", () -> { o.lobby(); for (RealClient x : o.clients()) x.op("settle", 30000); o.both("lobby-actor", "lobby-camera"); });
+        o.step("bell", () -> {
+            o.lobby(); var desk = t.get(() -> Services.maps.desk()); var c = net.minecraft.core.BlockPos.containing(desk.markers().get("trial_taunts").pos());
+            var bell = t.get(() -> net.minecraft.core.BlockPos.betweenClosedStream(c.offset(-8, -1, -10), c.offset(8, 6, 4)).filter(q -> desk.level().getBlockState(q).getBlock() instanceof net.minecraft.world.level.block.BellBlock).map(net.minecraft.core.BlockPos::immutable).findFirst().orElse(null));
+            t.check(bell != null, "a bell stands at the trial taunts"); Vec3 at = Vec3.atCenterOf(bell);
+            Vec3 from = t.get(() -> { for (int i = 0; i < 24; i++) for (int y = 0; y > -4; y--) { var q = net.minecraft.core.BlockPos.containing(at.x + Math.sin(i * Math.PI / 12) * 2.6, bell.getY() + y, at.z + Math.cos(i * Math.PI / 12) * 2.6); if (desk.level().getBlockState(q).isAir() && desk.level().getBlockState(q.above()).isAir() && desk.level().getBlockState(q.below()).isFaceSturdy(desk.level(), q.below(), net.minecraft.core.Direction.UP)) return Vec3.atBottomCenterOf(q); } return null; }); t.check(from != null, "room beside the bell");
+             t.run(() -> o.place(o.p(a), from, at)); t.ticks(8); o.aim(a, at); o.shot(a, "bell"); a.op("mouse", 1, "hold", 2); t.ticks(10); o.shot(a, "bell-rung");
+        });
         o.step("host-panel", () -> {
             o.lobby(); RealClient h = a.state("host").equals("true") ? a : b, g = h == a ? b : a; t.check(h.state("host").equals("true"), "one client is host");
             o.tap(h, "h"); t.ticks(6); t.check(!h.state("screen").equals("none"), "H opens the host panel"); t.log("panel controls: " + h.op("widgets").replace('\n', ' '));
@@ -41,7 +48,7 @@ final class TourHud implements Tour.Scenario {
             o.both("taunt-warning-hider", "taunt-warning-seeker"); o.editor(a, true); t.ticks(3); o.shot(a, "taunt-warning-in-editor"); o.editor(a, false);
         });
         o.step("manual-taunt", () -> { o.needPhase(Phase.HUNT); o.tap(a, "g"); o.shot(a, "manual-taunt"); });
-        o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.shoot(b, o.opposite(b, a, 4)); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
+        o.step("eliminated", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); o.eliminate(b, a); t.ticks(6); o.both("hud-spectator", "hud-elimination-note"); t.check(!t.get(() -> o.of(a).alive), "Actor was hit"); });
         o.step("results", () -> { o.needPhase(Phase.HUNT); o.cmd(a, "paint skip"); t.until(200, "results", () -> Services.game.phase() == Phase.RESULTS); t.ticks(10); o.scales(a, "results"); o.shot(b, "results-camera"); });
         o.step("results-timeout", () -> { o.needPhase(Phase.RESULTS); t.until(700, "the lobby comes by itself after 30 seconds", () -> Services.game.phase() == Phase.LOBBY); a.op("settle", 20000); o.shot(a, "lobby-with-gallery"); });
         o.step("cleanup", o::end);

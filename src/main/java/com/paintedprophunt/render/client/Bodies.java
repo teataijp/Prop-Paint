@@ -10,6 +10,7 @@ import com.paintedprophunt.client.FormMesh;
 import com.paintedprophunt.core.IdentMode;
 import com.paintedprophunt.core.Role;
 import com.paintedprophunt.render.mixin.EntityRenderDispatcherAccessor;
+import com.paintedprophunt.render.mixin.EntityRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -74,12 +75,20 @@ public final class Bodies {
                 pose.pushPose(); pose.translate(b.x - cam.x, b.y - cam.y, b.z - cam.z);
                 FormsImpl.hull(b.form.shape, b.pose, pose, buffers.getBuffer(PaintTypes.HULL), size, SEEKER_EDGE); pose.popPose();
             }
-            if (mc.options.entityShadows().get() && mc.level != null) {
-                double d = x * x + y * y + z * z; float s = (float) (1 - d / 256) * .8f;
-                if (s > 0) { pose.pushPose(); pose.translate(x, y, z); EntityRenderDispatcherAccessor.pph$shadow(pose, buffers, e, s, partial, mc.level, .75f); pose.popPose(); }
-            }
-        } else if (amHider && e != mc.player && v.livingHider()) name(mc, forms, e, v, partial, pose, cam, buffers, x, y, z);
+            shadow(mc, e, x, y, z, partial, pose, buffers, .8f, .75f);
+            return true;
+        }
+        // A real cow has a round shadow. Its copy without one would stand out, so it gets exactly the shadow of the mob and never that of a player.
+        if (v.appearance().kind() == Appearance.Kind.ENTITY && forms.body(e, v, partial, false).dummy instanceof Entity mob
+                && mc.getEntityRenderDispatcher().getRenderer(mob) instanceof EntityRendererAccessor r) shadow(mc, e, x, y, z, partial, pose, buffers, r.pph$shadowStrength(), Math.min(32, r.pph$shadowRadius(mob)));
+        if (amHider && e != mc.player && v.livingHider()) name(mc, forms, e, v, partial, pose, cam, buffers, x, y, z);
         return true;
+    }
+
+    private static void shadow(Minecraft mc, Entity e, double x, double y, double z, float partial, PoseStack pose, MultiBufferSource buffers, float strength, float radius) {
+        float s = (float) (1 - (x * x + y * y + z * z) / 256) * strength;
+        if (s <= 0 || radius <= 0 || mc.level == null || !mc.options.entityShadows().get()) return;
+        pose.pushPose(); pose.translate(x, y, z); EntityRenderDispatcherAccessor.pph$shadow(pose, buffers, e, s, partial, mc.level, radius); pose.popPose();
     }
 
     /** Only a living hider is ever told who is who. */

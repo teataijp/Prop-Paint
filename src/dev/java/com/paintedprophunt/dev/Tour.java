@@ -218,14 +218,16 @@ public final class Tour {
 
     /** A place within reach of a block whose outline is in clear sight from a half-size body's eyes. */
     private View stand(ServerLevel l, BlockPos target, Direction only) {
-        BlockState s = l.getBlockState(target); var shape = s.getShape(l, target);
-        if (shape.isEmpty()) return null;
-        Vec3 mid = shape.bounds().getCenter().add(Vec3.atLowerCornerOf(target));
+        var shape = l.getBlockState(target).getShape(l, target);
+        return shape.isEmpty() ? null : stand(l, target, shape.bounds().getCenter().add(Vec3.atLowerCornerOf(target)), only, .81);
+    }
+    /** The same for one point of a block and any eye height. */
+    View stand(ServerLevel l, BlockPos target, Vec3 mid, Direction only, double eyes) {
         List<BlockPos> spots = new ArrayList<>();
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = -3; y <= 1; y++) if (x != 0 || z != 0) spots.add(target.offset(x, y, z));
         spots.sort(Comparator.comparingDouble(q -> Math.abs(Vec3.atBottomCenterOf(q).distanceTo(mid) - 2.4)));
         for (BlockPos q : spots) {
-            Vec3 feet = Vec3.atBottomCenterOf(q), eye = feet.add(0, .81, 0);
+            Vec3 feet = Vec3.atBottomCenterOf(q), eye = feet.add(0, eyes, 0);
             if (eye.distanceTo(mid) > 3.6 || !free(l, q, 2)) continue;
             var hit = l.clip(new ClipContext(eye, eye.lerp(mid, 1.02), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p(a)));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(target) && (only == null || hit.getDirection() == only)) return new View(feet, mid, hit.getDirection());
@@ -238,16 +240,33 @@ public final class Tour {
         need(Services.maps, "map");
         BlockPos r = t.get(() -> {
             var m = Services.maps.arena(); if (m == null) throw new DevMod.Skip("no arena");
-            var box = m.play();
-            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX - w, box.maxY - 3, box.maxZ - d))) {
+            var box = m.play(); Vec3 near = m.hiders().getFirst().pos(); BlockPos best = null; double far = 1e9;
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX + 1, Math.max(box.minY, near.y - 2), box.minZ + 1), BlockPos.containing(box.maxX - w - 1, Math.min(box.maxY - 3, near.y + 2), box.maxZ - d - 1))) {
+                double away = Vec3.atCenterOf(p).distanceTo(near); if (away >= far) continue; // roofs and corners behind the walls are out of bounds
                 boolean good = true;
                 for (int x = 0; x < w && good; x++) for (int z = 0; z < d && good; z++) good = empty(m.level(), p.offset(x, 0, z)) && free(m.level(), p.offset(x, 0, z), 3) && !m.waiting().contains(Vec3.atCenterOf(p.offset(x, 0, z)));
-                if (good) return p.immutable();
+                if (good) { best = p.immutable(); far = away; }
             }
-            return null;
+            return best;
         });
         t.check(r != null, "the arena has an open floor of " + w + "x" + d);
         return r;
+    }
+
+    /** A camera position that sees the target clearly, as near to the preferred direction as walls allow. */
+    Vec3 see(Vec3 target, Vec3 prefer, double dist) {
+        Vec3 dir = prefer.normalize();
+        return t.get(() -> {
+            Vec3 best = target.add(dir.scale(dist)); double score = -99;
+            for (int turn = 0; turn <= 180; turn += 15) for (int side = -1; side <= 1; side += 2) for (double up : new double[]{.35, .15, .6}) {
+                Vec3 d = new Vec3(dir.x, 0, dir.z).normalize().yRot((float) Math.toRadians(turn * side)).add(0, up, 0).normalize();
+                Vec3 from = target.add(d.scale(.9)), to = target.add(d.scale(dist + .3));
+                if (!level().getBlockState(BlockPos.containing(from)).getVisualShape(level(), BlockPos.containing(from), net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty()) continue;
+                double free = level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p(a))).getLocation().distanceTo(target) - .3, v = free * 1.5 - turn / 25.0;
+                if (v > score) { score = v; best = target.add(d.scale(free)); }
+            }
+            return best;
+        });
     }
 
     void place(ServerPlayer who, Vec3 feet, Vec3 lookAt) {
@@ -258,7 +277,7 @@ public final class Tour {
     void aim(RealClient x, Vec3 at) throws InterruptedException { x.op("aim", at.x, at.y, at.z); t.ticks(3); }
 
     /** Walks up to a block or creature and right-clicks it, as a player does. Returns the form key now worn. */
-    String copy(RealClient x, View v) throws InterruptedException { place(x, v.feet, v.target); return copyAt(x, v.target); }
+    String copy(RealClient x, View v) throws InterruptedException { if (!form(x).equals("humanoid")) { t.run(() -> Services.forms.unlock(of(x))); tap(x, "r"); } place(x, v.feet, v.target); return copyAt(x, v.target); }
     String copyAt(RealClient x, Vec3 target) throws InterruptedException { aim(x, target); x.op("mouse", 1, "hold", 2); t.ticks(8); return form(x); }
     String form(RealClient x) { return t.get(() -> of(x).appearance.formKey()); }
     boolean locked(RealClient x) { return t.get(() -> of(x).lock.isPresent()); }
@@ -286,7 +305,7 @@ public final class Tour {
             for (int i = 0; i < 32; i++) for (double d : new double[]{dist, dist - 1.5, dist + 1.5}) {
                 double g = Math.PI * i / 16; BlockPos q = BlockPos.containing(target.x + Math.sin(g) * d, target.y, target.z + Math.cos(g) * d);
                 Vec3 eye = Vec3.atBottomCenterOf(q).add(0, 2.43, 0);
-                if (free(level(), q, 3) && level().clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p(seeker))).getLocation().distanceTo(target) < .9) return Vec3.atBottomCenterOf(q);
+                if (free(level(), q, 4) && level().clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p(seeker))).getLocation().distanceTo(target) < .9) return Vec3.atBottomCenterOf(q);
             }
             return null;
         });
@@ -294,6 +313,15 @@ public final class Tour {
         place(seeker, from, target); return target;
     }
 
+    /** Shoots from different places until the hider is out, as a player would. */
+    void eliminate(RealClient seeker, RealClient hider) throws InterruptedException {
+        for (double dist : new double[]{4, 3, 6, 5}) {
+            shoot(seeker, opposite(seeker, hider, dist));
+            for (int i = 0; i < 10; i++) { if (!t.get(() -> of(hider).livingHider())) return; t.ticks(1); }
+            shot(seeker, "missed-from-" + (int) dist);
+        }
+        throw new AssertionError("four aimed shots did not hit " + hider.name());
+    }
     /** One aimed left click after the rifle is ready. */
     void shoot(RealClient seeker, Vec3 at) throws InterruptedException { t.ticks(42); aim(seeker, at); seeker.op("mouse", 0, "hold", 2); t.ticks(4); }
 
@@ -326,18 +354,18 @@ public final class Tour {
         t.check(bad.isEmpty(), String.join(" / ", bad));
     }
 
-    /** id, name, width, height, normal, centre of a face as the client draws it. */
-    record Face(int id, String name, int w, int h, Vec3 normal, Vec3 centre) {}
+    /** A face as the client draws it. normal and centre are in the world, rest is the normal in the unturned form, so it does not depend on where the body looks. */
+    record Face(int id, String name, int w, int h, Vec3 normal, Vec3 centre, Vec3 rest) {}
     List<Face> faces(RealClient viewer, RealClient body) {
         int id = t.get(() -> p(body).getId()); List<Face> l = new ArrayList<>();
-        for (String r : viewer.op("faces", id).split("\n")) { String[] f = r.split(";"); if (f.length == 6) l.add(new Face(Integer.parseInt(f[0]), f[1], Integer.parseInt(f[2]), Integer.parseInt(f[3]), vec(f[4]), vec(f[5]))); }
+        for (String r : viewer.op("faces", id).split("\n")) { String[] f = r.split(";"); if (f.length == 7) l.add(new Face(Integer.parseInt(f[0]), f[1], Integer.parseInt(f[2]), Integer.parseInt(f[3]), vec(f[4]), vec(f[5]), vec(f[6]))); }
         if (l.isEmpty()) throw new DevMod.Skip("render module draws no mesh yet");
         return l;
     }
     static Vec3 vec(String s) { String[] v = s.split(","); return new Vec3(Double.parseDouble(v[0]), Double.parseDouble(v[1]), Double.parseDouble(v[2])); }
-    /** Largest face looking this way. */
+    /** Largest face that looks this way in the unturned form. */
     Face face(List<Face> l, Direction d) {
-        return l.stream().filter(f -> f.normal.dot(Vec3.atLowerCornerOf(d.getNormal())) > .9).max(Comparator.comparingInt(f -> f.w * f.h)).orElseThrow(() -> new AssertionError("no face looks " + d));
+        return l.stream().filter(f -> f.rest.dot(Vec3.atLowerCornerOf(d.getNormal())) > .9).max(Comparator.comparingInt(f -> f.w * f.h)).orElseThrow(() -> new AssertionError("no face looks " + d));
     }
     /** Server truth of the current painting, as PaintSum. */
     String painting(RealClient x) { return t.get(() -> PaintSum.of(Services.paint.get(x.player.getUUID(), of(x).appearance.formKey()))); }
@@ -354,6 +382,41 @@ public final class Tour {
     boolean click(RealClient x, String... names) throws InterruptedException {
         for (String n : names) { String r = x.op("click", n); if (!r.equals("absent")) { t.ticks(3); return true; } }
         return false;
+    }
+    /** Clicks the palette's nearest swatch and returns its colour. */
+    int swatch(RealClient x, int rgb) throws InterruptedException { int c = nearest(palette(x), rgb); mustClick(x, String.format("#%06x", c)); return c; }
+    int[] palette(RealClient x) { return java.util.Arrays.stream(x.op("widgets").split("\n")).filter(l -> l.matches("#[0-9a-f]{6};.*")).mapToInt(l -> Integer.parseInt(l.substring(1, 7), 16)).toArray(); }
+    static int nearest(int[] all, int c) {
+        int best = c; double d = 1e9;
+        for (int p : all) { double r = (p >> 16 & 255) - (c >> 16 & 255), g = (p >> 8 & 255) - (c >> 8 & 255), b = (p & 255) - (c & 255), e = 2 * r * r + 4 * g * g + 3 * b * b; if (e < d) { d = e; best = p; } }
+        return best;
+    }
+    /** width, height, colours of a texture as the client has it loaded. */
+    int[] texels(RealClient x, String texture) { String[] s = x.op("texels", texture).split(" "); int[] r = new int[s.length]; for (int i = 0; i < s.length; i++) r[i] = i < 2 ? Integer.parseInt(s[i]) : Integer.parseInt(s[i], 16); return r; }
+    /** Screen colours at world points, -1 outside the window. */
+    int[] pixels(RealClient x, List<Vec3> at) {
+        StringBuilder s = new StringBuilder(); for (Vec3 p : at) s.append(s.isEmpty() ? "" : ";").append(p.x).append(',').append(p.y).append(',').append(p.z);
+        return java.util.Arrays.stream(x.op("pixels", s).split(" ")).mapToInt(v -> v.equals("none") ? -1 : Integer.parseInt(v, 16)).toArray();
+    }
+    static double luma(int c) { return .299 * (c >> 16 & 255) + .587 * (c >> 8 & 255) + .114 * (c & 255); }
+
+    /** Paints a 16 x 16 texture onto a full face with the ordinary tools: fill, then one drag per run of equal texels. Brush size must be 4. */
+    void copyPicture(RealClient x, int entity, Face f, String texture) throws InterruptedException {
+        int[] tex = texels(x, texture), pal = palette(x), c = new int[256];
+        java.util.Map<Integer, List<String>> runs = new LinkedHashMap<>(); java.util.Map<Integer, Integer> count = new java.util.HashMap<>();
+        for (int i = 0; i < 256; i++) { c[i] = nearest(pal, tex[i + 2]); count.merge(c[i], 1, Integer::sum); }
+        int ground = count.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+        for (int row = 0; row < 16; row++) for (int col = 0, from; col < 16; ) {
+            from = col; int v = c[row * 16 + col]; while (++col < 16 && c[row * 16 + col] == v) {}
+            if (v != ground) runs.computeIfAbsent(v, k -> new ArrayList<>()).add((from * 4 + 2.5) / 64 + "," + (row * 4 + 2.5) / 64 + (col - from == 1 ? "" : ";" + ((col - 1) * 4 + 2.5) / 64 + "," + (row * 4 + 2.5) / 64));
+        }
+        mustClick(x, String.format("#%06x", ground)); mustClick(x, "fill"); x.op("point", entity, f.id, .5, .5); x.op("mouse", 0, "hold", 1); t.ticks(3); mustClick(x, "pencil");
+        for (var e : runs.entrySet()) { mustClick(x, String.format("#%06x", e.getKey())); for (int i = 0; i < e.getValue().size(); i += 40) x.op("stroke", entity, f.id, String.join("/", e.getValue().subList(i, Math.min(e.getValue().size(), i + 40))), 1); }
+        t.ticks(10);
+        // every texel must have arrived exactly where the cursor was
+        int wrong = t.get(() -> { var q = of(x); var g = Services.paint.get(q.id, q.appearance.formKey()).get(f.id); int n = 0; for (int i = 0; i < 4096; i++) if ((g.px[i] & 0xFFFFFF) != c[i / 64 / 4 * 16 + i % 64 / 4]) n++; return n; });
+        t.log(texture + " painted with " + runs.values().stream().mapToInt(List::size).sum() + " drags in " + (runs.size() + 1) + " colours, wrong pixels " + wrong);
+        t.check(wrong == 0, wrong + " of 4096 pixels are not what the cursor painted");
     }
     void mustClick(RealClient x, String... names) throws InterruptedException { if (!click(x, names)) throw new AssertionError("no control called " + String.join(" or ", names) + "; the screen offers: " + x.op("widgets").replace('\n', ' ')); }
     void wait(int ticks, String what, BooleanSupplier c) throws InterruptedException { t.until(ticks, what, c); }

@@ -53,7 +53,7 @@ final class Moments {
         Role r = me.role();
         if (me.alive() && r != Role.SPECTATOR) {
             if (!told || role != r || !alive) {
-                boolean turned = told && alive && role == Role.HIDER && r == Role.SEEKER || told && !alive && r == Role.SEEKER;
+                boolean turned = ClientState.settings.elimination() == ElimMode.INFECTION && (told && alive && role == Role.HIDER && r == Role.SEEKER || told && !alive && r == Role.SEEKER);
                 if (r == Role.HIDER) show(UiArt.ROLE_HIDER, Ui.tr("paintedprophunt.ui.role.hider.title"), Ui.tr("paintedprophunt.ui.role.hider.text"), Ui.SKY, 6, false);
                 else show(UiArt.ROLE_SEEKER, Ui.tr(turned ? "paintedprophunt.ui.role.turned.title" : "paintedprophunt.ui.role.seeker.title"), Ui.tr(turned ? "paintedprophunt.ui.role.turned.text" : ClientState.phase == Phase.HUNT ? "paintedprophunt.ui.role.seeker.hunt" : "paintedprophunt.ui.role.seeker.text"), Ui.RED, 6, false);
             }
@@ -87,7 +87,11 @@ final class Moments {
         if (age > card.seconds) { card = null; return; }
         if (editor && !card.shout) return;
         float in = Ui.bounce(age / .4f), out = Ui.easeIn((age - card.seconds + .25f) / .25f);
-        if (card.shout) shout(g, w, y, in, out); else sheet(g, w, y, in, out);
+        if (card.shout) {
+            // The editor's tools and palette fill the upper corners: go below them, and in front of whatever is left there.
+            g.pose().pushPose(); if (editor) g.pose().translate(0, 0, 60);
+            shout(g, w, editor ? Math.round(h * .64f) : y, in, out); g.pose().popPose();
+        } else sheet(g, w, y, in, out);
     }
 
     private static void sheet(GuiGraphics g, int w, int y, float in, float out) {

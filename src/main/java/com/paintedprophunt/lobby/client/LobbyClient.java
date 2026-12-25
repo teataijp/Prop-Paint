@@ -250,7 +250,7 @@ public final class LobbyClient {
         // The header is read first: a small file can describe a gigantic picture.
         if (b == null || b.length < 25 || b[1] != 'P' || side(b, 16) < 1 || side(b, 20) < 1 || side(b, 16) > 2048 || side(b, 20) > 2048) return null;
         try {
-            NativeImage im = NativeImage.read(b); ResourceLocation id = PaintedPropHunt.id("lobby_picture/" + pictureSerial++);
+            NativeImage im = NativeImage.read(new java.io.ByteArrayInputStream(b)); ResourceLocation id = PaintedPropHunt.id("lobby_picture/" + pictureSerial++);
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(im));
             picture = new Picture(id, im.getWidth(), im.getHeight());
         } catch (java.io.IOException | RuntimeException e) { PaintedPropHunt.LOG.warn("Unreadable preview of map {}: {}", m.id(), e.toString()); }

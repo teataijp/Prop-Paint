@@ -22,10 +22,10 @@ final class TourEditor implements Tour.Scenario {
             o.needPhase(Phase.PREPARE); o.need(Services.forms, "form"); o.need(Services.paint, "paint");
             o.copy(a, o.find("furnace", (l, p) -> l.getBlockState(p).getBlock() instanceof FurnaceBlock));
             BlockPos f = o.open(5, 5).offset(2, 0, 2); o.place(a, Vec3.atBottomCenterOf(f), Vec3.atBottomCenterOf(f).add(0, .5, 4)); id = t.get(() -> o.p(a).getId());
-            o.editor(a, true); t.ticks(8); o.shot(a, "editor"); t.log("editor controls: " + a.op("widgets").replace('\n', ' '));
+            o.editor(a, true); t.ticks(8); o.shot(a, "editor");
         });
         o.step("layout", () -> { open(); o.scales(a, "editor"); });
-        o.step("pencil", () -> { open(); color(); size(9); Tour.Face f = shown(); a.op("stroke", id, f.id(), ".15,.2;.85,.2;.85,.8", 3); changed("none", "pencil"); o.shot(a, "tool-pencil"); });
+        o.step("pencil", () -> { open(); a.op("drag", 1, ".5,.75;.52,.75", 2); color(); size(9); Tour.Face f = shown(); a.op("stroke", id, f.id(), ".15,.2;.85,.2;.85,.8", 3); changed("none", "pencil"); o.shot(a, "tool-pencil"); });
         o.step("no-gaps", () -> { open(); Tour.Face f = shown(); String was = o.painting(a); a.op("stroke", id, f.id(), ".1,.5;.9,.5", 1); changed(was, "one jump across the face"); t.log("one mouse event across " + f.w() + " pixels: " + o.painting(a)); });
         o.step("undo-redo", () -> {
             open(); String now = o.painting(a); t.check(!now.equals("none"), "something is painted");
@@ -40,9 +40,9 @@ final class TourEditor implements Tour.Scenario {
             a.op("key", "key.keyboard.left.alt", "down"); a.op("mouse", 0, "hold", 1); a.op("key", "key.keyboard.left.alt", "up"); t.ticks(4); o.shot(a, "tool-alt-sample");
             String was = o.painting(a); a.op("stroke", id, shown().id(), ".3,.3;.7,.3", 3); t.ticks(6); t.check(o.painting(a).equals(was), "painting with the colour sampled from a filled face changes nothing there");
         });
-        o.step("orbit-pan-zoom", () -> { open(); String yaw = turn(), cam = a.state("camera"); a.op("drag", 1, ".5,.15;.8,.2", 6); t.ticks(4); t.check(!a.state("camera").equals(cam), "right drag orbits"); o.shot(a, "orbit"); cam = a.state("camera"); a.op("drag", 2, ".5,.15;.55,.2", 4); t.ticks(4); t.check(!a.state("camera").equals(cam), "middle drag pans"); a.op("cursor", .5, .5); a.op("scroll", 3); t.ticks(6); o.shot(a, "zoomed"); a.op("scroll", -3); t.ticks(4); t.check(turn().equals(yaw), "the real body never turned"); });
+        o.step("orbit-pan-zoom", () -> { open(); String yaw = turn(), cam = a.state("camera"); a.op("drag", 1, ".4,.75;.7,.8", 6); t.ticks(4); t.check(!a.state("camera").equals(cam), "right drag orbits"); o.shot(a, "orbit"); cam = a.state("camera"); a.op("drag", 2, ".5,.75;.55,.8", 4); t.ticks(4); t.check(!a.state("camera").equals(cam), "middle drag pans"); a.op("cursor", .5, .5); a.op("scroll", 3); t.ticks(6); o.shot(a, "zoomed"); a.op("scroll", -3); t.ticks(4); t.check(turn().equals(yaw), "the real body never turned"); });
         o.step("rotate-model-underside", () -> {
-            open(); String yaw = turn(), was = o.painting(a); a.op("key", "key.keyboard.left.shift", "down"); a.op("drag", 1, ".5,.2;.5,.85", 10); a.op("key", "key.keyboard.left.shift", "up"); t.ticks(6); o.shot(a, "model-rotated");
+            open(); String yaw = turn(), was = o.painting(a); a.op("key", "key.keyboard.left.shift", "down"); a.op("drag", 1, ".5,.85;.5,.3", 10); a.op("key", "key.keyboard.left.shift", "up"); t.ticks(6); o.shot(a, "model-rotated");
             t.check(turn().equals(yaw), "rotating the model leaves the real body alone"); t.check(!o.locked(a), "Shift is not forwarded to the lock");
             o.mustClick(a, "fill", "bucket"); a.op("cursor", .5, .5); a.op("mouse", 0, "hold", 1); t.ticks(8); t.log("fill at the centre of the rotated model: " + was + " -> " + o.painting(a)); o.shot(a, "model-rotated-filled");
             o.mustClick(a, "reset"); t.ticks(6); o.shot(a, "model-reset");
@@ -86,7 +86,7 @@ final class TourEditor implements Tour.Scenario {
             Vec3 cam = Tour.vec(a.state("camera").replaceAll("[() ]", ""));
             var l = o.faces(a, a).stream().filter(f -> f.w() * f.h() >= 256).sorted(java.util.Comparator.comparingDouble(f -> -f.normal().dot(cam.subtract(f.centre()).normalize()))).limit(3).toList();
             for (Tour.Face f : l) try { point(f, .1, .1); point(f, .9, .9); point(f, .5, .5); return f; } catch (AssertionError ignored) {}
-            a.op("drag", 1, ".5,.12;.6,.14", 4); t.ticks(2);
+            if (i % 4 == 0) { a.op("cursor", .5, .75); a.op("scroll", -1); } a.op("drag", 1, ".5,.75;.6,.76", 4); t.ticks(2);
         }
         throw new AssertionError("no face can be seen completely");
     }

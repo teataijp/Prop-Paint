@@ -35,15 +35,18 @@ public final class Rig {
     public static double size(double height) { return Math.max(0.6, Math.min(1.6, 0.6 + 0.4 * height / 1.8)); }
 
     /** From the eyes to a point just clear of the body, so its own shape does not cover the crosshair. */
-    private static double lift(Body b) {
-        double gap = 0.12 + 0.15 * Math.min(b.height, 1.5);
+    private static double lift(Body b, double by) {
+        double gap = 0.12 + 0.15 * Math.min(b.height, 1.5) + 0.03 * b.height;
+        // Looking down, the line of sight sinks in front of the pivot and must still pass over the front edge of the body.
+        double slope = Math.max(0, b.hanging ? -by : by) / Math.sqrt(Math.max(1e-3, 1 - by * by));
+        gap += Math.min(1, (b.width / 2 + 0.05) * slope);
         return b.hanging ? -(b.eye + gap) : Math.max(0, b.height - b.eye) + gap;
     }
 
     /** Advances smoothing by dt seconds. back is the unit vector from the pivot to the camera. */
     public void step(Boom.Solids s, Body b, double bx, double by, double bz, double r, double dt) {
-        if (fresh) { eye = b.eye; height = b.height; lift = lift(b); hold = 0; squeezed = false; }
-        else { double k = 1 - Math.exp(-12 * dt); eye += (b.eye - eye) * k; height += (b.height - height) * k; lift += (lift(b) - lift) * k; }
+        if (fresh) { eye = b.eye; height = b.height; lift = lift(b, by); hold = 0; squeezed = false; }
+        else { double k = 1 - Math.exp(-12 * dt); eye += (b.eye - eye) * k; height += (b.height - height) * k; lift += (lift(b, by) - lift) * k; }
         double size = size(height), want = LADDER[notch] * size;
         pivot(s, b, r, 0);
         double limit = boom.sweep(s, e[0], e[1], e[2], bx, by, bz, Math.max(want, dist), r);
