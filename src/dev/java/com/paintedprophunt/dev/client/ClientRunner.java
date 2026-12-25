@@ -214,6 +214,8 @@ public final class ClientRunner {
         if (h == null || h.surface().id() != id) throw new IllegalStateException("point " + u + "," + v + " of " + s.name() + " is hidden from the camera by " + (h == null ? "nothing (faces away)" : h.surface().name()));
         double[] w = project(p);
         if (w == null || w[0] < 0 || w[1] < 0 || w[0] > 1 || w[1] > 1) throw new IllegalStateException("point is outside the window");
+        double gx = w[0] * mc.getWindow().getGuiScaledWidth(), gy = w[1] * mc.getWindow().getGuiScaledHeight();
+        for (Control c : controls()) if (gx > c.x - 10 && gx < c.x + c.w + 10 && gy > c.y - 10 && gy < c.y + c.h + 10) throw new IllegalStateException("point lies under the control " + c.name);
         return w;
     }
 
@@ -289,17 +291,41 @@ public final class ClientRunner {
             case "project" -> { double[] w = project(new Vec3(d(a[0]), d(a[1]), d(a[2]))); return done(w == null ? "behind" : w[0] + "," + w[1]); }
             case "faces" -> { // entity: id;name;w;h;normal;centre of every paintable face
                 StringBuilder s = new StringBuilder();
-                for (var f : mesh(a[0]).surfaces) { Vec3 c = point(f, .5, .5); s.append(String.format(Locale.ROOT, "%d;%s;%d;%d;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f\n", f.id(), f.name(), f.w(), f.h(), f.normal().x, f.normal().y, f.normal().z, c.x, c.y, c.z)); }
+                BodyView v = BodyView.of(mc.level.getEntity(n(a[0]))); FormMesh rest = v == null ? FormMesh.EMPTY : ClientServices.forms.mesh(v.appearance(), v.id());
+                for (var f : mesh(a[0]).surfaces) { Vec3 c = point(f, .5, .5); var r = rest.byId(f.id()); var q = r == null ? f.normal() : r.normal(); s.append(String.format(Locale.ROOT, "%d;%s;%d;%d;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f\n", f.id(), f.name(), f.w(), f.h(), f.normal().x, f.normal().y, f.normal().z, c.x, c.y, c.z, q.x, q.y, q.z)); }
                 return done(s.toString());
             }
-            case "stroke" -> { // entity | surface | u,v;u,v;... | frames per segment: left drag over a face, u and v from 0 to 1. Coarse on purpose.
-                double[][] p = points(a[2]); int id = n(a[1]), k = n(a[3]); List<Runnable> s = new ArrayList<>();
-                for (double[] q : p) facePoint(a[0], id, q[0], q[1]);
+            case "stroke" -> { // entity | surface | u,v;u,v;.../next drag... | frames per segment: left drags over a face, u and v from 0 to 1. Coarse on purpose.
+                int id = n(a[1]), k = n(a[3]); List<Runnable> s = new ArrayList<>();
                 Consumer<double[]> go = q -> { double[] w = facePoint(a[0], id, q[0], q[1]); cursor(w[0], w[1]); };
+                for (String one : a[2].split("/")) {
+                double[][] p = points(one);
+                for (double[] q : p) facePoint(a[0], id, q[0], q[1]);
                 s.add(() -> go.accept(p[0])); s.add(() -> button(0, true));
                 for (int i = 1; i < p.length; i++) for (int j = 1; j <= k; j++) { double f = (double) j / k; int q = i; s.add(() -> go.accept(new double[]{Mth.lerp(f, p[q - 1][0], p[q][0]), Mth.lerp(f, p[q - 1][1], p[q][1])})); }
-                s.add(() -> {}); s.add(() -> button(0, false));
+                if (k > 1) s.add(() -> {});
+                s.add(() -> button(0, false));
+                }
                 return steps(s, () -> "ok");
+            }
+            case "texels" -> { // texture such as minecraft:block/furnace_front: "width height rrggbb rrggbb ..." of its first square frame
+                var id = net.minecraft.resources.ResourceLocation.parse(a[0]);
+                try (var in = mc.getResourceManager().open(id.withPath("textures/" + id.getPath() + ".png")); NativeImage t = NativeImage.read(in)) {
+                    int w = t.getWidth(), h = Math.min(t.getHeight(), w); StringBuilder o = new StringBuilder(w + " " + h);
+                    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int c = t.getPixelRGBA(x, y); o.append(String.format(" %02x%02x%02x", c & 255, c >> 8 & 255, c >> 16 & 255)); }
+                    return done(o.toString());
+                }
+            }
+            case "pixels" -> { // x,y,z;x,y,z;... what is on screen at these world points: rrggbb rrggbb ...
+                double[][] p = points(a[0]); long at = frameNo + 2;
+                return () -> {
+                    if (frameNo < at) return null;
+                    StringBuilder o = new StringBuilder();
+                    try (NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                        for (double[] q : p) { double[] w = project(new Vec3(q[0], q[1], q[2])); if (w == null || w[0] < 0 || w[0] >= 1 || w[1] < 0 || w[1] >= 1) { o.append("none "); continue; } int c = img.getPixelRGBA((int) (w[0] * img.getWidth()), (int) (w[1] * img.getHeight())); o.append(String.format("%02x%02x%02x ", c & 255, c >> 8 & 255, c >> 16 & 255)); }
+                    }
+                    return o.toString().trim();
+                };
             }
             case "point" -> { double[] w = facePoint(a[0], n(a[1]), d(a[2]), d(a[3])); cursor(w[0], w[1]); return done("ok"); } // entity | surface | u | v: cursor only
             case "paintsum" -> { var p = ClientServices.paints.get(UUID.fromString(a[0]), a[1]); return done((p == null ? 0 : p.revision) + "|" + PaintSum.of(p)); }

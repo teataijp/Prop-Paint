@@ -53,43 +53,40 @@ final class TourCore implements Tour.Scenario {
 
     private void paint() throws Exception {
         wearing(); o.need(Services.paint, "paint");
-        BlockPos floor = o.open(5, 5).offset(2, 0, 2); Vec3 feet = Vec3.atBottomCenterOf(floor);
+        BlockPos floor = o.open(6, 6).offset(3, 0, 3); Vec3 feet = Vec3.atBottomCenterOf(floor);
         o.place(a, feet, feet.add(0, .8, 5)); t.ticks(5);
-        Direction front = facing(); Vec3 n = Vec3.atLowerCornerOf(front.getNormal());
         o.editor(a, true); t.ticks(10); o.shot(a, "editor-open");
-        t.log("editor controls: " + a.op("widgets").replace('\n', ' '));
         // turn the editor camera until the front is in sight
-        Tour.Face f = o.face(o.faces(a, a), front);
-        for (int i = 0; i < 24 && !visible(f); i++) a.op("drag", 1, ".5,.12;.62,.14", 4);
-        t.check(visible(f), "dragging with the right button brings the front into view");
-        o.click(a, "pencil");
-        if (!o.click(a, "#7f7f7f", "grey", "gray", "swatch.*12[0-9]$")) t.log("no swatch found by name, painting with the current colour");
-        for (int i = 0; i < 7; i++) a.op("key", "key.keyboard.right.bracket", "hold", 1);
-        int id = t.get(() -> o.p(a).getId());
-        o.track(b, t.get(() -> o.p(a)), 2.6, .8, 0); // a second viewer, live
-        b.op("cam", feet.x + n.x * 2.6, feet.y + 1.4, feet.z + n.z * 2.6, feet.x, feet.y + .5, feet.z); t.ticks(4); o.shot(b, "live-0");
-        o.pace(6);
-        var drag = a.go("stroke", id, f.id(), ".1,.15;.9,.15;.9,.35;.1,.35;.1,.55;.9,.55", 5);
-        int live = 0; for (int i = 0; i < 6; i++) { t.ticks(5); String s = o.seen(b, a); if (!s.endsWith("|none")) { live++; if (live == 1) o.shot(b, "live-mid-stroke"); } }
-        drag.done(); o.pace(20); t.ticks(8);
-        t.check(!o.painting(a).equals("none"), "the drag reached the server's painting");
-        a.op("stroke", id, f.id(), ".3,.75;.7,.75;.7,.9;.3,.9", 3); t.ticks(8);
+        Tour.Face f = front();
+        for (int i = 0; i < 24 && (i == 0 || !visible(f)); i++) { if (i % 4 == 0) { a.op("cursor", .5, .75); a.op("scroll", -1); } a.op("drag", 1, ".5,.75;.6,.76", 4); t.ticks(2); }
+        t.check(visible(f), "dragging with the right button brings the front into view"); f = front(); t.ticks(5);
+        int id = t.get(() -> o.p(a).getId()); Vec3 n = f.normal(), mid = f.centre(), eye = o.see(mid, n, 2.4);
+        b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, mid.x, mid.y - .1, mid.z); b.op("settle", 8000); o.shot(b, "live-0-white");
+        // one long slow drag, seen while the button is still down
+        o.mustClick(a, "pencil"); o.swatch(a, 0x7f7f7f);
+        var drag = a.go("stroke", id, f.id(), ".1,.15;.9,.15;.9,.35;.1,.35;.1,.55;.9,.55", 12);
+        int live = 0; for (int i = 0; i < 8; i++) { t.ticks(4); String s = o.seen(b, a); if (!s.endsWith("|none") && live++ == 0) o.shot(b, "live-1-mid-stroke"); }
+        drag.done(); t.ticks(5); o.shot(a, "editor-first-stroke");
+        t.check(live > 0, "the second client saw paint while the button was still down");
+        var film = b.go("burst", "live-2-painting", "100,200,320,460");
+        o.copyPicture(a, id, f, "minecraft:block/furnace_front"); film.done(); o.shot(a, "editor-painted");
         art = o.painting(a);
         t.check(art.split(" ").length == 1 && art.startsWith(f.id() + ":"), "only the front " + f.id() + " is painted: " + art);
-        t.check(live > 0, "the second client saw paint while the button was still down");
-        o.synced(b, a); o.synced(a, a);
-        o.both("painted-editor", "live-after");
+        o.synced(b, a); o.synced(a, a); o.shot(b, "live-3-done");
         o.editor(a, false);
-        t.check(o.painting(a).equals(art), "closing the editor keeps the paint");
+        t.check(o.painting(a).equals(art), "closing the editor keeps the paint"); o.shot(a, "painted-own-view");
     }
-    private boolean visible(Tour.Face f) { try { a.op("point", t.get(() -> o.p(a).getId()), f.id(), .1, .1); a.op("point", t.get(() -> o.p(a).getId()), f.id(), .9, .9); return true; } catch (AssertionError e) { return false; } }
+    /** The front keeps its paint whichever way the block was turned since. */
+    private Tour.Face front() { return o.face(o.faces(a, a), facing()); }
+    private boolean visible(Tour.Face f) { try { for (double[] q : new double[][]{{.03, .03}, {.97, .03}, {.03, .97}, {.97, .97}}) a.op("point", t.get(() -> o.p(a).getId()), f.id(), q[0], q[1]); return true; } catch (AssertionError e) { return false; } }
 
     private void back() throws Exception {
-        wearing();
-        Vec3 at = t.get(() -> o.p(a).position()), n = Vec3.atLowerCornerOf(facing().getNormal()), side = new Vec3(-n.z, 0, n.x), mid = at.add(0, .5, 0);
-        o.film(b, mid.add(n.scale(2.6)).add(0, .7, 0), mid, "walk-1-front");
-        o.film(b, mid.add(side.scale(2.6)).add(n.scale(.8)).add(0, .7, 0), mid, "walk-2-side");
-        o.film(b, mid.add(n.scale(-2.6)).add(side.scale(.5)).add(0, .7, 0), mid, "walk-3-white-back");
+        wearing(); walk("walk", front());
+    }
+    /** Around the disguise from its painted front to its back. */
+    private void walk(String name, Tour.Face f) {
+        Vec3 n = f.normal(), mid = t.get(() -> o.p(a).position()).add(0, .5, 0);
+        int i = 0; for (int deg : new int[]{0, 45, 90, 135, 180}) { Vec3 d = n.yRot((float) Math.toRadians(deg)); o.film(b, o.see(mid, d, 2.8), mid, name + "-" + i++ + "-" + (deg == 0 ? "front" : deg == 180 ? "white-back" : deg)); }
     }
 
     /** A wall with free floor in front of it; the furnace has to end up in the floor cell against it. */
@@ -98,6 +95,7 @@ final class TourCore implements Tour.Scenario {
         Tour.View w = o.findSide("wall with free floor in front of it", (l, p, d) -> l.getBlockState(p).isCollisionShapeFullBlock(l, p) && l.getBlockState(p.above()).isCollisionShapeFullBlock(l, p.above())
                 && l.getBlockState(p.relative(d)).isAir() && o.free(l, p.relative(d), 2) && o.free(l, p.relative(d, 2), 2) && o.free(l, p.relative(d, 3), 2));
         BlockPos cell = BlockPos.containing(w.target()).relative(w.face()); // target is the middle of the wall block
+        if (a.state("editor").equals("true")) o.editor(a, false);
         o.place(a, Vec3.atBottomCenterOf(cell.relative(w.face(), 2)), w.target()); o.aim(a, w.target().relative(w.face(), .5));
         a.op("key", "key.keyboard.left.shift", "down"); t.ticks(25); o.shot(a, "lock-progress");
         t.check(!o.locked(a) || t.get(() -> t.server.tickRateManager().tickrate()) != 20, "no lock before two seconds");
@@ -111,7 +109,14 @@ final class TourCore implements Tour.Scenario {
         t.check(o.painting(a).equals(art) || art.equals("none"), "turning keeps the paint");
         o.shot(a, "locked-own-view");
         Vec3 mid = Vec3.atCenterOf(cell), n = Vec3.atLowerCornerOf(w.face().getNormal()), side = new Vec3(-n.z, 0, n.x);
-        o.film(b, mid.add(n.scale(3)).add(0, .6, 0), mid, "locked-front"); o.film(b, mid.add(side.scale(1.8)).add(n.scale(1.8)).add(0, 1, 0), mid, "locked-white-side");
+        // a real furnace beside it for comparison, only for the picture
+        BlockPos next = t.get(() -> { for (Direction d : new Direction[]{w.face().getClockWise(), w.face().getCounterClockWise()}) if (o.level().getBlockState(cell.relative(d)).isAir() && !o.p(a).getBoundingBox().intersects(new net.minecraft.world.phys.AABB(cell.relative(d)))) return cell.relative(d); return null; });
+        if (next != null) {
+            t.run(() -> o.level().setBlockAndUpdate(next, Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, w.face())));
+            Vec3 both = mid.add(Vec3.atCenterOf(next)).scale(.5); o.film(b, o.see(both, n, 2.6), both, "locked-beside-a-real-furnace"); o.film(b, o.see(both, n.add(side.scale(next.equals(cell.relative(w.face().getClockWise())) ? 1.2 : -1.2)), 2.8), both, "locked-beside-a-real-furnace-angled");
+            t.run(() -> o.level().setBlockAndUpdate(next, Blocks.AIR.defaultBlockState()));
+        }
+        o.film(b, o.see(mid, n, 3), mid, "locked-front"); o.film(b, o.see(mid, side.add(n.scale(.4)), 2.6), mid, "locked-white-side");
     }
 
     private void blocked() throws Exception {
