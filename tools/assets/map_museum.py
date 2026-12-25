@@ -326,7 +326,7 @@ def court(b):
     for z, o in ((18, 1), (37, -1)):
         for x in (33, 40, 47, 54): b.fill(x, 13, z, x, 20, z, 'quartz_pillar'); b.set(x, 12, z, 'chiseled_quartz_block'); b.set(x, 20, z, 'chiseled_quartz_block')
         for i, x in enumerate((37, 51)): b.mesh('tapestry_' + ('teal', 'red')[(i + (z > 20)) % 2], x, 19.7, 18.12 if z == 18 else 37.88, 0 if z == 18 else 180)
-        for x in (43, 44): b.fill(x, 14, z - o, x, 17, z - o, None); b.set(x, 13, z - o, 'chiseled_quartz_block'); b.set(x, 14, z - o, 'decorated_pot[facing=%s]' % ('south' if o > 0 else 'north') if x == 43 else pick(*GREENS)); b.set(x, 18, z - o, stair('quartz', 'north' if o > 0 else 'south', True))
+        for x in (43, 44) if o > 0 else (): b.fill(x, 14, z - o, x, 17, z - o, None); b.set(x, 13, z - o, 'chiseled_quartz_block'); b.set(x, 14, z - o, 'decorated_pot[facing=%s]' % ('south' if o > 0 else 'north') if x == 43 else pick(*GREENS)); b.set(x, 18, z - o, stair('quartz', 'north' if o > 0 else 'south', True))
     # ivy down the walls, bridge rails
     for x in range(30, 58):
         for z in (26, 29): b.set(x, U, z, 'smooth_quartz' if x % 7 == 2 else 'iron_bars'); x % 7 == 2 and b.set(x, U + 1, z, pick(*GREENS, 'lantern', *FLOWERS))
