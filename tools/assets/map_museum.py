@@ -789,7 +789,7 @@ def scene(b, people=True):
     for e in b.props + b.mobs + b.npcs: s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {}))
     s.soup.all(dict(manifest(b), ropes=[])) # the posts and cords are meshes already
     return s
-def look(d, views, size=(720, 405)):
+def look(d, views, size=(960, 540)):
     b = museum(); s = scene(b); s.shoot([('%s/%s.png' % (d, v), VIEWS[v], None) for v in views if v in VIEWS], size, MAN['time'])
     if 'plan' in views: s.plan(d + '/plan.png', 8, (1160, 970)); s.plan(d + '/plan_up.png', 17, (1160, 970))
 def reachable(b, w, h, start=(44.5, 4., 27.5)):

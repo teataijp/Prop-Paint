@@ -55,3 +55,21 @@ Interior grid, walls two blocks thick. Ground feet level 4, upper 13. x runs eas
 Ground loop west: hall, small masters, teal, oxblood, workshop, court. Ground loop east: hall, café, natural history, court. South loop: shop, forecourt, café. Upper loop: balcony, mustard, modern, bridge, history balcony, terrace, balcony.
 Ways up: twin stairs in the hall, history stair, outer stair from the forecourt to the terrace. Release: the south shutter opens into natural history, the west shutter into the depot, both at once.
 Ropes run the whole length of every picture wall, 1.5 blocks deep, and end at corners or at pilasters which stand one block proud, so nobody can look along a picture from a doorway.
+
+## 3. As built
+Generators: `tools/assets/museum_art.py` (pictures), `tools/mesh/museum.py` (meshes, reads the frame list of the map), `tools/assets/map_museum.py` (map; `check` = numbers, sight and wall checks per picture, `look DIR` = renders).
+Order after a change of pictures or frames: art, mesh, map.
+
+| Measure | Value |
+|---|---|
+| Play area | 86 x 69 blocks, 5934 m2 |
+| Reach (`audit.py`) | standing seekers 6648 (5.4 x test arena), crawling 6834, hiders 6821 |
+| Props | 3003 blocks of 207 kinds, 68 kinds with 8 or more; 96 % of the reachable surface is ordinary blocks |
+| Scenery | 284 meshes of 63 kinds, 39,114 quads in the whole map, about 6,100 in view at most |
+| Pictures | 39, four of them blank; 38 carry a title sign, "Untitled" in the teal gallery has none |
+| Ropes | 25 strips, 1.5 deep, up to the ceiling so nobody climbs along the top. Nearest seeker eye 1.45 in front of a picture plane, flattest look about 3 degrees and only from far away |
+| Light | darkest reachable floor 5; unseen `light` blocks under the ceilings and before every picture |
+| Fixture | `map/museum`: loads, spawns, two solid blocks behind and clear air before every picture, rope in front, both shutters |
+
+**Every wing by colour.** Teal: warped wood and dark prismarine. Oxblood: mangrove and red nether brick. Mustard: yellow terracotta and bamboo. Small Masters: wool sky. Shop: cherry. Depot: brick over a teal and yellow band. A polished border with corner dots repeats the colour in the floor, thresholds announce the next wing.
+**Known and accepted.** The history balcony has one narrow passage at its north end. The forecourt is the emptiest place.
