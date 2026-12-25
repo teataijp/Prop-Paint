@@ -13,7 +13,7 @@ NAME = 'closing_time'; OUT = ROOT + '/src/main/resources/data/paintedprophunt/pa
 R = random.Random(19)
 pick = lambda *s: R.choice(s)
 LO, HI = (-12, 1, -12), (99, 34, 80)
-COP, PALE, BIRCH, WHITE, BRICK, LIGHT = 'waxed_oxidized_cut_copper', 'smooth_quartz', 'birch_planks', 'white_concrete', 'quartz_bricks', 'pearlescent_froglight'
+COP, PALE, CREAM, BIRCH, WHITE, BRICK, LIGHT = 'waxed_oxidized_cut_copper', 'smooth_quartz', 'smooth_sandstone', 'birch_planks', 'white_concrete', 'quartz_bricks', 'pearlescent_froglight'
 SLAB = 'smooth_quartz_slab[type=top]'
 con = lambda c: c + '_concrete'
 candle = lambda c, n=3: '%s_candle[candles=%d,lit=true]' % (c, n)
@@ -42,6 +42,7 @@ def tree(b, x, y, z, h, r, log, leaf, w=1, seed=1):
             if d < r + .2 - q.random() * .7 and p not in b.b: b.set(*p, leaf + '[persistent=true]')
 
 # ---- shell ----
+def food(x, y, z): return PALE if y == 5 else con('yellow') if y > 9 else WHITE
 def paint(x, z, f):
     """Wall colour of the room on storey f that this wall cell belongs to."""
     if x > 67: return ('bricks' if f == 0 else WHITE)
@@ -49,10 +50,10 @@ def paint(x, z, f):
     return 'red_terracotta' if z > 45 else 'light_blue_concrete' if z < 18 else BRICK
 def shell(b):
     b.fill(3, 2, 3, 88, 3, 60, 'stone'); b.fill(4, 4, 4, 67, 4, 59, PALE); b.fill(68, 4, 4, 87, 4, 59, 'smooth_stone')
-    skin = lambda x, y, z: COP if y in (4, 13, 22) else PALE if y in (5, 14) else paint(x, z, y > 13)
-    b.walls(3, 4, 3, 28, 12, 60, lambda x, y, z: COP if y == 4 else PALE if y == 5 else 'yellow_terracotta'); b.walls(67, 4, 3, 88, 12, 60, lambda x, y, z: 'stone_bricks' if y < 6 else 'bricks'); b.walls(67, 13, 3, 88, 22, 60, lambda x, y, z: COP if y in (13, 22) else PALE if y == 14 else BRICK if z < 31 else WHITE)
+    skin = lambda x, y, z: COP if y in (4, 13, 22) else PALE if y in (5, 11, 14, 21) else paint(x, z, y > 13)
+    b.walls(3, 4, 3, 28, 12, 60, lambda x, y, z: COP if y == 4 else food(x, y, z)); b.walls(67, 4, 3, 88, 12, 60, lambda x, y, z: 'stone_bricks' if y < 6 else 'bricks'); b.walls(67, 13, 3, 88, 22, 60, lambda x, y, z: COP if y in (13, 22) else PALE if y == 14 else BRICK if z < 31 else WHITE)
     b.walls(28, 4, 3, 67, 22, 60, skin)
-    b.fill(27, 5, 4, 27, 11, 59, lambda x, y, z: PALE if y == 5 else 'yellow_terracotta'); b.fill(68, 5, 4, 68, 11, 59, lambda x, y, z: 'stone_bricks' if y < 6 else 'bricks') # the wings have their own paint on the shared walls
+    b.fill(27, 5, 4, 27, 11, 59, food); b.fill(68, 5, 4, 68, 11, 59, lambda x, y, z: 'stone_bricks' if y < 6 else 'bricks') # the wings have their own paint on the shared walls
     b.fill(27, 14, 3, 27, 22, 60, lambda x, y, z: COP if y == 22 else PALE if y == 14 else BRICK); b.fill(68, 14, 4, 68, 21, 20, lambda x, y, z: PALE if y == 14 else BRICK); b.fill(68, 14, 44, 68, 21, 59, lambda x, y, z: PALE if y == 14 else WHITE) # and so have the fronts towards car park, garden and living
     # ceilings and floors: lamps lie flush in a regular grid, light blocks below them carry it down
     def ceiling(x0, z0, x1, z1, y, ox=0, oz=0, sx=8, sz=7):
@@ -60,20 +61,18 @@ def shell(b):
             u, v = (x - x0 - ox) % sx, (z - z0 - oz) % sz; b.set(x, y, z, LIGHT if u < 2 and v < 2 else WHITE)
     ceiling(4, 4, 27, 59, 12, 3, 4); ceiling(28, 4, 67, 18, 12, 3, 3); ceiling(28, 45, 67, 59, 12, 3, 3); ceiling(28, 19, 34, 44, 12, 3, 3, 9); ceiling(61, 19, 67, 44, 12, 2, 3, 9); ceiling(68, 4, 87, 59, 12, 3, 3)
     ceiling(29, 4, 66, 18, 22, 2, 3); ceiling(29, 45, 66, 59, 22, 2, 3); ceiling(29, 19, 34, 44, 22, 2, 3, 9); ceiling(61, 19, 66, 44, 22, 1, 3, 9); ceiling(68, 32, 87, 59, 22, 2, 3)
-    b.fill(29, 13, 4, 66, 13, 59, BIRCH); b.fill(68, 13, 32, 87, 13, 59, BIRCH); b.fill(68, 13, 4, 87, 13, 31, 'smooth_sandstone'); b.fill(3, 13, 3, 26, 13, 60, 'gray_concrete'); b.fill(27, 13, 3, 27, 13, 60, COP)
+    b.fill(29, 13, 4, 66, 13, 59, PALE); b.fill(68, 13, 32, 87, 13, 59, PALE); b.fill(68, 13, 4, 87, 13, 31, CREAM); b.fill(3, 13, 3, 26, 13, 60, 'gray_concrete'); b.fill(27, 13, 3, 27, 13, 60, COP)
     b.fill(29, 23, 4, 66, 23, 59, WHITE); b.fill(68, 23, 32, 87, 23, 59, WHITE); b.walls(28, 23, 3, 67, 24, 60, COP)
-    # atrium: void, copper edge, lantern of glass, four pillars
+    # atrium: void, copper edge, lantern of glass, no pillar anywhere
     b.fill(35, 12, 19, 60, 13, 44, None); b.fill(35, 22, 19, 60, 23, 44, None); b.fill(35, 9, 19, 60, 9, 44, None)
     for y in (12, 13, 22, 23): b.walls(34, y, 18, 61, y, 45, COP)
     for y in (24, 25, 26): b.walls(34, y, 18, 61, y, 45, lambda x, y, z: COP if x in (34, 61) and z in (18, 45) or (x - 34) % 9 == 0 and z in (18, 45) or (z - 18) % 9 == 0 and x in (34, 61) else 'glass')
     b.fill(34, 27, 18, 61, 27, 45, lambda x, y, z: COP if (x - 34) % 9 == 0 or (z - 18) % 9 == 0 or x == 61 or z == 45 else 'glass')
-    for x, z in ((34, 18), (61, 18), (34, 45), (61, 45)):
-        for y0, y1 in ((5, 11), (14, 21)): b.fill(x, y0, z, x, y1, z, 'quartz_pillar')
     for x, z in line(43, 27, 52, 36): # Gerald's floor
         if math.hypot(x + .5 - 48, z + .5 - 32) < 5: b.set(x, 4, z, COP)
     # balustrade, open where the escalators land
     for x, z in line(35, 18, 60, 18) + line(35, 45, 60, 45) + line(34, 19, 34, 44) + line(61, 19, 61, 44):
-        if not (x in (34, 61) and 30 <= z <= 33): b.set(x, 14, z, 'glass_pane')
+        if not (z in (18, 45) and 46 <= x <= 49): b.set(x, 14, z, 'glass_pane')
 def openings(b):
     def gate(x0, x1, z0, z1, y, h): b.fill(x0, y, z0, x1, y + h - 1, z1, None); b.fill(x0, y + h, z0, x1, y + h, z1, COP)
     gate(27, 28, 8, 14, 5, 5); gate(27, 28, 46, 52, 5, 5); gate(67, 68, 7, 13, 5, 5); gate(67, 68, 46, 52, 5, 5)
@@ -90,9 +89,9 @@ def windows(b):
 def stairs(b):
     # food hall to car park
     b.fill(4, 9, 8, 6, 13, 16, None); stair_run(b, 4, 6, 16, -1, 5, 9, 'polished_andesite_stairs')
-    b.walls(3, 14, 5, 7, 17, 17, BRICK); b.fill(3, 18, 5, 7, 18, 17, COP); b.fill(7, 14, 5, 7, 16, 7, None); b.set(7, 14, 5, BRICK); b.fill(7, 14, 5, 7, 17, 5, BRICK); b.fill(4, 14, 5, 6, 16, 5, None); b.set(5, 17, 9, 'light[level=14]'); b.set(5, 8, 17, 'light[level=12]')
+    b.walls(3, 14, 5, 7, 17, 17, BRICK); b.fill(3, 18, 5, 7, 18, 17, COP); b.fill(7, 14, 5, 7, 16, 7, None); b.set(7, 14, 5, BRICK); b.fill(7, 14, 5, 7, 17, 5, BRICK); b.fill(4, 14, 5, 6, 16, 5, None); b.set(5, 17, 9, 'light[level=14]')
     # stock room to garden
-    b.fill(85, 9, 6, 87, 13, 14, None); stair_run(b, 85, 87, 14, -1, 5, 9, 'polished_andesite_stairs'); b.fill(84, 14, 6, 84, 14, 14, 'glass_pane'); b.fill(84, 14, 15, 87, 14, 15, 'glass_pane'); b.set(86, 10, 10, 'light[level=14]')
+    b.fill(85, 9, 6, 87, 13, 14, None); stair_run(b, 85, 87, 14, -1, 5, 9, 'polished_andesite_stairs'); b.fill(84, 14, 6, 84, 14, 14, 'glass_pane'); b.fill(84, 14, 15, 87, 14, 15, 'glass_pane')
 def tunnel(b):
     """Service tunnel one block below the floor, one high. Each mouth is two cells long, so everybody can climb out."""
     for x, z in line(23, 22, 74, 22) + line(63, 10, 63, 22): b.set(x, 3, z, None); b.set(x, 2, z, 'stone_bricks' if (x + z) % 9 else 'sea_lantern')
@@ -120,7 +119,7 @@ def cloth(b):
     for x0, c in ((29, 'red'), (64, 'blue')): b.fill(x0, 5, 15, x0 + 2, 6, 17, c + '_wool') # two piles in the corners
 def food_hall(b):
     # bakery along the north wall
-    b.fill(9, 5, 4, 26, 11, 4, lambda x, y, z: PALE if y == 5 else 'yellow_terracotta')
+    b.fill(9, 5, 4, 26, 11, 4, food)
     for x in range(11, 25, 2):
         for y in (5, 7): b.set(x, y, 4, 'smoker[facing=south,lit=%s]' % str((x + y) % 4 == 0).lower())
     b.fill(13, 5, 7, 21, 5, 7, BIRCH)
@@ -139,7 +138,7 @@ def security(b):
     for x in (71, 77):
         for z in (30, 33): b.set(x, 10, z, LIGHT)
     rows = [con('white'), con('red'), con('red'), con('white')]
-    b.fill(68, 5, 28, 68, 8, 35, None); b.fill(67, 5, 28, 67, 8, 35, lambda x, y, z: rows[y - 5]); b.fill(74, 5, 26, 78, 8, 26, lambda x, y, z: rows[y - 5])
+    b.fill(68, 5, 30, 68, 8, 36, None); b.fill(67, 5, 30, 67, 8, 36, lambda x, y, z: rows[y - 5]); b.fill(74, 5, 26, 78, 8, 26, lambda x, y, z: rows[y - 5])
     for z in range(29, 35): b.set(80, 5, z, 'barrel[facing=west]'); b.set(80, 6, z, 'barrel[facing=west]')
 def stock(b):
     crates = ['oak_planks', 'barrel[facing=up]', 'spruce_planks']
@@ -160,10 +159,12 @@ def toys(b):
     for x, z, c in ((34, 9, 'yellow'), (34, 5, 'red'), (29, 9, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
     for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
     b.fill(31, 14, 9, 32, 15, 9, None) # its gate
-    shelf(b, line(66, 8, 66, 15), 14, [['note_block'], [con('red'), con('blue')], ['note_block']])
+    for x0 in (38, 53): b.fill(x0, 14, 4, x0 + 5, 15, 4, 'red_shulker_box[facing=up]') # equal boxes in two stacks beside the rabbit
 def fashion(b):
     b.fill(38, 13, 50, 57, 13, 53, 'red_wool')
-    for x in range(40, 56): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
+    for x in range(43, 53): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
+    for x0 in (31,): # a row of suitcases
+        for x in range(x0, x0 + 6): b.set(x, 14, 59, 'chest[facing=north]')
     w = [['red_wool', 'white_wool'], ['white_wool', 'black_wool'], ['black_wool', 'red_wool']]
     for x in (29, 66): shelf(b, line(x, 47, x, 57), 14, w, 4)
 def garden(b):
@@ -182,7 +183,6 @@ def garden(b):
     tree(b, 76, 15, 17, 5, 4, 'oak_log', 'oak_leaves', 2, 5)
     for x in range(70, 82): b.set(x, 14, 4, 'spruce_planks'); b.set(x, 15, 4, 'potted_red_tulip') # flower tables
     for z in range(6, 17): b.set(69, 14, z, 'oak_leaves[persistent=true]')
-    for x, z in ((71, 9), (71, 26), (83, 26), (82, 18)): b.set(x, 18, z, 'light[level=14]')
 def living(b):
     def stage(z0, z1, c):
         for z in (z0 - 1, z1 + 1): b.fill(81, 14, z, 87, 17, z, con(c))
@@ -193,7 +193,8 @@ def living(b):
     for z in range(43, 50): b.set(86, 14, z, 'furnace[facing=west,lit=%s]' % str(z == 46).lower() if z % 2 == 0 else 'barrel[facing=up]') # the kitchen
     for z in range(52, 59): b.fill(86, 14, z, 86, 16, z, 'bookshelf') # the study
     b.set(83, 14, 55, 'birch_stairs[facing=west]')
-    for z in range(47, 55): b.set(69, 14, z, 'birch_stairs[facing=west]')
+    b.fill(69, 14, 32, 72, 15, 32, 'barrel[facing=south]') # chests of drawers
+    for x in range(70, 78): b.set(x, 14, 59, 'birch_stairs[facing=south]') # chairs below the window
 def car_park(b):
     for x0, z0, x1, z1 in ((3, 3, 26, 3), (3, 60, 26, 60), (3, 3, 3, 60)): b.fill(x0, 14, z0, x1, 14, z1, PALE); b.fill(x0, 15, z0, x1, 15, z1, 'iron_bars')
     for z in range(23, 57, 5): b.fill(4, 13, z, 8, 13, z, con('white')) # bays
@@ -224,13 +225,11 @@ def street(b):
     b.fill(-12, 3, -12, 2, 3, 60, 'gray_concrete'); b.fill(3, 3, -12, 99, 3, 2, 'gray_concrete')
 
 def light(b):
-    """Unseen light between the lamps, four above each floor, so that no corner of a room is dim."""
-    for y in (9, 11, 18, 21):
-        for x, z in line(5, 5, 87, 58):
-            if (x - 6) % 5 or (z - 6) % 5 or (x, y, z) in b.b or (x, y - 1, z) in b.b: continue
-            if y > 13 and x < 28 and (y > 18 or x % 2 or z % 2): continue # the car park keeps some evening
-            b.set(x, y, z, 'light[level=14]')
-    for x, y, z in ((80, 5, 48), (80, 5, 52), (80, 5, 56), (84, 9, 28), (84, 9, 32), (84, 9, 36), (76, 9, 24), (5, 9, 6), (5, 7, 8), (5, 12, 12), (70, 9, 24), (80, 8, 28), (74, 8, 28), (86, 12, 10), (84, 17, 40), (84, 17, 52), (84, 17, 46), (84, 17, 34), (84, 17, 58)): (x, y, z) not in b.b and b.set(x, y, z, 'light[level=13]')
+    """Unseen light in one full plane per storey, wall to wall, so that walls and ceilings are lit evenly."""
+    for y, x0 in ((9, 4), (18, 29)):
+        for x, z in line(x0, 4, 87, 59):
+            if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=14]')
+    for x, y, z in ((80, 5, 48), (80, 5, 52), (80, 5, 56), (5, 7, 8), (5, 12, 12), (86, 12, 10)): (x, y, z) not in b.b and b.set(x, y, z, 'light[level=13]') # below the lorry, on the stairs
 def build():
     R.seed(19); b = Build()
     for f in (shell, openings, windows, atrium, perfume, cloth, food_hall, security, stock, toys, fashion, garden, living, car_park, stairs, tunnel, street, light): f(b)
@@ -240,14 +239,14 @@ def build():
 def M_(mesh, x, y, z, yaw=0, scale=1, **motion): return {'mesh': 'closing_time/' + mesh, 'pos': [x, y, z], **({'yaw': yaw} if yaw else {}), **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {})}
 def T_(text, x, y, z, yaw=0, size=1.1, color='#f2c14e', outline='#5a3a1a', **k): return {'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': 'bold', 'color': color, 'outline': outline, 'glow': True, **k}
 def scenery():
-    s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32), M_('escalator', 48, 5, 32, 180), M_('bottle_stand', 48, 5, 52.5), M_('bottle', 48, 5.94, 52.5, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 48, 14, 6.4)]
+    s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32, -90), M_('escalator', 48, 5, 32, 90), M_('bottle_stand', 48, 5, 52.5), M_('bottle', 48, 5.94, 52.5, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 48, 14, 6.4)]
     s += [M_('lady_teal', 41.5, 14, 51.9, 180), M_('gent', 48, 14, 51.9, 180), M_('lady_red', 54.5, 14, 51.9, 180), M_('lady_red', 36.5, 6, 59.48, 0)]
     s += [M_('till', x, 6, 51.5, 90) for x in (11, 19)] + [M_('bread', 16.1, 6, 7.5), M_('bread', 18.4, 6, 7.5)]
     s += [M_('forklift', 73.5, 5, 18.6, 180), M_('car_red', 6.4, 14, 30.9, -90), M_('car_teal', 6.4, 14, 45.9, -90), M_('car_red', 22, 14, 53, 180)]
     return s
 def texts():
     return [T_('CLOTH', 40.5, 13, 19.09), T_('TOYS', 40.5, 23, 19.09), T_('PERFUME', 55.5, 13, 44.91, 180), T_('FASHION', 55.5, 23, 44.91, 180), T_('FOOD HALL', 29.09, 8.4, 32, -90), T_('GARDEN', 66.91, 20.6, 24.5, 90), T_('LIVING', 66.91, 20.6, 40.5, 90),
-            T_('WE ARE CLOSED', 66.91, 10.2, 32, 90, .9), T_("PUMPERNICKEL'S", 26.86, 20.6, 32, 90, 2.4, '#ff5a8a', '#4a1030', depth=.2)]
+            T_('WE ARE CLOSED', 66.91, 10.2, 33.5, 90, .9), T_("PUMPERNICKEL'S", 26.86, 20.6, 32, 90, 2.4, '#ff5a8a', '#4a1030', depth=.2)]
 spot = lambda x, y, z, yaw=0: {'pos': [x, y, z], 'yaw': yaw}
 box = lambda *a: {'from': list(a[:3]), 'to': list(a[3:])}
 MAP = {
@@ -256,10 +255,10 @@ MAP = {
     'spawns': {
         'hiders': [spot(43.5, 5, 46.5, 180), spot(52.5, 5, 46.5, 180), spot(40.5, 5, 32.5, -90), spot(55.5, 5, 31.5, 90), spot(44.5, 5, 16.5, 180), spot(51.5, 5, 16.5, 180), spot(31.5, 5, 19.5, 90), spot(31.5, 5, 44.5, 90),
                    spot(40.5, 14, 47.5 - 1, 0), spot(47.5, 14, 48.9, 0), spot(55.5, 14, 46.5, 0), spot(40.5, 14, 16.5, 180), spot(48.5, 14, 16.5, 180), spot(55.5, 14, 16.5, 180), spot(31.5, 14, 28.5, 90), spot(64.5, 14, 36.5, -90)],
-        'seekers': [spot(x + .5, 5, z + .5, 90) for x in (71, 73, 75) for z in (29, 31, 33)],
+        'seekers': [spot(x + .5, 5, z + .5, 90) for x in (71, 73, 75) for z in (30, 32, 34)],
         'conversions': [spot(73.5, 5, 32.5, 90), spot(76.5, 5, 32.5, 90), spot(84.5, 5, 32.5, 0), spot(74.5, 5, 41.5, 90), spot(14.5, 14, 36.5, 180)]},
     'waiting': box(67, 4, 26, 81, 11, 37),
-    'doors': [{'id': 'shutter', 'region': box(67, 5, 28, 67, 8, 35), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 60}, 'sound': 'minecraft:block.iron_door.open'},
+    'doors': [{'id': 'shutter', 'region': box(67, 5, 30, 67, 8, 36), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 60}, 'sound': 'minecraft:block.iron_door.open'},
               {'id': 'stock_shutter', 'region': box(74, 5, 26, 78, 8, 26), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 60}, 'sound': 'minecraft:block.iron_door.open'}],
     'play': box(4, 3, 4, 87, 29, 59), 'spectate': box(-4, 3, -4, 95, 33, 72), 'protected': [],
     'dressing': {
@@ -272,7 +271,7 @@ MAP = {
 
 # eye of a hunter: 2.4 above the floor
 VIEWS = {
-    'preview': (59.5, 16.6, 46.2, 45, 12.5, 27, 88), 'entrance': (50.6, 7.4, 57, 47.4, 9.4, 36, 85), 'release': (66, 7.4, 32, 48, 10, 32, 88), 'gallery': (33, 16.4, 43, 52, 13, 27, 88), 'gallery_south': (48.5, 16.4, 46.6, 48, 15.5, 20, 88), 'gallery_north': (47, 16.4, 16.5, 48, 15.5, 44, 88), 'ground_west': (31, 7.4, 43, 52, 10, 27, 88),
+    'preview': (58.6, 16.6, 47.4, 46, 12.8, 26, 88), 'entrance': (52.2, 7.4, 57.4, 47.4, 9.4, 36, 85), 'release': (66, 7.4, 33.5, 48, 11, 32, 90), 'gallery': (33, 16.4, 43, 52, 13, 27, 88), 'landing': (48.3, 16.4, 46.4, 48, 17.5, 32, 88), 'gallery_north': (43, 16.4, 16.5, 49, 14, 40, 88), 'gallery_east': (64.5, 16.4, 33, 40, 15, 31, 88), 'ground_west': (31.5, 7.4, 36, 52, 11, 30, 88),
     'perfume': (31, 7.4, 45.5, 52, 6.4, 54, 85), 'windows': (45, 7.4, 53.5, 36, 7, 60, 80), 'cloth': (48, 7.4, 20, 47, 7, 4, 90), 'food_hall': (25.6, 7.4, 48.5, 10, 6.4, 24, 85), 'food_hall_north': (15.5, 7.4, 44, 15.5, 6.8, 5, 80), 'bakery': (22, 7.4, 14.5, 16, 6.4, 4, 85), 'checkouts': (24, 7.4, 57.5, 9, 6, 46, 85),
     'stock': (70, 7.4, 23, 79, 6.6, 5, 88), 'loading': (71, 7.4, 40, 82, 6.8, 54, 88), 'security': (70, 7.4, 35.6, 79, 6.6, 28, 90),
     'toys': (55, 16.4, 20 - 2.6, 45, 16, 6, 90), 'toys_west': (62, 16.4, 16, 38, 15.4, 8, 85), 'fashion': (33, 16.4, 46.6, 52, 15, 54, 85), 'garden': (69, 16.4, 27, 80, 17.5, 12, 90), 'living': (69.5, 16.4, 41, 84, 15, 47, 95), 'living_south': (70, 16.4, 57.6, 85, 15, 45, 90), 'car_park': (10, 16.4, 57, 21, 17.5, 28, 85), 'car_park_north': (12, 16.4, 8.5, 20, 17, 40, 85)}

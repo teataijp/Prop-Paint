@@ -48,14 +48,15 @@ public final class MapClosingTimeTests {
             t.run(Services.maps::discard);
         });
         DevMod.add("map/closing_escalator", t -> { // both escalators, up to the gallery and down again, as a hunter (1.5) and as a hider (0.5)
-            Bot b = t.bot("Rola"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 o = a.seekers().get(0).pos().subtract(71.5, 5, 29.5).add(48, 5, 32); double r = 8.9;
+            Bot b = t.bot("Rola"); MapService.Arena a = MapTests.prepare(t, ID, new long[2]); Vec3 o = a.seekers().get(0).pos().subtract(71.5, 5, 30.5).add(48, 5, 32); double r = 8.9;
             for (double scale : new double[]{1.5, .5}) {
                 t.run(() -> b.player.getAttribute(Attributes.SCALE).setBaseValue(scale));
                 for (int turn : new int[]{1, -1}) for (int dir : new int[]{1, -1}) { // turn -1: the one on the other side
-                    // way points from the floor in front to the gallery, in the frame of the first escalator
+                    // way points from the floor in front to the gallery, first as the mesh stands (south to east), then a quarter turn on, as it is placed (east to north)
                     java.util.List<Vec3> way = new java.util.ArrayList<>(); way.add(new Vec3(-.6, 0, r));
                     for (int d = 86; d >= 10; d -= 4) way.add(new Vec3(r * Math.cos(Math.toRadians(d)), 0, r * Math.sin(Math.toRadians(d))));
                     way.add(new Vec3(9.6, 0, 0)); way.add(new Vec3(15.2, 0, 0));
+                    way.replaceAll(w -> new Vec3(w.z, 0, -w.x));
                     if (dir < 0) java.util.Collections.reverse(way);
                     Vec3 first = way.get(0).scale(turn); double y0 = dir > 0 ? .1 : 9.1, goal = dir > 0 ? 9 : 0;
                     t.run(() -> { b.walk = Vec3.ZERO; MapTests.tp(b, a.level(), o.add(first.x, y0, first.z)); }); t.ticks(15);
