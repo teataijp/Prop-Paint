@@ -48,7 +48,7 @@ Alone? `/paint test` gives you the whole round without victory checks. On the de
 | Hider | R / G | back to the white figure / taunt |
 | Hider | hold Shift 2 s, then A / D | attach, then turn by a quarter |
 | Everyone in a round | F | open or close the paint editor |
-| Everyone in a round | mouse wheel | zoom, all the way in is first person |
+| Hider | mouse wheel | zoom, all the way in is first person (seekers are always in first person, except while painting) |
 | Seeker | left-click / hold Shift | fire / crawl |
 | Spectator | left / right click | previous / next player |
 | Lobby | H | match settings |

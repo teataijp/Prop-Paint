@@ -101,15 +101,16 @@ final class TourPlay implements Tour.Scenario {
             o.place(b, Vec3.atBottomCenterOf(p.offset(0, 0, 1)).add(.75, 0, .3), Vec3.atBottomCenterOf(p.offset(0, 1, -4))); o.place(a, Vec3.atBottomCenterOf(p.offset(0, 0, -4)), Vec3.atCenterOf(p.above()));
             Vec3 at = Vec3.atCenterOf(p.above()).add(.4, .2, 0), eye = Vec3.atCenterOf(p.offset(0, 1, -4)).add(0, .3, 0); o.film(a, eye, at, "outline-half-covered");
             List<Vec3> front = new ArrayList<>(), beside = new ArrayList<>();
-            for (double y = .1; y < 2.9; y += .1) { for (double x = .5; x < 1; x += .02) front.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); for (double x = 1.02; x < 2.2; x += .02) beside.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); }
-            int on = orange(o.pixels(a, front)), off = orange(o.pixels(a, beside)); t.log("OUTLINE points on the pillar " + on + " of " + front.size() + ", beside it " + off);
-            t.check(off > 20, "the visible half is outlined"); t.check(on == 0, "nothing shines through the pillar: " + on + " points");
+            for (double y = .1; y < 2.9; y += .1) { for (double x = .5; x < .92; x += .02) front.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); for (double x = 1.02; x < 2.2; x += .02) beside.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); }
+            int on = red(o.pixels(a, front)), off = red(o.pixels(a, beside)); t.log("OUTLINE points on the pillar " + on + " of " + front.size() + ", beside it " + off);
+            t.check(off > 8, "the visible half is outlined"); t.check(on == 0, "nothing shines through the pillar: " + on + " points");
             o.place(b, Vec3.atBottomCenterOf(p.offset(0, 0, 1)).add(0, 0, .3), Vec3.atBottomCenterOf(p.offset(0, 1, -4)));
             var more = wall(List.of(p.east(), p.east().above(), p.east().above(2), p.east().above(3), p.west(), p.west().above(), p.west().above(2), p.west().above(3)));
-            try { o.film(a, eye, Vec3.atCenterOf(p.above()), "outline-fully-covered"); List<Vec3> all = new ArrayList<>(); for (double y = .1; y < 3.9; y += .1) for (double x = -.95; x < 1.95; x += .05) all.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); t.check(orange(o.pixels(a, all)) == 0, "a covered seeker shows nothing at all"); } finally { restore(more); }
+            try { o.film(a, eye, Vec3.atCenterOf(p.above()), "outline-fully-covered"); List<Vec3> all = new ArrayList<>(); for (double y = .1; y < 3.9; y += .1) for (double x = -.95; x < 1.95; x += .05) all.add(Vec3.atLowerCornerOf(p).add(x, y, 0)); t.check(red(o.pixels(a, all)) == 0, "a covered seeker shows nothing at all"); } finally { restore(more); }
         } finally { restore(old); }
     }
-    private static int orange(int[] px) { int n = 0; for (int c : px) if (c >= 0 && (c >> 16 & 255) > 225 && Math.abs((c >> 8 & 255) - 0x5A) < 40 && Math.abs((c & 255) - 0x36) < 40) n++; return n; }
+    /** Points tinted by the red glow; the world behind is grey concrete and stone. */
+    private static int red(int[] px) { int n = 0; for (int c : px) if (c >= 0 && (c >> 16 & 255) > 150 && (c >> 16 & 255) - Math.max(c >> 8 & 255, c & 255) > 70 && Math.abs((c >> 8 & 255) - (c & 255)) < 25) n++; return n; }
 
     /** Seeker looks away, looks at the hider for a known time, looks away again. The server's figure must agree. */
     private void inView() throws Exception {

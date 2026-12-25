@@ -139,6 +139,8 @@ public final class Director implements ClientServices.Cameras {
         SOLIDS.own = p.getUUID();
         Vec3 f = Vec3.directionFromRotation(pitch, yaw);
         double r = radius();
+        // Seekers hunt through their own eyes. Only the paint editor, which brings its own camera, shows them from outside.
+        RIG.pinToEyes(v != null && v.role() == Role.SEEKER);
         RIG.step(SOLIDS, BODY, -f.x, -f.y, -f.z, r, dt);
         RIG.place(SOLIDS, BODY, -f.x, -f.y, -f.z, r, OUT);
         // An unlocked block turns with the view in the same frame, not a tick later.
