@@ -26,6 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * What stops a bullet, on either side:
  * - every visible block a body would bump into (walls, glass, leaves, fences, carpets, doors, lanterns, pots), by its outline;
+ * - the collision boxes of scenery meshes;
  * - ordinary mobs and pictures, harmlessly;
  * - every living participant but the shooter, by the real shape of the form, flowers and buttons included.
  * It passes through whatever a player walks through (real flowers, grass, signs, buttons, torches, rails, fluids) and through invisible limits.
@@ -62,6 +63,11 @@ public record WorldScene(Level level, Entity shooter) implements Ballistics.Scen
     }
 
     private Vec3 block(Vec3 from, Vec3 to) {
+        Vec3 b = cell(from, to);
+        var mesh = Services.maps.solidHit(level, from, b == null ? to : b);
+        return mesh == null ? b : mesh.point();
+    }
+    private Vec3 cell(Vec3 from, Vec3 to) {
         return BlockGetter.traverseBlocks(from, to, this, (s, p) -> {
             // Never loads a chunk: beyond the built area there is nothing.
             if (!level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) return null;

@@ -28,6 +28,8 @@ public final class ViewServer implements ViewService, GameListener {
     /** Cosine of the widest half diagonal: field of view 110 on a 32:9 window is 79 degrees, plus rounding. */
     private static final double CONE = Math.cos(Math.toRadians(82));
     private static final int BURST = 120;
+    /** How far a mesh may stay behind its collision boxes before honest reports are doubted. */
+    private static final double MESH_SLACK = .2;
 
     private static final class Line { int seq = -1; double tokens = BURST; long tick; }
 
@@ -77,11 +79,13 @@ public final class ViewServer implements ViewService, GameListener {
         double d = cam.distanceTo(at);
         if (cam.distanceToSqr(eye) > CAMERA * CAMERA || d > RANGE || !bounds(body, h).contains(at)) return false;
         if (d > 1 && at.subtract(cam).dot(seeker.getLookAngle()) < d * CONE) return false;
-        solids.level = seeker.serverLevel(); solids.chunk = null;
+        ServerLevel level = seeker.serverLevel(); solids.level = level; solids.chunk = null;
+        // Boxes only follow a mesh roughly, so what the client saw past an edge is believed.
+        rays.veil = (x, y, z, dx, dy, dz, len) -> Services.maps.solidHit(level, new Vec3(x, y, z), new Vec3(x + dx * len, y + dy * len, z + dz * len), MESH_SLACK) != null;
         try {
             // The boom starts a little above the eyes.
             return line(cam, at) && (line(cam, eye) || line(cam, eye.add(0, .35, 0)) || line(cam, eye.add(0, .65, 0)));
-        } finally { solids.level = null; solids.chunk = null; }
+        } finally { solids.level = null; solids.chunk = null; rays.veil = null; }
     }
 
     private boolean line(Vec3 a, Vec3 b) {

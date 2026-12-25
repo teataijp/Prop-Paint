@@ -143,7 +143,7 @@ public final class FormServer implements FormService, GameListener {
         Vec3 eye = sp.getEyePosition();
         AABB b = m.getBoundingBox();
         if (b.distanceToSqr(eye) > reach * reach) return false;
-        return sp.level().clip(new ClipContext(eye, b.getCenter(), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, sp)).getType() == HitResult.Type.MISS;
+        return sp.level().clip(new ClipContext(eye, b.getCenter(), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, sp)).getType() == HitResult.Type.MISS && Services.maps.solidHit(sp.level(), eye, b.getCenter()) == null;
     }
 
     // ---- changing form ----

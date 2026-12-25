@@ -2,6 +2,7 @@ package com.paintedprophunt.camera.client;
 
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.camera.Boom;
 import com.paintedprophunt.client.ClientState;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** What stops a camera: everything a body collides with, invisible limits included, and locked block disguises. */
+/** What stops a camera: everything a body collides with, invisible limits and scenery meshes included, and locked block disguises. */
 final class WorldSolids implements Boom.Solids {
     private record Disguise(UUID id, AABB box) {}
     private final List<Disguise> locked = new ArrayList<>();
@@ -51,6 +52,7 @@ final class WorldSolids implements Boom.Solids {
             int bx = x, by = y, bz = z;
             shape.forAllBoxes((a, b, c, d, e, f) -> out.add(bx + a, by + b, bz + c, bx + d, by + e, bz + f));
         }
+        for (AABB b : Services.maps.solids(level, new AABB(x0, y0, z0, x1, y1, z1))) out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
         for (int i = 0; i < locked.size(); i++) {
             Disguise d = locked.get(i);
             if (!d.id.equals(own) && d.box.intersects(x0, y0, z0, x1, y1, z1)) out.add(d.box.minX, d.box.minY, d.box.minZ, d.box.maxX, d.box.maxY, d.box.maxZ);

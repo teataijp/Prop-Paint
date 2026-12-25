@@ -74,7 +74,8 @@ final class Catalogue {
             Blueprint b = new Blueprint(m.bounds());
             for (Manifest.Piece p : m.pieces()) b.add(src, p.file(), p.origin(), fixer, bad);
             Map<String, Blueprint> extra = extra(m, src, fixer, bad);
-            if (bad.isEmpty()) { Dressing.check(m, b, bad); features(m, b, bad); Geometry.check(m, b, bad); }
+            if (bad.isEmpty()) { Dressing.check(m, b, bad); features(m, b, bad); com.paintedprophunt.scenery.Scenery.check(m.decor(), m.bounds(), bad); }
+            if (bad.isEmpty()) Geometry.check(m, b, com.paintedprophunt.scenery.Scenery.solids(m.decor()), bad);
             if (bad.isEmpty()) return new LoadedMap(m, b, extra, new MapService.Info(m.id(), m.name(), m.description(), m.minPlayers(), m.maxPlayers(), preview, null));
         } catch (Manifest.Invalid e) { bad.addAll(e.problems); }
         catch (FileNotFoundException e) { bad.add("map.json is missing"); }

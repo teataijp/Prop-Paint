@@ -6,12 +6,14 @@ import com.paintedprophunt.api.MapService;
 import com.paintedprophunt.api.Participant;
 import com.paintedprophunt.api.Services;
 import com.paintedprophunt.core.Phase;
+import com.paintedprophunt.scenery.Scenery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
@@ -76,7 +78,7 @@ final class Maps implements MapService, GameListener {
         if (l == null) { done.accept(null, "the arena dimension is missing, is the data pack of the mod disabled?"); return; }
         next = m; nextDone = done;
         if (arenaStage != null) arenaStage.clear();
-        arena = null; limits = null;
+        arena = null; limits = null; Scenery.clear(Scenery.ARENA);
         begin();
     }
 
@@ -92,6 +94,7 @@ final class Maps implements MapService, GameListener {
             WorldRules.set(l, f.time(), f.weather());
             arena = new Arena(m.info(), l, f.play().move(d).aabb(), f.spectate().move(d).aabb(), spots(f.hiders(), d), spots(f.seekers(), d), spots(f.conversions(), d), spot(f.safe(), d), f.waiting().move(d).aabb());
             limits = new Limits(self[0], arena);
+            Scenery.place(Scenery.ARENA, f.decor().move(d));
             done.accept(arena, null);
         });
     }
@@ -106,7 +109,7 @@ final class Maps implements MapService, GameListener {
 
     @Override public void discard() {
         cancel("the arena was discarded");
-        arena = null; limits = null; released = false;
+        arena = null; limits = null; released = false; Scenery.clear(Scenery.ARENA);
         if (arenaStage != null) arenaStage.clear();
     }
 
@@ -132,7 +135,7 @@ final class Maps implements MapService, GameListener {
             Blueprint b = new Blueprint(m.bounds());
             for (Manifest.Piece p : m.pieces()) b.add(src, p.file(), p.origin(), server.getFixerUpper(), bad);
             Map<String, Blueprint> extra = Catalogue.extra(m, src, server.getFixerUpper(), bad);
-            Dressing.check(m, b, bad);
+            Dressing.check(m, b, bad); Scenery.check(m.decor(), m.bounds(), bad);
             if (!bad.isEmpty()) throw new Manifest.Invalid(bad);
             deskStage = new Stage(l, new LoadedMap(m, b, extra, new Info("paintedprophunt:desk", "Desk", "", 1, 64, new byte[0], null)), why -> deskDone(l, m, why));
         } catch (Manifest.Invalid e) { deskStage = null; for (String p : e.problems) PaintedPropHunt.LOG.error("Desk problem: {}", p); }
@@ -144,9 +147,17 @@ final class Maps implements MapService, GameListener {
         BlockPos shift = deskStage.shift;
         WorldRules.set(l, m.time(), m.weather());
         Map<String, Spot> marks = new LinkedHashMap<>(); m.markers().forEach((k, v) -> marks.put(k, spot(v, shift)));
+        Scenery.place(Scenery.DESK, m.decor().move(shift));
         practice = m.practice().stream().map(r -> r.box().move(shift)).toList();
         desk = new Desk(l, marks.get("spawn"), deskStage.bounds.aabb(), Collections.unmodifiableMap(marks));
     }
+
+    // scenery, on both sides
+
+    @Override public List<Canvas> canvases(Level l) { return Scenery.at(l).decor().canvases(); }
+    @Override public List<AABB> ropes(Level l) { return Scenery.at(l).decor().ropes(); }
+    @Override public List<AABB> solids(Level l, AABB box) { return Scenery.at(l).solids().in(box); }
+    @Override public SolidHit solidHit(Level l, Vec3 from, Vec3 to, double shrink) { return Scenery.at(l).solids().clip(from, to, shrink); }
 
     // rules
 

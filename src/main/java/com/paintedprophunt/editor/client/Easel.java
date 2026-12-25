@@ -163,7 +163,7 @@ class Easel implements ClientServices.CameraOverride {
         Minecraft mc = Minecraft.getInstance(); double t = distance - .02;
         if (t <= 0 || mc.level == null || mc.player == null) return false;
         Vec3 a = new Vec3(o[0], o[1], o[2]), b = new Vec3(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t); UUID own = target;
-        return mc.level.clip(new ClipContext(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK
+        return Services.maps.solidHit(mc.level, a, b) != null || mc.level.clip(new ClipContext(a, b, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.BLOCK
                 || Services.forms.trace(mc.level, a, b, v -> !v.id().equals(own)) != null;
     }
 

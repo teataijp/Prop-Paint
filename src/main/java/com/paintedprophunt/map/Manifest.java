@@ -4,6 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.paintedprophunt.api.MapService.Canvas;
+import com.paintedprophunt.core.Phase;
+import com.paintedprophunt.scenery.Decor;
+import com.paintedprophunt.scenery.Sway;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +25,7 @@ import java.util.function.Function;
 /** map.json, format version 1. All coordinates are the author's own; the build may start anywhere. Parsing touches no registry, so it runs outside the game. */
 public record Manifest(String id, String name, String description, int minPlayers, int maxPlayers, String preview, List<Piece> pieces, Box bounds, int time, Weather weather,
                        Spot safe, List<Spot> hiders, List<Spot> seekers, List<Spot> conversions, Box waiting, List<Door> doors, Box play, Box spectate, List<Region> guarded,
-                       List<Mob> mobs, List<Prop> props, List<Moving> moving, Map<String, Spot> markers, List<Region> practice) {
+                       List<Mob> mobs, List<Prop> props, List<Moving> moving, Map<String, Spot> markers, List<Region> practice, Decor decor) {
     public static final int FORMAT = 1, MAX_SIDE = 256, MAX_HEIGHT = 240, MAX_VOLUME = 6_000_000, MAX_PIECES = 256, MAX_DOOR = 512, MAX_JSON = 1 << 20;
 
     public enum Weather { CLEAR, RAIN, THUNDER }
@@ -81,8 +85,8 @@ public record Manifest(String id, String name, String description, int minPlayer
     }
 
     private static Manifest read(Node n, boolean desk) {
-        if (desk) n.only("format", "pieces", "bounds", "time", "weather", "practice", "markers", "generator", "dressing");
-        else n.only("format", "id", "name", "description", "players", "preview", "pieces", "bounds", "time", "weather", "safe", "spawns", "waiting", "doors", "play", "spectate", "protected", "dressing");
+        if (desk) n.only("format", "pieces", "bounds", "time", "weather", "practice", "markers", "generator", "dressing", "scenery", "texts", "canvases", "ropes");
+        else n.only("format", "id", "name", "description", "players", "preview", "pieces", "bounds", "time", "weather", "safe", "spawns", "waiting", "doors", "play", "spectate", "protected", "dressing", "scenery", "texts", "canvases", "ropes");
         String id = "", name = "", description = "", preview = "";
         int min = 2, max = 64;
         if (!desk) {
@@ -115,7 +119,7 @@ public record Manifest(String id, String name, String description, int minPlayer
             props = d.list("props", false, 512, e -> { e.only("type", "pos", "yaw", "nbt"); return new Prop(e.key("type"), e.spot(), e.nbt()); });
             moving = d.list("moving", false, 64, e -> { e.only("id", "region", "motion", "sound", "delay", "open_for", "closed_for"); return new Moving(e.text("id", null, 64), e.box("region", true), motion(e), e.sound("sound"), e.integer("delay", 0, 0, 72000), e.integer("open_for", 200, 20, 72000), e.integer("closed_for", 200, 20, 72000)); });
         }
-        return new Manifest(id, name, description, min, max, preview, pieces, bounds, time, weather, safe, hiders, seekers, conversions, waiting, doors, play, spectate, guarded, List.copyOf(mobs), props, moving, markers, practice);
+        return new Manifest(id, name, description, min, max, preview, pieces, bounds, time, weather, safe, hiders, seekers, conversions, waiting, doors, play, spectate, guarded, List.copyOf(mobs), props, moving, markers, practice, decor(n));
     }
 
     private static Region region(Node e) { e.only("name", "region"); return new Region(e.text("name", "region", 64), e.box("region", true)); }
@@ -137,6 +141,62 @@ public record Manifest(String id, String name, String description, int minPlayer
         String piece = k == Kind.REPLACE ? m.text("piece", null, 200) : "";
         if (k == Kind.REPLACE) path(m, "piece", piece, ".nbt");
         return new Motion(k, d, m.integer("distance", 0, 0, 32), m.integer("ticks", 40, 1, 1200), m.text("property", "open", 32), piece);
+    }
+
+    // ---- scenery (docs/SCENERY.md)
+
+    private static final String[] SWAY = {"type", "axis", "degrees_per_second", "degrees", "height", "seconds", "phase", "radius", "pivot"};
+
+    private static Decor decor(Node n) {
+        List<Decor.Piece> pieces = n.list("scenery", false, Decor.MAX_PIECES, e -> {
+            e.only("mesh", "pos", "yaw", "pitch", "scale", "motion", "solid");
+            return new Decor.Piece(asset(e, "mesh"), e.vec("pos", null), (float) e.real("yaw", 0, -360, 360), (float) e.real("pitch", 0, -180, 180), (float) e.real("scale", 1, .05, 32), sway(e), e.flag("solid", true));
+        });
+        List<Decor.Text> texts = n.list("texts", false, Decor.MAX_TEXTS, e -> {
+            e.only("text", "pos", "yaw", "pitch", "size", "style", "color", "outline", "depth", "billboard", "glow", "both_sides", "motion", "phases");
+            float size = (float) e.real("size", 1, .05, 16);
+            return new Decor.Text(e.text("text", null, 80), e.vec("pos", null), (float) e.real("yaw", 0, -360, 360), (float) e.real("pitch", 0, -180, 180), size, e.choice("style", Decor.Style.MARKER, Decor.Style.class),
+                    e.colour("color", 0xFFFFCC33), e.colour("outline", 0), (float) e.real("depth", Math.min(.12, size * .3), .005, 4), e.flag("billboard", false), e.flag("glow", false), e.flag("both_sides", true), sway(e), phases(e));
+        });
+        List<Canvas> canvases = n.list("canvases", false, Decor.MAX_CANVASES, e -> {
+            e.only("id", "corner", "facing", "w", "h", "texture");
+            Direction d = e.choice("facing", null, Direction.class); if (d != null && d.getAxis() == Direction.Axis.Y) e.bad("facing", "must be north, south, east or west");
+            return new Canvas(e.text("id", null, 64), e.vec("corner", null), d == null || d.getAxis() == Direction.Axis.Y ? Direction.NORTH : d, e.sixteenths("w"), e.sixteenths("h"), Decor.picture(asset(e, "texture")));
+        });
+        List<net.minecraft.world.phys.AABB> ropes = n.list("ropes", false, Decor.MAX_ROPES, e -> { e.only("from", "to"); net.minecraft.world.phys.AABB b = new net.minecraft.world.phys.AABB(e.vec("from", null), e.vec("to", null)); if (b.getXsize() < .01 || b.getYsize() < .01 || b.getZsize() < .01) e.bad("to", "gives a box without volume"); return b; });
+        return new Decor(pieces, texts, canvases, ropes);
+    }
+
+    private static String asset(Node e, String key) {
+        String s = e.text(key, null, 120);
+        if (!s.isEmpty() && !s.matches("[a-z0-9_\\-]+(/[a-z0-9_\\-]+)+")) { e.bad(key, "\"" + s + "\" must look like my_map/name, lower case, without folder prefix and file ending"); return "none/none"; }
+        return s;
+    }
+
+    private static Sway sway(Node parent) {
+        Node m = parent.child("motion", false);
+        if (m == null) return Sway.NONE;
+        m.only(SWAY);
+        Sway.Type t = m.choice("type", null, Sway.Type.class);
+        if (t == null || t == Sway.Type.NONE) { if (t != null) m.bad("type", "must be one of spin, swing, bob, orbit"); return Sway.NONE; }
+        Vec3 p = m.vec("pivot", Vec3.ZERO);
+        return new Sway(t, m.choice("axis", t == Sway.Type.SWING ? Sway.Axis.Z : Sway.Axis.Y, Sway.Axis.class), (float) m.real("degrees_per_second", 20, -720, 720), (float) m.real("degrees", 15, -180, 180),
+                (float) m.real("height", t == Sway.Type.BOB ? .2 : 0, -32, 32), (float) m.real("seconds", 4, .1, 3600), (float) m.real("phase", 0, -1, 1), (float) m.real("radius", 1, 0, 64), (float) p.x, (float) p.y, (float) p.z);
+    }
+
+    /** No list = always. The countdown belongs to the preparation unless it is named itself. */
+    private static int phases(Node e) {
+        JsonElement l = e.o.get("phases");
+        if (l == null) return 0xFF;
+        int bits = 0; boolean release = false;
+        if (!l.isJsonArray() || l.getAsJsonArray().isEmpty()) { e.bad("phases", "must be a list such as [\"prepare\", \"hunt\"]"); return 0; }
+        for (JsonElement x : l.getAsJsonArray()) {
+            Phase p = null;
+            if (x.isJsonPrimitive()) for (Phase q : Phase.values()) if (q.name().toLowerCase(Locale.ROOT).equals(x.getAsString())) p = q;
+            if (p == null) { e.bad("phases", "has " + x + ", known are lobby, prepare, release, hunt, results"); return 0; }
+            bits |= 1 << p.ordinal(); release |= p == Phase.RELEASE;
+        }
+        return !release && (bits >> Phase.PREPARE.ordinal() & 1) != 0 ? bits | 1 << Phase.RELEASE.ordinal() : bits;
     }
 
     /** Only plain relative paths inside the package are ever read. */
@@ -173,6 +233,15 @@ public record Manifest(String id, String name, String description, int minPlayer
             if (!bounds.has(m.at.pos, 0)) bad.add("mob " + m.type + " at " + at(m.at.pos) + " is outside bounds");
             if (m.area != null && !m.area.has(m.at.pos, 0)) bad.add("mob " + m.type + " at " + at(m.at.pos) + " starts outside its own area");
         }
+        Box wide = bounds.grow(48); Set<String> names = new java.util.HashSet<>(); int i = 0;
+        for (Decor.Piece p : decor.pieces()) { if (!wide.has(p.pos(), 0)) bad.add("scenery[" + i + "] (" + p.mesh() + ") at " + at(p.pos()) + " is more than 48 blocks outside bounds"); i++; }
+        for (Decor.Text t : decor.texts()) if (!wide.has(t.pos(), 0)) bad.add("text \"" + t.text() + "\" at " + at(t.pos()) + " is more than 48 blocks outside bounds");
+        for (Canvas c : decor.canvases()) {
+            Vec3 far = c.corner().add(c.right().scale(c.w())).add(0, c.h(), 0);
+            if (!bounds.has(c.corner(), 0) || !bounds.has(far, 0)) bad.add("canvas " + c.id() + " reaches outside bounds");
+            if (!names.add(c.id())) bad.add("two canvases are called " + c.id());
+        }
+        for (net.minecraft.world.phys.AABB r : decor.ropes()) if (!bounds.has(new Vec3(r.minX, r.minY, r.minZ), 0) || !bounds.has(new Vec3(r.maxX, r.maxY, r.maxZ), 0)) bad.add("rope from " + at(new Vec3(r.minX, r.minY, r.minZ)) + " reaches outside bounds");
         for (Prop p : props) if (!bounds.has(p.at.pos, 0)) bad.add("prop " + p.type + " at " + at(p.at.pos) + " is outside bounds");
     }
 
@@ -218,6 +287,34 @@ public record Manifest(String id, String name, String description, int minPlayer
             if (d != Math.rint(d)) { bad(key, "must be a whole number"); return normal; }
             if (d < lo || d > hi) { bad(key, "must be between " + lo + " and " + hi + " but is " + (long) d); return normal; }
             return (int) d;
+        }
+        double real(String key, double normal, double lo, double hi) {
+            JsonElement e = o.get(key);
+            if (e == null) return normal;
+            double d = number(e);
+            if (Double.isNaN(d)) { bad(key, "must be a number"); return normal; }
+            if (d < lo || d > hi) { bad(key, "must be between " + num(lo) + " and " + num(hi) + " but is " + num(d)); return normal; }
+            return d;
+        }
+        /** Size of a picture in blocks. */
+        double sixteenths(String key) {
+            if (!o.has(key)) { bad(key, "is missing"); return 1; }
+            double d = real(key, 1, .25, 32);
+            if (Math.abs(d * 16 - Math.rint(d * 16)) > 1e-6) bad(key, "must be a multiple of 1/16, a picture has 16 texels per block");
+            return d;
+        }
+        boolean flag(String key, boolean normal) {
+            JsonElement e = o.get(key);
+            if (e == null) return normal;
+            if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) { bad(key, "must be true or false"); return normal; }
+            return e.getAsBoolean();
+        }
+        /** "#rrggbb" as opaque ARGB. */
+        int colour(String key, int normal) {
+            if (!o.has(key)) return normal;
+            String s = text(key, "", 16);
+            if (!s.matches("#[0-9a-fA-F]{6}")) { bad(key, "must be a colour such as \"#ffcc33\""); return normal; }
+            return 0xFF000000 | Integer.parseInt(s.substring(1), 16);
         }
         <E extends Enum<E>> E choice(String key, E normal, Class<E> type) {
             String s = text(key, normal == null ? null : normal.name().toLowerCase(Locale.ROOT), 32);
