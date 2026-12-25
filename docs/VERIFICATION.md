@@ -26,7 +26,7 @@ Version 2.1.0 redesigned all maps to be open and calm ([design/Maps-V3-Open.md](
 | Grandma's House | 7260 m², 5.3 x | 5.3 x | 1.1 (13.5) | 85 % (33) | 0 (105) |
 | Closing Time | 4704 m², 3.4 x | 6.5 x | 1.6 (20.8) | 72 % (13) | 0 (99) |
 | Detention | 6688 m², 4.9 x | 4.4 x | 3.5 (21.9) | 58 % (9) | 0 (142) |
-| Last Ride | 7395 m², 5.4 x | 4.7 x | 2.5 (22.9) | 65 % (7) | 0 (143) |
+| Last Ride | 7395 m², 5.4 x | 4.7 x | 2.5 (22.9) | 63 % (7) | 0 (143) |
 | Test Arena | 1368 m², 1 | 1 | 7.4 (22.6) | 50 % (22) | 0 (0) |
 
 `match/<map>` plays a whole match on each large map with bots and loads the next map after it. `roam/<map>` let bots wander for about 1100 player-minutes per map; nobody was trapped.
