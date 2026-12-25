@@ -37,62 +37,73 @@ def gerald():
     o += sphere(.32, tie, 8, 6).at(0, 8.3, 3.4)
     return o.smooth()
 
-# ---- escalator: one quarter turn, eight up, centre of the atrium at the origin, from 80 degrees (south) to 10 degrees (east) ----
-R0, R1, RISE, N = 6.2, 9.0, 8., 16
+# ---- escalator: one quarter turn from 86 degrees (south) to 10 (east), then a landing that reaches the gallery 13 blocks from the centre ----
+R0, R1, RISE, N, EDGE = 7.4, 10.4, 9., 18, 12.99
+Z0, Z1 = -1.97, 1.95 # the landing, four cells of the gallery edge
 def pt(r, a, y): return (r * C(a), y, r * S(a))
+def height(a): return 0 if a >= 80 else RISE if a <= 10 else (80 - a) / 70 * RISE
+ARC = [86, 83] + [80 - 5 * i for i in range(15)]
+CORNER = pt(R0, 10, 0)[0] + .08
+SIDES = ([pt(R0 + .08, a, height(a)) for a in ARC] + [(CORNER, RISE, Z0 + .08), (EDGE - .04, RISE, Z0 + .08)], [pt(R1 - .08, a, height(a)) for a in ARC] + [(EDGE - .04, RISE, Z1 - .08)])
+def balustrade(path, side, trim, gl, rail):
+    """Skirt, brass edge, glass and handrail along a path of (x, floor height, z)."""
+    P = [V(*q) for q in path]; n = len(P); T = [unit((P[min(i + 1, n - 1)] - P[max(i - 1, 0)]) * V(1, 0, 1)) for i in range(n)]; o = Mesh(); up = lambda q, h: q + V(0, h, 0); low = lambda q: V(q[0], max(.02, q[1] - .55), q[2])
+    W = [V(t[2], 0, -t[0]) * .08 / max(.7, abs(t @ unit((P[min(i + 1, n - 1)] - P[min(i, n - 2)]) * V(1, 0, 1)))) for i, t in enumerate(T)]; A, B = [p + w for p, w in zip(P, W)], [p - w for p, w in zip(P, W)]
+    for i in range(n - 1):
+        for q, f in ((A, 1), (B, 0)): c = [low(q[i]), low(q[i + 1]), up(q[i + 1], .5), up(q[i], .5)]; o += quad(c[::-1] if f else c, side)
+        o += quad([up(B[i], .5), up(B[i + 1], .5), up(A[i + 1], .5), up(A[i], .5)], trim) + quad([low(A[i]), low(A[i + 1]), low(B[i + 1]), low(B[i])], side)
+        c = [up(P[i], .5), up(P[i + 1], .5), up(P[i + 1], 1.16), up(P[i], 1.16)]; o += quad(c, gl) + quad(c[::-1], gl)
+    for i, f in ((0, 1), (n - 1, 0)): c = [low(A[i]), low(B[i]), up(B[i], .5), up(A[i], .5)]; o += quad(c if f else c[::-1], side)
+    return o + tube([up(P[0], .5), *[up(q, 1.2) for q in P], up(P[-1], .5)], .07, rail, 6)
 def escalator():
-    tread = metal('#6b7280', edge=.6).on(lambda c: c.v % 2 == 0, metal('#474c58')); edge = painted('#e8b83a'); side = painted(TEAL); trim = brass(); under = plaster('#efe5cf')
-    A = lambda i: 80 - 70 * i / N; o = Mesh()
-    H = lambda a: 0 if a >= 80 else RISE if a <= 10 else (80 - a) / 70 * RISE
+    tread = metal('#7b828f', edge=.6).on(lambda c: c.v % 2 == 0, metal('#596070')); edge = painted('#e8b83a'); side = painted(TEAL); under = plaster('#f4ecd9'); A = lambda i: 80 - 70 * i / N; o = Mesh(); r0, r1 = R0 + .16, R1 - .16; m = (r0 + r1) / 2
     for i in range(N): # tread i has height (i+1)/2 and spans one step
-        a, b, y = A(i), A(i + 1), (i + 1) * .5; r0, r1 = R0 + .16, R1 - .16; m = (r0 + r1) / 2
-        for u, v in ((r0, m), (m, r1)): o += quad([pt(v, a, y), pt(v, b, y), pt(u, b, y), pt(u, a, y)], tread); o += quad([pt(v, a, y - .5), pt(v, a, y), pt(u, a, y), pt(u, a, y - .5)], tread)
-        k = .9; o += quad([pt(r1, a, y + .004), pt(r1, a - k, y + .004), pt(r0, a - k * 1.2, y + .004), pt(r0, a, y + .004)], edge)
-    for i in range(3): a, b = 90 - i * 10 / 3, 90 - (i + 1) * 10 / 3; o += quad([pt(R1, a, .006), pt(R1, b, .006), pt(R0, b, .006), pt(R0, a, .006)], tread) + quad([pt(R0, a, -.45), pt(R0, b, -.45), pt(R1, b, -.45), pt(R1, a, -.45)], under) # landing plates, the lower one lies in the ground floor
-    for i in range(3): a, b = 10 - i * 10 / 3, 10 - (i + 1) * 10 / 3; o += quad([pt(R1, a, 8), pt(R1, b, 8), pt(R0, b, 8), pt(R0, a, 8)], tread) + quad([pt(R0, a, 7.55), pt(R0, b, 7.55), pt(R1, b, 7.55), pt(R1, a, 7.55)], under)
-    pa = [90 - 10 * i / 2 for i in range(2)] + [80 - 70 * i / 14 for i in range(15)] + [5, 0]
-    # soffit and side skirts
-    lo = lambda a: max(0, H(a) - .62)
-    for a, b in zip(pa, pa[1:]):
-        if H(b) > .62: o += quad([pt(R0, a, lo(a)), pt(R0, b, lo(b)), pt(R1, b, lo(b)), pt(R1, a, lo(a))], under)
-        for r, s in ((R0, 0), (R0 + .16, 1), (R1 - .16, 0), (R1, 1)): # inner and outer faces of both skirts
-            if r > 8 and (b < 9.99 or a > 80.01): continue
-            q = [pt(r, a, lo(a)), pt(r, a, H(a) + .62), pt(r, b, H(b) + .62), pt(r, b, lo(b))]; o += quad(q[::-1] if s else q, side)
-        for r in (R0, R1 - .16):
-            if r > 8 and (b < 9.99 or a > 80.01): continue
-            o += quad([pt(r + .16, a, H(a) + .62), pt(r + .16, b, H(b) + .62), pt(r, b, H(b) + .62), pt(r, a, H(a) + .62)], trim)
-    # glass, handrail, end posts
-    gl = glass('#bfe9ea', .26); rail = plastic('#b3262e', edge=.6)
-    for r, end, top in ((R0 + .08, 0, 90), (R1 - .08, 10, 80)):
-        q = [a for a in pa if end <= a <= top]
-        for a, b in zip(q, q[1:]): f = [pt(r, a, H(a) + .62), pt(r, a, H(a) + 1.28), pt(r, b, H(b) + 1.28), pt(r, b, H(b) + .62)]; o += quad(f, gl) + quad(f[::-1], gl)
-        path = [pt(r, top, .5), pt(r, top + 1.5, .9)] + [pt(r, a, H(a) + 1.32) for a in q] + ([pt(r, end - 1.5, H(end) + .9), pt(r, end - .4, H(end) + .5)] if end else []); o += tube(path, .085, rail, 6)
-    # glowing strip along the outer skirt, the line one follows with the eye through the hall
-    o += tube([pt(R1 + .03, a, H(a) + .28) for a in pa if 10 <= a <= 80], .06, neon('#ffd46b'), 4)
-    return o
+        a, b, y = A(i), A(i + 1), (i + 1) * .5
+        for u, v in ((r0, m), (m, r1)): o += quad([pt(v, a, y), pt(v, b, y), pt(u, b, y), pt(u, a, y)], tread) + quad([pt(v, a, max(.02, y - .5)), pt(v, a, y), pt(u, a, y), pt(u, a, max(.02, y - .5))], tread)
+        k = .8; o += quad([pt(r1, a, y + .015), pt(r1, a - k, y + .015), pt(r0, a - k * 1.2, y + .015), pt(r0, a, y + .015)], edge)
+    o += quad([pt(r1, 86, .02), pt(r1, 80, .02), pt(r0, 80, .02), pt(r0, 86, .02)], tread) # comb plate
+    for a, b in zip(ARC, ARC[1:]):
+        lo = lambda q: height(q) - .55
+        if lo(b) > .02: o += quad([pt(R0, a, max(.02, lo(a))), pt(R0, b, lo(b)), pt(R1, b, lo(b)), pt(R1, a, max(.02, lo(a)))], under)
+    # landing: a plate from the last step to the gallery
+    x0, z10 = pt(R0, 10, 0)[0], pt(R0, 10, 0)[2]; far = pt(R1, 10, 0); plate = [(x0, Z0), (x0, z10), (far[0], far[2]), (EDGE, Z1), (EDGE, Z0)]
+    for y, f in ((RISE, 1), (RISE - .5, 0)): q = [(x, y, z) for x, z in plate]; tri = [[q[0], q[1], q[2]], [q[0], q[2], q[3], q[4]]]; o += sum((quad(t if f else t[::-1], tread if f else under) for t in tri), Mesh())
+    gl = glass('#d4f0ee', .2); rail = plastic('#b3262e', edge=.6)
+    return o + sum((balustrade(q, side, brass(), gl, rail) for q in SIDES), Mesh())
 def escalator_boxes(cell=.4):
-    """The way as boxes: small cells in steps of an eighth, so neighbours differ by less than a stride (.6) and bodies of every size glide up and down. Merged along x."""
-    out, rows = [], {}
-    n = int(R1 / cell) + 1
+    """The way as boxes: small cells in steps of an eighth, so neighbours differ by less than a stride (.6) and bodies of every size glide up and down. Merged along x, then z."""
+    rows, n = {}, int(R1 / cell) + 1
     for j in range(n):
         for i in range(n):
             x, z = (i + .5) * cell, (j + .5) * cell; r = math.hypot(x, z); a = math.degrees(math.atan2(z, x))
-            if not R0 - .05 < r < R1 + .05: continue
-            y = .01 if a > 80 else 8 if a < 10 else max(.125, math.floor((80 - a) / 70 * RISE * 8 + 1) / 8)
-            if y: rows.setdefault(j, []).append((i, y))
+            if R0 - .05 < r < R1 + .05 and 10 <= a < 80: rows.setdefault(j, []).append((i, max(.125, math.floor((80 - a) / 70 * RISE * 8 + 1) / 8)))
     flat = []
     for j, l in rows.items():
         l.sort(); s = l[0][0]
         for k, (i, y) in enumerate(l):
             if k + 1 == len(l) or l[k + 1] != (i + 1, y): flat.append([s, j, i + 1, j + 1, y]); s = l[k + 1][0] if k + 1 < len(l) else 0
-    for f in list(flat): # merge rows with the same span
+    for f in list(flat):
         for g in flat:
-            if g is not f and f in flat and g[0] == f[0] and g[2] == f[2] and g[4] == f[4] and g[3] == f[1]: g[3] = f[3]; flat.remove(f); break
-    out = [(x0 * cell, y - 1 if y > 1 else -.45, z0 * cell, x1 * cell, 0 if y == .01 else y, z1 * cell) for x0, z0, x1, z1, y in flat]
-    for r, end in ((R0 + .08, 0), (R1 - .08, 11)): # balustrades
-        a = 88 if r < 8 else 79
-        while a > end: h = 0 if a >= 80 else min(8, (80 - a) / 70 * 8); x, _, z = pt(r, a, 0); out.append((x - .14, h + .2, z - .14, x + .14, h + 1.35, z + .14)); a -= 3.4
-    return out
+            if g is not f and g[0] == f[0] and g[2] == f[2] and g[4] == f[4] and g[3] == f[1]: g[3] = f[3]; flat.remove(f); break
+    out = [(x0 * cell, max(0, y - 1), z0 * cell, x1 * cell, y, z1 * cell) for x0, z0, x1, z1, y in flat] + [(pt(R0, 10, 0)[0], RISE - .5, Z0, EDGE, RISE, 1.6), (9.6, RISE - .5, 1.6, EDGE, RISE, Z1)]
+    for path in SIDES:
+        for a, b in zip(path, path[1:]):
+            a, b = V(*a), V(*b); k = 1 if abs(a[1] - b[1]) < .01 and min(abs(a[0] - b[0]), abs(a[2] - b[2])) < .1 else 2
+            for i in range(k): p, q = a + (b - a) * i / k, a + (b - a) * (i + 1) / k; lo, hi = np.minimum(p, q), np.maximum(p, q); out.append((lo[0] - .07, max(0, lo[1] - .1), lo[2] - .07, hi[0] + .07, hi[1] + 1.2, hi[2] + .07))
+    return [tuple(round(float(v), 3) for v in b) for b in out]
+
+# ---- a small old car: 4 long, 1.8 wide, 1.5 high ----
+def car(col):
+    p, k, ch = painted(col, edge=1.), plastic(INK), metal('#c6ced8'); gl = metal('#5d7f92'); side = [(-1.95, .34), (1.95, .34), (1.98, .62), (1.8, .86), (.95, .93), (-1.75, .93), (-1.98, .7)]
+    o = extrude(side, 1.7, p, bevel=.05).at(0, 0, -.85).rot('y', -90) # nose to the south
+    o += extrude([(-1.5, .92), (.95, .92), (.5, 1.44), (-1.05, 1.44)], 1.44, p, bevel=.05).at(0, 0, -.72).rot('y', -90)
+    for x in (-1, 1):
+        for q in ([(-1.28, .97), (-.38, .97), (-.38, 1.36), (-.98, 1.36)], [(-.28, .97), (.74, .97), (.42, 1.36), (-.28, 1.36)]): f = [(x * .735, y, z) for z, y in q]; o += quad(f if x < 0 else f[::-1], gl)
+        for z in (-1.2, 1.25): o += cylinder(.34, .22, k, 14, bevel=.03).rot('z', 90).at(x * .78 + .11, .36, z).at(0, -.02, 0) + cylinder(.17, .24, ch, 10).rot('z', 90).at(x * .78 + .12, .34, z)
+        o += cylinder(.15, .06, bulb('#fff1c2'), 10).rot('x', 90).at(x * .6, .72, 1.93) + box(.24, .14, .05, plastic(RED)).at(x * .62, .66, -1.99)
+    for z, h_ in ((2.02, .4), (-2.03, .4)): o += box(1.72, .14, .1, ch, .03).at(0, h_, z)
+    w = [(-.62, .98, .915), (.62, .98, .915), (.56, 1.38, .565), (-.56, 1.38, .565)]; o += quad([(x, y, z + .035) for x, y, z in w], gl); w = [(.62, .98, -1.52), (-.62, .98, -1.52), (-.56, 1.38, -1.14), (.56, 1.38, -1.14)]
+    return o + quad([(x, y, z - .035) for x, y, z in w], gl)
 
 # ---- perfume bottle clock ----
 def bottle():
@@ -125,29 +136,6 @@ def rabbit():
     o += box(.28, .3, .24, fabric('#a32626'), .04).at(0, 2.47, 1.2) + box(.02, .5, .36, paper()).rot('x', 12).at(1.72, .35, -.9)
     return o.smooth()
 
-# ---- sorting carousel ----
-def carousel_frame():
-    st = metal('#8d97a3'); hz = painted('#f0b429').on(lambda c: (c.u + c.v) // 4 % 2 == 0, painted(INK)); o = lathe([(4.75, .95), (4.75, 0)], hz, 28) + lathe([(4.55, .72), (4.55, .95), (4.75, .95)], st, 28) + lathe([(2.35, 0), (2.35, .95), (2.55, .95), (2.55, .72)], st, 24)
-    return o
-def ring_boxes(r0, r1, h, cell=.5):
-    out = []; n = int(r1 / cell) + 1
-    for j in range(-n, n):
-        run = None
-        for i in range(-n, n + 1):
-            r = math.hypot((i + .5) * cell, (j + .5) * cell); ok = r0 < r < r1
-            if ok and run is None: run = i
-            if not ok and run is not None: out.append((run * cell, 0, j * cell, i * cell, h, (j + 1) * cell)); run = None
-    return out
-def carousel_belt():
-    belt = plastic('#3b3e49', edge=0).on(lambda c: c.u % 8 == 0, plastic('#23252e', edge=0)); o = Mesh()
-    for i in range(24): a, b = i * 15, i * 15 + 15; o += quad([pt(2.55, a, .74), pt(2.55, b, .74), pt(4.55, b, .74), pt(4.55, a, .74)], belt)
-    cb = cardboard(); tape = cb.on(lambda c: (c.u % 12 > 4) & (c.u % 12 < 7), paper('#e9d7a8'))
-    def case(col, w=.95, h=.6, d=.36): l = leather(col); return box(w, h, d, l, .05) + box(w + .02, .07, d + .02, brass()).at(0, h * .32, 0) + tube([(-.16, h, 0), (-.14, h + .12, 0), (.14, h + .12, 0), (.16, h, 0)], .03, leather(INK), 5)
-    hat = cylinder(.42, .4, fabric('#c94f7c').stripes(fabric(CREAM), 3), 14, bevel=.03) + cylinder(.45, .1, fabric('#8d2f55'), 14).at(0, .38, 0)
-    things = [box(.9, .7, .8, tape, .02), case('#8a4b2a'), box(.6, .5, .6, tape, .02) + box(.4, .3, .4, tape, .02).at(.04, .5, 0), case('#2f7f86'), hat, box(1.1, .45, .8, tape, .02), case('#a83232', .8, .7), box(.7, .9, .6, tape, .02), sphere(.42, plastic(RED).stripes(plastic(CREAM), 5), 12, 8), case('#c9973a')]
-    for i, t in enumerate(things): o += t.yaw((i * 37) % 60 - 30).at(0, .75, 3.55).rot('y', i * 36 + (i * 53) % 11)
-    return o
-
 # ---- people of wax ----
 def mannequin(pose, top, bottom, extra=None):
     sk = porcelain('#efe3d0'); j = brass(); o = cylinder(.42, .06, brass(), 14, bevel=.02) + tube([(0, .05, -.05), (0, .9, -.03)], .025, brass(), 5)
@@ -161,13 +149,6 @@ def mannequin(pose, top, bottom, extra=None):
 def hat(col, band): return cylinder(.27, .03, fabric(col), 14) + cylinder(.15, .16, fabric(col), 12, r2=.13, bevel=.02).at(0, .03, 0) + cylinder(.155, .05, fabric(band), 12).at(0, .03, 0)
 
 # ---- shop furniture ----
-def trolley():
-    w = metal('#b8c0ca', edge=.4); o = Mesh(); L = [(-.32, .42, -.5), (.32, .42, -.5), (.27, .5, .55), (-.27, .5, .55)]; T = [(-.4, 1.0, -.6), (.4, 1.0, -.6), (.33, .95, .68), (-.33, .95, .68)]
-    net = metal('#c6ced8', edge=0, ao=1).copy(mode='cutout', alpha=lambda c: ((c.u % 3 == 0) | (c.v % 3 == 0)).astype(float))
-    for i in range(4): a, b, c, d = L[i], L[(i + 1) % 4], T[(i + 1) % 4], T[i]; f = quad([a, b, c, d], net).dense(2); o += f + f.flip()
-    f = quad(L[::-1], net).dense(2); o += f + f.flip() + tube(T, .025, w, 5, closed=True) + tube(L, .02, w, 4, closed=True)
-    for x in (-1, 1): o += tube([(x * .4, 1.0, -.6), (x * .38, 1.12, -.78)], .022, w, 5) + tube([(x * .32, .42, -.5), (x * .34, .16, -.5), (x * .3, .16, .5), (x * .26, .5, .5)], .025, w, 5) + cylinder(.08, .05, plastic(INK), 8).rot('z', 90).at(x * .34 + .025, .08, -.48) + cylinder(.08, .05, plastic(INK), 8).rot('z', 90).at(x * .3 + .025, .08, .48)
-    return o + tube([(-.4, 1.12, -.78), (.4, 1.12, -.78)], .04, plastic('#7fbf3f'), 6)
 def till():
     b = painted(TEAL); o = box(.7, .3, .6, b, .04) + extrude([(-.3, 0), (.3, 0), (.3, .16), (-.3, .42)], .6, painted('#3fa79b')).at(0, .3, -.3).rot('y', -90)
     for i in range(3):
@@ -179,78 +160,23 @@ def bread():
     for i in range(3): o += loaf(['#c98a45', '#b8752f', '#d9a05a'][i]).yaw(90).at(-.55 + i * .5, .08, 0)
     for i in range(4): o += tube([(-.45, .3, 0), (0, .36, .02), (.45, .3, 0)], .075, plaster('#c27f38'), 7, radii=[.04, .08, .04]).yaw(12 * i - 18).at(.1 * i - .1, .03 * i, -.1 + .08 * i)
     return o
-def fish(col, belly, l=1., tie=False):
-    b = plastic(col).on(lambda c: (c.v % 4 == 0) & (c.u % 3 == 0), plastic(belly)); o = tube([(-.5 * l, .12, 0), (-.3 * l, .12, 0), (0, .12, 0), (.3 * l, .12, 0), (.45 * l, .12, 0)], .13, b, 8, radii=[.02, .12, .15, .09, .035]).scale(1, .8, 1.25)
-    o += extrude([(.42 * l, 0), (.66 * l, .17), (.6 * l, 0), (.66 * l, -.17)], .04, plastic(belly)).rot('x', 90).at(0, .12, 0) + extrude([(-.1, 0), (.15, 0), (.12, .14)], .03, plastic(belly)).rot('x', 60).at(0, .12, .14)
-    o += sphere(.035, plastic(INK), 6, 5).at(-.36 * l, .17, .07) + sphere(.05, porcelain(), 6, 5).at(-.355 * l, .155, .06)
-    if tie: o += (cone(.07, .12, fabric(RED), 6).rot('z', 90) + cone(.07, .12, fabric(RED), 6).rot('z', -90)).rot('y', 90).at(-.2 * l, .2, .04)
-    return o
-def fishes(): return (fish('#6fa8c9', '#dfe9ee', 1.3).yaw(70).at(-1.6, 0, 0) + fish('#e08a5a', '#ffe1c4', 1.1, True).yaw(95).at(-.8, 0, .05) + fish('#8d97b8', '#e9ecf5', 1.4).yaw(80).at(0, 0, 0) + fish('#6fa8c9', '#dfe9ee', 1.2).yaw(105).at(.8, 0, 0) + fish('#d65a5a', '#f8d2c0', 1.0).yaw(85).at(1.6, 0, .03)).at(0, -.02, 0)
-def bath():
-    p = porcelain(); o = Mesh(); out = [(.95 * C(a) * 1.0, .48 * S(a)) for a in range(0, 360, 30)]
-    R_ = [(0, .5, .62, 'o'), (.12, .92, 1), (.55, 1, 1)]; g = [[(x * k, y, z * k) for x, z in out] for y, k in ((.14, .62), (.3, .86), (.62, .97), (.68, 1.03), (.7, 1.0), (.66, .92), (.3, .8), (.22, .55))]
-    o += surf([r + r[:1] for r in g], p)
-    if o.volume() < 0: o = o.flip()
-    o += disc(.5, p, 12, y=.225).scale(1.05, 1, .53) + disc(.5, p, 12, up=False, y=.14).scale(1.17, 1, .6)
-    for x in (-1, 1):
-        for z in (-1, 1): o += sphere(.09, gold(), 7, 5).at(x * .5, .0, z * .22)
-    return o + tube([(-.98, .6, 0), (-.98, 1.0, 0), (-.8, 1.06, 0), (-.72, .95, 0)], .035, brass(), 6) + sphere(.05, plastic(RED), 6, 5).at(-.98, .86, .12) + sphere(.05, plastic('#3f7fd2'), 6, 5).at(-.98, .86, -.12)
-def toilet():
-    p = porcelain(); o = lathe([(.17, .42), (.24, .4), (.24, .34), (.13, .1), (.17, 0)], p, 12).scale(1, 1, 1.3) + torus(.19, .045, plastic(RED), 14, 6).scale(1, 1, 1.3).at(0, .44, 0) + disc(.17, porcelain('#cfe6ee'), 12, y=.3).scale(1, 1, 1.3)
-    return o.at(0, 0, .1) + box(.52, .42, .2, p, .04).at(0, .42, -.3) + box(.56, .06, .24, p, .02).at(0, .84, -.3) + box(.1, .03, .05, gold()).at(.15, .9, -.22) + box(.2, .34, .2, p, .03).at(0, .08, -.25)
-def parasol(a, b):
-    ca, cb = fabric(a), fabric(b); o = tube([(0, 0, 0), (0, 2.75, 0)], .045, wood('#c79a5e'), 6) + cylinder(.35, .12, stone('#9b9488'), 12, bevel=.03)
-    for i in range(12):
-        x, y = i * 30, i * 30 + 30; m = ca if i % 2 else cb; t, e0, e1 = (0, 2.85, 0), pt(1.5, x, 2.25), pt(1.5, y, 2.25); o += quad([t, e1, e0], m) + quad([t, e0, e1], m) + quad([e0, e1, pt(1.52, y, 2.02), pt(1.52, x, 2.02)], m) + quad([pt(1.52, x, 2.02), pt(1.52, y, 2.02), e1, e0], m)
-    return o + sphere(.09, wood('#c79a5e'), 7, 5).at(0, 2.82, 0)
 def forklift():
     y = painted('#f0b429'); k = plastic(INK); s = metal('#6b7280'); o = box(1.1, .55, 1.5, y, .06).at(0, .25, -.2) + box(1.1, .4, .45, painted('#3a3d48'), .05).at(0, .8, -.72) + box(.6, .12, .5, leather(INK), .04).at(0, .8, -.15) + box(.6, .5, .12, leather(INK), .04).at(0, .92, -.42)
     for x in (-1, 1):
         for z, r in ((.4, .28), (-.7, .24)): o += cylinder(r, .18, k, 12, bevel=.03).rot('z', 90).at(x * .56 + .09, r, z) + cylinder(r * .45, .2, painted(CREAM), 8).rot('z', 90).at(x * .56 + .1, r, z)
         o += tube([(x * .48, .8, .45), (x * .46, 2.05, .3), (x * .46, 2.05, -.75), (x * .48, 1.2, -.8)], .045, painted('#3a3d48'), 5) + box(.1, 2.1, .14, s, .02).at(x * .3, .1, .72) + box(.14, .05, 1.0, s).at(x * .25, .28, 1.25)
     return o + box(1.02, .06, 1.15, y, .02).at(0, 2.05, -.22) + box(.7, .1, .08, s).at(0, 1.9, .72) + box(.8, .1, .08, s).at(0, .5, .8) + torus(.16, .03, k, 12, 5).rot('x', 60).at(0, 1.1, .3) + tube([(0, .8, .42), (0, 1.12, .3)], .025, s, 5) + sphere(.09, bulb('#ff9a3d'), 8, 5).at(0, 2.1, -.5)
-def pendant(col): return tube([(0, 1.5, 0), (0, .5, 0)], .02, iron(), 4) + lathe([(.06, .56), (.14, .5), (.42, .12), (.45, .05)], painted(col), 14) + lathe([(.43, .05), (.4, .12), (.12, .48), (0, .5)], painted(CREAM), 14) + sphere(.15, bulb(), 8, 6).at(0, .05, 0) + sphere(.05, brass(), 6, 4).at(0, .52, 0)
-def cloud_(): m = cloud(); return sum((sphere(r, m, 10, 7, ry=r * .8).at(x, y, z) for r, x, y, z in ((.7, 0, .1, 0), (.55, .8, .1, .1), (.5, -.8, .05, 0), (.4, 1.35, .1, 0), (.42, .3, .35, .25), (.35, -1.3, .1, .1))), Mesh()).smooth()
-def plane():
-    r = painted(RED); c = painted(CREAM); o = tube([(0, 0, .75), (0, 0, .5), (0, .02, -.2), (0, .08, -.9)], .2, r, 8, radii=[.17, .22, .2, .07]) + box(2.0, .05, .46, c, .02).at(0, .22, .25) + box(1.8, .05, .42, r, .02).at(0, -.16, .25) + box(.8, .04, .28, c, .015).at(0, .08, -.8) + extrude([(0, 0), (.32, 0), (.26, .34), (.1, .3)], .04, r).rot('y', 90).at(-.02, .1, -.66)
-    for x in (-.75, .75): o += tube([(x, -.12, .25), (x, .22, .25)], .02, wood(), 4)
-    return o + sphere(.1, brass(), 8, 5).at(0, -.1, .8) + box(.1, .95, .03, wood('#c79a5e'), .01).at(0, -.47, .88) + sphere(.12, leather('#7a4428'), 8, 6).at(0, .12, -.05) + cylinder(.1, .12, plastic(INK), 8).rot('z', 90).at(.28, -.36, .4) + cylinder(.1, .12, plastic(INK), 8).rot('z', 90).at(-.16, -.36, .4)
-def tag(col): return extrude([(-.5, -.3), (.35, -.3), (.6, 0), (.35, .3), (-.5, .3)], .05, paper(col), bevel=.015) + torus(.06, .02, brass(), 8, 4).rot('x', 90).at(.4, 0, .025)
-SHOWS = {'test': lambda c: np.array([rgb(q) for q in ('#f4efe0', '#f0c93a', '#3bc4c9', '#48b04a', '#c24bb0', '#d8403a', '#3a50c8')])[np.clip((c.u // 5).astype(int) % 7, 0, 6)], }
-def screen(kind):
-    W, H = 2.8, 1.6; o = box(W + .16, H + .16, .1, plastic(INK), .03)
-    def px(c):
-        u, v = np.floor(c.x * 16 + 22.4), np.floor((c.y - .08) * 16); n = len(u); P = lambda s: np.tile(rgb(s), (n, 1)); o_ = P('#101425')
-        if kind == 'test': o_ = np.array([rgb(q) for q in ('#f4efe0', '#f0c93a', '#3bc4c9', '#48b04a', '#c24bb0', '#d8403a', '#3a50c8')])[np.clip(u // 6.4, 0, 6).astype(int)]; o_ = np.where((v < 6)[:, None], np.where((u // 4 % 2 == 0)[:, None], rgb('#101425'), rgb('#f4efe0')), o_)
-        elif kind == 'sea':
-            o_ = np.where((v < 8 + 1.5 * np.sin(u / 3.))[:, None], rgb('#2b78c5'), rgb('#ffb58a')); o_ = np.where((((u - 30) ** 2 + (v - 11) ** 2) < 30)[:, None] & (v > 8)[:, None], rgb('#fff0a8'), o_); o_ = np.where(((v > 8) & (v < 16) & (np.abs(u - 14) < (16 - v) * .7))[:, None], rgb('#f6f2e6'), o_); o_ = np.where(((v > 6) & (v <= 8) & (np.abs(u - 14) < 7))[:, None], rgb('#c23b3b'), o_)
-        elif kind == 'news':
-            o_ = np.where((v < 7)[:, None], rgb('#c9302c'), rgb('#254a86')); o_ = np.where(((v > 6) & (np.abs(u - 13) < 7) & (v < 15))[:, None], rgb('#e8d9b0'), o_); o_ = np.where((((u - 13) ** 2 + (v - 18) ** 2) < 17)[:, None], rgb('#f0b98d'), o_); o_ = np.where(((v > 11) & (v < 22) & (u > 25) & (u < 41))[:, None], rgb('#f2c14e'), o_); o_ = np.where(((v > 2) & (v < 5) & (u % 5 < 4) & (u < 40))[:, None], rgb('#fff4e0'), o_)
-        else: o_ = np.where((h(u, v, 5) > .5)[:, None], rgb('#c8ccd8'), rgb('#3c4152')) * (.6 + .4 * (v % 4 > 0))[:, None]
-        return o_
-    o += quad([(-W / 2, .08, .056), (W / 2, .08, .056), (W / 2, H + .08, .056), (-W / 2, H + .08, .056)], paint(px, mode='glow', edge=0, ao=0)); return o + box(.8, .06, .3, plastic(INK)).at(0, -.06, 0)
 def bag(col): l = leather(col); return extrude([(-.26, 0), (.26, 0), (.2, .34), (-.2, .34)], .2, l, bevel=.03).at(0, 0, -.1) + tube([(-.13, .33, 0), (-.1, .55, 0), (.1, .55, 0), (.13, .33, 0)], .022, l, 5) + box(.1, .07, .03, gold()).at(0, .2, .1)
-def arrow():
-    o = Mesh(); n = neon('#ff4d8d'); y = neon('#ffd34d')
-    p = [(-1.6, .35), (.3, .35), (.3, .9), (1.6, 0), (.3, -.9), (.3, -.35), (-1.6, -.35)]; o += extrude(p, .16, painted('#3a2440'), bevel=.03).at(0, 0, -.2) + tube([(x, y_, .06) for x, y_ in p], .06, n, 5, closed=True)
-    return o + sum((sphere(.09, y, 6, 4).at(-1.3 + i * .45, -.09, .05) for i in range(5)), Mesh())
-def balloons():
-    o = Mesh(); cols = [RED, '#f0b429', '#3aa79b', '#ef9fb8', '#6b8fd6']
-    for i in range(7): a = i * 51; r = .55 if i else 0; q = (r * C(a), 2.4 + .35 * (i % 3), r * S(a)); o += sphere(.34, plastic(cols[i % 5], edge=0), 10, 7, ry=.42).at(*q) + cone(.06, .08, plastic(cols[i % 5]), 5).at(q[0], q[1] - .06, q[2]) + tube([(0, .4, 0), (q[0] * .6, 1.6, q[2] * .6), (q[0], q[1] - .04, q[2])], .012, paper(), 3)
-    return o.smooth() + box(.3, .4, .3, painted(TEAL), .04)
-
 k = Kit('closing_time')
 BODY = dict(collision=[(-.28, 0, -.22, .28, 1.9, .22)]) # mannequins stop a body and a bullet
+CAR = dict(collision=[(-.88, .02, -2.05, .88, .93, 2.05), (-.74, .93, -1.5, .74, 1.2, .9), (-.74, 1.2, -1.3, .74, 1.46, .7)])
 LIST = {
-    'gerald': (gerald, dict(collision='skin', res=.25, most=160)),
-    'escalator': (escalator, dict(collision=escalator_boxes(), ground=False)), 'bottle': (bottle, dict(collision=[])), 'bottle_stand': (bottle_stand, dict(collision=[(-1.4, 0, -1.4, 1.4, .92, 1.4), (-1.05, .9, -1.05, 1.05, 4.6, 1.05)])),
-    'rabbit': (rabbit, dict(collision='skin', res=.25, most=120)), 'carousel_frame': (carousel_frame, dict(collision=ring_boxes(2.35, 4.8, .9))), 'carousel_belt': (carousel_belt, dict(collision=[], ground=False)),
+    'gerald': (gerald, dict(collision='skin', res=.25, most=160)), 'escalator': (escalator, dict(collision=escalator_boxes(), ground=False)),
+    'bottle': (bottle, dict(collision=[])), 'bottle_stand': (bottle_stand, dict(collision=[(-1.4, 0, -1.4, 1.4, .92, 1.4), (-1.05, .9, -1.05, 1.05, 4.6, 1.05)])), 'rabbit': (rabbit, dict(collision='skin', res=.25, most=120)),
     'lady_red': (lambda: mannequin(0, velvet('#b3263c'), 'skirt', velvet('#b3263c').stripes(velvet('#8c1a30'), 3)) + hat('#2a2733', RED).at(0, 1.91, 0), BODY), 'lady_teal': (lambda: mannequin(1, fabric(TEAL), 'skirt', fabric(CREAM).check(fabric(TEAL), 3)) + hat('#e0a62e', TEAL).at(0, 1.91, 0), BODY),
     'gent': (lambda: mannequin(2, fabric('#3a4a7a').stripes(fabric('#53659c'), 1, 3), fabric('#3a4a7a')) + bag('#8a4b2a').scale(.8).at(0, .73, .36), BODY),
-    'trolley': (trolley, dict(collision=[(-.4, 0, -.75, .4, 1.05, .65)])), 'till': (till, dict(collision=[(-.35, 0, -.3, .35, .75, .3)])), 'bread': (bread, {}), 'fishes': (fishes, {}), 'bath': (bath, dict(collision=[(-1, 0, -.48, 1, .7, .48)])), 'toilet': (toilet, dict(collision=[(-.28, 0, -.42, .28, .9, .45)])),
-    'parasol_red': (lambda: parasol(RED, CREAM), dict(collision=[(-.3, 0, -.3, .3, .14, .3), (-.06, 0, -.06, .06, 2.6, .06)])), 'parasol_teal': (lambda: parasol(TEAL, CREAM), dict(collision=[(-.3, 0, -.3, .3, .14, .3), (-.06, 0, -.06, .06, 2.6, .06)])),
-    'forklift': (forklift, dict(collision=[(-.62, 0, -.95, .62, 1.2, .8), (-.55, 1.2, -.85, .55, 2.12, .5), (-.35, .25, .8, .35, .36, 1.75)])), 'pendant_red': (lambda: pendant(RED), {}), 'pendant_teal': (lambda: pendant(TEAL), {}), 'cloud': (cloud_, {}), 'plane': (plane, {}), 'tag_red': (lambda: tag('#e4574f'), {}), 'tag_yellow': (lambda: tag('#f4c93f'), {}),
-    'screen_test': (lambda: screen('test'), {}), 'screen_sea': (lambda: screen('sea'), {}), 'screen_news': (lambda: screen('news'), {}), 'screen_snow': (lambda: screen('snow'), {}), 'bag_red': (lambda: bag('#b3263c'), {}), 'bag_teal': (lambda: bag('#2f7f86'), {}), 'arrow': (arrow, {}), 'balloons': (balloons, {}), 'hat': (lambda: hat('#c94f7c', CREAM), {})}
+    'till': (till, dict(collision=[(-.35, 0, -.3, .35, .75, .3)])), 'bread': (bread, {}), 'forklift': (forklift, dict(collision=[(-.62, 0, -.95, .62, 1.2, .8), (-.55, 1.2, -.85, .55, 2.12, .5), (-.35, .25, .8, .35, .36, 1.75)])),
+    'car_red': (lambda: car('#c23a35'), CAR), 'car_teal': (lambda: car(TEAL), CAR)}
 if __name__ == '__main__':
     want = sys.argv[1:]
     for n, (f, o) in LIST.items():
