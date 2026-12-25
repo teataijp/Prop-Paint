@@ -19,17 +19,17 @@ def ball(x, y, z, r, mat, ry=None, rz=None, seg=12, rings=8):
 
 # ---------------------------------------------------------------- the laughing face, 17 wide, passage 5 wide and 4 high. +z laughs, -z yawns.
 def face():
-    skin = P('#f7c78e'); T_ = 1.72
+    skin = P('#ffdcae', ao=1.6); T_ = 1.72
     grin = Polygon([(-2.7, -1), (2.7, -1), (3.0, 1.2), (3.7, 2.8), (4.35, 4.4), (4.75, 6.1), (3.6, 5.35), (2.0, 4.72), (0, 4.5), (-2.0, 4.72), (-3.6, 5.35), (-4.75, 6.1), (-4.35, 4.4), (-3.7, 2.8), (-3.0, 1.2)])
     head = unary_union([ell(0, 8.3, 7.3, 7.0), ell(0, 3.6, 6.0, 4.6)]).intersection(rect(-9, .02, 9, 17)).difference(grin); above = rect(-9, .02, 9, 17)
-    m = extrude(head, T_ * 2, skin, P('#eeb277'), bevel=.5).at(0, 0, -T_); m += extrude(ell(0, 10.0, 5.7, 4.6).difference(grin.buffer(.8)), .35, skin, bevel=.3).at(0, 0, T_ - .02)
+    m = extrude(head, T_ * 2, skin, P('#fbc68e'), bevel=.5).at(0, 0, -T_); m += extrude(ell(0, 10.0, 5.7, 4.6).difference(grin.buffer(.8)), .35, skin, bevel=.3).at(0, 0, T_ - .02)
     lip = grin.buffer(.42, quad_segs=2).difference(grin).intersection(above); m += extrude(lip, .42, P(RED), bevel=.14).at(0, 0, T_ - .02)
     # upper teeth follow the smile; three blocks and more stay free below
     band = grin.intersection(Polygon([(-4.2, 9), (-4.2, 5.0), (-2.0, 3.95), (0, 3.7), (2.0, 3.95), (4.2, 5.0), (4.2, 9)])); m += extrude(band.difference(unary_union([rect(x - .035, 0, x + .035, 9) for x in (-3.4, -2.6, -1.75, -.9, 0, .9, 1.75, 2.6, 3.4)])), .5, porcelain('#fbf6e6'), bevel=.05).at(0, 0, T_ - .55)
     for s in (-1, 1):
         m += ball(2.35 * s, 10.5, T_ + .15, 1.55, porcelain('#fffaf0'), 1.85, .6, 14, 8); m += ball(2.05 * s, 10.0, T_ + .62, .72, P(TEAL), .85, .3, 10, 6); m += ball(1.95 * s, 9.85, T_ + .82, .4, P(INK), .5, .2, 8, 6); m += ball(2.2 * s, 10.3, T_ + 1.0, .14, porcelain('#ffffff'), seg=6, rings=4)
         m += sweep(ring_pts(.3, 6), curve([(.9 * s, 12.9, T_ + .4), (2.4 * s, 13.6, T_ + .4), (4.1 * s, 12.6, T_ + .2)], 4), P('#b5491f'), scale=[.55, .8, 1, 1.1, 1.1, 1, .9, .7, .5][:9])
-        m += ball(5.25 * s, 7.0, T_ + .05, 1.3, P(PINK), 1.15, .6, 12, 6); m += tube(curve([(4.3 * s, 6.0, T_ + .3), (4.95 * s, 6.1, T_ + .34), (5.3 * s, 5.6, T_ + .2)], 3), .14, P('#c98350'), 6)
+        m += ball(5.25 * s, 7.0, T_ + .05, 1.3, P('#ff8f8a', ao=1.6), 1.15, .6, 12, 6); m += tube(curve([(4.3 * s, 6.0, T_ + .3), (4.95 * s, 6.1, T_ + .34), (5.3 * s, 5.6, T_ + .2)], 3), .14, P('#c98350'), 6)
         for (x, y, r) in ((7.2, 8.0, 1.35), (7.8, 9.9, 1.5), (7.1, 11.8, 1.4)): m += ball(x * s, y, 0, r, plush(ORANGE), seg=10, rings=6)
         # back: fast asleep
         m += tube(curve([(1.1 * s, 10.2, -T_ - .1), (2.4 * s, 9.4, -T_ - .2), (3.7 * s, 10.2, -T_ - .1)], 4), .2, P(INK), 6)
@@ -132,7 +132,7 @@ def tent_roof():
         a0, a1 = tau * i / n, tau * (i + 1) / n; g = [[at(a1, t), at(a0, t)] for t in T_]; mat = red if i % 2 else cream; q = surf(g, mat, 1); q = q if q.f[-1].normal()[1] > 0 else q.flip(); m += q; m += q.map(lambda p: np.column_stack([p[:, 0] * (1 - .1 / np.maximum(.3, np.abs(p[:, 0]))), p[:, 1] - .12, p[:, 2]])).flip()
         c = (a0 + a1) / 2; x0, x1 = np.array(at(a0, 1)), np.array(at(a1, 1)); w = np.linalg.norm(x1 - x0); v = extrude(unary_union([rect(-w / 2, -.1, w / 2, .1), ell(0, -.1, w / 2, .75, 4).intersection(rect(-9, -2, 9, 0))]), .08, P(GOLD) if i % 2 else P(TEAL)); mid = (x0 + x1) / 2; m += v.rot('y', 90 - math.degrees(c)).at(*mid) ; m += dot((x0[0], x0[1] + .05, x0[2]), .13)
     for z in (-5, 5): m += lathe([(0, 1.3), (.3, 1.0), (.62, .3), (.62, -.3)], P(GOLD), 10).at(0, peak - .1, z); m += cylinder(.08, 3.4, P(CREAM), 6).at(0, peak, z) + flag(2.4, 1.3, P(RED if z > 0 else TEAL).stripes(P(CREAM), 5, axis='v')).at(.06, peak + 1.9, z)
-    for z in (-5, 5): m += cylinder(.3, 2.2, P(GOLD), 8).at(0, 15.01, z)
+    for i in range(16): m += cylinder(.13, .62, P(GOLD), 6).at(0, 4.01, 12.5).rot('y', 11.25 + 22.5 * i)      # short poles on the ring wall
     m += cord((0, peak + .3, -5), (0, peak + .3, 5), .8, P(CREAM), .04, 10, 4) + dots(sag((0, peak + .2, -5), (0, peak + .2, 5), .8, 12)[1:-1], .13)
     return m
 

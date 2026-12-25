@@ -1,7 +1,7 @@
 """The coaster of Last Ride as numbers: a closed spline beside and beyond the pier, in map coordinates. Used by the mesh script."""
 import math
 import numpy as np
-KNOTS = [(92.1, 9.2, 56), (92.1, 9.2, 64), (92.1, 9.2, 72), (92.3, 10.6, 80), (94, 16.5, 89.5), (100, 24.5, 97.5), (109.5, 29, 98.5), (118, 26.5, 91.5), (121, 17, 80), (117.5, 10.6, 68), (114.5, 11.6, 56), (117, 20, 44.5), (113.5, 25.5, 33.5), (105, 21.5, 28.5), (97.6, 13.6, 35), (93.6, 9.9, 46)]
+KNOTS = [(92.1, 9.14, 54), (92.1, 9.13, 59), (92.1, 9.13, 64.5), (92.1, 9.13, 70), (92.1, 9.14, 75), (92.4, 10.8, 81.5), (94, 16.5, 89.5), (100, 24.5, 97.5), (109.5, 29, 98.5), (118, 26.5, 91.5), (121, 17, 80), (117.5, 10.6, 68), (114.5, 11.6, 56), (117, 20, 44.5), (113.5, 25.5, 33.5), (105, 21.5, 28.5), (97.6, 13.6, 35), (93.6, 9.9, 46)]
 def path(step=1.25):
     """Points, unit right and up vectors at even distances along the closed track. Curves lean inwards."""
     K = np.array(KNOTS, float); n = len(K); fine = []
