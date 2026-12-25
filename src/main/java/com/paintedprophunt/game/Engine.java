@@ -731,7 +731,7 @@ public final class Engine implements GameService, Match.World {
     @Override public void listen(GameListener l) { listeners.add(l); }
     @Override public void startMatch() { Component no = start(null, false, Role.HIDER); if (no != null) PaintedPropHunt.LOG.info("Match not started: {}", no.getString()); }
     @Override public void endToLobby() { stop(); }
-    void reload() { guard(GameListener::reload); }
+    void reload() { guard(GameListener::reloaded); }
 
     // ------------------------------------------------------------------ helpers
 

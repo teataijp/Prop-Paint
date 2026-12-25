@@ -24,5 +24,5 @@ public interface GameListener {
     /** Drop every piece of temporary match state. Must be safe to call twice. */
     default void reset() {}
     /** /paint reload in the lobby: read host-managed configuration files again. */
-    default void reload() {}
+    default void reloaded() {}
 }
