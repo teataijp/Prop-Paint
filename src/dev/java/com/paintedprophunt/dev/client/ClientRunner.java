@@ -357,7 +357,7 @@ public final class ClientRunner {
                 try (var in = mc.getResourceManager().open(id.withPath("textures/" + id.getPath() + ".png"))) { tex = NativeImage.read(in); }
                 List<Runnable> all = new ArrayList<>(); int[] refused = {0};
                 for (FormMesh.Surface s : mesh(a[0]).surfaces) {
-                    if (s.normal().x * -r[1] + s.normal().z * r[0] < -.01) continue; // out of the wall is right turned by a quarter; the thin sides count as well
+                    if (s.normal().x * -r[1] + s.normal().z * r[0] < .2) continue; // out of the wall is right turned by a quarter; the thin sides take their colours by themselves
                     for (int y = 0; y < s.h(); y++) for (int x = 0, from = 0, was = -2; x <= s.w(); x++) {
                         int now = -1;
                         if (x < s.w() && s.opaque(x, y)) { Vec3 p = point(s, (x + .5) / s.w(), (y + .5) / s.h()); int u = (int) (((p.x - c[0]) * r[0] + (p.z - c[2]) * r[1]) / size[0] * tex.getWidth()), v = (int) ((1 - (p.y - c[1]) / size[1]) * tex.getHeight());

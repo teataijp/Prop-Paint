@@ -39,6 +39,7 @@ preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, other
 | `tour/solo` | `TourSolo` | `ci-solo` | one client creates a singleplayer world: integrated server, refused start, `/paint test` |
 | `tour/play` | `TourPlay` | `ci-play` | lock preview, stacking from the floor, support leaves, standing on a disguised stair, seeker outline at cover, time in view |
 | `tour/canvas` | `TourCanvas` | `ci-canvas` | a hider in a picture: white, painted with its texels, difference pictures, from the side, sliding, turning, stepping out; hanging as a painting; ropes |
+| `tour/museum-play` | `TourMuseumPlay` | `ci-museum-play` | the museum with three clients: a hider walks to `market` and `audience`, sinks, paints, matches as figure and as block, a blank canvas; the rope before every picture; looks from the rope line; stepping out in the hunt; shot in the picture |
 | `tour/reconnect` | `TourReconnect` | `ci-reconnect` | client processes are killed and started again: late joiner, back alive, shot while away, only seeker leaves, host leaves |
 | `tour/lobby` | `TourLobby` | `ci-lobby` | the desk at eye level and at half size, empty and full gallery, paging, button, pages and bell clicked through the crosshair, every installed map on the left page, frame time |
 | `tour/scenery` | `TourScenery` | `ci-scenery` | custom meshes, letters and pictures of a folder map: light beside real blocks, motion, bodies, bullets, eyedropper, resource reload, cost of 100,000 quads |
