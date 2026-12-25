@@ -70,9 +70,10 @@ final class TourLobby implements Tour.Scenario {
         for (double x = x0; x < x1; x += step) for (double y = y0; y < y1; y += step) { double s = .5 - spine * x / 21 / 14.6; l.add(c.add(r.scale(x / 21)).add(u.scale(-y / 21)).add(n.scale(.95 * Math.sin(Math.PI * Math.pow(s, .6)) + .025))); }
         return l;
     }
+    /** Some of it dark, not all of it: a body in front of the camera is dark everywhere. */
     private void ink(String view, String what, List<Vec3> at) {
         int dark = 0, seen = 0; for (int c : o.pixels(b, at)) if (c >= 0) { seen++; if (Tour.luma(c) < 130) dark++; }
-        t.log("INK " + view + " " + what + " " + dark + " of " + seen); t.check(seen > at.size() * .9 && dark > seen * .03, view + ": no ink where " + what + " must stand, " + dark + " of " + seen);
+        t.log("INK " + view + " " + what + " " + dark + " of " + seen); t.check(seen > at.size() * .9 && dark > seen * .03 && dark < seen * .8, view + ": no ink on paper where " + what + " must stand, " + dark + " of " + seen);
     }
     /** From the camera's present place: every value of the settings and both ends of every line can be read. */
     private void written(String view) {
