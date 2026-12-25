@@ -38,6 +38,17 @@ public record Appearance(Kind kind, List<Part> parts, Optional<EntityType<?>> en
     public Appearance { parts = List.copyOf(parts); }
 
     public static Appearance block(BlockState s) { return new Appearance(Kind.BLOCK, List.of(new Part(BlockPos.ZERO, s, new CompoundTag())), Optional.empty(), new CompoundTag()); }
+    /**
+     * BLOCK forms only. Quarter turns (0-3, clockwise from above) already applied to parts since the copy. States without a facing (planks,
+     * fence arms) do not show their turn, and this is what makes their paint turn with them.
+     */
+    public int turns() { return visual.getInt("turns") & 3; }
+    /** BLOCK forms only. Body yaw at which the parts stand exactly as stored; an unlocked form is drawn turned by bodyYaw - baseYaw. */
+    public float baseYaw() { return visual.getFloat("yaw"); }
+    public Appearance withTurn(List<Part> parts, int turns, float baseYaw) {
+        CompoundTag t = visual.copy(); t.putInt("turns", turns & 3); t.putFloat("yaw", baseYaw);
+        return new Appearance(kind, parts, entity, t);
+    }
     public BlockState anchor() { return parts.isEmpty() ? null : parts.getFirst().state(); }
 
     /** Painting key: one painting per block or entity type (oak and birch differ, lit and unlit furnace do not). */
