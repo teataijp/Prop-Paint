@@ -79,7 +79,7 @@ public final class MapTests {
             t.run(() -> {
                 ServerLevel l = a.level();
                 t.check(at(l, 10, 5, 6).is(Blocks.FURNACE) && at(l, 10, 5, 6).getValue(AbstractFurnaceBlock.LIT), "furnace stays lit");
-                t.check(at(l, 18, 8, 11).getValue(LanternBlock.HANGING), "hanging lantern"); t.check(at(l, 21, 4, 12).getValue(TrapDoorBlock.OPEN), "open trapdoor");
+                t.check(at(l, 18, 12, 10).getValue(LanternBlock.HANGING), "hanging lantern"); t.check(at(l, 21, 4, 12).getValue(TrapDoorBlock.OPEN), "open trapdoor");
                 t.check(Services.maps.copyable(l, AT.offset(26, 6, 13)) && at(l, 26, 6, 13).is(Blocks.LANTERN), "placed lantern can be copied");
                 t.check(Services.maps.copyable(l, AT.offset(26, 6, 15)) && !Services.maps.copyable(l, AT.offset(26, 6, 14)), "planks can, the air holding the loose lantern cannot");
                 List<ItemEntity> items = l.getEntitiesOfClass(ItemEntity.class, a.play()); List<ItemFrame> frames = l.getEntitiesOfClass(ItemFrame.class, a.play());
@@ -114,8 +114,8 @@ public final class MapTests {
             t.run(Services.maps::discard); long[] w = {0, 0}; prepare(t, ID, w); t.log("second instance: slowest tick " + w[0] / 1_000_000 + " ms, " + w[1] + " ticks");
             t.run(() -> {
                 ServerLevel l = a.level();
-                l.setBlockAndUpdate(AT.offset(10, 5, 6), Blocks.GOLD_BLOCK.defaultBlockState()); l.setBlockAndUpdate(AT.offset(19, 30, 22), Blocks.TNT.defaultBlockState()); l.removeBlock(AT.offset(18, 9, 11), false);
-                t.check(at(l, 18, 8, 11).is(Blocks.LANTERN), "removing a beam does not drop the lantern below it");
+                l.setBlockAndUpdate(AT.offset(10, 5, 6), Blocks.GOLD_BLOCK.defaultBlockState()); l.setBlockAndUpdate(AT.offset(19, 30, 22), Blocks.TNT.defaultBlockState()); l.removeBlock(AT.offset(18, 13, 10), false);
+                t.check(at(l, 18, 12, 10).is(Blocks.LANTERN), "removing a beam does not drop the lantern below it");
                 l.setBlockAndUpdate(AT.offset(20, 5, 9), Blocks.REDSTONE_BLOCK.defaultBlockState()); l.setBlockAndUpdate(AT.offset(20, 9, 22), Blocks.SAND.defaultBlockState());
                 net.minecraft.world.entity.EntityType.PIG.spawn(l, AT.offset(20, 5, 22), net.minecraft.world.entity.MobSpawnType.COMMAND); cow(a).discard(); Services.maps.openDoors();
                 t.check(!l.addFreshEntity(new ItemEntity(l, 20, 90, 22, new ItemStack(Items.DIRT))), "loose items never appear");

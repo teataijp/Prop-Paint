@@ -18,7 +18,6 @@ def soft(n, colour, alpha, power=1.6):
     t = np.zeros((n, n, 4), np.uint8); t[..., :3] = rgb(colour); t[..., 3] = a * alpha; return t
 def base_textures():
     T['shadow'] = soft(48, '#2a1626', 150, 1.1)
-    T['glowpool'] = soft(96, '#ffd98a', 80, 1.2)
 
 # ---------------------------------------------------------------- sketchbook
 PW, PH, CURVE, OPEN, TILT, LEDGE = 14.6, 14.6, .95, 9., 13., .9
@@ -43,9 +42,9 @@ def book():
         m.grid('page', f, 0, 0, (0, 0, 1, 1) if side > 0 else (1, 0, 0, 1), us=us, vs=[0, .03, .0625, .5, 1], mode='glow')
         o, r, u, n = page_frame(side); d = lambda s, h, z, side=side, o=o, r=r, u=u, n=n: o + r * side * s * PW + u * h + n * z
         # the leaves below: top, foot and fore edge
-        for h, fl in ((PH, side < 0), (0, side > 0)): m.grid('pages_edge', lambda a, t, h=h: d(a, h - (.04 if h else -.04), .25 + t * (.72 + bend(a))), 12, 1, flip=not fl if h else not fl, smooth=False)
+        for h, fl in ((PH, side < 0), (0, side > 0)): m.grid('pages_edge', lambda a, t, h=h: d(a, h - (.05 + .01 * side if h else -.05 - .01 * side), .25 + t * (.72 + bend(a))), 12, 1, flip=not fl if h else not fl, smooth=False)
         m.grid('pages_edge', lambda a, t: d(1 - .012, a * PH, .25 + t * .72), 4, 1, (0, 0, 1, 1), flip=side > 0, smooth=False)
-        k = Mesh(); k.box('cover', (0, -.45, -.12) if side > 0 else (-PW - .55, -.45, -.12), (PW + .55, PH + .5, .26) if side > 0 else (0, PH + .5, .26), bevel=.09)
+        k = Mesh(); k.box('cover', (0, -.45, -.12) if side > 0 else (-PW - .55, -.45, -.12), (PW + .55, PH + .5, .26) if side > 0 else (0, PH + .48, .26), bevel=.09)
         m.add(k, np.stack([r, u, n], 1), o)
     o, r, u, n = page_frame(1); t = rot('x', -TILT)
     for i in range(12):                           # spiral binding
@@ -54,7 +53,7 @@ def book():
     # wooden rest: ledge with a lip, two pegs, one leg behind
     wx, wy = field(384, 48); T['rest'] = shades(.45 + noise(384, 48, 40, 2.2, 9) * .5 - .2 * (wy < 2), WOOD)
     m.box('rest', (-11.5, 0, -1.9), (11.5, LEDGE, 2.9), bevel=.12, texel=(24, 3)); m.box('rest', (-11.5, LEDGE, 2.35), (11.5, LEDGE + .55, 2.9), bevel=.1, texel=(24, 3))
-    for x in (-6, 6): m.tube('rest', lambda a, x=x: V(x, .4 + a * 11.5, -5.6 + a * 2.6), .42, 7, 1); m.tube('rest', lambda a, x=x: V(x, .25, -6 + 5 * a), .3, 6, 1)
+    for x in (-6, 6): m.tube('rest', lambda a, x=x: V(x, .425 + a * 11.5, -5.6 + a * 2.6), .42, 7, 1); m.tube('rest', lambda a, x=x: V(x, .302, -6 + 5 * a), .3, 6, 1)
     m.boxes += [(-11.5, 0, -1.9, 11.5, LEDGE + .55, 2.9)]
     for side in (-1, 1):
         for lo, hi, n in ((0, .16, 5), (.16, .33, 5), (.33, .66, 3), (.66, 1, 3)):     # finer where people get
@@ -73,13 +72,13 @@ def button():
     m.rings(3.4, 0, .75, .5); m.rings(2.4, .75, 1.4, .5); return m
 def bell():
     m = Mesh(); T['brass'] = gloss(224, 48, SUN, 4, .05, .22, .9); T['bell_foot'] = gloss(224, 16, TEAL, 5, .5, .1, .55)
-    m.lathe('bell_foot', [(2.5, .05), (2.5, .42), (2.3, .55), (1.9, .58)], 24); m.lathe('brass', [(2.12, .6), (2.16, .72), (2.02, .85), (1.94, 1.25), (1.7, 1.72), (1.25, 2.1), (.7, 2.3), (.3, 2.36)], 24)
+    m.lathe('bell_foot', [(2.5, .03), (2.5, .42), (2.3, .55), (1.9, .58)], 24); m.lathe('brass', [(2.12, .6), (2.16, .72), (2.02, .85), (1.94, 1.25), (1.7, 1.72), (1.25, 2.1), (.7, 2.3), (.3, 2.36)], 24)
     m.lathe('steel', [(.2, 2.3), (.2, 2.62)], 10); m.lathe('button', [(.42, 2.6), (.46, 2.74), (.34, 2.9), (0, 2.96)], 12)
     m.rings(2.4, 0, .55, .5); m.rings(1.9, .55, 1.7, .5); m.rings(1.1, 1.7, 2.3, .4); return m
 def note(w=7.4, colour=SUN):
     """Sticky note, one corner curling up."""
     n = 118; m = Mesh(); x, y = field(n, n); t = shades(.72 + noise(n, n, 30, 8, 6) * .18 - .3 * (y < 16) * (1 - y / 16), colour[2:]); T['note'] = t
-    def f(u, v): k = max(0, u + (1 - v) - 1.45); return ((u - .5) * w, .035 + k * k * 4.2, (.5 - v) * w + k * k * -.8)
+    def f(u, v): k = max(0, u + (1 - v) - 1.62); return ((u - .5) * w, .012 + k * k * 7, (.5 - v) * w + k * k * -.8)
     m.grid('note', f, 10, 10, both=True); return m
 
 # ---------------------------------------------------------------- mug, steam
@@ -128,8 +127,8 @@ def tin(r=4.4, h=8.2, front=0):
     th = np.linspace(0, 2 * math.pi, 29); rad = lambda t: 1 + .16 * math.sin(3 * t + 1) + .12 * math.sin(5 * t)
     for i in range(28):
         for (r0, y0), (r1, y1) in (((0, .16), (.72, .15)), ((.72, .15), (.93, .1)), ((.93, .1), (1, .02))):
-            P = [V(3.6 * rad(t) * q * math.sin(t), y, r + 1 + 1.9 * rad(t) * q * math.cos(t)) for t, q, y in ((th[i], r0, y0), (th[i], r1, y1), (th[i + 1], r1, y1), (th[i + 1], r0, y0))]; nn = [V(math.sin(t) * e, 1, math.cos(t) * e) / math.hypot(1, e) for t, e in ((th[i], r0 ** 6), (th[i], r1 ** 6), (th[i + 1], r1 ** 6), (th[i + 1], r0 ** 6))]
-            U = [(.5 + p[0] / 9.5, .5 + (p[2] - r - 1) / 6) for p in P]
+            P = [V(3.4 * rad(t) * q * math.sin(t), y, r + .35 + 1.15 * rad(t) * q * math.cos(t)) for t, q, y in ((th[i], r0, y0), (th[i], r1, y1), (th[i + 1], r1, y1), (th[i + 1], r0, y0))]; nn = [V(math.sin(t) * e, 1, math.cos(t) * e) / math.hypot(1, e) for t, e in ((th[i], r0 ** 6), (th[i], r1 ** 6), (th[i + 1], r1 ** 6), (th[i + 1], r0 ** 6))]
+            U = [(.5 + p[0] / 9.5, .5 + (p[2] - r - .35) / 6) for p in P]
             if r0 == 0: P, U, nn = P[:3] + [P[2]], U[:3] + [U[2]], nn[:3] + [nn[2]]
             k.quad('paint', P, U, nn, 'solid', True)
     m.add(k, yaw(front)); m.rings(r, 0, h, .75); return m
@@ -145,36 +144,38 @@ def lamp(base=(0, 0), elbow=(5, 19, -1), head=(-15, 25, 9), aim=(-3, -1, 3)):
     """Desk lamp: round foot, two arms with a mustard joint, a big enamel shade, its light as a pale cone."""
     m = Mesh(); T['enamel'] = gloss(448, 112, RED, 31, .1, .28, .8); T['shade_in'] = shades(.6 + .4 * (1 - field(64, 64)[1] / 64), ['#ffcf7a', '#ffe3a4', '#fff3cf', '#ffffff']); T['bulb'] = shades(np.full((8, 8), .9), ['#fff0c0', '#fffdf0'])
     m.lathe('enamel', [(4.3, 0), (4.3, .5), (4.1, .8), (3, 1.05), (1.1, 1.3), (.8, 1.9), (0, 2)], 28); e, H = np.array(elbow, float), np.array(head, float)
-    for z in (-.38, .38): m.tube('steel', lambda t, z=z: V(0, 1.6, z) + (e - V(0, 1.6, 0)) * t, .2, 6, 1); m.tube('steel', lambda t, z=z: V(0, 0, z) + e + (H - e) * t, .2, 6, 1)
+    for a, b in ((V(0, 1.6, 0), e), (e, H)):                                # each arm is a pair of rods side by side
+        side = np.cross(b - a, (0, 1, 0)); side /= np.linalg.norm(side)
+        for k in (-.38, .38): m.tube('steel', lambda t, k=k: a + (b - a) * t + side * k, .2, 6, 1)
     for p, r in ((V(0, 1.9, 0), .62), (e, .85)): k = Mesh(); k.lathe('button_rim', [(0, -.75), (r, -.75), (r, .75), (0, .75)], 14, smooth=False); m.add(k, rot('x', 90), p)
     d = np.array(aim, float); d /= np.linalg.norm(d); y = -d; x = np.cross((0, 0, 1), y); x /= np.linalg.norm(x); B = np.stack([x, y, np.cross(x, y)], 1); k = Mesh()
     k.lathe('enamel', [(5.4, -5.2), (5.35, -4.9), (4.4, -3), (2.9, -1.3), (1.5, -.4), (1.35, .9), (.9, 1.3), (0, 1.35)], 28); k.lathe('shade_in', [(5.38, -5.2), (4.3, -3), (2.8, -1.4), (1.3, -.6), (0, -.55)], 28, flip=True, mode='glow'); k.lathe('bulb', [(0, -4.4), (.9, -4.1), (1.35, -3.2), (1.05, -2.2), (.6, -1.4)], 12, mode='glow'); m.add(k, B, H)
     m.rings(4.2, 0, 1.0, .6); return m, H, d
-def cone(H, d, floor=0., r0=5., r1=9.5):
-    """Light of the lamp: a cone from the shade to the table, fading downwards."""
-    m = Mesh(); w, h = 8, 64; t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#ffe2a0'); t[..., 3] = np.round((1 - field(w, h)[1] / h) ** 1.3 * 20); T['beam'] = t
-    a = H + d * 5.1; b = H + d * ((floor + .1 - H[1]) / d[1]); x = np.cross(d, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(d, x)
-    def f(u, v): g = 2 * math.pi * u; q = 1 - v; c = a + (b - a) * q; r = r0 + (r1 - r0) * q; e = c + (x * math.cos(g) + z * math.sin(g)) * r; return e + V(0, (floor + .1 - e[1]) * q ** 8, 0)
-    m.grid('beam', f, 24, 4, mode='translucent', both=True); return m, b
+def cone(H, d, reach=5., r0=5.37, r1=5.5):
+    """Light of the lamp: a short cone that fades out in the air, above everything on the table."""
+    m = Mesh(); w, h = 8, 64; t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#ffe2a0'); t[..., 3] = np.round((1 - field(w, h)[1] / h) ** 1.3 * 34); T['beam'] = t
+    a = H + d * 5.21; x = np.cross(d, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(d, x)
+    def f(u, v): g = 2 * math.pi * u; q = 1 - v; return a + d * reach * q + (x * math.cos(g) + z * math.sin(g)) * (r0 + (r1 - r0) * q)
+    m.grid('beam', f, 24, 4, mode='translucent', both=True); return m
 
 # ---------------------------------------------------------------- pencils, tape, paper
-def pencil(L, name, col, r=.92):
+def pencil(L, name, col, r=.7):
     """Lying pencil along x, lead at +x, resting on the table."""
     m = Mesh(); w, h = 192, 64; x, y = field(w, h); q = y / h * 6; v = .62 + .3 * np.cos((y / h - .3) * 2 * math.pi) + .06 * (np.floor(q) % 2); t = shades(v, col, .6, .15); put(t, np.abs(((q + .5) % 1) - .5) < .045, col[1:4], v); put(t, np.abs(y / h - .27) < .03, col[5]); put(t, (x > w - 14) & (x < w - 8), '#fff6e0'); T['pencil_' + name] = t
     wd = shades(.5 + noise(48, 64, 12, 1.6, 41) * .5, WOOD[1:]); X, Y = field(48, 64); put(wd, X < 7 + 5 * np.abs(np.sin(Y / 64 * 6 * math.pi)), col, .62 + .3 * np.cos((Y / 64 - .3) * 2 * math.pi)); T['pencil_%s_cut' % name] = wd
     T.setdefault('eraser', shades(.6 + .3 * np.cos((field(32, 64)[1] / 64 - .3) * 2 * math.pi), PINK)); T.setdefault('lead', shades(.5 + .4 * np.cos((field(16, 64)[1] / 64 - .3) * 2 * math.pi), ['#1c1824', '#35293f', '#574a63', '#8b8096']))
     fx, fy = field(48, 64); T.setdefault('ferrule', shades(np.clip(.6 + .35 * np.cos((fy / 64 - .3) * 2 * math.pi) - .3 * ((fx.astype(int) // 5) % 2), 0, 1), SUN))
     seg = lambda a, b: (lambda t: V(-L / 2 + a + (b - a) * t, r, 0)); f = 12
-    m.tube('eraser', seg(0, 1.5), lambda t: r * (1 - max(0, 1 - t * 2.6) ** 2.4 * .75), f, 6); m.quad('eraser', [(-L / 2, r - .23, -.23), (-L / 2, r - .23, .23), (-L / 2, r + .23, .23), (-L / 2, r + .23, -.23)], [(0, .4), (.1, .4), (.1, .3), (0, .3)])
-    m.tube('ferrule', seg(1.4, 3.3), lambda t: r * (1.05 + .035 * math.cos(t * 6 * 2 * math.pi)), f, 12); m.tube('pencil_' + name, seg(3.3, L - 3.4), r, f, 1); m.tube('pencil_%s_cut' % name, seg(L - 3.4, L - 1.0), lambda t: r * (1 - t * .72), f, 1); m.tube('lead', seg(L - 1, L), lambda t: r * .28 * (1 - t * .86), f, 1)
+    m.tube('eraser', seg(0, 1.5), lambda t: r * (1 - max(0, 1 - t * 2.6) ** 2.4 * .75), f, 6); m.quad('eraser', [(-L / 2, r * .75, -r / 4), (-L / 2, r * .75, r / 4), (-L / 2, r * 1.25, r / 4), (-L / 2, r * 1.25, -r / 4)], [(0, .4), (.1, .4), (.1, .3), (0, .3)])
+    m.tube('ferrule', seg(1.4, 3.3), lambda t: r * (.965 + .035 * math.cos(t * 6 * 2 * math.pi)), f, 12); m.tube('pencil_' + name, seg(3.3, L - 3.4), r, f, 1); m.tube('pencil_%s_cut' % name, seg(L - 3.4, L - 1.0), lambda t: r * (1 - t * .72), f, 1); m.tube('lead', seg(L - 1, L), lambda t: r * .28 * (1 - t * .86), f, 1)
     m.boxes = [(-L / 2, 0, -r * .85, L / 2 - 3, r * 1.95, r * .85), (L / 2 - 3, .3, -r * .45, L / 2 - .4, r * 1.5, r * .45)]; return m
 def tape(L=11., w=2.4, col=(TEAL, PAPER)):
     """Strip of patterned paper tape stuck to the table; its end lifts and curls."""
     m = Mesh(); W, H = 176, 38; x, y = field(W, H); t = shades(.7 + noise(W, H, 9, 20, 5) * .2, col[0]); put(t, ((x + y) % 22) < 9, col[1], .85 + noise(W, H, 9) * .1); e = np.random.default_rng(3).random(H) * 5; t[(x < np.repeat(e[:, None], W, 1))] = (0, 0, 0, 0); t[(y < 1) | (y > H - 1)] = (*rgb(TEAL[2]), 255); t[(x < np.repeat(e[:, None], W, 1))] = 0; T['tape'] = t; T['tape_back'] = shades(.6 + noise(64, 38, 9) * .2, PAPER)
     def f(u, v):
         s = u * L; flat = L * .55
-        if s < flat: px, py = s, .03
-        else: a = (s - flat); th = a * .62 + a * a * .055; k = np.linspace(0, a, 24); ang = k * .5 + k * k * .085; px, py = flat + np.trapezoid(np.cos(ang), k), .03 + np.trapezoid(np.sin(ang), k)
+        if s < flat: px, py = s, .012
+        else: a = (s - flat); th = a * .62 + a * a * .055; k = np.linspace(0, a, 24); ang = k * .5 + k * k * .085; px, py = flat + np.trapezoid(np.cos(ang), k), .012 + np.trapezoid(np.sin(ang), k)
         return V(px - L / 2, py, (.5 - v) * w)
     us = list(np.r_[0, np.linspace(.55, 1, 17)]); m.grid('tape', f, 0, 0, us=us, vs=[0, 1], mode='cutout'); m.grid('tape_back', f, 0, 0, us=us, vs=[0, 1], flip=True); return m
 def crumple(r=1.6, seed=1):
@@ -182,7 +183,7 @@ def crumple(r=1.6, seed=1):
     g = {}
     def p(u, v):
         k = (round(u % 1, 4), round(v, 4)); a, b = u * 2 * math.pi, (v - .5) * math.pi; d = V(math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b)); s = min(o / max(1e-3, d @ e) for e, o in zip(dirs, off) if d @ e > .15); s = min(s, 1.15); j = np.random.default_rng(int(abs(math.sin(k[0] * 91.7 + k[1] * 311.3)) * 1e6) + seed).random() * .16; return d * r * (s - j)
-    m.grid('crumple', p, 14, 8, smooth=False); lo = min(P_[1] for l in m.g.values() for P, _, _ in l for P_ in P); o = Mesh(); o.add(m, at=(0, -lo * .93, 0)); o.boxes = [(-r * .7, 0, -r * .7, r * .7, r * 1.5, r * .7)]; return o
+    m.grid('crumple', p, 14, 8, smooth=False); lo = min(P_[1] for l in m.g.values() for P, _, _ in l for P_ in P); o = Mesh(); o.add(m, at=(0, -lo, 0)); o.boxes = [(-r * .7, 0, -r * .7, r * .7, r * 1.5, r * .7)]; return o
 def card(w=5.6, h=2.1, col=None):
     """Folded place card; the client letters its front, which stands upright."""
     m = Mesh(); a, b = int(w * 16), int(h * 16) + 10; x, y = field(a, b); t = shades(.88 + noise(a, b, 20) * .1, PAPER); put(t, y < 4, col or SUN, .6 + noise(a, b, 7) * .3); T['card_%d' % rgb((col or SUN)[2])[2]] = t; n = 'card_%d' % rgb((col or SUN)[2])[2]
@@ -248,10 +249,10 @@ def studio(x0=-22.5, x1=74.5, y0=-24.5, y1=41.5, z0=-23.5, z1=60.5, texel=4):
     for tx, P in (('n', [A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z0), A(x0, y1, z0)]), ('s', [A(x1, y0, z1), A(x0, y0, z1), A(x0, y1, z1), A(x1, y1, z1)]), ('w', [A(x0, y0, z1), A(x0, y0, z0), A(x0, y1, z0), A(x0, y1, z1)]), ('e', [A(x1, y0, z0), A(x1, y0, z1), A(x1, y1, z1), A(x1, y1, z0)]),
                   ('f', [A(x0, y0, z1), A(x1, y0, z1), A(x1, y0, z0), A(x0, y0, z0)]), ('c', [A(x0, y1, z0), A(x1, y1, z0), A(x1, y1, z1), A(x0, y1, z1)])): a, b, c, d = map(np.array, P); m.grid('studio_' + tx, lambda u, v, a=a, b=b, d=d: a + (b - a) * u + (d - a) * v, 7, 5, mode='glow', smooth=False)     # cut up, so distance fog falls on it as on blocks
     return m
-def sunbeams(x0=2, z0=-22):
-    """Three broad shafts of light from the window."""
-    m = Mesh(); w, h = 32, 32; x, y = field(w, h); t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#fff0c4'); t[..., 3] = np.round(np.sin(x / w * math.pi) ** .8 * (1 - y / h) * 5) / 5 * 34; T['ray'] = t
-    for i in range(3): a = x0 + i * 16.6; m.grid('ray', lambda u, v, a=a, i=i: V(a + u * 14 + (1 - v) * 16, 36 - (1 - v) * 36, z0 + (1 - v) * (34 + i * 3)), 1, 1, mode='translucent', both=True)
+def sunbeams(x0=1, z0=-22.):
+    """Three broad shafts of light. They fade out before the edge of the table, so they cross nothing."""
+    m = Mesh(); w, h = 32, 32; x, y = field(w, h); t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#fff0c4'); t[..., 3] = np.round(np.sin(x / w * math.pi) ** .8 * (1 - y / h) * 5) / 5 * 40; T['ray'] = t
+    for i in range(3): a = x0 + i * 16.6; m.grid('ray', lambda u, v, a=a, i=i: V(a + u * 14 + (1 - v) * 9, 36 - (1 - v) * 21, z0 + i * .3 + (1 - v) * 20.4), 1, 1, mode='translucent', both=True)
     return m
 
 # ---------------------------------------------------------------- the floating name of the game

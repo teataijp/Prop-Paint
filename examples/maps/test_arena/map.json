@@ -57,13 +57,13 @@
     "mobs": [
       {"type": "minecraft:cow", "pos": [7.5, 4, 22.5], "yaw": 30, "area": {"from": [6, 4, 20], "to": [9, 5, 24]}},
       {"type": "minecraft:chicken", "pos": [6.5, 4, 16.5], "yaw": -90, "area": {"from": [5, 4, 12], "to": [7, 5, 16]}},
-      {"type": "minecraft:cat", "pos": [12.5, 10, 11.5], "yaw": -90, "behavior": "stand", "nbt": {"variant": "minecraft:calico"}}
+      {"type": "minecraft:cat", "pos": [12.5, 10, 9.5], "yaw": -90, "behavior": "stand", "nbt": {"variant": "minecraft:calico"}}
     ],
     "npcs": [
       {
         "type": "minecraft:villager",
         "name": "The Critic",
-        "pos": [23.5, 5, 11.5],
+        "pos": [23.5, 5, 9.5],
         "yaw": 180,
         "nbt": {"VillagerData": {"type": "minecraft:plains", "profession": "minecraft:librarian", "level": 1}}
       }
@@ -71,8 +71,7 @@
     "props": [
       {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 14.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:lantern", "count": 1}}},
       {"type": "minecraft:item", "pos": [26.5, 6, 14.5], "nbt": {"Item": {"id": "minecraft:lantern", "count": 1}}},
-      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 15.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:oak_planks", "count": 1}}},
-      {"type": "minecraft:armor_stand", "pos": [17.5, 5, 9.5], "yaw": -40, "nbt": {"ShowArms": true}}
+      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 15.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:oak_planks", "count": 1}}}
     ],
     "moving": [
       {
@@ -93,5 +92,15 @@
         "closed_for": 340
       }
     ]
+  },
+  "_rooms": {
+    "kitchen": {"box": [9, 5, 6, 15, 12, 15], "kind": "side"},
+    "atelier": {"box": [16, 5, 6, 26, 12, 15], "kind": "main"},
+    "garden": {"box": [4, 4, 17, 30, 19, 31], "kind": "outdoor"},
+    "lane": {"box": [31, 4, 15, 41, 19, 38], "kind": "outdoor"},
+    "garage": {"box": [32, 4, 6, 40, 8, 13], "kind": "side"},
+    "greenhouse": {"box": [5, 4, 28, 11, 8, 34], "kind": "side"},
+    "cube garden": {"box": [13, 4, 32, 21, 19, 38], "kind": "outdoor"},
+    "shed": {"box": [23, 4, 33, 28, 7, 35], "kind": "side"}
   }
 }
