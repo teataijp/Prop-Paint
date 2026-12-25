@@ -2,6 +2,7 @@ package com.paintedprophunt.render.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.render.BlockCanon;
@@ -181,15 +182,36 @@ final class BlockForm extends Form {
             pose.pushPose(); pose.translate(p.offset.getX(), p.offset.getY(), p.offset.getZ());
             if (SODIUM && p.state.hasOffsetFunction()) { Vec3 o = p.state.getOffset(level, pos); pose.translate(o.x, o.y, o.z); } // Sodium steps in before vanilla adds it
             // the short form is the one Sodium takes over with its own light, which its terrain uses too
-            mc.getBlockRenderer().getModelRenderer().tesselateBlock(level, p.painted[layer], p.state, pos, pose, buffers.getBuffer(tex.type(layer)), true, random, 42, OverlayTexture.NO_OVERLAY);
+            VertexConsumer out = buffers.getBuffer(tex.type(layer));
+            if (!SODIUM && p.state.getLightEmission(level, pos) > 0 && !p.state.emissiveRendering(level, pos)) out = new WorldLight(out, level, pos);
+            mc.getBlockRenderer().getModelRenderer().tesselateBlock(level, p.painted[layer], p.state, pos, pose, out, true, random, 42, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
+    }
+
+    /**
+     * A copied lit furnace or lantern gives no light, but vanilla would still draw it as bright as the lamp it imitates, glowing in a dark corner.
+     * This takes the light of the world around the cell instead, as Sodium does.
+     */
+    private record WorldLight(VertexConsumer out, BlockAndTintGetter level, BlockPos pos) implements VertexConsumer {
+        @Override public void putBulkData(PoseStack.Pose pose, BakedQuad q, float[] shade, float r, float g, float b, float a, int[] light, int overlay, boolean colours) {
+            Direction d = q.getDirection(); int[] v = q.getVertices(); int stride = v.length / 4; float edge = d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0; boolean outside = true;
+            for (int i = 0; i < 4; i++) outside &= Math.abs(Float.intBitsToFloat(v[i * stride + d.getAxis().ordinal()]) - edge) < 1e-3f;
+            int l = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, outside ? pos.relative(d) : pos);
+            out.putBulkData(pose, q, shade, r, g, b, a, new int[]{l, l, l, l}, overlay, colours);
+        }
+        @Override public VertexConsumer addVertex(float x, float y, float z) { return out.addVertex(x, y, z); }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return out.setColor(r, g, b, a); }
+        @Override public VertexConsumer setUv(float u, float v) { return out.setUv(u, v); }
+        @Override public VertexConsumer setUv1(int u, int v) { return out.setUv1(u, v); }
+        @Override public VertexConsumer setUv2(int u, int v) { return out.setUv2(u, v); }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { return out.setNormal(x, y, z); }
     }
 
     /** Light of what block entity renderers draw: flat per object, the brightest of its cells, as beds and double chests do it. */
     int light(BlockAndTintGetter level, BlockPos cell) {
         int block = 0, sky = 0;
-        for (Part p : parts) if (p.entity != null) { int l = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, p.state, cell.offset(p.offset)); block = Math.max(block, l & 0xFFFF); sky = Math.max(sky, l >>> 16); }
+        for (Part p : parts) if (p.entity != null) { int l = net.minecraft.client.renderer.LevelRenderer.getLightColor(level, cell.offset(p.offset)); block = Math.max(block, l & 0xFFFF); sky = Math.max(sky, l >>> 16); }
         return sky << 16 | block;
     }
 
