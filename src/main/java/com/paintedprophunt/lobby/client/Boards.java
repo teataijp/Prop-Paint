@@ -11,7 +11,8 @@ final class Boards {
     /** Points per block: pages, place cards, name plates. */
     static final float PAGE = 16, CARD = 16, PLATE = 40;
     static final float PICTURE_W = 264, PICTURE_H = 148.5f, PICTURE_X = -PICTURE_W / 2, PICTURE_Y = -132;
-    private static final String K = "paintedprophunt.lobby.";
+    /** Names and values of settings are the panel's own, so both always read the same. */
+    private static final String K = "paintedprophunt.lobby.", U = "paintedprophunt.ui.";
 
     /** Left page: the chosen map. The picture itself is drawn by the caller at PICTURE_*, on layer 3. */
     static void map(Pen p, String name, String description, int min, int max, String problem, boolean picture) {
@@ -38,7 +39,7 @@ final class Boards {
         float y = -98;
         for (int i = 0; i < ROWS.length; i++, y += 18.6f) {
             boolean off = (i == 5 || i == 6) && !s.forcedTaunts(), on = i == 4 && s.forcedTaunts() || i == 9 && s.copyPaste() || i == 10 && s.collaboration() || i == 8 && s.ident().ordinal() != 0;
-            String v = off ? "–" : value(p, s, i), l = p.tr(K + "set." + ROWS[i]);
+            String v = off ? "–" : value(p, s, i), l = p.tr(U + "set." + ROWS[i]);
             float vc = p.shrink(v, 10, 130, false); v = p.cut(v, vc, 130, false); float vw = p.width(v, vc, false);
             float lc = p.shrink(l, 10, 268 - vw, false); l = p.cut(l, lc, 268 - vw, false);
             if (on) p.art(Art.BRUSH, 136 - vw, y - 4, vw + 12, 18, Pen.LEAF, 0);
@@ -51,10 +52,10 @@ final class Boards {
     private static String value(Pen p, MatchSettings s, int row) {
         return switch (row) {
             case 0 -> "" + s.seekers(); case 1 -> time(s.prepareSeconds()); case 2 -> time(s.huntSeconds());
-            case 3 -> s.infiniteAmmo() ? p.tr(K + "infinite") : p.tr(K + "shots", s.ammo());
-            case 4 -> p.tr(K + (s.forcedTaunts() ? "on" : "off")); case 5 -> time(s.tauntInterval()); case 6 -> p.tr(K + "blocks", s.tauntRadius());
-            case 7 -> p.tr(K + "elim." + s.elimination().name().toLowerCase(Locale.ROOT)); case 8 -> p.tr(K + "ident." + s.ident().name().toLowerCase(Locale.ROOT));
-            case 9 -> p.tr(K + (s.copyPaste() ? "on" : "off")); default -> p.tr(K + (s.collaboration() ? "on" : "off"));
+            case 3 -> s.infiniteAmmo() ? p.tr(U + "ammo.infinite") : p.tr(U + (s.ammo() == 1 ? "ammo.one" : "ammo.each"), s.ammo());
+            case 4 -> p.tr(U + (s.forcedTaunts() ? "on" : "off")); case 5 -> time(s.tauntInterval()); case 6 -> p.tr(U + "blocks", s.tauntRadius());
+            case 7 -> p.tr(U + "elim." + s.elimination().name().toLowerCase(Locale.ROOT)); case 8 -> p.tr(U + "ident." + s.ident().name().toLowerCase(Locale.ROOT));
+            case 9 -> p.tr(U + (s.copyPaste() ? "on" : "off")); default -> p.tr(U + (s.collaboration() ? "on" : "off"));
         };
     }
     static String time(long seconds) { return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60; }

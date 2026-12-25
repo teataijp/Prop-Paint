@@ -64,7 +64,7 @@ public final class BoardsTest {
 
     public static void main(String[] a) throws Exception {
         System.setProperty("java.awt.headless", "true");
-        lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/lobby.json"))).getAsJsonObject();
+        lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/lobby.json"))).getAsJsonObject(); JsonParser.parseString(Files.readString(Path.of("src/main/lang/ui.json"))).getAsJsonObject().entrySet().forEach(e -> lang.add(e.getKey(), e.getValue()));
         sheet = ImageIO.read(new File("src/main/resources/assets/paintedprophunt/textures/lobby/sheet.png"));
         String f = System.getProperty("lobby.fonts");
         marker = f == null ? new Font(Font.SANS_SERIF, Font.BOLD, 10) : Font.createFont(Font.TRUETYPE_FONT, new File(f, "marker.ttf")); hand = f == null ? marker : Font.createFont(Font.TRUETYPE_FONT, new File(f, "hand_bold.ttf"));

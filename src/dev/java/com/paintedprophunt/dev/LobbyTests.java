@@ -4,6 +4,7 @@ import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.MapService;
 import com.paintedprophunt.api.Services;
 import com.paintedprophunt.api.Snapshot;
+import com.paintedprophunt.core.Phase;
 import com.paintedprophunt.core.paint.Canvas;
 import com.paintedprophunt.core.paint.PaintCodec;
 import com.paintedprophunt.core.paint.Painting;
@@ -88,11 +89,29 @@ public final class LobbyTests {
             t.run(() -> { a.send(new LobbyNet.Turn(s0 + 1, false)); a.send(new LobbyNet.Turn(s0 + 1, false)); }); t.ticks(8); t.check(page(t) == 2, "a double click turns once");
             t.check(t.get(() -> far.last(LobbyNet.Show.class)).page() == 2, "everybody sees the page");
         });
+        DevMod.add("lobby/match", t -> {
+            if (t.get(() -> t.server.getCommands().getDispatcher().getRoot().getChild("paint")) == null) throw new DevMod.Skip("no game module");
+            MapService.Desk d = desk(t); List<Bot> all = List.of(t.bot("Ada"), t.bot("Ben"), t.bot("Cid"));
+            try {
+                paint(t, "lobby"); t.until(100, "everybody on the desk", () -> all.stream().allMatch(b -> b.player.level() == d.level() && b.player.position().distanceTo(d.spawn().pos()) < 4));
+                t.check(t.get(() -> all.get(0).last(LobbyNet.Layout.class)) != null && t.get(() -> all.get(0).last(LobbyNet.Show.class)) != null, "arriving players get the desk's places and the exhibition");
+                int s0 = t.get(() -> Lobby.INSTANCE.gallery().serial); all.forEach(b -> t.run(b::clearInbox));
+                hunt(t); paint(t, "stop"); t.until(200, "lobby", () -> Services.game.phase() == Phase.LOBBY); t.ticks(20); t.check(t.get(() -> Lobby.INSTANCE.gallery().serial) == s0, "a stopped match changes nothing");
+                hunt(t); paint(t, "skip"); t.until(200, "results", () -> Services.game.phase() == Phase.RESULTS); paint(t, "skip"); t.until(200, "lobby again", () -> Services.game.phase() == Phase.LOBBY);
+                t.until(100, "new exhibition", () -> Lobby.INSTANCE.gallery().serial == s0 + 1); t.ticks(20);
+                t.run(() -> { var w = Lobby.INSTANCE.gallery().works; t.check(w.size() == 2 && w.stream().allMatch(x -> x.survivor() && x.look().kind() == Appearance.Kind.HUMANOID), "both hiders of the completed match: " + w.size()); t.check(all.get(1).received(LobbyNet.Entry.class).stream().filter(e -> e.serial() == s0 + 1).count() == 2, "and everybody receives them"); });
+            } finally { paint(t, "stop"); t.ticks(10); paint(t, "close"); }
+        });
         // Two runs: tools/server.sh lobbykeep/write, then KEEP=1 tools/server.sh lobbykeep/read
         DevMod.addManual("lobbykeep/write", t -> { desk(t); t.run(() -> Services.lobby.exhibit(kept())); /* the server stops at once: packing must be finished by the shutdown */ });
         DevMod.addManual("lobbykeep/read", t -> { MapService.Desk d = desk(t); Bot a = t.bot("Ivo"); t.run(() -> { tp(a, d, d.spawn().pos()); a.clearInbox(); Lobby.INSTANCE.sync(a.player); }); t.ticks(40); same(t, a, kept()); });
     }
 
+    private static void paint(TestCtx t, String cmd) { t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack().withSuppressedOutput(), "paint " + cmd)); }
+    private static void hunt(TestCtx t) throws InterruptedException {
+        paint(t, "start"); t.until(600, "preparation", () -> Services.game.phase() == Phase.PREPARE); paint(t, "skip"); t.until(200, "release", () -> Services.game.phase() != Phase.PREPARE);
+        t.until(200, "hunt", () -> Services.game.phase() == Phase.HUNT);
+    }
     private static List<Snapshot> kept() { return List.of(snap("Ada", furnace(), art(1, 64)), snap("Ben", new Appearance(Appearance.Kind.ENTITY, List.of(), Optional.of(EntityType.COW), new CompoundTag()), art(2, 200)), snap("Cy", Appearance.HUMANOID, new Painting())); }
     private static int page(TestCtx t) { return t.get(() -> Lobby.INSTANCE.gallery().page); }
     private static MapService.Desk desk(TestCtx t) { MapService.Desk d = t.get(() -> Services.maps.desk()); t.check(d != null, "desk loads"); return d; }
