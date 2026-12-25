@@ -9,6 +9,7 @@ mkdir -p run/mods; rm -f run/mods/*; [ -n "$KEEP" ] || rm -rf run/world
 cp ${MODS:-$MC/mods}/*.jar run/mods/; cp out/paintedprophunt-1.0.0.jar out/paintedprophunt-dev.jar run/mods/
 echo eula=true > run/eula.txt
 printf 'online-mode=false\nuse-native-transport=false\nlevel-type=%s\nserver-port=25599\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\n' "${LEVEL:-minecraft\\:flat}" > run/server.properties
+sed -i "s/25599/2559$SLOT/" run/server.properties
 cd run
 tail -f /dev/null | timeout -k 5 "${2:-150}" java -Xmx1700m -Dpaintedprophunt.dev=true -Dpaintedprophunt.test="${1:-all}" $SRV_OPTS @$MC/server.args --nogui > out.log 2>&1 &
 PID=$!; wait $PID; code=$?
