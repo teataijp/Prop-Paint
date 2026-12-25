@@ -48,6 +48,7 @@ the files pass the kit's `check()`.
 4. Pockets behind the stands and in the corners without a way out: found by `lobby.py check`, closed.
 5. Fog across giant wall quads, room pulled in.
 6. Lead's review: six settings in large letters instead of eleven, START over the button at head height with the lowest fifth of both pages kept free for it, TAUNT clear of the book, free stands carry a blank sheet and "Reserved for the next match", long map names in two lines.
+7. Real clients: the light cone and the sunbeams wrote depth and hid setting values, plate corners and whole works behind them. Translucent scenery leaves no depth now. Map lines have at most 60 letters, the number of players is a note on the picture, faint pencil is opaque (Iris may draw letters before their paper), the button pops. `tour/lobby` counts the ink of every value and looks at every plate; replayed on the broken pictures, it finds nothing where the values belong.
 
 Seen at player height, at half size (`half*.jpg`) and with sixteen people at the spawn (`crowd.jpg`): title, pages and all four words stay readable over the heads.
 

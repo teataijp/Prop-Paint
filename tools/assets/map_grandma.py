@@ -192,7 +192,7 @@ def settle(b, spots, w, h):
     return out
 def manifest(b):
     import grandma_rooms as G
-    return {'format': 1, 'id': 'paintedprophunt:grandmas_house', 'name': "Grandma's House", 'description': "You are as tall as a teacup. It rains, the fire is lit, the cat is asleep and everything has been knitted, labelled and dusted. Mind the clock.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
+    return {'format': 1, 'id': 'paintedprophunt:grandmas_house', 'name': "Grandma's House", 'description': "You are as tall as a teacup. Grandma dusts everything.", 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
             'pieces': [], 'bounds': box(0, 4, 0, W, H, D), 'time': 13200, 'weather': 'rain', 'safe': settle(b, [spot(63.5, F, 55.5, 180)], .9, 2.7)[0], 'spawns': {k: settle(b, v, *((.45, .9) if k == 'hiders' else (.9, 2.7))) for k, v in G.SPAWNS.items()},
             'waiting': box(54, 7, 39, 60, 17, 49), 'doors': G.RELEASE, 'play': box(11, 7, 11, 103, 40, 71), 'spectate': box(11, 7, 11, 103, 40, 71),
             'protected': [{'name': 'clockwork', 'region': box(54, 18, 39, 60, 34, 49)}], 'dressing': G.DRESSING}

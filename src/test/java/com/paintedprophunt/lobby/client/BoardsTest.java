@@ -28,6 +28,8 @@ public final class BoardsTest {
     private static Font marker, hand;
     private static BufferedImage sheet;
 
+    /** Texts of our own must fit without an ellipsis. */
+    private static boolean whole;
     private static final class Paper implements Pen {
         final Graphics2D g; final float w, h; final String name; float reach;
         Paper(String name, Graphics2D g, float w, float h) { this.name = name; this.g = g; this.w = w; this.h = h; }
@@ -39,8 +41,10 @@ public final class BoardsTest {
             for (int j = 0; j < a.h; j++) for (int i = 0; i < a.w; i++) t.setRGB(i, j, (int) ((sheet.getRGB(a.x + i, a.y + j) >>> 24) * (c >>> 24) / 255f) << 24 | c & 0xFFFFFF);
             g.drawImage(t, new AffineTransform(w / a.w, 0, 0, h / a.h, x, y), null);
         }
-        private Font at(float cap, boolean m) { Font f = m ? marker : hand; double unit = f.deriveFont(100f).createGlyphVector(new java.awt.font.FontRenderContext(null, true, true), "H").getVisualBounds().getHeight(); return f.deriveFont((float) (cap * 100 / unit)); }
+        /** The game draws both fonts ten pixels to the em; a capital is 7 pixels high in one and 14 in the other. */
+        private Font at(float cap, boolean m) { return (m ? marker : hand).deriveFont(cap * 10 / (m ? 14 : 7)); }
         @Override public void text(String s, float x, float y, float cap, boolean m, int c, int layer) {
+            if (whole && s.endsWith("…")) throw new AssertionError(name + ": cut short: " + s);
             inside(x, y - cap * .3f, x + width(s, cap, m), y + cap * 1.3f, s);
             if (cap < 4) throw new AssertionError(name + ": too small to read: " + s);
             if (g != null) { g.setFont(at(cap, m)); g.setColor(new Color(c, true)); g.drawString(s, x, y + cap); }
@@ -67,8 +71,8 @@ public final class BoardsTest {
         System.setProperty("java.awt.headless", "true");
         lang = JsonParser.parseString(Files.readString(Path.of("src/main/lang/lobby.json"))).getAsJsonObject(); JsonParser.parseString(Files.readString(Path.of("src/main/lang/ui.json"))).getAsJsonObject().entrySet().forEach(e -> lang.add(e.getKey(), e.getValue()));
         sheet = ImageIO.read(new File("src/main/resources/assets/paintedprophunt/textures/lobby/sheet.png"));
-        String f = System.getProperty("lobby.fonts");
-        marker = f == null ? new Font(Font.SANS_SERIF, Font.BOLD, 10) : Font.createFont(Font.TRUETYPE_FONT, new File(f, "marker.ttf")); hand = f == null ? marker : Font.createFont(Font.TRUETYPE_FONT, new File(f, "hand_bold.ttf"));
+        String f = System.getProperty("lobby.fonts", "src/main/resources/assets/paintedprophunt/font");
+        marker = Font.createFont(Font.TRUETYPE_FONT, new File(f, "marker.ttf")); hand = Font.createFont(Font.TRUETYPE_FONT, new File(f, "hand_bold.ttf"));
         String longText = "A garden behind the house with a greenhouse, a shed and far too many cubes for anybody to count before the hunt begins. ".repeat(4);
         board("map", 304, 304, p -> Boards.map(p, "Test Arena", "A walled yard with a house, a greenhouse, a garage and one lane.", 2, 12, null, true));
         board("map_long", 304, 304, p -> Boards.map(p, "The Extraordinarily Long Winded Name Of A Map By Somebody", longText, 2, 64, null, false));
@@ -78,10 +82,18 @@ public final class BoardsTest {
         for (String c : new String[]{"practice", "taunts"}) board("card_" + c, 4.2f * 16, 24, p -> Boards.card(p, p.tr("paintedprophunt.lobby.card." + c), 4.2f));
         board("plate", 120, 90, p -> Boards.plate(p, "Derek", 20 * 252 + 7, 20 * 41.5, false, 0xE0FFC52E));
         board("plate_win", 120, 90, p -> Boards.plate(p, "WWWWWWWWWWWWWWWW", 72000, 72000, true, 0xE086DCC8));
-        board("reserved", 120, 74, p -> Boards.reserved(p, p.tr("paintedprophunt.lobby.card.gallery"))); board("waiting", 104, 104, p -> Boards.waiting(p, 0xE0FFC52E));
+        board("reserved", 120, 74, p -> Boards.reserved(p)); board("waiting", 104, 104, p -> Boards.waiting(p, 0xE0FFC52E));
         for (String n : new String[]{"Grandma's House", "The Museum of Slightly Wrong Paintings", "Closing Time", "W".repeat(48), "The Wonderful Wandering Workshop Of Mister Wimble"}) board("name_" + n.length(), 304, 304, p -> Boards.map(p, n, longText, 6, 16, null, true));
         board("back", 120, 90, p -> Boards.back(p, "Derek"));
         board("next", 40, 40, p -> Boards.turner(p, true)); board("prev", 40, 40, p -> Boards.turner(p, false)); board("page", 60, 30, p -> Boards.pageNumber(p, 6, 6));
+        whole = true;
+        for (File dir : new File("src/main/resources/data/paintedprophunt/paintedprophunt_maps").listFiles()) {
+            JsonObject j = JsonParser.parseString(Files.readString(dir.toPath().resolve("map.json"))).getAsJsonObject(), n = j.getAsJsonObject("players"); String d = j.get("description").getAsString();
+            check(d.length() <= 60, dir.getName() + ": the description is longer than 60 letters");
+            board("real_" + dir.getName(), 304, 304, p -> Boards.map(p, j.get("name").getAsString(), d, n.get("min").getAsInt(), n.get("max").getAsInt(), null, true));
+        }
+        board("settings_whole", 304, 304, p -> Boards.settings(p, MatchSettings.DEFAULT, "H")); board("reserved_whole", 120, 74, p -> Boards.reserved(p));
+        for (String c : new String[]{"practice", "taunts"}) board("whole_" + c, 4.2f * 16, 24, p -> Boards.card(p, p.tr("paintedprophunt.lobby.card." + c), 4.2f));
         // the drawn curve lies on the paper of the mesh, a hair above it
         JsonObject marks = JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/paintedprophunt/desk/desk.json"))).getAsJsonObject().getAsJsonObject("markers");
         java.util.Map<String, com.paintedprophunt.api.MapService.Spot> m = new java.util.HashMap<>();
