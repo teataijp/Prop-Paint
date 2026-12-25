@@ -1,0 +1,71 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/core  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:25:07Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/core: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/core: /paint start -> 
+[PPTEST]   tour/core: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/core: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot prepare-hider brightness=78 varied=99%
+[PPTEST]   tour/core: shot prepare-seeker brightness=65 varied=99%
+[PPTEST]   tour/core: STEP OK match 6517 ms
+[PPTEST]   tour/core: shot copied-own-view brightness=73 varied=99%
+[PPTEST]   tour/core: shot copied-second-client brightness=101 varied=99%
+[PPTEST]   tour/core: STEP OK copy-furnace 2907 ms
+[PPTEST]   tour/core: shot editor-open brightness=117 varied=99%
+[PPTEST]   tour/core: shot live-0-white brightness=103 varied=99%
+[PPTEST]   tour/core: shot live-1-mid-stroke brightness=103 varied=99%
+[PPTEST]   tour/core: shot editor-first-stroke brightness=119 varied=99%
+[PPTEST]   tour/core: minecraft:block/furnace_front painted with 149 drags in 13 colours, wrong pixels 0
+[PPTEST]   tour/core: shot editor-painted brightness=113 varied=99%
+[PPTEST]   tour/core: shot live-3-done brightness=98 varied=99%
+[PPTEST]   tour/core: shot painted-own-view brightness=109 varied=99%
+[PPTEST]   tour/core: STEP OK paint-front 36363 ms
+[PPTEST]   tour/core: shot walk-0-front brightness=92 varied=99%
+[PPTEST]   tour/core: shot walk-1-45 brightness=93 varied=99%
+[PPTEST]   tour/core: shot walk-2-90 brightness=95 varied=99%
+[PPTEST]   tour/core: shot walk-3-135 brightness=101 varied=99%
+[PPTEST]   tour/core: shot walk-4-white-back brightness=101 varied=99%
+[PPTEST]   tour/core: STEP OK white-back 2276 ms
+[PPTEST]   tour/core: shot lock-progress brightness=81 varied=99%
+[PPTEST]   tour/core: shot locked-own-view brightness=73 varied=99%
+[PPTEST]   tour/core: shot locked-beside-a-real-furnace brightness=59 varied=99%
+[PPTEST]   tour/core: shot locked-beside-a-real-furnace-angled brightness=42 varied=93%
+[PPTEST]   tour/core: shot locked-front brightness=65 varied=99%
+[PPTEST]   tour/core: shot locked-white-side brightness=63 varied=99%
+[PPTEST]   tour/core: STEP OK lock-flush 6953 ms
+[PPTEST]   tour/core: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/core: STEP OK release 4276 ms
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot seeker-aims brightness=66 varied=99%
+[PPTEST]   tour/core: STEP OK shot-blocked-by-wall 6124 ms
+[PPTEST]   tour/core: STEP OK hit 10684 ms
+[PPTEST]   tour/core: body lies (20.35698127746582, 85.18985748291016, 14.653008460998535), 2.4 blocks from the shooter
+[PPTEST]   tour/core: shot body-5s brightness=52 varied=99%
+[PPTEST]   tour/core: shot eliminated-view brightness=96 varied=99%
+[PPTEST]   tour/core: shot body-seen-by-its-owner brightness=66 varied=97%
+[PPTEST]   tour/core: shot body-20s brightness=52 varied=99%
+[PPTEST]   tour/core: STEP OK body-stays 21936 ms
+[PPTEST]   tour/core: /paint skip -> Skipped to: Results.
+[PPTEST]   tour/core: Actor results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 235 | 195.1875
+[PPTEST]   tour/core: Camera results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 235 | 195.1875
+[PPTEST]   tour/core: shot results-a brightness=206 varied=99%
+[PPTEST]   tour/core: shot results-b brightness=210 varied=99%
+[PPTEST]   tour/core: shot results-turned brightness=206 varied=99%
+[PPTEST]   tour/core: STEP OK results 3517 ms
+[PPTEST]   tour/core: shot gallery brightness=121 varied=99%
+[PPTEST]   tour/core: shot gallery-row brightness=119 varied=99%
+[PPTEST]   tour/core: shot back-in-lobby brightness=108 varied=99%
+[PPTEST]   tour/core: STEP OK gallery 5096 ms
+[PPTEST]   tour/core: STEP OK cleanup 213 ms
+[PPTEST]   tour/core: Actor glErrors={} heapMb=530
+[PPTEST]   tour/core: Camera glErrors={} heapMb=577
+[PPTEST]   tour/core: STEP OK gl-errors 119 ms
+[PPTEST]   tour/core: TOUR ok=11 skipped=0 failed=[]
+[PPTEST] PASS tour/core (159784 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
