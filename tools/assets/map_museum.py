@@ -441,8 +441,8 @@ def history(b):
     # diorama in front of the painted savannah
     for z in range(20, 33):
         for x in (84, 85): b.set(x, 3, z, pick('coarse_dirt', 'red_sand', 'packed_mud', 'grass_block'))
-        if z % 3 == 0: b.set(85, G, z, pick('dead_bush', 'short_grass', 'hay_block'))
-    b.set(85, G, 20, 'acacia_log'); b.set(85, G + 1, 20, leaf('acacia')); b.set(85, G, 32, 'acacia_log')
+        if z % 3 == 0: b.set(84, G, z, pick('dead_bush', 'short_grass'))
+    b.set(85, G, 32, 'acacia_log'); b.set(85, G + 1, 32, leaf('acacia')); b.set(84, G, 32, 'hay_block')
     # cave under the balcony: two ways in, a crawl through the back
     st = lambda x, y, z: pick('stone', 'stone', 'andesite', 'cobblestone', 'coal_ore', 'iron_ore', 'tuff')
     b.fill(60, G, 34, 66, 7, 37, st); b.fill(61, G, 34, 63, 6, 36, None); b.fill(61, G, 37, 66, G, 37, None); b.fill(64, G, 35, 66, G, 35, None); b.fill(66, G, 35, 66, G, 37, None)
@@ -826,6 +826,13 @@ def check(b):
                     k = b.get(x, yy, z)[0][10:]; k not in ('air', 'light') and c.update([k])
         f = [(k, v) for k, v in c.most_common() if v >= 3]; print('%-10s seeker floor %4d  props %4d  kinds %3d  families of 3+: %d  %s' % (n, sum(x0 <= x <= x1 + 1 and z0 <= z <= z1 + 1 and abs(ff - y) < 2 for x, z, ff in big), sum(c.values()), len(c), len(f), ', '.join('%s %d' % k for k in f[:6])))
     print('all block kinds in the play area:', len({n for (x, y, z), (n, p) in b.b.items() if 1 <= x <= 86 and 1 <= z <= 69 and 4 <= y <= 20}))
+    for name, f, plane, at, y, w, h, _ in b.frames: # two solid blocks behind, clear air in front
+        o = 1 if f in ('south', 'east') else -1; side = f in ('south', 'north')
+        for u in range(w):
+            for v in range(int(2 * h)):
+                for d in (.5, -.5, -1.5):
+                    q = math.floor(plane + o * d); c = (at + u, math.floor(y + v / 2 + .25), q) if side else (q, math.floor(y + v / 2 + .25), at + u); n, p = b.get(*c); full = n != 'minecraft:air' and any(k[:3] == (0, 0, 0) and k[3:] == (1, 1, 1) for k in B.boxes(n, p))
+                    if d > 0 and n not in ('minecraft:air', 'minecraft:light') or d < 0 and not full: print('  picture', name, 'covered' if d > 0 else 'open wall', c, n)
     lo, hi = (-2, 0, -2), (92, 32, 74); S = [hi[i] - lo[i] for i in range(3)]; op = np.zeros(S, bool)
     for (x, y, z), (n, p) in b.b.items():
         i = (x - lo[0], y - lo[1], z - lo[2])
