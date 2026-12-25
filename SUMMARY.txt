@@ -1,0 +1,39 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/solo  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:16:30Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/solo: 1 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), integrated server
+[PPTEST]   tour/solo: in paintedprophunt:desk
+[PPTEST]   tour/solo: shot solo-world brightness=111 varied=99%
+[PPTEST]   tour/solo: STEP OK world 154 ms
+[PPTEST]   tour/solo: shot solo-desk brightness=113 varied=99%
+[PPTEST]   tour/solo: /paint start -> At least 2 players are needed, 1 here now.
+[PPTEST]   tour/solo: STEP OK normal-start-refused 2380 ms
+[PPTEST]   tour/solo: /paint test -> 
+[PPTEST]   tour/solo: shot solo-test-start brightness=118 varied=99%
+[PPTEST]   tour/solo: STEP OK test-mode 2040 ms
+[PPTEST]   tour/solo: shot solo-hider brightness=118 varied=99%
+[PPTEST]   tour/solo: copied block/minecraft:lantern
+[PPTEST]   tour/solo: shot solo-lantern brightness=92 varied=99%
+[PPTEST]   tour/solo: STEP OK hider 1861 ms
+[PPTEST]   tour/solo: shot solo-dropped-lantern brightness=85 varied=99%
+[PPTEST]   tour/solo: STEP OK dropped-lantern-ignored 2090 ms
+[PPTEST]   tour/solo: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/solo: STEP OK phases 3479 ms
+[PPTEST]   tour/solo: /paint role Actor seeker -> Actor is now a seeker.
+[PPTEST]   tour/solo: shot solo-seeker brightness=87 varied=99%
+[PPTEST]   tour/solo: shot solo-fired brightness=89 varied=99%
+[PPTEST]   tour/solo: STEP OK seeker 3533 ms
+[PPTEST]   tour/solo: /paint lobby -> Back to the desk.
+[PPTEST]   tour/solo: shot solo-lobby-again brightness=123 varied=99%
+[PPTEST]   tour/solo: STEP OK back-to-lobby 1477 ms
+[PPTEST]   tour/solo: /paint leave -> This world is Painted Prop Hunt itself, so there is nowhere else to go.
+[PPTEST]   tour/solo: shot solo-left brightness=125 varied=99%
+[PPTEST]   tour/solo: STEP OK leave 2056 ms
+[PPTEST]   tour/solo: Actor glErrors={} heapMb=660
+[PPTEST]   tour/solo: STEP OK gl-errors 24 ms
+[PPTEST]   tour/solo: TOUR ok=9 skipped=0 failed=[]
+[PPTEST] PASS tour/solo (24214 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in client-Actor
