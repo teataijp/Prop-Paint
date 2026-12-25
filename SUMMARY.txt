@@ -1,0 +1,100 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/map-closing-time+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:16:26Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/map-closing-time: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/map-closing-time: /paint set map paintedprophunt:closing_time -> map is now paintedprophunt:closing_time.
+[PPTEST]   tour/map-closing-time: /paint start -> 
+[PPTEST]   tour/map-closing-time: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/map-closing-time: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/map-closing-time: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/map-closing-time: from the desk to the spawns 6699 ms
+[PPTEST]   tour/map-closing-time: STEP OK prepare 6718 ms
+[PPTEST]   tour/map-closing-time: offset (12.0, 79.0, 12.0)
+[PPTEST]   tour/map-closing-time: shot hider-0 brightness=139 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-3 brightness=138 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-6 brightness=94 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-9 brightness=132 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-12 brightness=129 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-15 brightness=122 varied=99%
+[PPTEST]   tour/map-closing-time: STEP OK spawns 9213 ms
+[PPTEST]   tour/map-closing-time: shot preview brightness=131 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW preview things=36 quads=20002 calls=10 us=5880 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1123.00
+[PPTEST]   tour/map-closing-time: shot entrance brightness=107 varied=98%
+[PPTEST]   tour/map-closing-time: VIEW entrance things=36 quads=18370 calls=14 us=7729 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1143.00
+[PPTEST]   tour/map-closing-time: shot release brightness=130 varied=98%
+[PPTEST]   tour/map-closing-time: VIEW release things=36 quads=17833 calls=11 us=3363 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1160.00
+[PPTEST]   tour/map-closing-time: shot gallery brightness=128 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW gallery things=36 quads=14524 calls=11 us=3109 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1178.00
+[PPTEST]   tour/map-closing-time: shot landing brightness=106 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW landing things=36 quads=14668 calls=10 us=4940 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1196.00
+[PPTEST]   tour/map-closing-time: shot gallery_north brightness=117 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW gallery_north things=36 quads=19531 calls=13 us=7012 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1213.00
+[PPTEST]   tour/map-closing-time: shot gallery_east brightness=117 varied=98%
+[PPTEST]   tour/map-closing-time: VIEW gallery_east things=36 quads=17398 calls=11 us=5730 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1230.00
+[PPTEST]   tour/map-closing-time: shot ground_west brightness=134 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW ground_west things=36 quads=15417 calls=14 us=12350 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1247.00
+[PPTEST]   tour/map-closing-time: shot perfume brightness=137 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW perfume things=36 quads=14330 calls=11 us=5777 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1263.00
+[PPTEST]   tour/map-closing-time: shot windows brightness=123 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW windows things=36 quads=2085 calls=4 us=514 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1276.00
+[PPTEST]   tour/map-closing-time: shot cloth brightness=129 varied=97%
+[PPTEST]   tour/map-closing-time: VIEW cloth things=36 quads=1583 calls=3 us=318 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1288.00
+[PPTEST]   tour/map-closing-time: shot food_hall brightness=99 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW food_hall things=36 quads=7765 calls=8 us=1196 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1301.90
+[PPTEST]   tour/map-closing-time: shot food_hall_north brightness=95 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW food_hall_north things=36 quads=8011 calls=8 us=1383 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1315.21
+[PPTEST]   tour/map-closing-time: shot bakery brightness=110 varied=98%
+[PPTEST]   tour/map-closing-time: VIEW bakery things=36 quads=580 calls=1 us=253 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1327.06
+[PPTEST]   tour/map-closing-time: shot checkouts brightness=119 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW checkouts things=36 quads=4650 calls=3 us=813 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1339.02
+[PPTEST]   tour/map-closing-time: shot stock brightness=72 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW stock things=36 quads=611 calls=2 us=240 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1350.01
+[PPTEST]   tour/map-closing-time: shot loading brightness=80 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW loading things=36 quads=0 calls=0 us=37 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1362.00
+[PPTEST]   tour/map-closing-time: shot security brightness=82 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW security things=36 quads=611 calls=2 us=245 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1372.00
+[PPTEST]   tour/map-closing-time: shot toys brightness=127 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW toys things=36 quads=6265 calls=7 us=1049 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1385.00
+[PPTEST]   tour/map-closing-time: shot toys_west brightness=126 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW toys_west things=36 quads=12251 calls=7 us=8071 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1400.00
+[PPTEST]   tour/map-closing-time: shot fashion brightness=124 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW fashion things=36 quads=13719 calls=11 us=2177 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1415.00
+[PPTEST]   tour/map-closing-time: shot garden brightness=149 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW garden things=36 quads=1803 calls=3 us=306 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1430.00
+[PPTEST]   tour/map-closing-time: shot living brightness=121 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW living things=36 quads=0 calls=0 us=32 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1441.00
+[PPTEST]   tour/map-closing-time: shot living_south brightness=118 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW living_south things=36 quads=4919 calls=5 us=931 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1455.00
+[PPTEST]   tour/map-closing-time: shot car_park brightness=106 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW car_park things=36 quads=19496 calls=13 us=3677 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1469.00
+[PPTEST]   tour/map-closing-time: shot car_park_north brightness=106 varied=99%
+[PPTEST]   tour/map-closing-time: VIEW car_park_north things=36 quads=21151 calls=14 us=15163 waiting=0 baked=50 buffers=4 textures=2 models=48 clock=1487.00
+[PPTEST]   tour/map-closing-time: STEP OK views 19213 ms
+[PPTEST]   tour/map-closing-time: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/map-closing-time: shot seeker-released brightness=87 varied=99%
+[PPTEST]   tour/map-closing-time: shot hider-during-hunt brightness=119 varied=99%
+[PPTEST]   tour/map-closing-time: STEP OK hunt 9222 ms
+[PPTEST]   tour/map-closing-time: PERF preview frames=57 avgMs=53.7 p50Ms=53.5 p95Ms=61.7 p99Ms=66.7 maxMs=66.7
+[PPTEST]   tour/map-closing-time: PERF entrance frames=55 avgMs=56.1 p50Ms=56.0 p95Ms=67.2 p99Ms=71.2 maxMs=71.2
+[PPTEST]   tour/map-closing-time: PERF release frames=58 avgMs=53.1 p50Ms=52.7 p95Ms=60.8 p99Ms=67.4 maxMs=67.4
+[PPTEST]   tour/map-closing-time: PERF gallery frames=59 avgMs=51.4 p50Ms=51.0 p95Ms=63.7 p99Ms=70.5 maxMs=70.5
+[PPTEST]   tour/map-closing-time: PERF landing frames=57 avgMs=53.8 p50Ms=53.0 p95Ms=66.5 p99Ms=72.2 maxMs=72.2
+[PPTEST]   tour/map-closing-time: PERF gallery_north frames=56 avgMs=55.1 p50Ms=54.3 p95Ms=66.0 p99Ms=75.2 maxMs=75.2
+[PPTEST]   tour/map-closing-time: STEP OK cost 22319 ms
+[PPTEST]   tour/map-closing-time: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/map-closing-time: STEP OK cleanup 290 ms
+[PPTEST]   tour/map-closing-time: AFTER things=30 quads=16566 calls=64 us=13155 waiting=0 baked=41 buffers=49 textures=57 models=26 clock=2217.00
+[PPTEST]   tour/map-closing-time: STEP OK nothing-left 2027 ms
+[PPTEST]   tour/map-closing-time: Actor glErrors={} heapMb=617
+[PPTEST]   tour/map-closing-time: Camera glErrors={} heapMb=424
+[PPTEST]   tour/map-closing-time: STEP OK gl-errors 153 ms
+[PPTEST]   tour/map-closing-time: TOUR ok=6 skipped=0 failed=[]
+[PPTEST] PASS tour/map-closing-time (115833 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
