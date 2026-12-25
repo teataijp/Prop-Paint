@@ -87,7 +87,8 @@ hider spots nobody can see, quads in view through walls and doors, share of ordi
 `tools/preview/nooks.py --map museum` follows hiders who lock themselves onto ledges and let go there, and lists cells no bullet from any seeker's eye reaches, pits nobody walks out of, blocks nobody can see behind or inside meshes, and meshes whose collision differs from what is drawn.
 WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
 
-`tools/mesh/test.py [folder]` checks the kit after a change to it.
+`tools/mesh/test.py [folder]` checks the kit after a change to it, `tools/mesh/common_check.py` the shared pieces with fit.py.
+The kit pulls faces of one mesh that lie on each other in one plane 0.006 apart by itself; write the meshes again to profit.
 
 ## Does it fit? (`tools/preview/fit.py`)
 ```

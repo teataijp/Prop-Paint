@@ -11,26 +11,26 @@ def stanchion(mat=None):
     b = mat or brass(); d = iron()
     m = lathe([(.0, .13), (.05, .125), (.14, .085), (.2, .05), (.215, .035), (.215, 0), (0, 0)], [b, b, b, b, d, d], 14) + lathe([(.028, .94), (.028, .12)], b, 8) + lathe([(.0, 1.1), (.035, 1.09), (.055, 1.055), (.035, 1.02), (.03, 1.), (.06, .985), (.06, .9), (.034, .88), (.028, .86)], b, 10)
     for a in range(4): m += torus(.026, .009, b, 6, 4).rot('x', 90).at(0, .925, .075).rot('y', 90 * a)
-    return m
+    return m.scale(1, .91, 1)   # one block high
 def velvet_rope(l=2., col=WINE, drop=.26):
-    b = brass(); r = velvet(col); y = .915; e = l / 2 - .07; P = sag((-e + .11, y - .02, 0), (e - .11, y - .02, 0), drop, 12); m = tube(P, .042, r, 8, caps=False)
+    b = brass(); r = velvet(col); y = .842; e = l / 2 - .121; P = sag((-e + .11, y - .02, 0), (e - .11, y - .02, 0), drop, 12); m = tube(P, .042, r, 8, caps=False)
     for s in (-1, 1): d = P[1] - P[0]; c = lathe([(0, .12), (.02, .115), (.022, .095), (.05, .085), (.055, .0), (.043, -.02)], b, 8).aim((-d[0], -d[1], 0)).at(*P[0]); c += tube([(-e + .02, y + .02, 0), (-e - .015, y + .025, 0), (-e - .025, y, 0), (-e, y - .015, 0)], .009, b, 4); m += c if s < 0 else c.mirror('x')
     return m
 # ---- frames
 def picture_frame(w, h, style='baroque', back=None):
     """Opening w x h blocks. The rails add .1 to .35 per side. Styles: baroque, classic, modern, white, rustic, poster."""
-    if style == 'modern': m = frame(w, h, [(-.02, .05), (-.02, .1), (.05, .1), (.05, 0)], painted('#26242c', edge=1.6))
-    elif style == 'white': m = frame(w, h, [(-.02, .05), (0, .08), (.12, .1), (.14, .08), (.14, 0)], [gold(), painted(PAPER), painted(PAPER), painted(PAPER)])
-    elif style == 'poster': m = frame(w, h, [(-.03, .03), (-.03, .06), (.03, .06), (.03, 0)], brass())
-    elif style == 'classic': g, d = gold(), wood(WALNUT, 'u'); m = frame(w, h, [(-.03, .04), (0, .09), (.03, .075), (.05, .07), (.1, .13), (.17, .14), (.21, .08), (.21, 0)], [g, g, d, d, d, d, d])
+    if style == 'modern': m = frame(w, h, [(-.02, .066), (-.02, .1), (.05, .1), (.05, 0)], painted('#26242c', edge=1.6))
+    elif style == 'white': m = frame(w, h, [(-.02, .066), (0, .085), (.12, .1), (.14, .08), (.14, 0)], [gold(), painted(PAPER), painted(PAPER), painted(PAPER)])
+    elif style == 'poster': m = frame(w, h, [(-.03, .066), (-.03, .085), (.03, .085), (.03, 0)], brass())
+    elif style == 'classic': g, d = gold(), wood(WALNUT, 'u'); m = frame(w, h, [(-.03, .066), (0, .1), (.03, .085), (.05, .08), (.1, .13), (.17, .14), (.21, .08), (.21, 0)], [g, g, d, d, d, d, d])
     elif style == 'rustic':
         d = wood('#8a6038', 'u'); e = wood('#7d5530'); m = sum((box(w + .5, .17, .09, d, .02, at=(0, y, .045)) for y in (0, h + .17)), Mesh()) + sum((box(.17, h + .04, .07, e, .02, at=(x, .15, .035)) for x in (-w / 2 - .085, w / 2 + .085)), Mesh()); n = iron()
         for x in (-w / 2 - .085, w / 2 + .085):
             for y in (.085, h + .255): m += cylinder(.022, .02, n, 6).rot('x', 90).at(x, y, .085)
-        return m.jitter(.008)
+        return m.jitter(.008).map(lambda p: np.maximum(p, (-99, -99, 0)), False, turns=False)
     else:
         g, r = gold(), Mat(gold().ramp * .8 + rgb(WINE) * .06, gold().field, edge=.8, ao=4.5); o = .3; bead = g.on(lambda c: c.u % 3 == 2, Mat(rgb('#6b3a12'), edge=0))
-        m = frame(w, h, [(-.03, .05), (0, .1), (.035, .1), (.06, .07), (.13, .08), (.2, .17), (.26, .19), (.3, .14), (.3, 0)], [g, bead, g, r, r, g, g, g]); L = leaf_scroll(g)
+        m = frame(w, h, [(-.03, .066), (0, .105), (.035, .105), (.06, .07), (.13, .08), (.2, .17), (.26, .19), (.3, .14), (.3, 0)], [g, bead, g, r, r, g, g, g]); L = leaf_scroll(g)
         for sx, a in ((1, 0), (-1, 1)):
             for sy in (0, 1):
                 c = L.rot('z', 45).at(-w / 2 - .15, o + h + .15, .13); c = c.mirror('x') if sx > 0 else c; c = c.mirror('y', o + h / 2) if not sy else c; m += c
@@ -50,6 +50,7 @@ def leaf_scroll(mat):
     for x in (1, -1): m += tube([(x * p[0], p[1], p[2]) for p in curve([(0, .02, 0), (.12, -.02, .01), (.22, -.12, 0), (.2, -.2, 0), (.13, -.19, 0), (.13, -.14, 0)], 2)], .028, mat, 4, radii=[1.2, 1.2, 1.1, 1, 1, .9, .9, .8, .7, .6, .5])
     return m
 # ---- lamps, hanging from y = 0 downwards
+def hang(m): """Top edge exactly at y = 0."""; return m.at(0, -m.bounds()[1][1], 0)
 def _cable(l, r=.014): return tube([(0, 0, 0), (0, -l, 0)], r, Mat(INK, edge=0, rough=.6), 5, caps=False) + lathe([(.0, 0), (.09, 0), (.08, -.03), (.02, -.06)], brass(), 8).drop(lambda c, n: n[1] > .9)
 def lamp_dome(l=1.2, col=TEAL, r=.42):
     """Enamelled workshop lamp."""
@@ -90,15 +91,15 @@ def cloud_puff(seed=1, w=2.4, n=7):
     for i in range(n): t = (i + .5) / n * 2 - 1; r = (.34 + .3 * (1 - t * t)) * w / 2.4 * q.uniform(.85, 1.2); m += sphere(r, c, 10, 6, r * .86).at(t * w * .4, r * .62 + q.uniform(0, .1), q.uniform(-.2, .2) * w / 2.4)
     m = m.cut((0, .1, 0), (0, -1, 0), c); return m.at(0, -.1, 0)
 def arrow_sign(w=3., h=1.3, col=RED, text=None, bulbs=True):
-    """Fairground arrow pointing to +x, stands on a pole or hangs: centre of the board at the origin's height + 0. Board only."""
+    """Fairground arrow pointing to +x, stands on a pole or hangs: centre of the board at the origin's height + 0. Board only, back at z = 0."""
     a = h / 2; s = h * .3; o = [(-w / 2, -s), (w / 2 - a * 1.05, -s), (w / 2 - a * 1.05, -a), (w / 2, 0), (w / 2 - a * 1.05, a), (w / 2 - a * 1.05, s), (-w / 2, s), (-w / 2 + s * .6, 0)]; from shapely.geometry import Polygon; P = Polygon(o); I_ = P.buffer(-.1, join_style=2)
     c, g = painted(col, dirt=0), gold(); m = extrude(o, .16, g, g, .035).at(0, a, -.08) + extrude(I_, .02, c, g).at(0, a, .08)
     if text: m += letters(text, s * 1.1, .05, painted(PAPER, ao=1), painted(mixc(col, '#000000', .45)), 'marker', .0, 2, False).at(-a * .35, a - s * .55, .125)
     if bulbs:
         R = P.buffer(-.055, join_style=2).exterior; n = int(R.length / .21); b = bulb(); 
         for i in range(n): p = R.interpolate(R.length * i / n); m += dome(.04, b, 6, 2, .05, False).rot('x', 90).at(p.x, a + p.y, .08)
-    return m
-def signpost(m, height=2.4): """Puts a sign on a turned pole."""; p = lathe([(0, height + 1.75), (.07, height + 1.7), (.09, height + 1.6), (.05, height + 1.52), (.055, 1.0), (.08, .95), (.08, .5), (.16, .3), (.2, .1), (.2, 0), (0, 0)], [gold(), gold(), gold()] + [painted(TEAL).stripes(painted(PAPER), 4, axis='v')] + [painted(TEAL)] * 6, 10); return m.at(0, height, .1) + p
+    return m.at(0, 0, .08)
+def signpost(m, height=2.4): """Puts a sign on a turned pole."""; p = lathe([(0, height + 1.75), (.07, height + 1.7), (.09, height + 1.6), (.05, height + 1.52), (.055, 1.0), (.08, .95), (.08, .5), (.16, .3), (.2, .1), (.2, 0), (0, 0)], [gold(), gold(), gold()] + [painted(TEAL).stripes(painted(PAPER), 4, axis='v')] + [painted(TEAL)] * 6, 10); return m.at(0, height, .02) + p
 # ---- rooms
 def curtains(w=3., h=4., col=WINE, open_=.35, rail=True):
     """Pair of tied curtains with a valance and a rail. Front +z."""
@@ -123,7 +124,7 @@ def bench(w=2., seat=WINE, back=False):
     n = 16; G = np.array([[pad(j / n, i / 6) for j in range(n + 1)] for i in range(7)]); m += surf(G, v)
     for i in range(1, 4):
         for z in (-.13, .13): m += sphere(.028, g, 6, 4, .02).at((i / 4 - .5) * (w - .08), .575, z)
-    leg = sweep([(-.032, -.035), (.032, -.035), (.032, .035), (-.032, .035)], curve([(-w / 2 + .16, .37, .22), (-w / 2 + .05, .28, .27), (-w / 2 + .1, .12, .25), (-w / 2 + .0, .035, .31)], 4), wd, up=(0, 0, 1), scale=[1.5, 1.45, 1.35, 1.25, 1.1, 1, .95, .9, .85, .85, .9, 1, 1.1]) + sphere(.05, g, 8, 4, .035).at(-w / 2, .035, .31); return m + leg.both('x').both('z')
+    leg = sweep([(-.032, -.035), (.032, -.035), (.032, .035), (-.032, .035)], curve([(-w / 2 + .16, .37, .22), (-w / 2 + .05, .28, .27), (-w / 2 + .1, .12, .25), (-w / 2 + .0, .035, .31)], 4), wd, up=(0, 0, 1), scale=[1.5, 1.45, 1.35, 1.25, 1.1, 1, .95, .9, .85, .85, .9, 1, 1.1]) + sphere(.05, g, 8, 4, .035).at(-w / 2, .035, .31); return (m + leg.both('x').both('z')).scale(1, .84, 1)   # seat at half a block
 def urn(h_=1.4, base='#f0ebe0', ink='#2b5a8c', style='waves'):
     """Large vase with a painted belly."""
     s = h_ / 1.4; p = porcelain(base); i = porcelain(ink); g = gold(); belly = p.on(lambda c: ((c.v % 12 < 1) | (np.abs((c.v % 12) - 6 - 2.4 * np.sin(c.u * tau / 8)) < 1.05)), i) if style == 'waves' else p.on(lambda c: (np.abs((c.u % 12) - 6) + np.abs((c.v % 12) - 6) < 4) & (np.abs((c.u % 12) - 6) + np.abs((c.v % 12) - 6) > 1.5) | (c.v % 12 == 11), i); br = p.stripes(i, 1, 2, 'v')
@@ -177,21 +178,21 @@ def cable_coil(col='#d8622b'):
     P += [(.1, .2, .42), (.24, .07, .62), (.5, .035, .66), (.72, .035, .55)]; m = tube(P, .032, plastic(col), 6); return m + (cylinder(.05, .13, plastic(INK), 8, .04, .012) + box(.012, .08, .03, brass(), at=(-.02, .13, 0)) + box(.012, .08, .03, brass(), at=(.02, .13, 0))).aim((.8, 0, -.45)).at(.72, .045, .55)
 def table_round(r=.6, cloth=None):
     t = wood(WALNUT, 'u'); m = cylinder(r, .06, t, 16, bevel=.02).at(0, .7, 0) + lathe([(.09, .7), (.05, .62), (.045, .5), (.09, .38), (.05, .26), (.07, .16)], wood(WALNUT), 10) + tube(curve([(0, .2, .04), (0, .22, .2), (0, .08, .34), (0, .03, .46)], 3), .035, wood(WALNUT), 6).radial(3); return m
-def clock(r=.5, col=TEAL):
+def clock(r=.36, col=TEAL):
     f = paper(PAPER, edge=0); tick = Mat(INK, edge=0)
     def face(c): a = np.degrees(np.arctan2(c.x, c.y)) % 360; q = np.hypot(c.x, c.y); return (np.abs((a + 15) % 30 - 15) * q * .0175 < np.where(((a + 15) % 90) < 30, .032, .018)) & (q > r * .66) & (q < r * .82)
     m = lathe([(r * .9, .06), (r * .93, .12), (r * 1.02, .13), (r * 1.08, .08), (r * 1.08, 0), (0, 0)], [gold(), painted(col), painted(col), painted(col), painted(col)], 20).rot('x', 90); d = disc(r * .92, None, 20).rot('x', 90); k = Mesh([Face(q.p, project(q.p, V(0, 0, 1)), f.on(face, tick)) for q in d.f]).at(0, 0, .06); hand = lambda l, w, a, z: extrude([(-w, -.05), (w, -.05), (w * .5, l), (-w * .5, l)], .014, tick).rot('z', -a).at(0, 0, z); return m + k + hand(r * .45, .024, 305, .07) + hand(r * .68, .018, 48, .085) + dome(.035, gold(), 8, 2, .03, False).rot('x', 90).at(0, 0, .09)
 
 def library():
     k = Kit('common'); S = lambda *b: list(b)
-    k.add('stanchion', stanchion(), S((-.2, 0, -.2, .2, .12, .2), (-.07, .12, -.07, .07, 1.08, .07))); k.add('velvet_rope_2', velvet_rope(2), S((-.95, .55, -.05, .95, .95, .05))); k.add('velvet_rope_3', velvet_rope(3, drop=.34), S((-1.45, .5, -.05, 1.45, .95, .05))); k.add('velvet_rope_blue', velvet_rope(2, NAVY), S((-.95, .55, -.05, .95, .95, .05)))
+    k.add('stanchion', stanchion(), S((-.2, 0, -.2, .2, .12, .2), (-.07, .12, -.07, .07, 1, .07))); k.add('velvet_rope_2', velvet_rope(2), S((-.88, .5, -.05, .88, .87, .05))); k.add('velvet_rope_3', velvet_rope(3, drop=.34), S((-1.38, .42, -.05, 1.38, .87, .05))); k.add('velvet_rope_blue', velvet_rope(2, NAVY), S((-.88, .5, -.05, .88, .87, .05)))
     for n, w, hh, s in (('baroque_3x2', 3, 2, 'baroque'), ('baroque_2x3', 2, 3, 'baroque'), ('classic_2x2', 2, 2, 'classic'), ('classic_1x1', 1, 1, 'classic'), ('modern_3x2', 3, 2, 'modern'), ('white_2x2', 2, 2, 'white'), ('rustic_2x1', 2, 1, 'rustic'), ('poster_1x2', 1, 2, 'poster')): k.add('frame_' + n, picture_frame(w, hh, s), sheet='frames', ground=False)
-    for n, m in (('dome_teal', lamp_dome()), ('dome_red', lamp_dome(1.2, RED)), ('dome_mustard', lamp_dome(1.2, MUSTARD)), ('globe', lamp_globe()), ('cage', lamp_cage()), ('paper_red', lamp_paper()), ('paper_mustard', lamp_paper(.8, '#eeb23a')), ('chandelier', chandelier())): k.add('lamp_' + n, m, sheet='lamps', ground=False)
-    for l, d in ((4, .4), (6, .55), (8, .8)): k.add('bunting_%d' % l, bunting(l, d), sheet='cloth', ground=False)
+    for n, m in (('dome_teal', lamp_dome()), ('dome_red', lamp_dome(1.2, RED)), ('dome_mustard', lamp_dome(1.2, MUSTARD)), ('globe', lamp_globe()), ('cage', lamp_cage()), ('paper_red', lamp_paper()), ('paper_mustard', lamp_paper(.8, '#eeb23a')), ('chandelier', chandelier())): k.add('lamp_' + n, hang(m), sheet='lamps', ground=False)
+    for l, d in ((4, .4), (6, .55), (8, .8)): k.add('bunting_%d' % l, hang(bunting(l, d)), sheet='cloth', ground=False)
     k.add('curtains_3x4', curtains(), S((-1.55, 0, -.1, -.85, 4, .15), (.85, 0, -.1, 1.55, 4, .15)), 'cloth'); k.add('curtains_teal_3x4', curtains(3, 4, TEAL), S((-1.55, 0, -.1, -.85, 4, .15), (.85, 0, -.1, 1.55, 4, .15)), 'cloth')
     k.add('arrow_sign', arrow_sign(), sheet='signs', ground=False); k.add('arrow_signpost', signpost(arrow_sign(2.6, 1.2, TEAL)), S((-.2, 0, -.2, .2, .3, .2), (-.08, .3, -.08, .08, 4.1, .08)), 'signs'); k.add('clock', clock(), sheet='signs', ground=False)
-    k.add('spotlight', spotlight(), ground=False); k.add('spotlight_tripod', spotlight(True), S((-.3, 0, -.3, .3, .4, .4), (-.06, .4, -.06, .06, 1.4, .06), (-.25, 1.4, -.35, .25, 1.95, .35)))
-    k.add('bench', bench(), S((-1.02, 0, -.33, 1.02, .56, .33))); k.add('bench_teal', bench(2., TEAL), S((-1.02, 0, -.33, 1.02, .56, .33))); k.add('table_round', table_round(), S((-.5, .7, -.5, .5, .76, .5), (-.12, 0, -.12, .12, .7, .12)))
+    k.add('spotlight', hang(spotlight()), ground=False); k.add('spotlight_tripod', spotlight(True), S((-.3, 0, -.3, .3, .4, .4), (-.06, .4, -.06, .06, 1.4, .06), (-.25, 1.4, -.35, .25, 1.95, .35)))
+    k.add('bench', bench(), S((-1.02, 0, -.33, 1.02, .49, .33))); k.add('bench_teal', bench(2., TEAL), S((-1.02, 0, -.33, 1.02, .49, .33))); k.add('table_round', table_round(), S((-.5, .7, -.5, .5, .76, .5), (-.12, 0, -.12, .12, .7, .12)))
     k.add('urn_blue', urn(), S((-.25, 0, -.25, .25, .35, .25), (-.36, .35, -.36, .36, 1.05, .36), (-.24, 1.05, -.24, .24, 1.4, .24))); k.add('urn_red', urn(1.1, '#f3e6cf', '#b5432c', 'diamonds'), S((-.28, 0, -.28, .28, 1.1, .28)))
     pc = S((-.3, 0, -.3, .3, .5, .3)); k.add('fern', fern(), pc, 'plants'); k.add('fern_small', fern(5, .55, 12, '#77ab3f', pot(.2, .3, TEAL, porcelain(TEAL))), S((-.2, 0, -.2, .2, .3, .2)), 'plants'); k.add('palm', palm(), S((-.34, 0, -.34, .34, .55, .34)), 'plants')
     k.add('box_pile', box_pile(), sheet='storage'); k.add('carton', carton(.7, .55, .6, label=1), S((-.35, 0, -.3, .35, .55, .3)), 'storage'); k.add('carton_open', carton(.8, .5, .6, True), S((-.4, 0, -.3, .4, .5, .3)), 'storage'); k.add('trolley', trolley(), sheet='storage')
