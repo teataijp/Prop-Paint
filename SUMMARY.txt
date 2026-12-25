@@ -1,0 +1,57 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/reconnect  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:20:33Z
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/reconnect: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/reconnect: /paint set hunt 1500 -> hunt is now 1500.
+[PPTEST]   tour/reconnect: /paint start -> 
+[PPTEST]   tour/reconnect: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/reconnect: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/reconnect: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/reconnect: STEP OK match 4788 ms
+[PPTEST]   tour/reconnect: shot before-own-view brightness=98 varied=99%
+[PPTEST]   tour/reconnect: shot before-second-client brightness=94 varied=99%
+[PPTEST]   tour/reconnect: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/reconnect: /paint time set 1400 -> 1400 seconds left.
+[PPTEST]   tour/reconnect: STEP OK paint-and-lock 12511 ms
+[PPTEST]   tour/reconnect: shot late-joiner brightness=101 varied=99%
+[PPTEST]   tour/reconnect: shot late-joiner-sees-the-paint brightness=94 varied=99%
+[PPTEST]   tour/reconnect: STEP OK late-joiner 40447 ms
+[PPTEST]   tour/reconnect: shot away-second-client brightness=94 varied=99%
+[PPTEST]   tour/reconnect: shot after-own-view brightness=99 varied=99%
+[PPTEST]   tour/reconnect: shot after-second-client brightness=94 varied=99%
+[PPTEST]   tour/reconnect: shot after-editor brightness=117 varied=99%
+[PPTEST]   tour/reconnect: STEP OK killed-and-back 55168 ms
+[PPTEST]   tour/reconnect: shot shot-while-away brightness=93 varied=99%
+[PPTEST]   tour/reconnect: shot back-as-spectator brightness=92 varied=99%
+[PPTEST]   tour/reconnect: shot back-sees-the-fallen-body brightness=93 varied=99%
+[PPTEST]   tour/reconnect: STEP OK shot-while-away 56272 ms
+[PPTEST]   tour/reconnect: shot paused-without-seeker brightness=94 varied=99%
+[PPTEST]   tour/reconnect: pause text: The seeker lost connection, waiting 60 s
+[PPTEST]   tour/reconnect: shot resumed-spectator brightness=92 varied=99%
+[PPTEST]   tour/reconnect: shot resumed-seeker brightness=95 varied=99%
+[PPTEST]   tour/reconnect: STEP OK only-seeker-leaves 55575 ms
+[PPTEST]   tour/reconnect: /paint host Third -> 
+[PPTEST]   tour/reconnect: shot new-host brightness=94 varied=99%
+[PPTEST]   tour/reconnect: shot new-host-panel brightness=177 varied=99%
+[PPTEST]   tour/reconnect: STEP OK host-leaves 3436 ms
+[PPTEST]   tour/reconnect: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/reconnect: /paint set hunt 600 -> hunt is now 600.
+[PPTEST]   tour/reconnect: STEP OK cleanup 284 ms
+[PPTEST]   tour/reconnect: Actor glErrors={} heapMb=381
+[PPTEST]   tour/reconnect: Camera glErrors={} heapMb=441
+[PPTEST]   tour/reconnect: STEP OK gl-errors 318 ms
+[PPTEST]   tour/reconnect: TOUR ok=7 skipped=0 failed=[]
+[PPTEST] PASS tour/reconnect (272746 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+102:[23:18:10] [Netty Server IO #1/ERROR] [minecraft/Connection]: Exception caught in connection
+103:java.net.SocketException: Connection reset
+129:[23:19:04] [Netty Server IO #4/ERROR] [minecraft/Connection]: Exception caught in connection
+--- errors in client-Actor
+--- errors in client-Camera
+--- errors in client-Third2
+--- errors in client-Actor2
+--- errors in client-Actor3
+--- errors in client-Camera2
