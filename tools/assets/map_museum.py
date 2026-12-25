@@ -38,7 +38,7 @@ class Museum(Build):
     def pilaster(s, x, z, y0, y1, m='quartz_pillar', cap='chiseled_quartz_block'): s.fill(x, y0, z, x, y1, z, m); s.set(x, y0, z, cap); s.set(x, y1, z, cap)
     def hang(s, name, face, plane, at, y, frame='gold'):
         """A picture on a wall. at = lowest x or z it covers, y = its lower edge."""
-        w, h, title, _, _ = A.PICS[name]; e = .0
+        w, h, title, _, _ = A.PICS[name]; frame = dict(white='ivory', black='ebony', oak='walnut', none='ivory' if y > 12 else 'walnut').get(frame, frame)
         c = {'south': (at, y, plane), 'north': (at + w, y, plane), 'east': (plane, y, at + w), 'west': (plane, y, at)}[face]
         s.canvases.append(dict(id=name, corner=list(c), facing=face, w=w, h=h, texture='museum/' + name)); s.frames = getattr(s, 'frames', []); s.frames.append((name, face, plane, at, y, w, h, frame))
     def rope(s, face, plane, a, b, y, inlay=('polished_deepslate', 'smooth_quartz'), depth=1.5):
@@ -71,20 +71,36 @@ def shell(b):
     # terrace: nothing above the café
     b.fill(60, 13, 40, 87, 30, 59, None)
 
+def damask(dado, one, two, frieze, y0, y1):
+    """Gallery wall: panelled dado, woven stripes, a frieze under the cornice."""
+    return lambda x, y, z: dado[(x + z) % 2] if y == y0 else frieze[(x + z) % len(frieze)] if y >= y1 - 1 else one if (x + z) % 2 else two
+def inlay(b, x0, z0, x1, z1, y, line, dot, field=None, rose=None):
+    """Polished border round a room just outside the ropes, a dot in each corner, and a rose in the middle: every wing has its own."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            e = min(x - x0, x1 - x, z - z0, z1 - z)
+            if e == 2: b.set(x, y - 1, z, dot if (x - x0 == 2 or x1 - x == 2) and (z - z0 == 2 or z1 - z == 2) or (x + z) % 6 == 0 else line)
+            elif field and e == 3: b.set(x, y - 1, z, field)
+    if rose:
+        cx, cz, r = rose
+        for x in range(math.floor(cx - r), math.ceil(cx + r) + 1):
+            for z in range(math.floor(cz - r), math.ceil(cz + r) + 1):
+                u, v = abs(x + .5 - cx), abs(z + .5 - cz); d = math.hypot(u, v)
+                if d <= r: b.set(x, y - 1, z, line if d > r - 1 else dot if u * v < r * .32 or abs(u - v) < .6 and d < r * .7 else field or line)
 def ground(b):
     W = lambda c1, c2: (lambda x, y, z: c1 if (x + z) % 2 else c2)
     q = 'smooth_quartz'
-    b.room(2, 18, 27, 37, G, 10, PARQUET, W('cyan_wool', 'cyan_concrete_powder'), coffer, 'dark_oak_planks', 'birch')                     # teal
-    b.room(2, 2, 27, 15, G, 10, cyc('dark_oak_planks', 'dark_oak_planks', 'spruce_planks'), W('mangrove_planks', 'stripped_mangrove_log'), coffer, 'dark_oak_planks', 'dark_oak')    # oxblood
-    b.room(2, 40, 27, 45, G, 10, cyc('light_blue_terracotta', 'white_terracotta'), lambda x, y, z: 'white_concrete' if y > 6 else ('light_blue_concrete', 'yellow_concrete', 'pink_concrete')[(x + z) // 3 % 3] if y == 6 else 'white_concrete', coffer, 'birch_planks')          # small masters
+    b.room(2, 18, 27, 37, G, 10, PARQUET, damask(('stripped_dark_oak_log', 'dark_oak_planks'), 'warped_planks', 'stripped_warped_stem', ('dark_prismarine',), 4, 10), coffer, None, 'dark_oak')                     # teal
+    b.room(2, 2, 27, 15, G, 10, cyc('dark_oak_planks', 'dark_oak_planks', 'spruce_planks'), damask(('stripped_dark_oak_log', 'dark_oak_planks'), 'mangrove_planks', 'stripped_mangrove_log', ('red_nether_bricks',), 4, 10), coffer, None, 'dark_oak')    # oxblood
+    b.room(2, 40, 27, 45, G, 10, cyc('light_blue_terracotta', 'white_terracotta'), lambda x, y, z: ('red_concrete', 'yellow_concrete', 'blue_concrete', 'lime_concrete')[(x + z) // 2 % 4] if y == 4 else 'white_wool' if y == 10 or (x * 7 + z * 5) % 23 < 5 and y in (8, 9) else 'light_blue_wool' if (x + y + z) % 2 else 'light_blue_concrete_powder', coffer, None, 'cherry')          # small masters, sky with clouds
     b.fill(1, G, 46, 28, 11, 47, 'white_concrete')
-    b.room(2, 48, 27, 57, G, 10, cyc('spruce_planks', 'birch_planks'), lambda x, y, z: 'smooth_sandstone' if y > 5 else 'spruce_planks', lambda x, y, z: 'spruce_planks' if x % 4 == 2 else 'birch_planks', 'spruce_planks')             # shop
+    b.room(2, 48, 27, 57, G, 10, cyc('dark_oak_planks', 'cherry_planks'), damask(('dark_oak_planks', 'stripped_dark_oak_log'), 'cherry_planks', 'pink_terracotta', ('stripped_cherry_log[axis=x]', 'white_terracotta'), 4, 10), lambda x, y, z: 'dark_oak_planks' if x % 4 == 2 else 'birch_planks', None, 'dark_oak')             # shop
     b.room(30, 40, 57, 57, G, 20, lambda x, y, z: 'polished_andesite' if (x // 2 + z // 2) % 2 else 'smooth_quartz', stonewall, None)          # hall
     b.room(30, 18, 57, 37, G, 20, lambda x, y, z: 'smooth_stone' if (x + z) % 4 else 'polished_andesite', stonewall, None)    # court
     b.room(60, 18, 85, 37, G, 20, cyc('spruce_planks', 'dark_oak_planks', 'spruce_planks'), lambda x, y, z: 'dark_oak_planks' if y in (4, 12) else 'stripped_dark_oak_log' if (x + 1) % 9 == 0 and z in (17, 38) or z % 7 == 0 and x in (59, 86) else 'green_terracotta' if y < 8 else 'smooth_sandstone', None)                # history
     b.room(60, 40, 85, 57, G, 10, lambda x, y, z: 'white_concrete' if (x + z) % 2 else 'black_concrete', lambda x, y, z: 'white_terracotta' if y > 6 else 'dark_prismarine' if y < 6 else 'smooth_quartz', lambda x, y, z: 'dark_prismarine' if x % 5 == 2 or z % 5 == 0 else 'white_concrete')  # café
-    b.room(30, 2, 43, 15, G, 10, 'smooth_stone', lambda x, y, z: 'white_concrete' if y > 5 else 'light_gray_concrete', 'light_gray_concrete')         # workshop
-    b.room(46, 2, 63, 15, G, 10, lambda x, y, z: 'gray_concrete' if 8 <= z <= 9 else 'smooth_stone', lambda x, y, z: 'bricks', 'light_gray_concrete')          # depot
+    b.room(30, 2, 43, 15, G, 10, 'smooth_stone', lambda x, y, z: 'white_concrete' if y > 6 else 'orange_concrete' if y == 6 else 'light_blue_terracotta', lambda x, y, z: 'spruce_planks' if x % 5 == 0 else 'white_concrete')         # workshop
+    b.room(46, 2, 63, 15, G, 10, lambda x, y, z: 'gray_concrete' if 8 <= z <= 9 else 'smooth_stone', lambda x, y, z: 'cyan_concrete' if y < 6 else 'yellow_concrete' if y == 6 else 'bricks', lambda x, y, z: 'spruce_planks' if x % 5 == 0 else 'white_concrete')          # depot
     b.room(66, 2, 85, 15, G, 10, lambda x, y, z: 'smooth_stone' if (x + z) % 7 else 'polished_andesite', lambda x, y, z: 'white_concrete' if y > 5 else 'yellow_concrete' if (x + z + y) % 4 < 2 else 'black_concrete', 'light_gray_concrete')          # dock
     for a in ((22, G, 16, 25, 7, 17), (4, G, 38, 7, 7, 39), (28, G, 26, 29, 7, 29), (28, G, 7, 29, 7, 10), (28, G, 41, 29, 7, 44), (40, G, 38, 47, 8, 39), (58, G, 26, 59, 7, 29), (34, G, 16, 37, 7, 17), (50, G, 16, 53, 7, 17), (44, G, 10, 45, 7, 13),
               (78, G, 38, 81, 7, 39), (58, G, 41, 59, 7, 44), (40, G, 58, 47, 8, 59), (12, G, 58, 15, 7, 59), (64, G, 58, 67, 7, 59), (8, G, 46, 11, 7, 47), (21, G, 46, 24, 7, 47)): b.opening(*a)
@@ -171,39 +187,48 @@ def windows(b):
     for z0 in (42, 49, 53): b.fill(0, 6, z0, 0, 9, z0 + 2, P); b.fill(1, 6, z0, 1, 9, z0 + 2, None)
     for z0 in (19, 35): b.fill(0, 6, z0, 0, 9, z0 + 1, P); b.fill(1, 6, z0, 1, 9, z0 + 1, None)
 
+def floors(b):
+    inlay(b, 2, 18, 27, 37, G, 'warped_planks', 'gold_block', 'dark_oak_planks'); inlay(b, 2, 2, 27, 15, G, 'red_nether_bricks', 'gold_block', 'mangrove_planks')
+    inlay(b, 2, 40, 27, 57, U, 'yellow_glazed_terracotta', 'gold_block', 'dark_oak_planks'); inlay(b, 2, 18, 27, 37, U, 'light_gray_concrete', 'red_concrete')
+    inlay(b, 60, 18, 85, 37, G, 'green_terracotta', 'emerald_block', 'dark_oak_planks'); inlay(b, 30, 18, 57, 37, G, 'dark_prismarine', 'waxed_oxidized_copper', None, (44, 33.5, 3)) 
+    inlay(b, 2, 48, 27, 57, G, 'pink_terracotta', 'cherry_planks'); inlay(b, 30, 40, 57, 57, G, 'polished_deepslate', 'gold_block', None, (44, 49, 5.6))
+    for a, m in (((22, 16, 25, 17), 'red_nether_bricks'), ((28, 7, 29, 10), 'red_nether_bricks'), ((28, 26, 29, 29), 'warped_planks'), ((4, 38, 7, 39), 'warped_planks'), ((28, 41, 29, 44), 'light_blue_terracotta'), ((58, 26, 59, 29), 'green_terracotta'), ((78, 38, 81, 39), 'green_terracotta'), ((58, 41, 59, 44), 'dark_prismarine'), ((40, 38, 47, 39), 'dark_prismarine')): b.fill(a[0], 3, a[1], a[2], 3, a[3], m) # thresholds announce the next wing
+    for a, m in (((28, 41, 29, 44), 'yellow_glazed_terracotta'), ((14, 38, 17, 39), 'yellow_glazed_terracotta'), ((28, 26, 29, 29), 'red_concrete'), ((58, 26, 59, 29), 'green_terracotta'), ((58, 41, 59, 44), 'terracotta')): b.fill(a[0], 12, a[1], a[2], 12, a[3], m)
 def pictures(b):
+    floors(b)
     r, h, p = b.rope, b.hang, b.pilaster
     # teal: x 2..27, z 18..37
-    p(20, 18, G, 10); p(27, 18, G, 10); r('south', 18, 2, 20, G); h('harbour', 'south', 18, 3, 5); h('mountain', 'south', 18, 13, 5)
-    p(2, 21, G, 10); p(2, 34, G, 10); r('east', 2, 22, 34, G); h('committee', 'east', 2, 22, 5); h('untitled_teal', 'east', 2, 31, 5, 'white')
+    p(20, 18, G, 10); p(27, 18, G, 10); r('south', 18, 2, 20, G); h('harbour', 'south', 18, 3, 4.5); h('mountain', 'south', 18, 13, 5)
+    p(2, 21, G, 10); p(2, 34, G, 10); r('east', 2, 22, 34, G); h('committee', 'east', 2, 22, 4.5); h('untitled_teal', 'east', 2, 31, 5, 'white')
     p(9, 37, G, 10); r('north', 38, 10, 28, G); h('cake_lady', 'north', 38, 12, 5); h('late_gentleman', 'north', 38, 17, 5); h('general', 'north', 38, 22, 5)
-    b.fill(9, G, 27, 20, 10, 28, lambda x, y, z: 'dark_oak_planks' if y == 4 else 'cyan_wool' if x % 2 else 'cyan_concrete_powder'); pass
-    for x in (8, 21): b.fill(x, G, 26, x, 10, 29, 'quartz_pillar'); b.fill(x, G, 26, x, G, 29, 'chiseled_quartz_block')
-    r('north', 27, 9, 21, G); h('cows', 'north', 27, 11, 5); r('south', 29, 9, 21, G); h('audience', 'south', 29, 11, 5)
+    b.fill(9, G, 27, 20, 10, 28, damask(('stripped_dark_oak_log', 'dark_oak_planks'), 'warped_planks', 'stripped_warped_stem', ('dark_prismarine',), 4, 10)); pass
+    for x in (8, 21): b.fill(x, G, 26, x, 10, 29, 'dark_prismarine'); b.fill(x, G, 26, x, G, 29, 'chiseled_quartz_block')
+    r('north', 27, 9, 21, G); h('cows', 'north', 27, 11, 4.5); r('south', 29, 9, 21, G); h('audience', 'south', 29, 11, 4.5)
     # oxblood: x 2..27, z 2..15
-    r('south', 2, 2, 28, G); h('breakfast', 'south', 2, 3, 5, 'oak'); h('market', 'south', 2, 9, 4.5); h('melon', 'south', 2, 22, 5)
+    r('south', 2, 2, 28, G); h('breakfast', 'south', 2, 3, 5, 'oak'); h('market', 'south', 2, 9, 4.5); h('melon', 'south', 2, 22, 4.5)
+    b.fill(8, 10, 2, 21, 10, 2, None) # the cornice makes room for the market
     r('east', 2, 3.5, 14.5, G) if False else None
     p(20, 15, G, 10); p(27, 15, G, 10); r('north', 16, 2, 20, G); h('storm', 'north', 16, 3, 5); h('untitled_ox', 'north', 16, 12, 5, 'white')
     p(2, 4, G, 10) if False else None; r('east', 2, 3, 15, G); h('shelf', 'east', 2, 6, 5, 'oak')
     # small masters
     p(9, 40, G, 10, 'birch_log', 'birch_planks'); r('south', 40, 10, 28, G); h('family', 'south', 40, 11, 5, 'tape'); h('dragon', 'south', 40, 17, 5, 'tape'); h('rocket', 'south', 40, 24, 5, 'tape')
     # hall balcony
-    p(35, 40, U, 20); p(52, 40, U, 20); r('south', 40, 36, 52, U); h('balloons', 'south', 40, 39, 14.5)
+    p(35, 40, U, 20); p(52, 40, U, 20); r('south', 40, 36, 52, U); h('balloons', 'south', 40, 39, 14)
     # court
-    p(38, 18, G, 11); p(49, 18, G, 11); r('south', 18, 39, 49, G); h('sea', 'south', 18, 39, 5, 'tile')
+    p(38, 18, G, 11); p(49, 18, G, 11); r('south', 18, 39, 49, G); h('sea', 'south', 18, 39, 4.5, 'tile')
     # history diorama
-    p(85, 19, G, 11, 'stripped_dark_oak_log', 'dark_oak_planks'); p(85, 33, G, 11, 'stripped_dark_oak_log', 'dark_oak_planks'); r('west', 86, 20, 33, G); h('savannah', 'west', 86, 20, 5, 'black') if False else h('savannah', 'west', 86, 20, 5, 'black')
+    p(85, 19, G, 11, 'stripped_dark_oak_log', 'dark_oak_planks'); p(85, 33, G, 11, 'stripped_dark_oak_log', 'dark_oak_planks'); r('west', 86, 20, 33, G); h('savannah', 'west', 86, 20, 4.5, 'black') if False else h('savannah', 'west', 86, 20, 5, 'black')
     # café
-    p(77, 40, G, 10); r('south', 40, 60, 77, G); h('soup', 'south', 40, 61, 5, 'oak'); h('night_train', 'south', 40, 66, 5, 'black')
+    p(77, 40, G, 10); r('south', 40, 60, 77, G); h('soup', 'south', 40, 61, 5, 'oak'); h('night_train', 'south', 40, 66, 4.75, 'black')
     # workshop, depot
-    r('south', 2, 30, 44, G); h('repair', 'south', 2, 34, 5, 'none'); r('south', 2, 46, 64, G); h('parcel', 'south', 2, 57, 4.5, 'none')
+    r('south', 2, 30, 44, G); h('repair', 'south', 2, 34, 4.5, 'none'); r('south', 2, 46, 64, G); h('parcel', 'south', 2, 57, 4.5, 'none')
     # mustard: x 2..27, z 40..57
-    p(2, 42, U, 20); p(2, 54, U, 20); r('east', 2, 43, 54, U); h('city', 'east', 2, 43, 14)
-    r('north', 58, 2, 28, U); h('jigsaw', 'north', 58, 4, 14); h('quilt', 'north', 58, 13, 14, 'oak'); h('untitled_mustard', 'north', 58, 22, 14, 'white')
-    p(12, 40, U, 20); p(19, 40, U, 20); r('south', 40, 2, 12, U); h('tiles', 'south', 40, 4, 15, 'black'); r('south', 40, 20, 28, U); h('birches', 'south', 40, 21, 14)
+    p(2, 42, U, 20); p(2, 54, U, 20); r('east', 2, 43, 54, U); h('city', 'east', 2, 43, 13.5)
+    r('north', 58, 2, 28, U); h('jigsaw', 'north', 58, 4, 13.5); h('quilt', 'north', 58, 13, 14, 'oak'); h('untitled_mustard', 'north', 58, 22, 14, 'white')
+    p(12, 40, U, 20); p(19, 40, U, 20); r('south', 40, 2, 12, U); h('tiles', 'south', 40, 4, 15, 'black'); r('south', 40, 20, 28, U); h('birches', 'south', 40, 21, 13.5)
     # modern: x 2..27, z 18..37
     r('south', 18, 2, 28, U); h('sneeze', 'south', 18, 4, 14, 'white'); h('argument', 'south', 18, 18, 14, 'black')
-    r('east', 2, 18, 36, U); h('stairs', 'east', 2, 20, 14, 'none'); h('white', 'east', 2, 29, 14, 'white')
+    r('east', 2, 18, 36, U); h('stairs', 'east', 2, 20, 13.5, 'none'); h('white', 'east', 2, 29, 14, 'white')
     p(12, 37, U, 20, 'white_concrete', 'white_concrete'); p(19, 37, U, 20, 'white_concrete', 'white_concrete'); r('north', 38, 2, 12, U); h('sunset_bands', 'north', 38, 4, 14, 'none'); r('north', 38, 20, 28, U); h('buttons', 'north', 38, 21, 14.5, 'white')
     b.fill(10, U, 27, 21, 20, 28, 'white_concrete')
     for x in (9, 22): b.fill(x, U, 26, x, 20, 29, 'white_concrete')
@@ -467,10 +492,15 @@ def depot(b):
                 h = R.choice((1, 2, 2, 3, 3)); 
                 for y in range(h): q = R.choice(crates); b.set(x, G + y, z0 + dz, q if y == h - 1 or 'chest' not in q else 'oak_planks')
                 if h < 3 and R.random() < .3: b.set(x, G + h, z0 + dz, pick('lantern', 'potted_fern', 'white_wool', 'decorated_pot[facing=south]', 'hay_block'))
+    for x, z, y, q in ((50, 11, 0, 'red_wool'), (51, 11, 0, 'orange_wool'), (50, 12, 0, 'light_blue_wool'), (50, 12, 1, 'yellow_wool'), (59, 11, 0, 'magenta_glazed_terracotta'), (60, 11, 0, 'cyan_glazed_terracotta'), (60, 11, 1, 'yellow_glazed_terracotta'), (52, 4, 0, 'barrel[facing=up,open=true]'), (57, 4, 0, 'barrel[facing=up,open=true]'), (57, 4, 1, 'red_carpet'), (52, 6, 0, 'hay_block'), (58, 7, 0, 'carved_pumpkin[facing=south]'), (48, 14, 0, 'red_concrete'), (48, 15, 0, 'yellow_concrete'), (47, 15, 0, 'blue_concrete')): b.set(x, G + y, z, q)
+    for x, z in ((53, 14), (57, 6)): # a crate of trapdoors, stuffed
+        b.set(x, G, z, 'hay_block')
+        for dx, dz, f in ((1, 0, 'east'), (-1, 0, 'west'), (0, 1, 'south'), (0, -1, 'north')): (x + dx, G, z + dz) not in b.b and b.set(x + dx, G, z + dz, 'spruce_trapdoor[facing=%s,open=true]' % f)
+    b.mesh('frame_stack', 48.2, G, 7.3, 0); b.mesh('frame_stack', 60.5, G, 14.6, 180) if False else None; b.mesh('open_crate', 52.4, G, 8.0, 90) if False else b.mesh('open_crate', 55.5, G, 14.6, 180); b.mesh('open_crate', 60.6, G, 7.6, 25 * 0); b.mesh('wrapped', 47.6, G, 10.6, 0); b.mesh('wrapped', 62.4, G, 10.6, 90)
     # crawl under the rack
     b.fill(48, G, 5, 51, G, 5, None); b.fill(48, G + 1, 5, 51, G + 1, 5, 'spruce_slab[type=bottom]'); b.fill(53, G, 5, 56, G, 5, None); b.fill(53, G + 1, 5, 56, G + 1, 5, 'spruce_slab[type=bottom]')
     # wrapped statues, bales, pallets
-    for x, z, h in ((61, 12, 3), (62, 13, 2), (47, 8, 2) if False else (62, 4, 3)): b.fill(x, G, z, x, G + h - 1, z, 'white_wool')
+    for x, z, h in ((61, 12, 3), (62, 13, 2), (62, 4, 3)): b.fill(x, G, z, x, G + h - 1, z, 'white_wool')
     put(b, [(63, G, 12, 'light_gray_wool'), (62, G, 12, 'white_wool'), (63, G, 4, 'white_wool'), (55, G, 9, 'spruce_slab'), (56, G, 9, 'spruce_slab'), (55, G, 8, 'spruce_slab') if False else (57, G, 9, 'hay_block'), (54, G, 9, 'oak_planks'), (54, G + 1, 9, 'barrel[facing=up]'), (61, G, 14, 'anvil'), (63, G, 14, 'chest[facing=west]'), (63, G, 15, 'barrel[facing=up]'), (46, G, 14, 'lectern[facing=east]'), (46, G, 15, 'cobweb'), (46, G, 4, 'barrel[facing=east]'), (46, G, 5, 'barrel[facing=up]'), (46, G + 1, 5, 'lantern'), (46, G, 6, 'oak_planks')])
     for x in (49, 55, 61):
         for z in (8,): lamp(b, x, 8, z, 2)
@@ -632,14 +662,16 @@ def labels(b):
     face = {'south': (0, 0, 1), 'north': (180, 0, -1), 'east': (-90, 1, 0), 'west': (90, -1, 0)}
     for name, f, plane, at, y, w, h, fr in b.frames:
         yaw, ox, oz = face[f]; c = at + w / 2; b.mesh('frame_%s_%dx%d' % (fr, w, h), *((c, y, plane) if oz else (plane, y, c)), yaw)
-        # lower right of the picture as seen from the front
-        r = {'south': at + w, 'north': at - 1, 'east': at - 1, 'west': at + w}[f]; r += {'south': 1, 'north': -1, 'east': -1, 'west': 1}[f] * (fr == 'gold' and 0); q = plane if (ox + oz) > 0 else plane - 1; p = (r, math.floor(y), q) if oz else (q, math.floor(y), r)
+        gap = 0 if fr == 'tape' else 1; right = 1 if f in ('south', 'west') else -1; q = plane if (ox + oz) > 0 else plane - 1; v = math.floor(y + .5) + (h > 3)
         t = A.PICS[name][2]; L = ['']
         for word in t.split(' '): L = L[:-1] + [L[-1] + (' ' if L[-1] else '') + word] if len(L[-1]) + len(word) < 14 else L + [word]
-        if p not in b.b and fr != 'gold': b.set(*p, 'birch_wall_sign[facing=%s]' % f, sign(*L[:4]))
-        elif fr == 'gold':
-            r += {'south': 0, 'north': 0, 'east': 0, 'west': 0}[f]; p = (p[0], math.floor(y) - 1, p[2])
-            if p not in b.b: b.set(*p, 'dark_oak_wall_sign[facing=%s]' % f, sign(*L[:4], colour='yellow'))
+        for r in ((at + w + gap, at - 1 - gap) if right > 0 else (at - 1 - gap, at + w + gap)): # beside it, right hand first
+            p, back = ((r, v, q), (r, v, q - oz)) if oz else ((q, v, r), (q - ox, v, r))
+            if p not in b.b and back in b.b and not any(g == f and pl == plane and a2 - .6 < r + .5 < a2 + w2 + .6 and y2 - 1 < v < y2 + h2 + .5 for _, g, pl, a2, y2, w2, h2, _ in b.frames): b.set(*p, 'dark_oak_wall_sign[facing=%s]' % f, sign(*L[:4], colour='yellow')); break
+        top = y + h + .62 # brass lamps where the ceiling leaves room
+        if fr != 'tape' and top + .4 < (10 if y < 12 else 20):
+            n = max(1, round(w / 4))
+            for k in range(n): u = at + (k + .5) * w / n; b.mesh('picture_lamp', *((u, top, plane) if oz else (plane, top, u)), yaw)
     for i, r in enumerate(b.ropes):
         yaw, ox, oz = face[r['face']]; d = r['plane'] + (ox + oz) * 1.5; a, c = r['a'], r['b']
         for o in b.ropes: # stop where another strip begins
@@ -648,9 +680,9 @@ def labels(b):
             if lo[l] < d < hi[l]:
                 if lo[k] <= a < hi[k]: a = hi[k]
                 if lo[k] < c <= hi[k]: c = lo[k]
-        n = c - a; y = r['y']; seg = [4] * int(n // 4); rest = n - 4 * len(seg)
-        if rest >= 2: seg.append(2 if rest < 3 else 3); rest -= seg[-1]
-        elif seg and rest >= 1: seg[-1] = 3; seg.append(2); rest -= 1
+        n = c - a; y = r['y']; seg = [3] * int(n // 3); rest = n - 3 * len(seg)
+        if rest >= 2: seg.insert(len(seg) // 2, 2); rest -= 2
+        elif rest >= 1 and seg: seg[len(seg) // 2] = 4; rest -= 1
         q = a + rest / 2
         for l in seg: b.mesh('swag_%d' % l, *((q, y, d) if oz else (d, y, q + l)), 0 if oz else -90) if oz else b.mesh('swag_%d' % l, d, y, q + l, -90); q += l
         b.mesh('post', *((q, y, d) if oz else (d, y, a + rest / 2)))
@@ -688,11 +720,15 @@ def lights(b, want=9):
             m[op & (L < 1)] = 0; m = np.maximum(m, L)
             if (m == L).all(): return L
             L = m
+    for x0, z0, x1, z1, y in ((2, 18, 27, 37, 9), (2, 2, 27, 15, 9), (2, 40, 27, 45, 9), (2, 48, 27, 57, 9), (30, 2, 43, 15, 9), (46, 2, 63, 15, 9), (60, 40, 85, 57, 9), (2, 40, 27, 57, 18), (2, 18, 27, 37, 18), (30, 40, 57, 44, 10)): # ceilings stay bright
+        for x in range(x0 + 2, x1, 6):
+            for z in range(z0 + 2, z1, 6):
+                if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=15]'); L[x - lo[0], y - lo[1], z - lo[2]] = 15
     for name, f, plane, at, y, w, h, fr in b.frames: # and every picture gets its own light, two blocks in front
         o = {'south': 1, 'north': -2, 'east': 1, 'west': -2}[f]
         for k in range(int(w / 4 + .75)):
             c = int(at + (k + .5) * w / int(w / 4 + .75)); q = int(plane + o); p = (c, int(y + h * .55), q) if f in ('south', 'north') else (q, int(y + h * .55), c)
-            if p not in b.b: b.set(*p, 'light[level=14]'); L[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = 14
+            if p not in b.b: b.set(*p, 'light[level=15]'); L[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = 15
     L = flood(L); n = 0
     spots = sorted({(int(math.floor(x)), int(math.floor(f + .01)), int(math.floor(z))) for x, z, f in reachable(b, .45, .9)})
     for lvl in range(0, want):
@@ -716,7 +752,7 @@ def lights(b, want=9):
 MAN = {
     'format': 1, 'id': 'paintedprophunt:museum', 'name': 'Do Not Touch', 'description': 'The museum is closed, the pictures are not empty. Sink into a painting, stand on a plinth, be art. Mind the ropes.', 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(-14, 0, -8, 101, 41, 88), 'time': 10500, 'weather': 'clear', 'safe': spot(44.5, 4, 27.5, 180),
-    'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(61.5, 4, 8.5, 90), spot(61.5, 4, 9.5, 90)]},
+    'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(61.5, 4, 8.5, 90), spot(57.5, 4, 10.5, 90)]},
     'waiting': box(64, 3, 0, 87, 11, 17),
     'doors': [{'id': 'south_shutter', 'region': box(72, 4, 16, 77, 7, 17), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'},
               {'id': 'west_shutter', 'region': box(64, 4, 6, 65, 7, 9), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'}],
@@ -736,7 +772,7 @@ def manifest(b):
     m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [standing(b, spot(*s)) for s in HSPAWN]; m['spawns']['seekers'] = [standing(b, s) for s in m['spawns']['seekers']]; m['spawns']['conversions'] = [standing(b, s) for s in m['spawns']['conversions']]; m['safe'] = standing(b, m['safe']); m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
     m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
 
-VIEWS = {'preview': (54.4, 16.1, 47.4, 39.5, 15.4, 42.2, 92), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
+VIEWS = {'ox2': (24.5, 6.7, 10.5, 12, 6.8, 2, 80), 'teal5': (5, 6.7, 24.5, 19, 7, 28.5, 85), 'masters2': (12.5, 6.6, 44.4, 23, 6.6, 40, 85), 'city': (17, 15.7, 45, 2, 16, 49.5, 80), 'depot2': (62, 6.7, 9.2, 48, 5.6, 10, 85), 'shop3': (26, 6.7, 55.6, 8, 5.6, 50, 85), 'preview': (54.4, 16.1, 47.4, 39.5, 15.4, 42.2, 92), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
          'teal': (26.5, 6.5, 36, 8, 7, 18, 85), 'teal2': (3.5, 6.5, 25, 20, 7, 27, 85), 'teal3': (26, 6.5, 31, 6, 7, 36, 85), 'oxblood': (26.5, 6.5, 14, 10, 7, 2, 85), 'masters': (27, 6.5, 44, 12, 6, 40, 85), 'shop': (26.5, 6.5, 49, 6, 5.5, 56, 85), 'cafe': (84, 6.5, 56, 64, 6, 41, 85), 'history': (61, 6.5, 19, 84, 8, 34, 85), 'history_up': (61.5, 15.5, 36, 82, 8, 24, 85),
          'workshop': (31, 6.5, 14.5, 40, 6, 3, 85), 'depot': (47.5, 6.6, 9.5, 62, 6, 7, 85), 'dock': (84.5, 6.5, 14.5, 68, 6, 4, 85), 'mustard': (26.5, 15.5, 42, 6, 16, 56, 85), 'mustard2': (4, 15.5, 54, 24, 16, 41, 85), 'modern': (26.5, 15.5, 36, 6, 16, 20, 85), 'modern2': (3.8, 15.5, 25, 20, 16, 19, 85), 'terrace': (61, 15.5, 41, 84, 13, 56, 85), 'forecourt': (4, 6.5, 68, 60, 9, 58, 80)}
 def scene(b, people=True):

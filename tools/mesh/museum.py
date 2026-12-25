@@ -15,20 +15,16 @@ def rail(w, h, sec, mat):
             (r0, z0), (r1, z1) = sec[j], sec[j + 1]; P = np.array([a + (o - d) * r0 + V(0, 0, z0), a + (o - d) * r1 + V(0, 0, z1), b + (o + d) * r1 + V(0, 0, z1), b + (o + d) * r0 + V(0, 0, z0)]); f = Face(P, project(P), mat[j] if isinstance(mat, list) else mat, 0)
             t = (r1 - r0, z1 - z0); want = o * -t[1] + V(0, 0, t[0]); f = f if f.normal() @ want > 0 else Face(P[::-1].copy(), project(P[::-1]), f.mat, 0); m.f.append(f)
     return m
+KINDS = dict(gold=(lambda: gold(), lambda: gold().tint('#7a4a14', .35)), walnut=(lambda: wood('#7a4a2a', along='u'), lambda: gold()), ebony=(lambda: painted('#2b2735'), lambda: brass()), ivory=(lambda: painted('#f0ece2'), lambda: gold().tint('#fff3d6', .25)), tile=(lambda: painted('#1f6f7a'), lambda: gold()))
 def frame(w, h, kind):
-    if kind == 'gold':
-        g, d = gold(), gold().tint('#7a4a14', .35); m = rail(w, h, [(0, 0), (0, .05), (.07, .05), (.12, .12), (.24, .12), (.3, .07), (.42, .09), (.46, 0)], [d, g, g, g, d, g, d])
+    if kind != 'tape': # one carved moulding, five finishes: rosettes in the corners, leaves on the long sides, a crest on top, a title plate below
+        g, d = (f() for f in KINDS[kind]); m = rail(w, h, [(0, 0), (0, .05), (.07, .05), (.12, .12), (.24, .12), (.3, .07), (.42, .09), (.46, 0)], [d, d, g, g, d, g, d]); O = [(math.cos(i * tau / 8) * .2, math.sin(i * tau / 8) * .2) for i in range(8)]
         for x in (-1, 1):
-            for y in (0, 1): m += box(.34, .34, .115, g, .05).at(x * (w / 2 + .21), y * h + (.21 if y else -.21) - .17, .058) + cylinder(.1, .03, d, 8).rot('x', 90).at(x * (w / 2 + .21), y * h + (.21 if y else -.21), .1)
-        n = max(1, int(w // 2.5))
-        for i in range(n): m += (box(.3, .12, .03, g, .03) + box(.12, .24, .025, g, .03).at(0, -.06, 0)).at((i + .5) * w / n - w / 2, h + .14, .112)
-        m += box(min(1.2, w * .3), .2, .02, brass(), .02).at(0, -.32, .105)
-        return m
-    if kind == 'oak': o = wood('#8a5c34', along='u'); return rail(w, h, [(0, 0), (0, .04), (.05, .04), (.08, .1), (.26, .1), (.3, .06), (.3, 0)], o)
-    if kind == 'black': k = painted('#2a2733'); return rail(w, h, [(0, 0), (0, .1), (.16, .1), (.16, 0)], [brass(), k, k])
-    if kind == 'white': k = painted('#efece4'); return rail(w, h, [(0, 0), (0, .09), (.1, .09), (.1, 0)], k)
-    if kind == 'none': k = fabric('#cfc4ac'); return rail(w, h, [(0, 0), (0, .03), (.03, .03), (.03, 0)], k)
-    if kind == 'tile': t = tiles('#1f6f7a', '#e8c04a', 4, '#d8d0c0'); return rail(w, h, [(0, 0), (0, .06), (.375, .06), (.375, 0)], t)
+            for y in (0, 1): m += (extrude(O, .125, g, back=False) + extrude([(a * .45, b * .45) for a, b in O[::2]], .13, d, back=False)).at(x * (w / 2 + .23), y * h + (.23 if y else -.23), 0)
+        leaf_ = [(-.26, 0), (-.1, -.06), (0, -.11), (.1, -.06), (.26, 0), (.1, .06), (0, .11), (-.1, .06)]; n = max(1, int(w // 2.5))
+        for i in range(n):
+            if n % 2 == 0 or i != n // 2: m += extrude(leaf_, .13, d, back=False).at((i + .5) * w / n - w / 2, h + .18, 0) + (extrude(leaf_, .13, d, back=False).at((i + .5) * w / n - w / 2, -.18, 0))
+        return m + extrude([(-.42, 0), (.42, 0), (.3, .16), (.12, .2), (0, .32), (-.12, .2), (-.3, .16)], .13, g, back=False).at(0, h + .28, 0) + extrude([(-.5, 0), (.5, 0), (.5, .17), (-.5, .17)], .135, brass(), back=False).at(0, -.3, 0)
     if kind == 'tape':
         m = Mesh()
         for i, (x, y, a) in enumerate(((-1, 1, 42), (1, 1, -40), (-1, 0, -46), (1, 0, 44))): m += box(.75, .22, .012, paper(['#e8b84a', '#d8604a', '#5aa9b8', '#8fb95a'][i])).at(0, -.11, 0).rot('z', a).at(x * w / 2, y * h, .02)
@@ -36,7 +32,7 @@ def frame(w, h, kind):
 
 # ---- ropes: a post at x = 0, the rope runs to x = length
 def post():
-    b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 7)
+    b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 6)
 def swag(l): return post() + tube(sag((.05, .8, 0), (l - .05, .8, 0), .24, 6), .045, velvet('#a01c30'), 4)
 
 # ---- hero pieces
@@ -114,13 +110,13 @@ def van():
         for z in (2.05, -2.2): m += (cylinder(.5, .32, rubber := painted('#26262e', dirt=2), 12, bevel=.05) + cylinder(.24, .35, metal('#b8bcc4'), 8)).rot('z', 90).at(x * 1.18 + .16, .5, z)
         m += box(.08, .3, .2, k, .02).at(x * 1.35, 1.55, 2.3); m += box(1.22, 1.75, .06, d, .02).rot('y', x * 68).at(x * 1.48, .78, -3.72)
     m += box(2.5, .16, .2, k, .04).at(0, .5, 3.08) + box(2.5, .16, .2, k, .04).at(0, .48, -3.25) + box(2.2, 1.65, .02, painted('#4a4038')).at(0, .82, -3.2) + box(1.4, .3, .04, k).at(0, .85, 3.06)
-    for x in (-1, 1): m += letters('ART', .8, .05, painted(TEAL)).rot('y', x * 90).at(x * 1.27, 1.55, -.6) + letters('handle with care', .2, .04, painted('#2a2733')).rot('y', x * 90).at(x * 1.27, 1.28, -.9)
+    for x in (-1, 1): m += letters('ART', .8, .05, painted(TEAL)).rot('y', x * 90).at(x * 1.27, 1.55, -.6)
     return m.solid((-1.28, .3, -3.25, 1.28, 2.7, 1.2), (-1.2, .3, 1.2, 1.2, 1.4, 3.15), (-1.2, 1.4, 1.2, 1.2, 2.4, 2.2))
 
 # ---- supporting pieces
 def chandelier():
-    b = brass(); m = tube([(0, .5, 0), (0, 3., 0)], .03, b, 4) + lathe([(0, .62), (.12, .5), (.2, .3), (.1, .1), (.05, -.05), (0, -.12)], b, 8) + torus(1.0, .045, b, 16, 5).at(0, .2, 0)
-    arm = tube(curve([(.12, .3, 0), (.5, .05, 0), (1.0, .2, 0), (1.18, .32, 0)], 3), .03, b, 4) + cylinder(.1, .04, b, 6, .13).at(1.18, .32, 0) + cylinder(.05, .22, porcelain(), 6).at(1.18, .36, 0) + cone(.045, .14, bulb(), 5).at(1.18, .59, 0); return m + arm.radial(6)
+    b = brass(); m = tube([(0, .5, 0), (0, 3., 0)], .03, b, 4) + lathe([(0, .62), (.12, .5), (.2, .3), (.1, .1), (.05, -.05), (0, -.12)], b, 8) + torus(1.0, .045, b, 12, 4).at(0, .2, 0)
+    arm = tube(curve([(.12, .3, 0), (.5, .05, 0), (1.0, .2, 0), (1.18, .32, 0)], 3), .03, b, 4) + cylinder(.1, .04, b, 6, .13).at(1.18, .32, 0) + cylinder(.05, .22, porcelain(), 6).at(1.18, .36, 0) + cone(.045, .14, bulb(), 5).at(1.18, .59, 0); return m + arm.radial(5)
 def globe():
     sea, land = painted('#3a8fa8'), painted('#d8b050'); E = sea.on(lambda c: vn3(c, .42, 8) > .55, land).on(lambda c: np.abs(c.ny) > .93, painted('#f2efe6')); w = wood('#6a3f26'); m = sphere(.72, E, 14, 10).rot('z', 20).at(0, 1.35, 0) + torus(.86, .04, brass(), 18, 5).rot('x', 90).rot('z', 20).at(0, 1.35, 0) + torus(.9, .06, w, 16, 4).at(0, 1.3, 0)
     leg = tube(curve([(.88, 1.28, 0), (.7, .7, 0), (.35, .4, 0), (.6, .04, 0)], 3), .05, w, 5); return (m + leg.radial(4) + cylinder(.36, .08, w, 10).at(0, .36, 0)).solid((-.7, 0, -.7, .7, 2.05, .7))
@@ -153,7 +149,7 @@ def cards():
     return m
 def telescope(): return tube([(0, .0, 0), (0, 1.25, 0)], .07, iron(), 6) + cylinder(.28, .06, iron(), 10) + (cylinder(.16, .55, painted(TEAL), 10, .2) + cylinder(.11, .5, brass(), 10, .13).at(0, -.45, 0) + torus(.2, .03, brass(), 10, 4).at(0, .54, 0)).rot('x', 78).at(0, 1.45, 0) + box(.24, .26, .2, painted(MUST), .04).at(0, 1.1, 0)
 def column(h_=9.):
-    s = stone('#e6d8b8'); n = 14; ring = []
+    s = stone('#e6d8b8'); n = 10; ring = []
     for i in range(n): a = tau * i / n; ring += [(math.cos(a) * .55, math.sin(a) * .55), (math.cos(a + tau / n / 2) * .49, math.sin(a + tau / n / 2) * .49)]
     m = sweep(ring, [(0, y, 0) for y in (.5, h_ * .4, h_ - .9)], s, scale=[1, .98, .84], caps=False, smooth=False) + box(1.5, .25, 1.5, s, .04) + lathe([(.62, .55), (.7, .47), (.7, .4), (.62, .35), (.72, .25), (.72, .24)], s, 14)
     v = tube([(math.cos(t) * .3 * (1 - t / 14), math.sin(t) * .3 * (1 - t / 14), 0) for t in np.linspace(0, 10, 14)], .07, s, 4)
@@ -168,6 +164,19 @@ def banner(t, c, d): return sheet(lambda s, v: ((s - .5) * 1.9, -v * 6.2, .06 * 
 def tapestry(c, d, e): # long cloth without words, a rising sun over waves
     m = fabric(c); sun = lambda q: np.hypot(q.x, q.y + 2.2) < .62; wave = lambda q: (q.y < -3.6 + .16 * np.sin(q.x * 6)) & ((q.y * 2.6 + .4 * np.sin(q.x * 6)) % 1 < .5); m = m.on(sun, fabric(d)).on(wave, fabric(e)).on(lambda q: (np.abs(np.abs(q.x) - .84) < .05), fabric(d))
     return sheet(lambda s, v: ((s - .5) * 2., -v * 6.6, .08 * math.sin(v * 6 + 1) * v), 2, 9, m, .04) + tube([(-1.15, .02, 0), (1.15, .02, 0)], .06, brass(), 5) + sum((cone(.07, .22, brass(), 5).rot('x', 180).at(x * .25, -6.58, .04) for x in range(-3, 4)), Mesh())
+def framestack(): # empty frames leaning in a pile
+    m = Mesh(); c = [gold(), wood('#7a4a2a', along='u'), painted('#2a9d8f'), painted('#c8402f'), gold().tint('#7a4a14', .3), painted('#efece4')]
+    for i in range(6): w, h_ = (2.1, 1.7, 1.9, 1.3, 1.5, 1.0)[i], (1.9, 2.2, 1.4, 1.7, 1.1, 1.3)[i]; m += rail(w, h_, [(0, 0), (0, .07), (.12, .07), (.12, 0), (0, 0)], c[i]).at(0, .12, 0).rot('x', -9 - i * 1.3).at((-.2, .25, 0, -.3, .3, .1)[i], 0, -.35 + i * .13)
+    return m.solid((-1.2, 0, -.5, 1.2, 1.5, .5))
+def opencrate(): # half unpacked: straw, a lid that slipped, a marble head looking out
+    w, st = wood('#b98a54', along='u', plank=4), plush('#d8b458'); m = tray(1.7, 1.15, 1.3, .09, w) + box(1.5, .7, 1.1, st).at(0, .1, 0)
+    for x in (-1, 1): m += box(.14, 1.2, 1.4, wood('#8a6238')).at(x * .8, 0, 0)
+    for i in range(14): a = i * 2.4; m += box(.06, .3, .05, st).rot('z', 50 * math.sin(a * 3)).rot('y', i * 77).at(.62 * math.cos(a), .72, .42 * math.sin(a))
+    return (m + bust().scale(.85).rot('z', 16).at(.15, .55, 0) + box(1.75, .09, 1.35, w).rot('z', 62).at(-1.05, .1, 0)).solid((-.88, 0, -.7, .88, 1.15, .7))
+def wrapped(): # a statue under a sheet, tied up; whoever it is, it waves
+    c = fabric('#e8e0cc'); m = lathe([(0, 2.55), (.2, 2.5), (.29, 2.25), (.2, 1.98), (.5, 1.8), (.55, 1.4), (.4, 1.05), (.56, .5), (.7, .12), (.72, .1)], c, 9) + tube(curve([(.42, 1.6, 0), (.8, 1.75, .05), (.95, 2.25, .1)], 3), .15, c, 6) + box(1.3, .12, 1.3, wood())
+    for y, r in ((1.96, .22), (1.05, .42), (1.55, .56)): m += torus(r, .03, rope(), 9, 4).at(0, y, 0)
+    return m.solid((-.6, 0, -.6, .6, 2.5, .6))
 def magnifier(): # lamp of the restorers, clamped to a table
     b = metal('#c8ccd0'); return box(.2, .12, .2, b, .02) + tube([(0, .1, 0), (-.35, .85, 0), (.4, 1.4, 0)], .03, b, 4) + torus(.28, .045, bulb('#fff0c8'), 12, 5).rot('z', 14).at(.62, 1.32, 0) + cylinder(.26, .02, glass(), 12).rot('z', 14).at(.62, 1.31, 0)
 def picturelamp(): b = brass(); return tube(curve([(0, 0, 0), (0, .25, .1), (0, .3, .45)], 3), .025, b, 4) + cylinder(.07, 1.1, b, 8).rot('z', 90).at(.55, .28, .45) + box(1.0, .02, .06, bulb()).at(0, .2, .45)
@@ -180,6 +189,6 @@ def main():
     k.add('post', post(), []); [k.add('swag_%d' % l, swag(l), []) for l in (2, 3, 4)]
     for n, m, col in (('whale', whale(), []), ('skeleton', skeleton(), [(-3.2, 0, -1.1, -1.2, 3.6, 1.1), (1.2, 0, -1.1, 2.6, 4., 1.1)]), ('head', head(), None), ('hand', hand(), None), ('mobile', mobile(), []), ('van', van(), None)): k.add(n, m, col, 'heroes', ground=n not in ('whale', 'mobile'))
     for n, m in (('chandelier', chandelier()), ('moose', moose()), ('clock', clock()), ('pendant_teal', pendant()), ('pendant_red', pendant(RED)), ('vane', vane()), ('banner_a', banner('ART!', '#8e1b2e', MUST)), ('banner_b', banner('OPEN', '#1f6f7a', MUST)), ('tapestry_teal', tapestry('#1f6f7a', MUST, '#f2ead6')), ('tapestry_red', tapestry('#8e1b2e', MUST, '#f0a878')), ('picture_lamp', picturelamp())): k.add(n, m, [], 'small', ground=False)
-    for n, m in (('globe', globe()), ('easel', easel()), ('parasol_red', parasol()), ('parasol_teal', parasol(TEAL)), ('coat_rack', coatrack()), ('postcards', cards()), ('telescope', telescope()), ('column', column()), ('cat', cat()), ('magnifier', magnifier()), ('bust', bust())): k.add(n, m, None, 'small')
+    for n, m in (('globe', globe()), ('easel', easel()), ('parasol_red', parasol()), ('parasol_teal', parasol(TEAL)), ('coat_rack', coatrack()), ('postcards', cards()), ('telescope', telescope()), ('column', column()), ('cat', cat()), ('magnifier', magnifier()), ('frame_stack', framestack()), ('open_crate', opencrate()), ('wrapped', wrapped()), ('bust', bust())): k.add(n, m, None, 'small')
     k.write()
 if __name__ == '__main__': main()
