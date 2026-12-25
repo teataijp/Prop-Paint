@@ -194,7 +194,7 @@ def ride():
 
 HIDERS = [(46.5, 9, 31.5, 0), (40.5, 9, 40.5, 90), (52.5, 9, 40.5, -90), (40.5, 9, 50.5, 90), (52.5, 9, 50.5, -90), (46.5, 9, 53.5, 0), (30.5, 9, 30.5, 90), (62.5, 9, 30.5, -90), (22.5, 9, 26.5, 90), (76.5, 9, 26.5, -90), (46.5, 9, 63.5, 0), (40.5, 9, 71.5, 45), (54.5, 9, 71.5, -45), (78.5, 9, 61.5, -90), (75.5, 9, 35.5, 0), (15.5, 5, 64.5, 0)]
 MAP = {
-    'format': 1, 'id': 'paintedprophunt:last_ride', 'name': 'Last Ride', 'description': "A wide seaside pier on its last evening. The rides are still turning, the prizes are still waiting, and one of the barrels is you.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:last_ride', 'name': 'Last Ride', 'description': "The last evening on the pier. One of the barrels is you.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(0, 0, 0, W, H, D), 'time': 12200, 'weather': 'clear', 'safe': spot(46.5, 9, 31.5, 0),
     'spawns': {'hiders': [spot(*s) for s in HIDERS], 'seekers': [spot(x + .5, 9, z + .5, 0) for z in (11, 9) for x in (46, 44, 48, 42, 50)], 'conversions': [spot(46.5, 9, 16.5, 0), spot(42.5, 9, 16.5, 0), spot(50.5, 9, 16.5, 0), spot(46.5, 9, 86.5, 180), spot(87.5, 9, 22.5, 90)]},
     'waiting': box(39, 8, 6, 53, 15, 13),

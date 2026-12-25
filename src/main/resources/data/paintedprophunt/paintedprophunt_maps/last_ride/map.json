@@ -2,7 +2,7 @@
   "format": 1,
   "id": "paintedprophunt:last_ride",
   "name": "Last Ride",
-  "description": "A wide seaside pier on its last evening. The rides are still turning, the prizes are still waiting, and one of the barrels is you.",
+  "description": "The last evening on the pier. One of the barrels is you.",
   "players": {"min": 6, "max": 16},
   "preview": "preview.png",
   "pieces": [
