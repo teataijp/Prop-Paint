@@ -72,7 +72,7 @@ final class FormsImpl implements ClientServices.Forms {
                 f = switch (a.kind()) {
                     case HUMANOID, SEEKER -> new HumanForm(skin);
                     case BLOCK -> a.parts().isEmpty() ? EMPTY : new BlockForm(a, s -> Minecraft.getInstance().getBlockRenderer().getBlockModel(s), true);
-                    case ENTITY -> a.entity().isEmpty() ? EMPTY : new MobForm(a.entity().get(), visual);
+                    case ENTITY -> a.entity().isEmpty() ? EMPTY : a.picture() ? new PictureForm(a.pictureW(), a.pictureH()) : new MobForm(a.entity().get(), visual);
                 };
             } catch (RuntimeException e) { PaintedPropHunt.LOG.error("no shape for {}", a, e); f = EMPTY; }
             if (forms.size() >= MAX_FORMS) { Iterator<Form> i = forms.values().iterator(); i.next(); i.remove(); }
@@ -114,7 +114,8 @@ final class FormsImpl implements ClientServices.Forms {
         b.frame = frame; b.partial = partial; b.mesh = null;
         Lock lock = v.lock().orElse(null); boolean block = v.appearance().kind() == Appearance.Kind.BLOCK;
         Form.Motion m = b.motion;
-        m.level = e.level(); m.partial = ClientState.paused ? 1 : partial; m.dummy = b.dummy; b.locked = m.locked = lock != null && block;
+        m.level = e.level(); m.partial = ClientState.paused ? 1 : partial; m.dummy = b.dummy; b.locked = m.locked = v.gridBlock();
+        boolean sunk = v.sunk();
         b.x = Mth.lerp(partial, e.xOld, e.getX()); b.y = Mth.lerp(partial, e.yOld, e.getY()); b.z = Mth.lerp(partial, e.zOld, e.getZ());
         float yaw = Mth.rotLerp(partial, e.yRotO, e.getYRot());
         if (m.locked) { m.cell = lock.cell(); b.x = m.cell.getX() + .5; b.y = m.cell.getY(); b.z = m.cell.getZ() + .5; m.yaw = 0; }
@@ -130,8 +131,11 @@ final class FormsImpl implements ClientServices.Forms {
             b.x = o.x; b.y = o.y; b.z = o.z; m.yaw = turn;
         }
         m.age = clock + m.partial;
-        m.posing = RenderHooks.posing.isEmpty() ? null : (model, root, pt) -> { for (RenderHooks.Posing h : RenderHooks.posing) h.pose(e, v, model, root, pt); };
+        // Paint does not breathe: in a picture the resting pose, the one the server knows as well.
+        if (sunk) { m.dummy = null; m.age = 0; m.partial = 1; m.limb = m.stride = m.pitch = 0; }
+        m.posing = sunk || RenderHooks.posing.isEmpty() ? null : (model, root, pt) -> { for (RenderHooks.Posing h : RenderHooks.posing) h.pose(e, v, model, root, pt); };
         f.pose(b.pose, m);
+        if (sunk) Pressed.flatten(b.pose, lock.sunk().facing());
         if (f instanceof HumanForm h) b.rightArm.set(h.rightArm);
         return b;
     }
@@ -159,7 +163,9 @@ final class FormsImpl implements ClientServices.Forms {
         if (b.locked && b.form instanceof BlockForm f) {
             pose.pushPose(); pose.translate(-.5, 0, -.5); f.drawAsBlocks(e.level(), b.motion.cell, pose, buffers, t); pose.popPose();
             if (s.used[Shape.ENTITY] || s.used[Shape.ENTITY_TRANSLUCENT]) emit(s, b.pose, t, pose, buffers, f.light(e.level(), b.motion.cell), Shape.ENTITY);
-        } else emit(s, b.pose, t, pose, buffers, light, 0);
+        } else if (v.sunk()) Pressed.emit(s, b.pose, t, pose, buffers, e.level(), new Vec3(b.x, b.y, b.z), v.lock().get().sunk().facing());
+        else if (b.form instanceof PictureForm f && v.lock().isPresent()) f.hang(b.pose, t, pose, buffers, e.level(), new Vec3(b.x, b.y, b.z));
+        else emit(s, b.pose, t, pose, buffers, light, 0);
         if (v.livingSeeker() && b.form instanceof HumanForm h) for (RenderHooks.SeekerLayer l : RenderHooks.seekerLayers) {
             pose.pushPose(); pose.mulPose(b.rightArm); l.render(e, v, h.model, pose, buffers, light, partial); pose.popPose();
         }
@@ -229,7 +235,7 @@ final class FormsImpl implements ClientServices.Forms {
             clock++;
             for (BodyView v : ClientState.bodies.values()) {
                 Body b = bodies.get(v.id());
-                if (b == null || b.form == null || clock - b.lastUse > 40) continue;
+                if (b == null || b.form == null || v.sunk() || clock - b.lastUse > 40) continue;
                 Entity e = mc.level.getEntity(v.entityId());
                 if (e == null) continue;
                 if (b.form instanceof MobForm m && b.dummy != null) {

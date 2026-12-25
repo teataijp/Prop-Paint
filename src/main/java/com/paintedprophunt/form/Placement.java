@@ -58,6 +58,8 @@ public final class Placement {
     private final Map<BlockPos, UUID> owner = new HashMap<>();
     /** Who may carry us. Null = everyone. */
     private Set<UUID> carriers;
+    /** Parts of the creature we are, for lying flat in a picture. */
+    private List<AABB> model = List.of();
 
     public Placement(Level level, Entity self) { this(level, self, Bodies.in(level)); }
 
@@ -71,6 +73,7 @@ public final class Placement {
     }
 
     Placement carriedBy(Set<UUID> ids) { carriers = ids; return this; }
+    public Placement model(List<AABB> boxes) { model = boxes; return this; }
 
     // ---- choosing a spot ----
 
@@ -82,7 +85,10 @@ public final class Placement {
         Vec3 d = aim.subtract(eye);
         double len = d.length();
         if (len < 1e-4) return Result.no(Reason.NO_SURFACE);
-        BlockHitResult hit = surface(eye, eye.add(d.scale(Math.min(reach, len + 0.2) / len)));
+        Vec3 end = eye.add(d.scale(Math.min(reach, len + 0.2) / len));
+        Sink.Seen art = Sink.look(level, eye, end);
+        if (art != null && Sink.open(level, self, eye, art)) return Sink.press(a, art, model, locked);
+        BlockHitResult hit = surface(eye, end);
         if (!top(hit, aim)) {
             double rise = aim.y - self.getY();
             // The camera sees a top face the eyes do not: judged as if the body had hopped up to it.
@@ -94,6 +100,7 @@ public final class Placement {
         if (hit == null) return Result.no(Reason.NO_SURFACE);
         if (hit == MESH) return scenery(a, aim, yaw);
         Direction face = hit.getDirection();
+        if (a.picture()) return hang(a, hit.getLocation(), face);
         if (a.kind() != Appearance.Kind.BLOCK) {
             Vec3 l = hit.getLocation();
             BlockPos cell = face == Direction.UP ? BlockPos.containing(l.x, l.y + 1e-4, l.z) : hit.getBlockPos().relative(face);
@@ -185,8 +192,69 @@ public final class Placement {
         return r;
     }
 
+    // ---- hanging pictures ----
+
+    /** Where vanilla would hang a painting of this size that belongs to this cell: bottom centre of the board, in the middle of its thickness. */
+    static Vec3 hook(Appearance a, BlockPos cell, Direction facing) {
+        Direction r = facing.getCounterClockWise();
+        double x = a.pictureW() % 2 == 0 ? 0.5 : 0, y = a.pictureH() % 2 == 0 ? 0.5 : 0;
+        return Vec3.atCenterOf(cell).add(facing.getStepX() * -0.46875 + r.getStepX() * x, y - a.pictureH() / 2.0, facing.getStepZ() * -0.46875 + r.getStepZ() * x);
+    }
+
+    /** The place on the wall whose board covers the point, nearest to having it in the middle. */
+    private Result hang(Appearance a, Vec3 at, Direction face) {
+        if (face.getAxis() == Direction.Axis.Y) return Result.no(Reason.NO_SUPPORT);
+        BlockPos near = BlockPos.containing(at.add(face.getStepX() * 0.5, 0, face.getStepZ() * 0.5));
+        Direction r = face.getCounterClockWise();
+        int w = a.pictureW(), h = a.pictureH();
+        record Spot(BlockPos cell, double far) {}
+        List<Spot> spots = new ArrayList<>();
+        for (int i = -w; i <= w; i++) for (int j = -h; j <= h; j++) {
+            BlockPos c = near.relative(r, i).above(j);
+            Vec3 d = at.subtract(hook(a, c, face));
+            double x = d.x * r.getStepX() + d.z * r.getStepZ(), y = d.y - h / 2.0;
+            if (Math.abs(x) <= w / 2.0 && Math.abs(y) <= h / 2.0) spots.add(new Spot(c, x * x + y * y));
+        }
+        spots.sort(java.util.Comparator.comparingDouble(Spot::far));
+        Result first = null;
+        for (Spot s : spots) {
+            Result o = hung(a, s.cell, face);
+            if (o.ok()) return o;
+            if (first == null) first = o;
+        }
+        return first == null ? Result.no(Reason.NO_SURFACE) : first;
+    }
+
+    /** Vanilla's rule for paintings: free air, wall behind all of it, nothing else hanging there. */
+    private Result hung(Appearance a, BlockPos cell, Direction face) {
+        Vec3 pos = hook(a, cell, face);
+        Result r = new Result(new Lock(cell, face.getOpposite(), face.get2DDataValue()), a, pos, null);
+        AABB board = board(a, pos, face), box = board.deflate(1e-4);
+        for (VoxelShape s : solids(box)) for (AABB b : s.toAabbs()) if (b.intersects(box)) return r.because(Reason.OCCUPIED);
+        if (!Services.maps.solids(level, box).isEmpty()) return r.because(Reason.SCENERY);
+        for (Body b : locked) if (b.look().picture() && !b.sunk() && board(b.look(), b.entity().position(), Direction.from2DDataValue(b.lock().turns())).intersects(box)) return r.because(Reason.OCCUPIED);
+        if (!level.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, box).isEmpty()) return r.because(Reason.OCCUPIED);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX - face.getStepX() * 0.5, box.minY, box.minZ - face.getStepZ() * 0.5), BlockPos.containing(box.maxX - face.getStepX() * 0.5, box.maxY, box.maxZ - face.getStepZ() * 0.5)))
+            if (!Block.canSupportCenter(level, p, face) && !level.getBlockState(p).isSolid()) return r.because(Reason.NO_SUPPORT);
+        return r;
+    }
+    private static AABB board(Appearance a, Vec3 pos, Direction face) {
+        double w = a.pictureW() / 2.0, x = face.getAxis() == Direction.Axis.X ? 1 / 32.0 : w, z = face.getAxis() == Direction.Axis.X ? w : 1 / 32.0;
+        return new AABB(pos.x - x, pos.y, pos.z - z, pos.x + x, pos.y + a.pictureH(), pos.z + z);
+    }
+
+    /** Where the entity of a locked form stands; height NaN when only the floor under it knows. */
+    static Vec3 spot(Appearance a, Lock l) {
+        if (l.sunk() != null) return l.sunk().feet();
+        if (a.picture()) return hook(a, l.cell(), l.support().getOpposite());
+        Vec3 c = Vec3.atBottomCenterOf(l.cell());
+        return a.kind() == Appearance.Kind.BLOCK ? c : new Vec3(c.x, Double.NaN, c.z);
+    }
+
     /** Turn a locked form a quarter clockwise (1) or back (-1). */
     Result turn(Appearance a, Lock lock, int by) {
+        if (lock.sunk() != null) return Sink.turn(level, a, lock, by, locked);
+        if (a.picture()) return Result.no(Reason.CANNOT_TURN);
         if (a.kind() != Appearance.Kind.BLOCK) return stand(a, lock.cell(), Math.floorMod(lock.turns() + by, 4), false);
         Appearance look = a.withTurn(FormShape.turned(a.parts(), by), a.turns() + by, 0);
         Direction s = lock.support(), t = s.getAxis() == Direction.Axis.Y ? s : by > 0 ? s.getClockWise() : s.getCounterClockWise();
@@ -200,6 +268,8 @@ public final class Placement {
 
     /** Is this lock still good? People brushing against it do not matter any more. */
     Result still(Body b) {
+        if (b.sunk()) return Sink.still(level, b.look(), b.lock());
+        if (b.look().picture()) return hung(b.look(), b.lock().cell(), b.lock().support().getOpposite());
         if (b.lockedBlock()) return put(b.look(), b.lock().cell(), b.lock().support(), false);
         Result r = stand(b.look(), b.lock().cell(), b.lock().turns(), false);
         return r.ok() && Math.abs(r.pos.y - b.entity().getY()) > 0.01 ? r.because(Reason.NO_SUPPORT) : r;
@@ -336,6 +406,14 @@ public final class Placement {
         return best;
     }
 
+    /** Nothing solid on this line, its start included. */
+    boolean open(Vec3 from, Vec3 to) {
+        List<AABB> all = new ArrayList<>();
+        for (VoxelShape s : solids(new AABB(from, to).inflate(0.01))) all.addAll(s.toAabbs());
+        all.addAll(Services.maps.solids(level, new AABB(from, to).inflate(0.01)));
+        return Trace.enter(all, from, to) > 1;
+    }
+
     private static void add(List<Double> l, double v, double shift) { if (Math.abs(v) <= shift && !l.contains(v)) l.add(v); }
     private static boolean free(List<AABB> solid, EntityDimensions d, Vec3 at) {
         AABB box = d.makeBoundingBox(at).deflate(1e-5);
@@ -351,6 +429,11 @@ public final class Placement {
     /** Where a locked form's body goes when it lets go: under the visible shape. Null when even that has no room. */
     public Vec3 release(Appearance a, Lock lock) {
         FormShape s = FormShape.of(a);
+        if (lock.sunk() != null) return Sink.out(this, a, lock, s.free);
+        if (a.picture()) {
+            Direction f = lock.support().getOpposite();
+            return settle(s.free, self.position().add(f.getStepX() * (s.free.width() / 2 + 0.01), 0, f.getStepZ() * (s.free.width() / 2 + 0.01)), 0.6);
+        }
         if (!s.isBlock()) return self.position();
         Vec3 at = Vec3.atBottomCenterOf(lock.cell()).subtract(s.rest);
         Vec3 r = settle(s.free, at, 0.6);

@@ -16,6 +16,8 @@ public final class Turn {
     /** Middle and half size of the model's box at rest. */
     private double cx, cy, cz, hx = .5, hy = .5, hz = .5;
     private final Vector3d v = new Vector3d();
+    /** The model is seen pressed into a picture as long as it is not turned: next to no depth. */
+    public boolean flat;
 
     public void box(double x0, double y0, double z0, double x1, double y1, double z1) { cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; cz = (z0 + z1) / 2; hx = (x1 - x0) / 2; hy = (y1 - y0) / 2; hz = (z1 - z0) / 2; }
     /** Origin of the rest geometry in the world and its yaw in degrees, clockwise from above. */
@@ -63,6 +65,7 @@ public final class Turn {
 
     /** Distance from the middle to the skin of the box along a world direction. */
     public double skin(double[] dir) {
+        if (flat && !turned()) return .12;
         inverse.transform(v.set(dir[0], dir[1], dir[2])); unyawed(v.x, v.y, v.z);
         return Math.min(hx / Math.max(1e-6, Math.abs(v.x)), Math.min(hy / Math.max(1e-6, Math.abs(v.y)), hz / Math.max(1e-6, Math.abs(v.z))));
     }

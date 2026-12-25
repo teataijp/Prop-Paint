@@ -27,7 +27,7 @@ final class EditorSolids implements Boom.Solids {
         level = l; locked.clear();
         for (BodyView v : ClientState.bodies.values()) {
             // A real cow stops no camera, so a painted one must not either.
-            if (!v.alive() || v.id().equals(target) || v.lock().isEmpty() || v.appearance().kind() != Appearance.Kind.BLOCK) continue;
+            if (!v.alive() || v.id().equals(target) || !v.gridBlock()) continue;
             for (Appearance.Part p : v.appearance().parts()) {
                 BlockPos c = v.lock().get().cell().offset(p.offset());
                 for (AABB b : p.state().getCollisionShape(l, c, CollisionContext.empty()).toAabbs()) locked.add(b.move(c));

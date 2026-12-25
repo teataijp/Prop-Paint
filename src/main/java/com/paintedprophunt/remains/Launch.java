@@ -37,6 +37,15 @@ public final class Launch {
         return new Start(centre, true); // the solver pushes it out
     }
 
+    /** The direction of a shot into a wall as it comes back from it; nx and nz point out of the wall. */
+    public static Vec3 outward(Vec3 dir, double nx, double nz) {
+        double in = dir.x * nx + dir.z * nz;
+        if (in < 0) dir = dir.subtract(nx * 2 * in, 0, nz * 2 * in);
+        // Along the wall it would scrape the picture: always some way into the room.
+        double out = dir.x * nx + dir.z * nz;
+        return (out < 0.35 ? dir.add(nx * (0.35 - out), 0, nz * (0.35 - out)) : dir).normalize();
+    }
+
     /** Several blocks along the shot, in a high comic arc, whatever the angle of the shot. */
     public static Vec3 velocity(Vec3 dir, float yaw, long seed) {
         Random r = new Random(seed);

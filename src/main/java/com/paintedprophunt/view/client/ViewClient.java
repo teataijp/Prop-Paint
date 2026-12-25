@@ -162,7 +162,7 @@ public final class ViewClient {
         Thing t = new Thing(); t.entity = e; t.view = v; t.partial = partial;
         Size s = SIZES.get(v.id());
         if (s == null || s.form != v.appearance()) SIZES.put(v.id(), s = size(v));
-        Vec3 o = v.lock().isPresent() && v.appearance().kind() == Appearance.Kind.BLOCK ? Vec3.atBottomCenterOf(v.lock().get().cell()) : Services.forms.origin(e, v, partial);
+        Vec3 o = v.gridBlock() ? Vec3.atBottomCenterOf(v.lock().get().cell()) : Services.forms.origin(e, v, partial);
         t.x = o.x; t.y = o.y + s.middle; t.z = o.z; t.r = s.radius;
         return t;
     }

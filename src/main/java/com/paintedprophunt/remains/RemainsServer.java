@@ -56,8 +56,13 @@ public final class RemainsServer implements RemainsService, GameListener {
         MapService.Arena arena = Services.maps.arena();
         ServerLevel level = b != null && b.level() instanceof ServerLevel l ? l : arena != null ? arena.level() : null;
         if (level == null) return;
-        Vec3 dir = e.dir().lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : e.dir().normalize();
-        Launch.Start s = Launch.place(e.pos().add(0, Math.max(.05, e.height() / 2), 0), dir, box -> free(level, box),
+        Vec3 dir = e.dir().lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : e.dir().normalize(), foot = e.pos(), back = dir;
+        if (e.lock() != null && (e.lock().sunk() != null || e.snapshot().appearance().picture())) {
+            // Out of the wall, into the room: the shot bounces off it, and the body starts with its back clear of the bricks.
+            net.minecraft.core.Direction n = e.lock().support().getOpposite();
+            dir = Launch.outward(dir, n.getStepX(), n.getStepZ()); back = new Vec3(-n.getStepX(), 0, -n.getStepZ()); foot = foot.add(n.getStepX() * 0.5, 0, n.getStepZ() * 0.5);
+        }
+        Launch.Start s = Launch.place(foot.add(0, Math.max(.05, e.height() / 2), 0), back, box -> free(level, box),
                 (x, y) -> level.clip(new ClipContext(x, y, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS && Services.maps.solidHit(level, x, y) == null);
         Entry n = new Entry();
         n.level = level;
