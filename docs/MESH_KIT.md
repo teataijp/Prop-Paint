@@ -106,6 +106,8 @@ python3 tools/preview/fit.py --map museum --shots out/fit     plus close-ups of 
 | FEET | it stands, but some lowest points have nothing below | off the edge of a rug or step, or a crooked foot in the mesh |
 | WALL | a picture without full blocks behind it, or with blocks right in front | |
 
+`fit.py` is content when any part of a piece touches something. `tools/preview/parts.py --map museum` lists the parts that hang in the air on their own: a hand without an arm, a wheel without an axle. `tube(radii=)` takes factors of `r`, not blocks.
+
 Light cones and sun beams (translucent) may touch but not enter blocks and meshes: end them at the first thing they meet. Shading laid flat on a floor may run under other things.
 
 ## Is it open? (`tools/preview/open.py`)

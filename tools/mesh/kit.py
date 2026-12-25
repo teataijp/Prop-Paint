@@ -307,10 +307,9 @@ def sweep(section, path, mat, closed=False, caps=True, up=None, scale=None, smoo
     g = np.array(g); m = Mesh(); ids = []; cur = newid(); first = cur # columns: the section, one smoothing group between its hard corners
     area = sum(S[i][0] * S[(i + 1) % k][1] - S[(i + 1) % k][0] * S[i][1] for i in range(k)); G = g if area < 0 else g[:, ::-1]
     m = surf(G[::-1] if False else G, mat, 1)
-    if m.volume() < 0 and (closed or caps): m = surf(G[:, ::-1], mat, 1)
-    elif not closed and not caps:
-        c = g[0][:-1].mean(0); f = m.f[0]
-        if f.normal() @ (f.p.mean(0) - (g[0][:-1].mean(0) + g[1][:-1].mean(0)) / 2) < 0: m = surf(G[:, ::-1], mat, 1)
+    # Outside is outside: every side face against the middle of its own stretch of the path. (The volume of a pipe without its ends depends on where the origin lies: short pipes far from it came out inside out and were then dropped as unseen.)
+    mid = [(g[i][:-1].mean(0) + g[i + 1][:-1].mean(0)) / 2 for i in range(len(g) - 1)]; row = (lambda i, f: mid[i // k]) if len(m.f) == k * len(mid) else (lambda i, f: min(mid, key=lambda q: ((q - f.p.mean(0)) ** 2).sum()))
+    if sum((f.normal() @ (f.p.mean(0) - row(i, f))) * np.linalg.norm(np.cross(f.p[2] - f.p[0], f.p[-1] - f.p[1])) for i, f in enumerate(m.f)) < 0: m = surf(G[:, ::-1], mat, 1)
     dirs = [unit(S[(i + 1) % k] - S[i]) for i in range(k)]; hard = [(dirs[i] @ dirs[i - 1]) < cos(math.radians(65)) for i in range(k)]
     gid = newid()
     for f in m.f: f.sm = gid

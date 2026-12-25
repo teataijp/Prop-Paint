@@ -39,7 +39,7 @@ def yarn(col):
     path = curve([(.8, .3, .5), (1.3, .05, .9), (1.8, .05, .3), (2.5, .05, .9), (2.2, .05, 1.8), (3.2, .05, 2.1), (3.9, .05, 1.5)], 5); return (b + tube(path, .055, d, 4)).solid((-.75, 0, -.75, .75, 1.7, .75))
 def lampshade():
     f = fabric('#e9b64f').stripes(fabric('#c0392f'), 3, 21).copy(mode='glow'); inner = bulb(); m = lathe([(1.5, 3.1), (2.7, .35)], f, 18) + lathe([(2.6, .35), (1.42, 3.05)], inner, 18) + torus(1.5, .1, brass(), 18, 5).at(0, 3.05, 0) + torus(2.7, .11, brass(), 18, 5).at(0, .3, 0)
-    m += S([tube([(2.7 * math.cos(a), .3, 2.7 * math.sin(a)), (2.72 * math.cos(a), -.22, 2.72 * math.sin(a))], .09, wool(CREAM), 4, radii=[.05, .11]) for a in [tau * i / 24 for i in range(24)]]); return m + ball(.55, inner, 10, 7).at(0, .9, 0) + tube([(0, -.6, 0), (0, 3.4, 0)], .09, brass(), 6) + ball(.2, brass(), 8, 6).at(0, 3.3, 0)
+    m += S([tube([(2.7 * math.cos(a), .3, 2.7 * math.sin(a)), (2.72 * math.cos(a), -.22, 2.72 * math.sin(a))], .09, wool(CREAM), 4, radii=[.6, 1.2]) for a in [tau * i / 24 for i in range(24)]]); return m + ball(.55, inner, 10, 7).at(0, .9, 0) + tube([(0, -.6, 0), (0, 3.4, 0)], .09, brass(), 6) + ball(.2, brass(), 8, 6).at(0, 3.3, 0) + S([tube([(0, 3.2, 0), (1.5 * math.cos(a), 3.1, 1.5 * math.sin(a))], .05, brass(), 4) for a in (0, tau / 3, tau * 2 / 3)]) # three wires carry the shade
 def kettle():
     c = painted(TEAL).dots(painted(CREAM), 8, 2); m = lathe([(.55, 1.65), (1.1, 1.35), (1.3, .7), (1.2, .1), (1.1, 0)], c, 16) + lathe([(.08, 1.95), (.3, 1.85), (.6, 1.65)], painted(CREAM), 12) + ball(.16, painted(RED), 8, 6).at(0, 1.9, 0)
     return (m + tube(curve([(1.1, .6, 0), (1.7, .95, 0), (1.95, 1.6, 0)], 4), .2, c, 8) + tube(curve([(-.95, 1.3, 0), (-.7, 2.5, 0), (.7, 2.5, 0), (.95, 1.3, 0)], 6), .12, wood('#5a3620', plank=0), 6)).solid((-1, 0, -1, 1, 1.6, 1))
@@ -48,7 +48,7 @@ def sewing_machine():
     m = box(8.6, .5, 3.6, w, .1) + box(8.0, .22, 3.0, bl, .06).at(0, .5, 0) + box(2.2, .06, 1.5, metal('#c9ced6')).at(-2.7, .72, .2)
     arm = extrude([(3.4, .7), (3.4, 4.2), (2.9, 4.95), (1.8, 5.15), (-2.6, 5.0), (-3.5, 4.7), (-3.7, 4.1), (-3.7, 2.7), (-2.2, 2.7), (-2.1, 3.55), (-1.3, 3.8), (.9, 3.7), (1.45, 3.1), (1.5, 1.6), (1.1, .7)][::-1], 1.7, scroll, side=bl, bevel=.16).at(0, 0, -.85)
     m += arm + tube([(-2.95, 2.7, 0), (-2.95, 1.0, 0)], .11, metal('#c9ced6'), 6) + box(.9, .1, .6, metal('#c9ced6'), .03).at(-2.95, .82, .1) + cylinder(.28, .35, g, 10).at(-3.1, 4.75, 0)
-    wh = torus(1.15, .17, bl, 18, 6).rot('x', 90) + S([box(.14, 2.1, .08 + .03 * i, bl).at(0, -1.05, 0).rot('z', 60 * i) for i in range(3)]) + cylinder(.28, .4, g, 10).rot('x', 90).at(0, 0, -.2); m += wh.rot('y', 90).at(3.75, 3.7, 0)
+    wh = torus(1.15, .17, bl, 18, 6).rot('x', 90) + S([box(.14, 2.1, .08 + .03 * i, bl).at(0, -1.05, 0).rot('z', 60 * i) for i in range(3)]) + cylinder(.28, .4, g, 10).rot('x', 90).at(0, 0, -.2) + cylinder(.16, .4, bl, 8).rot('x', 90).at(0, 0, -.5); m += wh.rot('y', 90).at(3.75, 3.7, 0)
     m += cylinder(.2, 1.2, wood('#c4915a', plank=0), 8).at(.6, 5.05, 0) + cylinder(.42, .85, rope(RED), 10).at(.6, 5.2, 0) + tube([(.6, 5.9, .35), (-3.0, 4.95, .6), (-3.0, 1.0, .12)], .025, wool(RED), 3)
     return m.solid((-4.3, 0, -1.8, 4.3, .7, 1.8), (1.2, .7, -.85, 3.4, 5, .85), (-3.7, 2.8, -.85, 1.2, 5, .85))
 def duck():
@@ -85,8 +85,8 @@ def frame(kind):
     return m + S([box(w + .7, .36, .3, g, .07).at(0, y, .15) for y in (-.33, hh - .03)]) + S([box(.36, hh + .1, .3, g, .07).at(x, -.05, .15) for x in (-w / 2 - .17, w / 2 + .17)])
 def pendant(col):
     """Ceiling lamp, the origin is where the cord meets the ceiling; five blocks long."""
-    f = fabric(col).stripes(fabric(CREAM), 2, 14); m = lathe([(.55, -2.9), (1.5, -3.3), (2.3, -4.3)], f, 18) + lathe([(2.25, -4.3), (1.45, -3.35), (.5, -2.95)], bulb(), 18) + torus(2.3, .1, wool(CREAM), 18, 5).at(0, -4.3, 0) + ball(.6, bulb(), 10, 7).at(0, -4.5, 0) + cylinder(.6, .25, brass(), 12).at(0, -2.95, 0) + tube([(0, -.1, 0), (0, -2.8, 0)], .06, painted(INK), 5) + cylinder(.5, .2, brass(), 12).at(0, -.2, 0)
-    return m + S([tube([(2.3 * math.cos(a), -4.3, 2.3 * math.sin(a)), (2.3 * math.cos(a), -4.75, 2.3 * math.sin(a))], .08, wool(CREAM), 4, radii=[.05, .1]) for a in [tau * i / 18 for i in range(18)]])
+    f = fabric(col).stripes(fabric(CREAM), 2, 14); m = lathe([(.55, -2.9), (1.5, -3.3), (2.3, -4.3)], f, 18) + lathe([(2.25, -4.3), (1.45, -3.35), (.5, -2.95)], bulb(), 18) + torus(2.3, .1, wool(CREAM), 18, 5).at(0, -4.3, 0) + ball(.6, bulb(), 10, 7).at(0, -4.5, 0) + cylinder(.6, .25, brass(), 12).at(0, -2.95, 0) + cylinder(.2, .75, brass(), 8).at(0, -3.6, 0) + tube([(0, -.1, 0), (0, -2.8, 0)], .06, painted(INK), 5) + cylinder(.5, .2, brass(), 12).at(0, -.2, 0)
+    return m + S([tube([(2.3 * math.cos(a), -4.3, 2.3 * math.sin(a)), (2.3 * math.cos(a), -4.75, 2.3 * math.sin(a))], .08, wool(CREAM), 4, radii=[.6, 1.25]) for a in [tau * i / 18 for i in range(18)]])
 def dial():
     """Hands and bezel of the clock, five blocks across, front to +z, centre at the origin."""
     ink = iron(); hand = lambda l, w: extrude([(-w * .4, -.3), (w * .4, -.3), (w, l * .55), (0, l), (-w, l * .55)], .06, ink)

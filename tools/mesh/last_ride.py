@@ -83,12 +83,12 @@ def legs():
 # ---------------------------------------------------------------- carousel. Animals nobody has seen elsewhere, all heads forward (+x at angle 0 goes round).
 def saddle(col): return ball(0, .18, 0, .34, velvet(col), .26, .36, 8, 5) + tube([(-.3, .3, 0), (-.36, .5, 0)], .07, P(GOLD), 5)
 def snail():
-    b = P('#e9c48a'); s = sweep(ring_pts(.22, 7), curve([(-.9, -.35, 0), (-.2, -.42, 0), (.6, -.3, 0), (.8, .15, 0), (.95, .45, 0)], 3), b, scale=[.25, .6, .9, 1, 1.05, 1.1, 1.1, 1.1, 1, .95, 1., 1.05, 1.]); sp = helix(.5, .02, 2.1, 10, .06); s += tube([(x, z, 0) for x, y, z in sp], .2, P(RED).stripes(P(CREAM), 3), 6, radii=[.27 - .17 * i / len(sp) for i in range(len(sp))]).at(-.15, .12, 0)
-    return s + sum((tube([(1.0, .6, z), (1.15, .95, z * 1.6)], .04, b, 4) + ball(1.15, .98, z * 1.6, .09, P(INK), seg=6, rings=4) for z in (-.1, .1)), Mesh()) + ball(-.1, .72, 0, .3, velvet(TEAL), .1, .3, 8, 4)
+    b = P('#e9c48a'); s = sweep(ring_pts(.22, 7), curve([(-.9, -.35, 0), (-.2, -.42, 0), (.6, -.3, 0), (.8, .15, 0), (.95, .45, 0)], 3), b, scale=[.25, .6, .9, 1, 1.05, 1.1, 1.1, 1.1, 1, .95, 1., 1.05, 1.]); sp = helix(.5, .02, 2.1, 10, .06); s += tube([(x, z, 0) for x, y, z in sp], .2, P(RED).stripes(P(CREAM), 3), 6, radii=[1.35 - .85 * i / len(sp) for i in range(len(sp))]).at(-.15, .12, 0)
+    return s + sum((tube([(.97, .4, z), (1.15, .95, z * 1.6)], .04, b, 4) + ball(1.15, .98, z * 1.6, .09, P(INK), seg=6, rings=4) for z in (-.1, .1)), Mesh()) + ball(-.1, .72, 0, .3, velvet(TEAL), .1, .3, 8, 4)
 def hare():
     b = plush(CREAM); m = ball(0, 0, 0, .72, b, .48, .42, 10, 7) + ball(.8, .42, 0, .36, b, .36, .32, 10, 7) + ball(-.72, .14, 0, .18, plush('#ffffff'), seg=7, rings=5)
     for z in (-.13, .13): m += ball(.62, 1.02, z, .12, b, .42, .08, 7, 6).rot('z', 14, (.7, .7, 0)) + ball(1.06, .5, z * 1.6, .05, P(INK), seg=6, rings=4)
-    for x, z, k in ((.55, .22, 1), (.45, -.22, 1), (-.5, .26, -1), (-.6, -.26, -1)): m += tube(curve([(x, -.2, z), (x + .3 * k, -.55, z), (x + .62 * k, -.6, z)], 2), .1, b, 5)
+    for x, z, k in ((.5, .2, 1), (.42, -.2, 1), (-.4, .2, -1), (-.48, -.2, -1)): m += tube(curve([(x, -.2, z), (x + .3 * k, -.55, z), (x + .62 * k, -.6, z)], 2), .1, b, 5)
     return m + ball(1.12, .4, 0, .06, P(PINK), seg=6, rings=4) + saddle(PLUM).at(0, .28, 0) + torus(.3, .06, P(GOLD), 10, 4).rot('z', 70).at(.55, .24, 0)
 def duck():
     b = P(GOLD); m = ball(0, -.05, 0, .8, b, .5, .5, 10, 7) + ball(.68, .68, 0, .38, b, seg=10, rings=7) + tube(curve([(.5, .2, 0), (.66, .5, 0)], 2), .22, b, 7) + ball(1.1, .6, 0, .24, P(ORANGE), .07, .18, 8, 4) + cone(.26, .5, b, 6).rot('z', 60).at(-.62, .12, 0)
@@ -96,13 +96,13 @@ def duck():
     return m + saddle(RED).at(-.02, .32, 0) + cylinder(.24, .3, P(TEAL), 8, .2).at(.62, 1.02, 0) + cylinder(.38, .06, P(TEAL), 10).at(.62, 1.0, 0)
 def fox():
     b = P(ORANGE); w = P(CREAM); m = ball(0, 0, 0, .75, b, .36, .33, 10, 7) + ball(.82, .42, 0, .33, b, .3, .3, 9, 6) + cone(.17, .42, w, 7).rot('z', -96).at(1.02, .36, 0) + ball(1.44, .33, 0, .06, P(INK), seg=6, rings=4)
-    m += tube(curve([(-.65, .05, 0), (-1.1, .3, 0), (-1.2, .85, 0)], 3), .2, b, 7, radii=[.1, .16, .22, .26, .25, .18, .06][:7])
+    m += tube(curve([(-.65, .05, 0), (-1.1, .3, 0), (-1.2, .85, 0)], 3), .2, b, 7, radii=[.5, .8, 1.1, 1.3, 1.25, .9, .3])
     for s in (-1, 1): m += cone(.13, .36, b, 4).at(.72, .62, .17 * s) + ball(1.0, .52, .22 * s, .05, P(INK), seg=6, rings=4)
-    for x, z, k in ((.55, .2, 1), (.45, -.2, 1), (-.5, .2, -1), (-.55, -.2, -1)): m += tube(curve([(x, -.15, z), (x + .25 * k, -.5, z), (x + .6 * k, -.62, z)], 2), .085, P('#5b2d22'), 5)
+    for x, z, k in ((.5, .17, 1), (.42, -.17, 1), (-.45, .17, -1), (-.5, -.17, -1)): m += tube(curve([(x, -.15, z), (x + .25 * k, -.5, z), (x + .6 * k, -.62, z)], 2), .085, P('#5b2d22'), 5)
     return m + saddle(TEAL).at(0, .2, 0)
 def whale():
-    b = P('#4d86b8'); m = ball(0, 0, 0, .95, b, .55, .55, 12, 8) + ball(.12, -.14, 0, .86, P(CREAM), .48, .5, 12, 8) + tube(curve([(-.75, .05, 0), (-1.15, .25, 0), (-1.25, .65, 0)], 3), .2, b, 7, radii=[.32, .28, .24, .2, .16, .14, .1][:7])
-    for s in (-1, 1): m += ball(-1.25, .72, .24 * s, .26, b, .07, .2, 7, 4) + ball(.62, .1, .47 * s, .06, P(INK), seg=6, rings=4) + ball(.1, -.25, .6 * s, .32, b, .06, .16, 7, 4)
+    b = P('#4d86b8'); m = ball(0, 0, 0, .95, b, .55, .55, 12, 8) + ball(.12, -.14, 0, .86, P(CREAM), .48, .5, 12, 8) + tube(curve([(-.75, .05, 0), (-1.15, .25, 0), (-1.25, .65, 0)], 3), .2, b, 7, radii=[1.6, 1.4, 1.2, 1., .8, .7, .5])
+    for s in (-1, 1): m += ball(-1.25, .72, .24 * s, .26, b, .07, .2, 7, 4) + ball(.62, .1, .41 * s, .06, P(INK), seg=6, rings=4) + ball(.1, -.25, .6 * s, .32, b, .06, .16, 7, 4)
     return m + saddle(GOLD).at(-.05, .38, 0) + tube([(.45, .5, 0), (.45, .75, 0)], .04, P(SKY), 4) + ball(.45, .85, 0, .16, cloud('#dff4ff'), .1, seg=7, rings=4)
 def carousel_ride():
     kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .62
@@ -162,7 +162,7 @@ def car(col, nose=False):
     """Travels to +x. 2.3 long, wheels on the rail at y 0."""
     side = [(-1.05, .15), (.95, .15), (1.12, .5), (.95, .72), (.5, .78), (.3, .5), (-.55, .5), (-.75, 1.25), (-1.05, 1.3)]; b = sum((extrude(side, .1, P(col), P(GOLD), bevel=.02).at(0, 0, z) for z in (-.7, .6)), Mesh()) + box(2.0, .12, 1.2, wood(), 0).at(-.05, .15, 0) + box(.14, 1.1, 1.2, P(col)).at(-.97, .2, 0) + box(.2, .55, 1.2, P(col), .04).at(.88, .2, 0)
     for x in (-.35,): b += box(.62, .22, 1.15, leather('#7a2f2a'), .05).at(x - .1, .27, 0) + box(.18, .62, 1.15, leather('#7a2f2a'), .05).at(x - .42, .4, 0)
-    b += tube([(.2, .85, -.6), (.2, .95, -.45), (.2, .95, .45), (.2, .85, .6)], .05, brass(), 5) + sum((cylinder(.17, .12, iron(), 8).rot('x', 90).at(x, .1, z) for x in (-.7, .7) for z in (-.68, .56)), Mesh())
+    b += tube([(.46, .66, -.65), (.2, .95, -.5), (.2, .95, .5), (.46, .66, .65)], .05, brass(), 5) + sum((cylinder(.17, .12, iron(), 8).rot('x', 90).at(x, .1, z) for x in (-.7, .7) for z in (-.68, .56)), Mesh())
     if nose: # a beetle that enjoys its job
         b += ball(1.25, .55, 0, .72, P(col), .55, .68, 12, 8); b += ball(1.95, .5, 0, .13, plastic(INK), seg=6, rings=4)
         for z in (-.3, .3): b += ball(1.6, .95, z, .22, porcelain('#fffaf0'), seg=8, rings=6) + ball(1.76, 1.0, z, .1, P(INK), seg=6, rings=4) + tube(curve([(1.4, 1.05, z), (1.55, 1.5, z * 1.4), (1.8, 1.6, z * 1.8)], 2), .035, P(INK), 4) + dot((1.82, 1.62, z * 1.8), .08)
@@ -184,7 +184,7 @@ def cannon():
     """Clown cannon, aims up along +z. 3.4 long."""
     b = lathe([(.0, 3.1), (.36, 3.1), (.42, 3.3), (.62, 3.3), (.62, 3.0), (.5, 2.9), (.62, .7), (.5, .1), (0, -.05)], [P(INK), P(INK), P(GOLD), P(GOLD), P(GOLD), P(RED).stripes(P(CREAM), 9, axis='v'), P(RED), P(GOLD)], 12).rot('x', 52).at(0, 1.0, -1.0); m = b
     for s in (-1, 1): m += (torus(.78, .11, P(TEAL), 14, 5).rot('x', 90) + sum((box(.09, 1.5, .09 + .014 * i, P(GOLD)).at(0, -.75, 0).rot('z', 45 * i) for i in range(4)), Mesh()) + extrude(ell(0, 0, .2, .2, 3), .2, P(RED)).at(0, 0, -.1)).rot('y', 90).at(.85 * s, .88, -.1)
-    m += tube(curve([(0, .4, -1.3), (.2, .25, -1.8), (.1, .5, -2.1)], 3), .05, rope(), 5) + dot((.1, .55, -2.1), .1, neon('#ffa53a')) + box(1.5, .18, .3, wood()).at(0, .8, -.1)
+    m += tube(curve([(0, .98, -1.02), (.05, .7, -1.4), (.2, .35, -1.75), (.1, .5, -2.1)], 3), .05, rope(), 5) + dot((.1, .55, -2.1), .1, neon('#ffa53a')) + box(1.5, .18, .3, wood()).at(0, .8, -.1)
     return m.solid((-.95, 0, -1.4, .95, 1.6, .9), (-.6, 1.3, .3, .6, 2.9, 1.6))
 def rowboat(col):
     def f(t, s): k = sin(t * pi) ** .55; w = .72 * k; a = (s - .5) * pi; return (w * sin(a), .75 - .68 * cos(a) * (.35 + .65 * k) + .18 * (2 * t - 1) ** 2, (t - .5) * 3.4)

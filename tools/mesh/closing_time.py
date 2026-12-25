@@ -133,7 +133,7 @@ def rabbit():
     o += sphere(.17, plush('#c9405a'), 8, 5).at(0, 3.5, 1.5) + sphere(.42, plush('#f6e6cf'), 8, 6).at(0, .5, -1.85)
     # bow tie and the tag nobody may remove
     for x in (-1, 1): o += cone(.42, .8, fabric(RED), 8).scale(1, 1, .6).rot('z', 90 * x).at(x * .75, 2.62, 1.12)
-    o += box(.28, .3, .24, fabric('#a32626'), .04).at(0, 2.47, 1.2) + box(.02, .5, .36, paper()).rot('x', 12).at(1.72, .35, -.9)
+    o += box(.28, .3, .24, fabric('#a32626'), .04).at(0, 2.47, 1.2) + box(.62, .36, .03, paper()).rot('z', -12).at(1.26, .5, -.9)
     return o.smooth()
 
 # ---- people of wax ----
@@ -165,7 +165,7 @@ def forklift():
     for x in (-1, 1):
         for z, r in ((.4, .28), (-.7, .24)): o += cylinder(r, .18, k, 12, bevel=.03).rot('z', 90).at(x * .56 + .09, r, z) + cylinder(r * .45, .2, painted(CREAM), 8).rot('z', 90).at(x * .56 + .1, r, z)
         o += tube([(x * .48, .8, .45), (x * .46, 2.05, .3), (x * .46, 2.05, -.75), (x * .48, 1.2, -.8)], .045, painted('#3a3d48'), 5) + box(.1, 2.1, .14, s, .02).at(x * .3, .1, .72) + box(.14, .05, 1.0, s).at(x * .25, .28, 1.25)
-    return o + box(1.02, .06, 1.15, y, .02).at(0, 2.05, -.22) + box(.67, .1, .08, s).at(0, 1.9, .72) + box(.8, .1, .08, s).at(0, .5, .8) + torus(.16, .03, k, 12, 5).rot('x', 60).at(0, 1.1, .3) + tube([(0, .8, .42), (0, 1.12, .3)], .025, s, 5) + sphere(.09, bulb('#ff9a3d'), 8, 5).at(0, 2.1, -.5)
+    return o + box(1.02, .06, 1.15, y, .02).at(0, 2.05, -.22) + box(.67, .1, .08, s).at(0, 1.9, .72) + box(.8, .1, .08, s).at(0, .5, .8) + box(.5, .16, .16, s).at(0, .45, .6) + torus(.16, .03, k, 12, 5).rot('x', 60).at(0, 1.1, .3) + tube([(0, .8, .42), (0, 1.12, .3)], .025, s, 5) + sphere(.09, bulb('#ff9a3d'), 8, 5).at(0, 2.1, -.5)
 def bag(col): l = leather(col); return extrude([(-.26, 0), (.26, 0), (.2, .34), (-.2, .34)], .2, l, bevel=.03).at(0, 0, -.1) + tube([(-.13, .33, 0), (-.1, .55, 0), (.1, .55, 0), (.13, .33, 0)], .022, l, 5) + box(.1, .07, .03, gold()).at(0, .2, .1)
 k = Kit('closing_time')
 BODY = dict(collision=[(-.28, 0, -.22, .28, 1.9, .22)]) # mannequins stop a body and a bullet

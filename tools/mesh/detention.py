@@ -61,7 +61,7 @@ def dino():
         for i in range(3): m += cone(.07, .18, paper('#fbf7ea'), 4).at(s * .4, 5.72, 2.35 + i * .25)
         m += sphere(.24, porcelain('#fbf7ea'), 8, 5).at(s * .56, 6.95, 2.22) + sphere(.12, painted(INK), 6, 4).at(s * .72, 6.97, 2.36) + box(.12, .1, .12, painted(INK)).at(s * .3, 6.85, 3.2)
         # small arms holding nothing, big legs
-        m += tube([(s * .75, 4.55, 1.), (s * 1.05, 4.05, 1.35), (s * .85, 3.95, 1.85)], .15, skin, 6, radii=[.2, .15, .1]); m += box(.24, .12, .22, belly, .03).at(s * .82, 3.86, 1.95)
+        m += tube([(s * .75, 4.55, 1.), (s * 1.05, 4.05, 1.35), (s * .85, 3.95, 1.85)], .15, skin, 6, radii=[1.3, 1., .7]); m += box(.24, .12, .22, belly, .03).at(s * .82, 3.86, 1.95)
         m += tube(curve([(s * .85, 4.2, -.9), (s * 1.15, 3.0, -.35), (s * 1.08, 1.7, -1.1), (s * 1.08, .35, -.7)], 3), 1, skin, 8, radii=[float(np.interp(i / 9 * 3, range(4), [.72, .62, .34, .3])) for i in range(10)])
         m += box(.95, .36, 1.35, skin, .11).at(s * 1.08, 0, -.4)
         for i in (-1, 0, 1): m += box(.22, .16, .28, painted('#efe3c2'), .04).at(s * 1.08 + i * .3, .02, .36)
@@ -98,7 +98,7 @@ def bus():
         for i in range(6): z = -4.75 + i * 1.32; m += box(.06, .95, 1.06, dk, .02).at(s * (W + .0), 2.62, z) + quad([(s * (W + .04), 3.48, z + s * .45), (s * (W + .04), 2.7, z + s * .45), (s * (W + .04), 2.7, z - s * .45), (s * (W + .04), 3.48, z - s * .45)], porcelain('#a9d3dd').on(lambda c: ((c.u + c.v) % 14 < 3), porcelain('#d8eef0')))
         for z in (-3.6, 3.9): m += cylinder(.62, .34, painted('#35323d'), 14, bevel=.06).rot('z', 90).at(s * W + .17 - (s > 0) * .1, .62, z) + cylinder(.28, .4, porcelain('#d8d2c4'), 8).rot('z', 90).at(s * W + .2 - (s > 0) * .02, .62, z)
         m += cylinder(.2, .1, bulb('#fff0b8'), 10).rot('x', 90).at(s * 1.05, 1.85, 5.53) + box(.24, .16, .06, plastic(RED), .02).at(s * 1.15, 1.7, -5.55) + cylinder(.1, .1, plastic('#ff8a3c'), 6).rot('x', 90).at(s * 1.05, 4.0, 3.8)
-        m += tube([(s * 1.3, 2.6, 4.7), (s * 1.75, 3.0, 4.9)], .035, iron(), 5) + box(.28, .42, .08, iron(), .03).at(s * 1.8, 2.9, 4.9)
+        m += tube([(s * 1.3, 2.46, 4.7), (s * 1.75, 3.0, 4.9)], .035, iron(), 5) + box(.28, .42, .08, iron(), .03).at(s * 1.8, 2.9, 4.9)
     # windscreen, grille, bumpers, door, roof hatch
     m += quad([(-1.2, 3.8, 4.0), (-1.2, 2.72, 4.34), (1.2, 2.72, 4.34), (1.2, 3.8, 4.0)], porcelain('#a9d3dd').on(lambda c: ((c.u + c.v) % 18 < 4), porcelain('#d8eef0'))) + box(1.5, .6, .08, iron().stripes(dk, 1, 2, 'v'), .02).at(0, 1.4, 5.56)
     for z in (5.62, -5.6): m += box(2.8, .24, .22, metal('#8d97a3'), .05).at(0, 1.02, z)
