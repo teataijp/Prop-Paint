@@ -53,7 +53,7 @@ final class Moments {
         Role r = me.role();
         if (me.alive() && r != Role.SPECTATOR) {
             if (!told || role != r || !alive) {
-                boolean turned = told && alive && role == Role.HIDER && r == Role.SEEKER || told && !alive && r == Role.SEEKER;
+                boolean turned = ClientState.settings.elimination() == ElimMode.INFECTION && (told && alive && role == Role.HIDER && r == Role.SEEKER || told && !alive && r == Role.SEEKER);
                 if (r == Role.HIDER) show(UiArt.ROLE_HIDER, Ui.tr("paintedprophunt.ui.role.hider.title"), Ui.tr("paintedprophunt.ui.role.hider.text"), Ui.SKY, 6, false);
                 else show(UiArt.ROLE_SEEKER, Ui.tr(turned ? "paintedprophunt.ui.role.turned.title" : "paintedprophunt.ui.role.seeker.title"), Ui.tr(turned ? "paintedprophunt.ui.role.turned.text" : ClientState.phase == Phase.HUNT ? "paintedprophunt.ui.role.seeker.hunt" : "paintedprophunt.ui.role.seeker.text"), Ui.RED, 6, false);
             }
