@@ -26,6 +26,8 @@ public class MixinCheck {
     }
 
     public static void main(String[] a) throws Exception {
+        var ll = net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of()); // Sodium's plugin asks which mods there are
+        for (String fn : new String[]{"loadingModList"}) { var f = net.neoforged.fml.loading.FMLLoader.class.getDeclaredField(fn); f.setAccessible(true); f.set(null, ll); }
         MixinBootstrap.init();
         MixinEnvironment env = MixinEnvironment.getDefaultEnvironment(); env.setSide(MixinEnvironment.Side.CLIENT);
         for (String c : a) Mixins.addConfiguration(c);
