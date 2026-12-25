@@ -48,13 +48,9 @@ def sewing_machine():
     m = box(8.6, .5, 3.6, w, .1) + box(8.0, .22, 3.0, bl, .06).at(0, .5, 0) + box(2.2, .06, 1.5, metal('#c9ced6')).at(-2.7, .72, .2)
     arm = extrude([(3.4, .7), (3.4, 4.2), (2.9, 4.95), (1.8, 5.15), (-2.6, 5.0), (-3.5, 4.7), (-3.7, 4.1), (-3.7, 2.7), (-2.2, 2.7), (-2.1, 3.55), (-1.3, 3.8), (.9, 3.7), (1.45, 3.1), (1.5, 1.6), (1.1, .7)][::-1], 1.7, scroll, side=bl, bevel=.16).at(0, 0, -.85)
     m += arm + tube([(-2.95, 2.7, 0), (-2.95, 1.0, 0)], .11, metal('#c9ced6'), 6) + box(.9, .1, .6, metal('#c9ced6'), .03).at(-2.95, .82, .1) + cylinder(.28, .35, g, 10).at(-3.1, 4.75, 0)
-    wh = torus(1.15, .17, bl, 18, 6).rot('x', 90) + S([box(.14, 2.1, .1, bl).at(0, -1.05, 0).rot('z', 60 * i) for i in range(3)]) + cylinder(.28, .4, g, 10).rot('x', 90).at(0, 0, -.2); m += wh.rot('y', 90).at(3.75, 3.7, 0)
+    wh = torus(1.15, .17, bl, 18, 6).rot('x', 90) + S([box(.14, 2.1, .08 + .03 * i, bl).at(0, -1.05, 0).rot('z', 60 * i) for i in range(3)]) + cylinder(.28, .4, g, 10).rot('x', 90).at(0, 0, -.2); m += wh.rot('y', 90).at(3.75, 3.7, 0)
     m += cylinder(.2, 1.2, wood('#c4915a', plank=0), 8).at(.6, 5.05, 0) + cylinder(.42, .85, rope(RED), 10).at(.6, 5.2, 0) + tube([(.6, 5.9, .35), (-3.0, 4.95, .6), (-3.0, 1.0, .12)], .025, wool(RED), 3)
     return m.solid((-4.3, 0, -1.8, 4.3, .7, 1.8), (1.2, .7, -.85, 3.4, 5, .85), (-3.7, 2.8, -.85, 1.2, 5, .85))
-def scissors():
-    st = metal('#cdd3dc'); r = painted(RED); m = Mesh()
-    for s in (-1, 1): h_ = extrude([(-.22, 0), (.3, 0), (.24, 2.2), (0, 4.2), (-.16, 2.2)], .1, st, bevel=.02).at(0, 0, .05 * s) + tube([(0, .1, .05 * s), (.35 * -s * -1, -.9, .05 * s)], .14, r, 6) + torus(.62, .15, r, 14, 6).rot('x', 90).at(.62 * s, -1.5, .05 * s); m += h_.rot('z', 13 * s)
-    return (m + cylinder(.16, .3, brass(), 8).rot('x', 90).at(0, .15, -.05)).rot('x', -90).at(0, .16, 1)
 def duck():
     y = plastic('#ffc928'); o = plastic('#ee7a2a'); k = plastic(INK); m = ball(1.3, y, 16, 9, ry=.85).scale(1, 1, 1.2) + ball(.82, y, 14, 9).at(0, 1.25, .75) + ball(.42, o, 10, 6, ry=.14).scale(1, 1, 1.3).at(0, 1.72, 1.6) + extrude([(-.5, 0), (.5, 0), (0, .9)], .25, y, bevel=.06).rot('x', -50).at(0, .85, -1.3)
     for s in (-1, 1): m += ball(.13, k, 8, 6).at(.36 * s, 1.95, 1.4) + ball(.62, y, 10, 6, ry=.4).scale(.35, 1, 1.15).at(1.18 * s, .65, -.15)
@@ -68,7 +64,7 @@ def alarm_clock():
     m += S([box(.06, .15, .03, painted(INK)).at(0, .6, 0).rot('z', 30 * i).at(0, 1.25, .4) for i in range(12)]) + box(.09, .5, .03, painted(INK)).rot('z', -60).at(0, 1.25, .42) + box(.07, .68, .03, painted(INK)).rot('z', 25).at(0, 1.25, .44)
     for s in (-1, 1): m += dome(.42, b, 10, 4).rot('z', -32 * s).at(.62 * s, 2.1, 0) + tube([(.55 * s, .5, 0), (.85 * s, 0, .1)], .1, b, 5)
     return m + torus(.35, .06, b, 10, 5).rot('x', 90).at(0, 2.3, 0)
-def knob(): b = brass(); return cylinder(.34, .08, b, 12).rot('x', 90) + cylinder(.1, .35, b, 8).rot('x', 90) + ball(.3, gold(), 10, 7).at(0, -.3, .5)
+def knob(): b = brass(); return cylinder(.34, .08, b, 12).rot('x', 90) + cylinder(.1, .33, b, 8).rot('x', 90).at(0, 0, .03) + ball(.3, gold(), 10, 7).at(0, -.3, .5)
 
 def portrait(kind):
     W, H = 40, 52; im = Image.new('RGB', (W, H), ('#3f6f6b', '#8b3a46', '#c98f35')[kind]); d = ImageDraw.Draw(im); q = np.random.default_rng(kind + 4); fur, sh = (('#d98a3d', '#a85a24'), ('#8f8f9c', '#666676'), ('#f1e6d2', '#c9b79a'))[kind]
@@ -89,7 +85,7 @@ def frame(kind):
     return m + S([box(w + .7, .36, .3, g, .07).at(0, y, .15) for y in (-.33, hh - .03)]) + S([box(.36, hh + .1, .3, g, .07).at(x, -.05, .15) for x in (-w / 2 - .17, w / 2 + .17)])
 def pendant(col):
     """Ceiling lamp, the origin is where the cord meets the ceiling; five blocks long."""
-    f = fabric(col).stripes(fabric(CREAM), 2, 14); m = lathe([(.55, -2.9), (1.5, -3.3), (2.3, -4.3)], f, 18) + lathe([(2.25, -4.3), (1.45, -3.35), (.5, -2.95)], bulb(), 18) + torus(2.3, .1, wool(CREAM), 18, 5).at(0, -4.3, 0) + ball(.6, bulb(), 10, 7).at(0, -4.5, 0) + cylinder(.6, .25, brass(), 12).at(0, -2.95, 0) + tube([(0, 0, 0), (0, -2.8, 0)], .06, painted(INK), 5) + cylinder(.5, .2, brass(), 12).at(0, -.2, 0)
+    f = fabric(col).stripes(fabric(CREAM), 2, 14); m = lathe([(.55, -2.9), (1.5, -3.3), (2.3, -4.3)], f, 18) + lathe([(2.25, -4.3), (1.45, -3.35), (.5, -2.95)], bulb(), 18) + torus(2.3, .1, wool(CREAM), 18, 5).at(0, -4.3, 0) + ball(.6, bulb(), 10, 7).at(0, -4.5, 0) + cylinder(.6, .25, brass(), 12).at(0, -2.95, 0) + tube([(0, -.1, 0), (0, -2.8, 0)], .06, painted(INK), 5) + cylinder(.5, .2, brass(), 12).at(0, -.2, 0)
     return m + S([tube([(2.3 * math.cos(a), -4.3, 2.3 * math.sin(a)), (2.3 * math.cos(a), -4.75, 2.3 * math.sin(a))], .08, wool(CREAM), 4, radii=[.05, .1]) for a in [tau * i / 18 for i in range(18)]])
 def dial():
     """Hands and bezel of the clock, five blocks across, front to +z, centre at the origin."""
@@ -100,7 +96,8 @@ def egg_cup():
 
 def main():
     k = Kit('grandma')
-    for n, m in dict(cat=cat(), teapot=teapot(), teacup=teacup(), egg_cup=egg_cup(), yarn=yarn(RED), lampshade=lampshade(), pendant=pendant(CREAM), kettle=kettle(), sewing_machine=sewing_machine(), scissors=scissors(), pendulum=pendulum(), dial=dial(), duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), knob=knob(), portrait=frame(0)).items():
+    for n, m in dict(cat=cat(), teapot=teapot(), teacup=teacup(), egg_cup=egg_cup(), yarn=yarn(RED), lampshade=lampshade(), pendant=pendant(CREAM), kettle=kettle(), sewing_machine=sewing_machine(), pendulum=pendulum(), dial=dial(), duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), knob=knob(), portrait=frame(0)).items():
+        if n not in ('pendulum', 'dial', 'pendant', 'knob', 'portrait'): m = m.at(0, -m.bounds()[0][1], 0)      # everything stands on y = 0
         k.add(n, m, ground=n not in ('pendulum', 'dial', 'pendant', 'knob', 'duck', 'portrait', 'lampshade'))
     k.write()
 if __name__ == '__main__': main()

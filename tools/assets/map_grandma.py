@@ -47,14 +47,13 @@ LIGHT = 'light[level=15]'
 def light(b):
     """Hidden light in an even grid, one block off every surface so nothing a disguise could lock to is taken; low light below the big furniture."""
     free = lambda x, y, z, r: all((x + a, y + c, z + e) not in b.b for a in range(-r, r + 1) for c in range(-r, r + 1) for e in range(-r, r + 1))
+    line = lambda a, c, d: sorted({round(a + 1 + (c - a - 2) * i / max(1, round((c - a - 2) / d))) for i in range(max(1, round((c - a - 2) / d)) + 1)})
     for x0, z0, x1, z1 in list(ROOMS.values()) + DOORS:
-        nx, nz = max(1, round((x1 - x0 + 1) / 4)), max(1, round((z1 - z0 + 1) / 4))
-        for i in range(nx):
-            for k in range(nz):
-                x, z = int(x0 + (x1 - x0 + 1) * (i + .5) / nx), int(z0 + (z1 - z0 + 1) * (k + .5) / nz)
-                for y in (10, 14, 18, 22, 26, 30):
-                    if free(x, y, z, 1): b.set(x, y, z, LIGHT)
-                    elif y == 10 and free(x, 9, z, 0): b.set(x, 9, z, 'light[level=11]')
+        X, Z, Y = line(x0, x1, 3), line(z0, z1, 3), line(F, C - 1, 3)
+        for i, x in enumerate(X):
+            for k, z in enumerate(Z):
+                for n, y in enumerate(Y):       # dense along the walls, floor and ceiling, so no pools show; the middle needs half
+                    if (i in (0, len(X) - 1) or k in (0, len(Z) - 1) or n in (0, len(Y) - 1) or (i + k + n) % 2 == 0) and free(x, y, z, 1): b.set(x, y, z, LIGHT)
     import grandma_rooms as G
     for x0, z0, x1, z1 in G.SHADE:
         for x in range(x0, x1 + 1, 4):

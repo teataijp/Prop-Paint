@@ -45,7 +45,7 @@ def living(b):
     b.fill(15, 8, 72, 15, 22, 72, 'birch_fence')
     M.window(b, 'west', 60, 69, 21, 29, 'white_wool'); M.window(b, 'south', 30, 43, 17, 29, 'white_wool')
     # chimney breast; behind the fire, unseen, is the seekers' room
-    b.fill(52, 8, 43, 57, 31, 56, 'bricks'); b.fill(52, 8, 46, 53, 13, 53, None); b.fill(49, 7, 43, 51, 7, 56, 'bricks'); b.fill(50, 20, 43, 51, 20, 56, 'birch_planks')
+    b.fill(52, 8, 42, 57, 31, 56, 'bricks'); b.fill(52, 8, 46, 53, 13, 53, None); b.fill(49, 7, 43, 51, 7, 56, 'bricks'); b.fill(50, 20, 42, 51, 20, 56, 'birch_planks')
     b.fill(52, 22, 45, 52, 29, 54, 'white_wool')
     for z in (48, 49, 50, 51): b.set(53, 8, z, 'campfire[lit=true]')
     # one long shelf of books
@@ -103,7 +103,7 @@ def bathroom(b):
     w = 'white_concrete'
     for x in (97, 109):
         for z in (17, 22): b.set(x, 8, z, 'gold_block')
-    b.fill(95, 9, 16, 111, 13, 23, w); b.fill(96, 10, 17, 110, 13, 22, None); b.fill(96, 10, 17, 110, 12, 22, 'water')
+    b.fill(95, 9, 16, 111, 13, 23, w); b.fill(96, 10, 17, 110, 13, 22, None); b.fill(96, 10, 17, 110, 11, 22, w); b.fill(98, 12, 17, 110, 12, 22, 'water'); b.fill(96, 12, 17, 97, 12, 22, w)
     for x in (95, 111):
         for z in (16, 23): b.fill(x, 9, z, x, 13, z, None)
     for x, z in ((96, 17), (96, 22), (110, 17), (110, 22)): b.fill(x, 9, z, x, 13, z, w)
