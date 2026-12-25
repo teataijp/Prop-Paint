@@ -27,7 +27,7 @@ record TourMap(String map) implements Tour.Scenario {
         o.step("spawns", () -> { for (int i = 0; i < m.hiders().size(); i += 3) { var s = m.hiders().get(i); o.place(a, s.pos(), s.pos().add(Vec3.directionFromRotation(0, s.yaw())).add(0, .8, 0)); t.ticks(10); a.op("settle", 12000); o.shot(a, "hider-" + i); } });
         o.step("views", () -> {
             for (Look l : looks) {
-                b.op("fov", l.fov); o.film(b, l.eye.add(off), l.at.add(off), l.name); String s = b.op("scenery"); t.log("VIEW " + l.name + " " + s);
+                b.op("fov", (int) l.fov); o.film(b, l.eye.add(off), l.at.add(off), l.name); String s = b.op("scenery"); t.log("VIEW " + l.name + " " + s);
             }
         });
         o.step("hunt", () -> { o.hunt(); t.ticks(100); b.op("settle", 12000); o.shot(b, "seeker-released"); o.shot(a, "hider-during-hunt"); });
