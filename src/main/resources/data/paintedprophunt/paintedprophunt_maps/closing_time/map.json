@@ -132,10 +132,10 @@
     {"mesh": "closing_time/car_red", "pos": [22, 14, 53], "yaw": 180}
   ],
   "texts": [
-    {"text": "CLOTH", "pos": [48, 13, 19.09], "yaw": 0, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
-    {"text": "TOYS", "pos": [48, 23, 19.09], "yaw": 0, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
-    {"text": "PERFUME", "pos": [48, 13, 44.91], "yaw": 180, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
-    {"text": "FASHION", "pos": [48, 23, 44.91], "yaw": 180, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
+    {"text": "CLOTH", "pos": [40.5, 13, 19.09], "yaw": 0, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
+    {"text": "TOYS", "pos": [40.5, 23, 19.09], "yaw": 0, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
+    {"text": "PERFUME", "pos": [55.5, 13, 44.91], "yaw": 180, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
+    {"text": "FASHION", "pos": [55.5, 23, 44.91], "yaw": 180, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
     {"text": "FOOD HALL", "pos": [29.09, 8.4, 32], "yaw": -90, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
     {"text": "GARDEN", "pos": [66.91, 20.6, 24.5], "yaw": 90, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
     {"text": "LIVING", "pos": [66.91, 20.6, 40.5], "yaw": 90, "size": 1.1, "style": "bold", "color": "#f2c14e", "outline": "#5a3a1a", "glow": true},
@@ -151,9 +151,9 @@
     },
     {
       "text": "PUMPERNICKEL'S",
-      "pos": [26.86, 20.4, 32],
+      "pos": [26.86, 20.6, 32],
       "yaw": 90,
-      "size": 2.6,
+      "size": 2.4,
       "style": "bold",
       "color": "#ff5a8a",
       "outline": "#4a1030",

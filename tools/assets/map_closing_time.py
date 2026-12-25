@@ -196,10 +196,9 @@ def living(b):
     for z in range(43, 50): b.set(86, 14, z, 'furnace[facing=west,lit=%s]' % str(z == 46).lower() if z % 2 == 0 else 'barrel[facing=up]') # the kitchen
     for z in range(52, 59): b.fill(86, 14, z, 86, 16, z, 'bookshelf') # the study
     b.set(83, 14, 55, 'birch_stairs[facing=west]')
-    for z in range(47, 55): b.set(69, 14, z, 'birch_stairs[facing=west]')
     for x in (74, 75): # the long table, laid for eight
-        for z in range(38, 43): b.set(x, 14, z, 'birch_slab[type=top]')
-    for z in (38, 39, 41, 42): b.set(73, 14, z, 'birch_stairs[facing=west]'); b.set(76, 14, z, 'birch_stairs[facing=east]')
+        for z in range(50, 55): b.set(x, 14, z, 'birch_slab[type=top]')
+    for z in (50, 51, 53, 54): b.set(73, 14, z, 'birch_stairs[facing=west]'); b.set(76, 14, z, 'birch_stairs[facing=east]')
     for z0, z1, c in ((36, 38, 'light_blue'), (45, 47, 'orange'), (54, 56, 'lime')):
         for x, z in line(82, z0, 84, z1): (x, 14, z) not in b.b and b.set(x, 14, z, c + '_carpet')
 def car_park(b):
@@ -238,7 +237,7 @@ def light(b):
             if (x - 6) % 5 or (z - 6) % 5 or (x, y, z) in b.b or (x, y - 1, z) in b.b: continue
             if y > 13 and x < 28 and (y > 18 or x % 2 or z % 2): continue # the car park keeps some evening
             b.set(x, y, z, 'light[level=14]')
-    for x, y, z in ((80, 5, 48), (80, 5, 52), (80, 5, 56), (84, 9, 28), (84, 9, 32), (84, 9, 36), (76, 9, 24), (5, 9, 6), (5, 12, 12), (86, 12, 10), (84, 17, 40), (84, 17, 52), (84, 17, 46), (84, 17, 34), (84, 17, 58)): (x, y, z) not in b.b and b.set(x, y, z, 'light[level=13]')
+    for x, y, z in ((80, 5, 48), (80, 5, 52), (80, 5, 56), (84, 9, 28), (84, 9, 32), (84, 9, 36), (76, 9, 24), (5, 9, 6), (5, 7, 8), (5, 12, 12), (70, 9, 24), (80, 8, 28), (74, 8, 28), (86, 12, 10), (84, 17, 40), (84, 17, 52), (84, 17, 46), (84, 17, 34), (84, 17, 58)): (x, y, z) not in b.b and b.set(x, y, z, 'light[level=13]')
 def build():
     R.seed(19); b = Build()
     for f in (shell, openings, windows, atrium, perfume, cloth, food_hall, security, stock, toys, fashion, garden, living, car_park, stairs, tunnel, street, light): f(b)
@@ -254,8 +253,8 @@ def scenery():
     s += [M_('forklift', 73.5, 5, 18.6, 180), M_('car_red', 6.4, 14, 30.9, -90), M_('car_teal', 6.4, 14, 45.9, -90), M_('car_red', 22, 14, 53, 180)]
     return s
 def texts():
-    return [T_('CLOTH', 48, 13, 19.09), T_('TOYS', 48, 23, 19.09), T_('PERFUME', 48, 13, 44.91, 180), T_('FASHION', 48, 23, 44.91, 180), T_('FOOD HALL', 29.09, 8.4, 32, -90), T_('GARDEN', 66.91, 20.6, 24.5, 90), T_('LIVING', 66.91, 20.6, 40.5, 90),
-            T_('WE ARE CLOSED', 66.91, 10.2, 32, 90, .9), T_("PUMPERNICKEL'S", 26.86, 20.4, 32, 90, 2.6, '#ff5a8a', '#4a1030', depth=.2)]
+    return [T_('CLOTH', 40.5, 13, 19.09), T_('TOYS', 40.5, 23, 19.09), T_('PERFUME', 55.5, 13, 44.91, 180), T_('FASHION', 55.5, 23, 44.91, 180), T_('FOOD HALL', 29.09, 8.4, 32, -90), T_('GARDEN', 66.91, 20.6, 24.5, 90), T_('LIVING', 66.91, 20.6, 40.5, 90),
+            T_('WE ARE CLOSED', 66.91, 10.2, 32, 90, .9), T_("PUMPERNICKEL'S", 26.86, 20.6, 32, 90, 2.4, '#ff5a8a', '#4a1030', depth=.2)]
 spot = lambda x, y, z, yaw=0: {'pos': [x, y, z], 'yaw': yaw}
 box = lambda *a: {'from': list(a[:3]), 'to': list(a[3:])}
 MAP = {

@@ -63,7 +63,7 @@ def escalator():
         k = .8; o += quad([pt(r1, a, y + .015), pt(r1, a - k, y + .015), pt(r0, a - k * 1.2, y + .015), pt(r0, a, y + .015)], edge)
     o += quad([pt(r1, 86, .02), pt(r1, 80, .02), pt(r0, 80, .02), pt(r0, 86, .02)], tread) # comb plate
     for a, b in zip(ARC, ARC[1:]):
-        lo = lambda q: height(q) - .55
+        lo = lambda q: height(q) - .53 # just above the lower edge of the skirts
         if lo(b) > .02: o += quad([pt(R0, a, max(.02, lo(a))), pt(R0, b, lo(b)), pt(R1, b, lo(b)), pt(R1, a, max(.02, lo(a)))], under)
     # landing: a plate from the last step to the gallery
     x0, z10 = pt(R0, 10, 0)[0], pt(R0, 10, 0)[2]; far = pt(R1, 10, 0); plate = [(x0, Z0), (x0, z10), (far[0], far[2]), (EDGE, Z1), (EDGE, Z0)]
@@ -126,7 +126,7 @@ def rabbit():
     ball = lambda r, x, y, z, ry=None, mat=body, seg=14: sphere(r, mat, seg, 9, ry=ry).at(x, y, z)
     o = ball(1.75, 0, 0, -.1, 1.65) + ball(1.35, 0, 2.55, .1, 1.2) + ball(1.0, 0, .45, .85, 1.05, plush('#f6e6cf'))
     for x in (-1, 1):
-        o += tube([(x * 1.0, .62, .3), (x * 1.35, .6, 1.4), (x * 1.4, .62, 2.35)], .6, body, 10, radii=[.62, .62, .5]) + sphere(.62, plush('#f6e6cf'), 10, 7, ry=.7).at(x * 1.42, 0, 2.5) + sphere(.2, plush(PINK), 8, 5, ry=.22).at(x * 1.42, .5, 3.02)
+        o += tube([(x * 1.0, .62, .3), (x * 1.35, .635, 1.4), (x * 1.4, .62, 2.35)], .6, body, 10, radii=[.62, .62, .5]) + sphere(.62, plush('#f6e6cf'), 10, 7, ry=.7).at(x * 1.42, 0, 2.5) + sphere(.2, plush(PINK), 8, 5, ry=.22).at(x * 1.42, .5, 3.02)
         o += tube([(x * 1.35, 2.45, .2), (x * 1.95, 1.75, .75), (x * 1.6, 1.15, 1.45)], .38, body, 8, radii=[.36, .42, .4])
         o += sweep([(-.42, 0), (-.3, .13), (.3, .13), (.42, 0), (.3, -.13), (-.3, -.13)], curve([(x * .55, 4.6, 0), (x * 1.0, 5.55, -.05), (x * 1.75, 5.5, .15), (x * 2.05, 4.35, .4), (x * 2.0, 3.55, .5)], 3), body, up=(0, 0, 1), scale=[.7] + [1] * 10 + [.9, .55]) if x > 0 else sweep([(-.42, 0), (-.3, .13), (.3, .13), (.42, 0), (.3, -.13), (-.3, -.13)], curve([(x * .5, 4.6, 0), (x * .75, 5.6, -.05), (x * .9, 6.4, -.1), (x * 1.0, 6.95, -.05)], 4), body, up=(0, 0, 1), scale=[.7] + [1.05] * 10 + [.8, .3])
         o += cylinder(.24, .07, plastic(INK), 10, bevel=.02).rot('x', 90).at(x * .5, 3.95, 1.26).rot('y', x * 4) + sphere(.42, plush('#f6e6cf'), 10, 7, ry=.32).at(x * .3, 3.05, 1.15)
@@ -165,7 +165,7 @@ def forklift():
     for x in (-1, 1):
         for z, r in ((.4, .28), (-.7, .24)): o += cylinder(r, .18, k, 12, bevel=.03).rot('z', 90).at(x * .56 + .09, r, z) + cylinder(r * .45, .2, painted(CREAM), 8).rot('z', 90).at(x * .56 + .1, r, z)
         o += tube([(x * .48, .8, .45), (x * .46, 2.05, .3), (x * .46, 2.05, -.75), (x * .48, 1.2, -.8)], .045, painted('#3a3d48'), 5) + box(.1, 2.1, .14, s, .02).at(x * .3, .1, .72) + box(.14, .05, 1.0, s).at(x * .25, .28, 1.25)
-    return o + box(1.02, .06, 1.15, y, .02).at(0, 2.05, -.22) + box(.7, .1, .08, s).at(0, 1.9, .72) + box(.8, .1, .08, s).at(0, .5, .8) + torus(.16, .03, k, 12, 5).rot('x', 60).at(0, 1.1, .3) + tube([(0, .8, .42), (0, 1.12, .3)], .025, s, 5) + sphere(.09, bulb('#ff9a3d'), 8, 5).at(0, 2.1, -.5)
+    return o + box(1.02, .06, 1.15, y, .02).at(0, 2.05, -.22) + box(.67, .1, .08, s).at(0, 1.9, .72) + box(.8, .1, .08, s).at(0, .5, .8) + torus(.16, .03, k, 12, 5).rot('x', 60).at(0, 1.1, .3) + tube([(0, .8, .42), (0, 1.12, .3)], .025, s, 5) + sphere(.09, bulb('#ff9a3d'), 8, 5).at(0, 2.1, -.5)
 def bag(col): l = leather(col); return extrude([(-.26, 0), (.26, 0), (.2, .34), (-.2, .34)], .2, l, bevel=.03).at(0, 0, -.1) + tube([(-.13, .33, 0), (-.1, .55, 0), (.1, .55, 0), (.13, .33, 0)], .022, l, 5) + box(.1, .07, .03, gold()).at(0, .2, .1)
 k = Kit('closing_time')
 BODY = dict(collision=[(-.28, 0, -.22, .28, 1.9, .22)]) # mannequins stop a body and a bullet
