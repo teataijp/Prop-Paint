@@ -70,15 +70,16 @@ final class TourEditor implements Tour.Scenario {
     /** The same block in the sun and in a dark box must give the same colour, one that its texture really has. */
     private void shadow() throws Exception {
         o.needPhase(Phase.PREPARE); if (a.state("editor").equals("true")) o.editor(a, false);
-        BlockPos c = o.open(6, 6); var old = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>(); BlockPos sun = c.offset(0, 0, 3), dark = c.offset(4, 0, 3);
+        BlockPos c = o.open(6, 7); var old = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>(); BlockPos sun = c.offset(0, 0, 2), dark = c.offset(4, 0, 2);
         t.run(() -> {
-            for (BlockPos q : BlockPos.betweenClosed(dark.offset(-1, 0, -1), dark.offset(1, 2, 1))) if (o.level().getBlockState(q).isAir() && !(q.getX() == dark.getX() && q.getZ() == dark.getZ() + 1 && q.getY() == dark.getY() || q.equals(dark.above()))) { old.put(q.immutable(), o.level().getBlockState(q)); o.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); }
+            // a closed box, two free cells long, with the camera inside
+            for (BlockPos q : BlockPos.betweenClosed(dark.offset(-1, 0, -1), dark.offset(1, 2, 3))) if (o.level().getBlockState(q).isAir() && !(q.getX() == dark.getX() && q.getY() < dark.getY() + 2 && q.getZ() >= dark.getZ() && q.getZ() < dark.getZ() + 3)) { old.put(q.immutable(), o.level().getBlockState(q)); o.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); }
             for (BlockPos q : new BlockPos[]{sun, dark}) { old.putIfAbsent(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); o.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState()); }
         });
         try {
             t.ticks(20); String[] got = new String[2]; double[] seen = new double[2]; int i = 0;
             for (BlockPos q : new BlockPos[]{sun, dark}) {
-                Vec3 at = Vec3.atCenterOf(q).add(.1, .1, .5), eye = at.add(0, .2, 1.6); a.op("cam", eye.x, eye.y, eye.z, at.x, at.y, at.z); a.op("settle", 6000); o.shot(a, i == 0 ? "sample-in-the-sun" : "sample-in-the-dark");
+                Vec3 at = Vec3.atCenterOf(q).add(.1, .1, .5), eye = at.add(0, .2, 1.6); a.op("hud", "off"); a.op("cam", eye.x, eye.y, eye.z, at.x, at.y, at.z); a.op("settle", 6000); o.shot(a, i == 0 ? "sample-in-the-sun" : "sample-in-the-dark");
                 StringBuilder s = new StringBuilder(); for (double u = -.3; u < .4; u += .15) s.append(a.op("sample", at.x + u, at.y, at.z)).append(' '); got[i] = s.toString(); seen[i++] = Tour.luma(o.pixels(a, java.util.List.of(at))[0]);
             }
             a.op("cam", "off"); t.log("SAMPLE sun " + got[0] + "dark " + got[1] + "brightness on screen " + seen[0] + " and " + seen[1]);

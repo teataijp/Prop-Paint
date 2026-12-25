@@ -117,7 +117,9 @@ final class TourForms implements Tour.Scenario {
     /** Mean brightness of the middle of one side on Camera's screen, with the block's own colour divided out. */
     private double shade(BlockPos c, Direction d, double own) {
         java.util.List<Vec3> at = new java.util.ArrayList<>();
-        for (double u = -.25; u < .3; u += .1) for (double w = -.25; w < .3; w += .1) at.add(Vec3.atCenterOf(c).add(d == Direction.UP ? new Vec3(u, .5, w) : new Vec3(u, w, d.getStepZ() * .5)));
+        // every texel once for an uneven texture, so that its known average really divides out; otherwise only the middle, clear of corner shadows
+        boolean all = t.get(() -> o.level().getBlockState(c).is(Blocks.GLOWSTONE)); double step = all ? 1 / 16.0 : .1, end = all ? .5 : .3;
+        for (double u = all ? -.5 + step / 2 : -.25; u < end; u += step) for (double w = all ? -.5 + step / 2 : -.25; w < end; w += step) at.add(Vec3.atCenterOf(c).add(d == Direction.UP ? new Vec3(u, .5, w) : new Vec3(u, w, d.getStepZ() * .5)));
         return java.util.Arrays.stream(o.pixels(b, at)).filter(v -> v >= 0).mapToDouble(Tour::luma).average().orElse(0) / own;
     }
 
