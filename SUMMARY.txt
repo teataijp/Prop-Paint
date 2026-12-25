@@ -1,0 +1,112 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/map-detention+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:17:00Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/map-detention: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/map-detention: /paint set map paintedprophunt:detention -> map is now paintedprophunt:detention.
+[PPTEST]   tour/map-detention: /paint start -> 
+[PPTEST]   tour/map-detention: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/map-detention: from the desk to the spawns 8998 ms
+[PPTEST]   tour/map-detention: STEP OK prepare 9024 ms
+[PPTEST]   tour/map-detention: offset (7.0, 80.0, 7.0)
+[PPTEST]   tour/map-detention: shot hider-0 brightness=118 varied=99%
+[PPTEST]   tour/map-detention: shot hider-3 brightness=119 varied=99%
+[PPTEST]   tour/map-detention: shot hider-6 brightness=81 varied=99%
+[PPTEST]   tour/map-detention: shot hider-9 brightness=86 varied=99%
+[PPTEST]   tour/map-detention: shot hider-12 brightness=134 varied=99%
+[PPTEST]   tour/map-detention: shot hider-15 brightness=102 varied=99%
+[PPTEST]   tour/map-detention: STEP OK spawns 11240 ms
+[PPTEST]   tour/map-detention: shot preview brightness=123 varied=70%
+[PPTEST]   tour/map-detention: VIEW preview things=63 quads=31769 calls=17 us=24451 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1460.00
+[PPTEST]   tour/map-detention: shot over_sw brightness=151 varied=48%
+[PPTEST]   tour/map-detention: VIEW over_sw things=63 quads=31769 calls=16 us=23751 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1485.00
+[PPTEST]   tour/map-detention: shot over_ne brightness=163 varied=41%
+[PPTEST]   tour/map-detention: VIEW over_ne things=63 quads=31769 calls=20 us=14483 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1511.00
+[PPTEST]   tour/map-detention: shot gate brightness=119 varied=99%
+[PPTEST]   tour/map-detention: VIEW gate things=63 quads=25601 calls=18 us=6400 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1536.00
+[PPTEST]   tour/map-detention: shot release brightness=26 varied=99%
+[PPTEST]   tour/map-detention: VIEW release things=63 quads=14483 calls=16 us=3482 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1557.00
+[PPTEST]   tour/map-detention: shot hall brightness=112 varied=98%
+[PPTEST]   tour/map-detention: VIEW hall things=63 quads=15174 calls=15 us=6934 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1579.00
+[PPTEST]   tour/map-detention: shot hall_back brightness=113 varied=99%
+[PPTEST]   tour/map-detention: VIEW hall_back things=63 quads=13440 calls=12 us=9305 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1599.00
+[PPTEST]   tour/map-detention: shot office brightness=71 varied=99%
+[PPTEST]   tour/map-detention: VIEW office things=63 quads=8600 calls=9 us=17125 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1619.14
+[PPTEST]   tour/map-detention: shot gym brightness=96 varied=99%
+[PPTEST]   tour/map-detention: VIEW gym things=63 quads=3328 calls=10 us=1085 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1637.02
+[PPTEST]   tour/map-detention: shot gym_back brightness=100 varied=99%
+[PPTEST]   tour/map-detention: VIEW gym_back things=63 quads=8497 calls=11 us=5586 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1655.00
+[PPTEST]   tour/map-detention: shot canteen brightness=111 varied=99%
+[PPTEST]   tour/map-detention: VIEW canteen things=63 quads=4246 calls=11 us=1279 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1672.00
+[PPTEST]   tour/map-detention: shot prizes brightness=124 varied=99%
+[PPTEST]   tour/map-detention: VIEW prizes things=63 quads=3125 calls=4 us=3325 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1688.00
+[PPTEST]   tour/map-detention: shot prizes_east brightness=117 varied=94%
+[PPTEST]   tour/map-detention: VIEW prizes_east things=63 quads=11471 calls=10 us=9190 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1704.41
+[PPTEST]   tour/map-detention: shot canteen_back brightness=103 varied=99%
+[PPTEST]   tour/map-detention: VIEW canteen_back things=63 quads=28263 calls=19 us=15702 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1725.94
+[PPTEST]   tour/map-detention: shot detention brightness=99 varied=99%
+[PPTEST]   tour/map-detention: VIEW detention things=63 quads=4072 calls=13 us=4476 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1743.99
+[PPTEST]   tour/map-detention: shot globe brightness=94 varied=99%
+[PPTEST]   tour/map-detention: VIEW globe things=63 quads=1806 calls=4 us=816 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1760.00
+[PPTEST]   tour/map-detention: shot theatre brightness=94 varied=99%
+[PPTEST]   tour/map-detention: VIEW theatre things=63 quads=14516 calls=14 us=6522 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1778.00
+[PPTEST]   tour/map-detention: shot stage brightness=106 varied=99%
+[PPTEST]   tour/map-detention: VIEW stage things=63 quads=7847 calls=13 us=5265 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1796.00
+[PPTEST]   tour/map-detention: shot pool brightness=146 varied=99%
+[PPTEST]   tour/map-detention: VIEW pool things=63 quads=4420 calls=4 us=1093 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1811.00
+[PPTEST]   tour/map-detention: shot library brightness=88 varied=99%
+[PPTEST]   tour/map-detention: VIEW library things=63 quads=5255 calls=6 us=1425 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1828.00
+[PPTEST]   tour/map-detention: shot library_north brightness=86 varied=99%
+[PPTEST]   tour/map-detention: VIEW library_north things=63 quads=8798 calls=12 us=8583 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1844.00
+[PPTEST]   tour/map-detention: shot art brightness=91 varied=99%
+[PPTEST]   tour/map-detention: VIEW art things=63 quads=4455 calls=4 us=1273 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1862.00
+[PPTEST]   tour/map-detention: shot art_back brightness=102 varied=99%
+[PPTEST]   tour/map-detention: VIEW art_back things=63 quads=29291 calls=20 us=18396 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1883.00
+[PPTEST]   tour/map-detention: shot cor_n brightness=117 varied=99%
+[PPTEST]   tour/map-detention: VIEW cor_n things=63 quads=18603 calls=15 us=4394 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1904.00
+[PPTEST]   tour/map-detention: shot cor_w brightness=107 varied=97%
+[PPTEST]   tour/map-detention: VIEW cor_w things=63 quads=22542 calls=21 us=16246 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1924.00
+[PPTEST]   tour/map-detention: shot cor_e brightness=113 varied=91%
+[PPTEST]   tour/map-detention: VIEW cor_e things=63 quads=12352 calls=13 us=15592 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1944.00
+[PPTEST]   tour/map-detention: shot cor_s brightness=108 varied=99%
+[PPTEST]   tour/map-detention: VIEW cor_s things=63 quads=17175 calls=17 us=10096 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1963.00
+[PPTEST]   tour/map-detention: shot court brightness=101 varied=99%
+[PPTEST]   tour/map-detention: VIEW court things=63 quads=9593 calls=12 us=2431 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=1983.00
+[PPTEST]   tour/map-detention: shot court_n brightness=81 varied=99%
+[PPTEST]   tour/map-detention: VIEW court_n things=63 quads=18669 calls=14 us=10291 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=2003.00
+[PPTEST]   tour/map-detention: shot treehouse brightness=94 varied=99%
+[PPTEST]   tour/map-detention: VIEW treehouse things=63 quads=20888 calls=16 us=14215 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=2024.00
+[PPTEST]   tour/map-detention: shot yard brightness=116 varied=99%
+[PPTEST]   tour/map-detention: VIEW yard things=63 quads=26247 calls=17 us=13098 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=2044.00
+[PPTEST]   tour/map-detention: shot bus brightness=111 varied=99%
+[PPTEST]   tour/map-detention: VIEW bus things=63 quads=5997 calls=6 us=1609 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=2062.00
+[PPTEST]   tour/map-detention: shot understage brightness=44 varied=97%
+[PPTEST]   tour/map-detention: VIEW understage things=63 quads=5422 calls=5 us=7498 waiting=0 baked=77 buffers=9 textures=7 models=54 clock=2076.00
+[PPTEST]   tour/map-detention: STEP OK views 31939 ms
+[PPTEST]   tour/map-detention: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/map-detention: shot seeker-released brightness=86 varied=99%
+[PPTEST]   tour/map-detention: shot hider-during-hunt brightness=100 varied=99%
+[PPTEST]   tour/map-detention: STEP OK hunt 9296 ms
+[PPTEST]   tour/map-detention: PERF preview frames=39 avgMs=78.8 p50Ms=77.8 p95Ms=96.8 p99Ms=98.9 maxMs=98.9
+[PPTEST]   tour/map-detention: PERF over_sw frames=46 avgMs=66.3 p50Ms=66.3 p95Ms=76.9 p99Ms=78.2 maxMs=78.2
+[PPTEST]   tour/map-detention: PERF over_ne frames=48 avgMs=64.0 p50Ms=63.2 p95Ms=74.6 p99Ms=95.8 maxMs=95.8
+[PPTEST]   tour/map-detention: PERF gate frames=41 avgMs=73.9 p50Ms=73.9 p95Ms=84.8 p99Ms=86.3 maxMs=86.3
+[PPTEST]   tour/map-detention: PERF release frames=47 avgMs=65.7 p50Ms=64.3 p95Ms=85.3 p99Ms=91.0 maxMs=91.0
+[PPTEST]   tour/map-detention: PERF hall frames=46 avgMs=66.3 p50Ms=65.7 p95Ms=74.7 p99Ms=92.3 maxMs=92.3
+[PPTEST]   tour/map-detention: STEP OK cost 23343 ms
+[PPTEST]   tour/map-detention: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/map-detention: STEP OK cleanup 410 ms
+[PPTEST]   tour/map-detention: AFTER things=30 quads=16566 calls=64 us=10228 waiting=0 baked=54 buffers=49 textures=57 models=26 clock=2849.87
+[PPTEST]   tour/map-detention: STEP OK nothing-left 2113 ms
+[PPTEST]   tour/map-detention: Actor glErrors={} heapMb=424
+[PPTEST]   tour/map-detention: Camera glErrors={} heapMb=628
+[PPTEST]   tour/map-detention: STEP OK gl-errors 130 ms
+[PPTEST]   tour/map-detention: TOUR ok=6 skipped=0 failed=[]
+[PPTEST] PASS tour/map-detention (147570 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
