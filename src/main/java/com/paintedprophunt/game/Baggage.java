@@ -2,6 +2,7 @@ package com.paintedprophunt.game;
 
 import com.paintedprophunt.api.MapService;
 import com.paintedprophunt.api.Services;
+import com.paintedprophunt.game.mixin.EquipmentAccess;
 import com.paintedprophunt.game.mixin.ShoulderAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +32,7 @@ final class Baggage {
         p.stopRiding();
         if (p.isSleeping()) p.stopSleepInBed(true, true);
         p.doCloseContainer();
+        Spare.write(p);
         CompoundTag t = new CompoundTag();
         t.putString("dim", p.level().dimension().location().toString());
         t.putDouble("x", p.getX()); t.putDouble("y", p.getY()); t.putDouble("z", p.getZ()); t.putFloat("yaw", p.getYRot()); t.putFloat("pitch", p.getXRot());
@@ -78,6 +80,7 @@ final class Baggage {
         p.getInventory().load(t.getList("inv", Tag.TAG_COMPOUND));
         p.getInventory().selected = Math.floorMod(t.getInt("slot"), 9);
         p.connection.send(new ClientboundSetCarriedItemPacket(p.getInventory().selected));
+        ((EquipmentAccess) p).paintedprophunt$equip(); // armour that raises the maximum health must count before the health is set
         p.getFoodData().readAdditionalSaveData(t.getCompound("food"));
         p.experienceProgress = t.getFloat("bar"); p.totalExperience = t.getInt("xp"); p.setExperienceLevels(t.getInt("level")); p.setScore(t.getInt("score"));
         for (Tag e : t.getList("effects", Tag.TAG_COMPOUND)) { MobEffectInstance i = MobEffectInstance.load((CompoundTag) e); if (i != null) p.addEffect(i); }
@@ -95,6 +98,7 @@ final class Baggage {
             p.teleportTo(l, at.x, at.y, at.z, l.getSharedSpawnAngle(), 0);
         }
         p.removeData(GameModule.BAGGAGE);
+        Spare.delete(p);
         p.inventoryMenu.sendAllDataToRemote();
     }
 

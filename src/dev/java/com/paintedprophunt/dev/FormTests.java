@@ -153,6 +153,7 @@ public final class FormTests {
         add("humanoid-and-mob", FormTests::humanoid);
         add("moving", FormTests::moving);
         add("stand-in", FormTests::standIn);
+        add("unlock-flood", FormTests::flood);
     }
 
     /** Acceptance 05. */
@@ -598,5 +599,21 @@ public final class FormTests {
         t.run(() -> { s.set(2, -1, 0, Blocks.AIR); s.set(2, -2, 0, Blocks.AIR); });
         t.ticks(15);
         t.check(t.get(() -> p.lock.isEmpty() && a.player.getY() < Y), "falls through the hole");
+    }
+
+    /** A bed is two blocks long but its free body is two wide as well: in a narrow gap it cannot let go. One answer, and no work for whoever keeps asking. */
+    private static void flood(Stage s) throws Exception {
+        TestCtx t = s.t; Bot a = t.bot("FormAda");
+        Person p = t.get(() -> s.join(a, Role.HIDER, 0.5, 0, 0.5)); t.ticks(3);
+        t.run(() -> {
+            BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH);
+            p.appearance = new Appearance(Appearance.Kind.BLOCK, List.of(new Appearance.Part(BlockPos.ZERO, foot, new net.minecraft.nbt.CompoundTag()), new Appearance.Part(BlockPos.ZERO.south(), foot.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), new net.minecraft.nbt.CompoundTag())), java.util.Optional.empty(), new net.minecraft.nbt.CompoundTag());
+            p.lock = java.util.Optional.of(new Lock(s.at(0, 0, 0), Direction.DOWN, 0)); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); Bodies.refresh(a.player);
+            for (int z = -1; z <= 2; z++) for (int x = -1; x <= 1; x++) if (x != 0 || z == -1 || z == 2) s.set(x, 0, z, Blocks.STONE);
+        });
+        t.ticks(8); t.check(t.get(() -> p.lock.isPresent()), "the bed holds");
+        t.run(() -> { a.clearInbox(); for (int i = 0; i < 500; i++) s.act(a, FormNet.Op.UNLOCK, Vec3.ZERO); t.check(p.lock.isPresent() && reasons(a, Reason.NO_ROOM) == 1, "refused once, not " + reasons(a, Reason.NO_ROOM) + " times"); });
+        t.ticks(6);
+        t.run(() -> { for (int z = -1; z <= 2; z++) for (int x = -1; x <= 1; x++) s.set(x, 0, z, Blocks.AIR); s.act(a, FormNet.Op.UNLOCK, Vec3.ZERO); t.check(p.lock.isEmpty(), "free as soon as there is room"); });
     }
 }

@@ -16,7 +16,7 @@ Players do nothing. Their game downloads the clips while they are in the lobby a
 |---|---|
 | Format | Ogg **Vorbis** (`.ogg`). MP3, WAV and Ogg Opus do not work |
 | Length | 6 seconds |
-| Size | 512 KB per file, 48 files and 4 MB together |
+| Size | 512 KB per file, 48 files and 4 MB together. The server's owner can lower these, see [CONFIGURATION.md](CONFIGURATION.md) |
 | Channels | mono is best; stereo is mixed down so that it still has a direction |
 | Sample rate | 8000 to 96000 Hz |
 

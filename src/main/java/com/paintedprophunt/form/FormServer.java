@@ -42,6 +42,8 @@ public final class FormServer implements FormService, GameListener {
     private static final class Hold { Vec3 aim; float yaw; Placement.Result target; int ticks; int sent; }
     private final Map<UUID, Hold> holds = new HashMap<>();
     private final Map<UUID, Integer> lastChange = new HashMap<>();
+    /** Tick of the last release that found no room. */
+    private final Map<UUID, Integer> stuck = new HashMap<>();
     private boolean dirty;
     private int ticks;
 
@@ -64,8 +66,11 @@ public final class FormServer implements FormService, GameListener {
             }
             case UNLOCK -> {
                 if (p.lock.isEmpty()) return;
-                if (!letGo(p, a.yaw(), false)) { refuse(sp, Reason.NO_ROOM); Services.game.changed(p); }
-                settleSupports();
+                // Success ends the lock, so only refusals can repeat, and looking for room is not free.
+                Integer last = stuck.get(p.id);
+                if (last != null && ticks - last < 4) { Services.game.changed(p); return; }
+                if (letGo(p, a.yaw(), false)) { stuck.remove(p.id); settleSupports(); }
+                else { stuck.put(p.id, ticks); refuse(sp, Reason.NO_ROOM); Services.game.changed(p); }
             }
             case LEFT, RIGHT -> { if (p.lock.isPresent() && !tooFast(p, 1)) turn(p, sp, a.op() == FormNet.Op.RIGHT ? 1 : -1); }
             default -> {}
@@ -275,9 +280,9 @@ public final class FormServer implements FormService, GameListener {
 
     @Override public void sync(Participant p) { if (p.body() != null) Bodies.refresh(p.body()); }
     @Override public void left(Participant p) { holds.remove(p.id); if (p.body() != null) Bodies.refresh(p.body()); }
-    @Override public void removed(Participant p) { holds.remove(p.id); lastChange.remove(p.id); dirty = true; }
+    @Override public void removed(Participant p) { holds.remove(p.id); lastChange.remove(p.id); stuck.remove(p.id); dirty = true; }
     @Override public void eliminated(com.paintedprophunt.api.Elimination e) { drop(e.victim()); dirty = true; }
-    @Override public void reset() { holds.clear(); lastChange.clear(); dirty = true; }
+    @Override public void reset() { holds.clear(); lastChange.clear(); stuck.clear(); dirty = true; }
 
     // ---- FormService ----
 
