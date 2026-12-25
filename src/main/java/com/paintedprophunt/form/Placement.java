@@ -213,7 +213,7 @@ public final class Placement {
             BlockPos c = cell.offset(p.offset());
             if (level.isOutsideBuildHeight(c) || !level.isLoaded(c)) return Reason.OCCUPIED;
             BlockState there = level.getBlockState(c);
-            if (!there.isAir() && !there.is(Blocks.WATER) || filled.containsKey(c)) return Reason.OCCUPIED;
+            if (!there.isAir() && !there.is(Blocks.WATER) && !there.is(Blocks.LIGHT) || filled.containsKey(c)) return Reason.OCCUPIED;
             AABB b = new AABB(c);
             all = all == null ? b : all.minmax(b);
         }
