@@ -35,7 +35,7 @@ def frame(w, h, kind):
 # ---- ropes: a post at x = 0, the rope runs to x = length
 def post():
     b = brass(); return lathe([(0, 1.05), (.05, 1.04), (.075, .98), (.05, .92), (.04, .9), (.04, .84), (.065, .82), (.065, .78), (.035, .76), (.035, .1), (.12, .07), (.17, 0), (0, 0)], b, 6)
-def cord_(l): return tube(sag((.088, .8, 0), (l - .088, .8, 0), .07 * l, 6), .045, velvet('#a01c30'), 5)
+def cord_(l): return tube(sag((.088, .8, 0), (l - .088, .8, 0), (.24 + .012 * l), 7), .045, velvet('#a01c30'), 5)
 
 # ---- hero pieces
 def whale():
@@ -49,7 +49,7 @@ def whale():
     for z in (-1, 1):
         m += (cylinder(.17, .06, paper('#fffaf0'), 8) + cylinder(.09, .08, INKY, 8).at(0, .01, 0)).rot('x', 90 if z > 0 else -90).at(4.35, .12, z * 1.37)
         m += tube(curve([(5.75, -.28, z * .72), (4.9, -.5, z * 1.24), (4.1, -.42, z * 1.44), (3.5, -.1, z * 1.6)], 4), .035, INKY, 4)
-    for x, r, t in ((3.6, 1.7, 17.49), (0, 1.75, 18.49), (-3.4, 1.15, 17.49)): m += tube([(x, r, 0), (x, t, 0)], .022, iron(), 3) # up to the dome of the hall
+    for x, r, t in ((3.6, 1.7, 18.79), (0, 1.75, 19.79), (-3.4, 1.15, 18.79)): m += tube([(x, r, 0), (x, t, 0)], .022, iron(), 3) # up to the dome of the hall
     # a little spout of folded paper
     for a in range(5): m += tube(curve([(3.2, 1.7, 0), (3.2 + .3 * math.cos(a * tau / 5), 2.4, .3 * math.sin(a * tau / 5)), (3.2 + .85 * math.cos(a * tau / 5), 2.25, .85 * math.sin(a * tau / 5))], 3), .045, paper('#a8dce0'), 4)
     return m
@@ -179,6 +179,8 @@ def wrapped(): # a statue under a sheet, tied up; whoever it is, it waves
     c = fabric('#e8e0cc'); m = lathe([(0, 2.55), (.2, 2.5), (.29, 2.25), (.2, 1.98), (.5, 1.8), (.55, 1.4), (.4, 1.05), (.56, .5), (.7, .12), (.72, .1)], c, 9) + tube(curve([(.42, 1.6, 0), (.8, 1.75, .05), (.95, 2.25, .1)], 3), .15, c, 6) + box(1.3, .12, 1.3, wood())
     for y, r in ((1.96, .22), (1.05, .42), (1.55, .56)): m += torus(r, .03, rope(), 9, 4).at(0, y, 0)
     return m.solid((-.6, 0, -.6, .6, 2.5, .6))
+def mural(): # painted on the wall of the hall, too high for anybody to hide in
+    im = np.array(A.render('night_swim')); im = np.dstack([im, np.full(im.shape[:2], 255, np.uint8)]); return quad([(-8, 5, .03), (-8, 0, .03), (8, 0, .03), (8, 5, .03)], Pic(im, fit=True)) + rail(16, 5, [(0, 0), (0, .07), (.05, .1), (.2, .1), (.2, 0)], painted('#2b2735'))
 def magnifier(): # lamp of the restorers, clamped to a table
     b = metal('#c8ccd0'); return box(.2, .12, .2, b, .02) + tube([(0, .1, 0), (-.35, .85, 0), (.4, 1.4, 0)], .03, b, 4) + torus(.28, .045, bulb('#fff0c8'), 12, 5).rot('z', 14).at(.62, 1.32, 0) + cylinder(.26, .02, glass(), 12).rot('z', 14).at(.62, 1.31, 0)
 def picturelamp(): b = brass(); return tube(curve([(0, 0, 0), (0, .25, .1), (0, .3, .45)], 3), .025, b, 4) + cylinder(.07, 1.1, b, 8).rot('z', 90).at(.55, .28, .45) + box(1.0, .02, .06, bulb()).at(0, .2, .45)
@@ -192,8 +194,8 @@ def main():
     for name, _, _, _, _, w, h_, f in mm.frames:
         if (w, h_, f) not in done: done.add((w, h_, f)); k.add('frame_%s_%dx%d' % (f, w, h_), frame(w, h_, f), [], 'frames', ground=False)
     k.add('post', post(), []); [k.add('cord_%d' % l, cord_(l / 100), [], ground=False) for l in mm.cords]
-    big = dict(whale=whale, head=head, van=van); small = dict(banner_a=lambda: banner('ART!', '#8e1b2e', MUST), banner_b=lambda: banner('OPEN', '#1f6f7a', MUST), parasol_red=parasol, parasol_teal=lambda: parasol(TEAL), column=column, wrapped=wrapped)
+    big = dict(whale=whale, head=head, van=van); small = dict(mural=mural, banner_a=lambda: banner('ART!', '#8e1b2e', MUST), banner_b=lambda: banner('OPEN', '#1f6f7a', MUST), parasol_red=parasol, parasol_teal=lambda: parasol(TEAL), column=column, wrapped=wrapped)
     for n, f in big.items(): n in used and k.add(n, f(), [] if n == 'whale' else None, 'heroes', ground=n != 'whale')
-    for n, f in small.items(): n in used and k.add(n, f(), [] if n.startswith('banner') else None, 'small', ground=not n.startswith('banner'))
+    for n, f in small.items(): n in used and k.add(n, f(), [] if n.startswith('banner') else None, 'small', ground=n not in ('banner_a', 'banner_b', 'mural'))
     k.write()
 if __name__ == '__main__': main()

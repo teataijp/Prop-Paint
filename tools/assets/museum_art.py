@@ -622,6 +622,22 @@ def face(p):
 @pic('untitled_modern', 6, 4, 'Untitled No. 7 (No. 1 to 6 Are Better)', 68)
 def u4(p): blank(p)
 
+# ==== the wall painting of the hall, seen from far below: few, large shapes
+@pic('night_swim', 16, 5, 'It Was Here First', 71)
+def night_swim(p):
+    r = p.r; hz = 44; p.ramp(p.y < hz, p.y / 60, R('1a2450 24346c 34508c 5478a8 88a4b8'), .6)
+    for _ in range(70): x, y = r.integers(0, 256), r.integers(0, 32); s_ = 1 + (r.random() < .25); p.rect(x, y, x + s_, y + s_, WHITE[4] if r.random() < .6 else GOLD[4])
+    p.put(p.ell(186, 23, 21), '#40609c', .7); p.ball(186, 23, 17, 17, R('d8c890 f0e0a8 fcf0c8 fffbe4'), lo=.45); p.put(p.ell(180, 18, 3.4) | p.ell(192, 28, 4.6) | p.ell(191, 15, 2), '#dcc890')
+    p.ramp(p.y >= hz, .12 + (p.y - hz) / 60 + (p.noise(26, 2.4, 3, 3) - .5) * .7, R('101c44 183468 24568c 3a84a8 74b8c0'), .7)
+    p.put((p.y >= hz) & (np.abs(p.x - 186 + np.sin(p.y * 1.3) * 5) < 7 + (p.y - hz) * .35) & (p.y.astype(int) % 3 != 0), '#fcecb0')
+    p.ramp((p.y < hz) & (p.y > hz - 9 - np.sin(p.x / 23) * 4) & (p.x < 86), .3, R('141c3c 1c2a50'))
+    for i, (x, h) in enumerate(((3, 17), (15, 23), (27, 15), (38, 20), (50, 14), (62, 18), (73, 12))): c = [ORNG, PINK, TEAL, GOLD, WHITE, RED, TEAL][i]; p.rect(x, hz - h, x + 11, hz + 1, mix(c[1], INK, .25)); p.put(p.poly((x - 1, hz - h), (x + 5.5, hz - h - 7), (x + 12, hz - h)), mix(RED[1], INK, .3)); [p.rect(x + 2 + q % 2 * 5, hz - h + 3 + q // 2 * 6, x + 4 + q % 2 * 5, hz - h + 6 + q // 2 * 6, GOLD[4]) for q in range(2 * max(1, h // 7)) if (q + i) % 3]
+    w = R('0c1430 162450 24407c 3c6ca0') # the tail, as large as a ship
+    p.ramp(p.poly((116, 58), (122, 34), (118, 22), (128, 22), (130, 36), (140, 60)), .75 - (p.x - 114) / 40, w); p.ramp(p.poly((123, 27), (108, 21), (92, 6), (110, 7), (124, 15), (138, 5), (157, 3), (143, 19), (127, 27)), .85 - (p.x - 92) / 90 - (p.y - 3) / 60, w); p.put(p.line((93, 6), (110, 8), (124, 16), (138, 6), (156, 4)), '#7cacc4')
+    for q in range(5): p.put(p.ell(127, 60 + q, 22 - q * 2, 2.4) & ~p.ell(127, 59 + q, 20 - q * 2, 1.8), '#cfe8e4', .8)
+    def boat(x, y, s_): p.put(p.poly((x, y - 4 * s_), (x + 16 * s_, y - 4 * s_), (x + 13 * s_, y), (x + 3 * s_, y)), BROWN[1]); p.rect(x, y - 4 * s_, x + 16 * s_, y - 4 * s_ + 1, BROWN[3]); p.rect(x + 7 * s_, y - 13 * s_, x + 7 * s_ + 1, y - 4 * s_, BROWN[2]); p.put(p.ell(x + 7 * s_, y - 12 * s_, 5), GOLD[3], .35); p.ball(x + 7 * s_, y - 12 * s_, 2.4, 2.4, R('f0b040 fce490 fffbe4')); p.put(p.box(x + 3, y + 1, x + 14, y + 6) & (p.y.astype(int) % 2 == 0), GOLD[3], .6)
+    boat(44, 68, 1.5); boat(80, 58, 1); boat(212, 70, 1.6); boat(158, 74, 1.2); boat(12, 60, 1); p.strokes(5)
+
 def main():
     a = sys.argv[1:]
     if a and a[0] == 'sheet':

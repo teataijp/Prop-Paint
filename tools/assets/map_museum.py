@@ -140,29 +140,30 @@ def rows(b, x0, z0, x1, z1, hs, m, y=G):
     for i, x in enumerate(range(x0, x1 + 1)):
         for z in range(z0, z1 + 1): b.fill(x, y, z, x, y + hs[i % len(hs)] - 1, z, m)
 def hall(b):
-    b.mesh('whale', 43.6, 16.5, 49, 0, motion=dict(type='swing', axis='y', degrees=3, seconds=14))
+    b.mesh('mural', 44, 12.1, 40.012); b.mesh('whale', 43.6, 15.2, 49, 0, motion=dict(type='swing', axis='y', degrees=3, seconds=14))
     b.fill(50, G, 54, 55, G, 54, 'quartz_bricks'); b.set(55, G, 55, 'quartz_bricks'); b.set(50, G + 1, 54, 'bell[attachment=floor,facing=south]') # tickets
-    bench(b, 56, 41, 4, 'west')
+    bench(b, 57, 40, 6, 'west'); bench(b, 57, 52, 6, 'west'); b.fill(33, G, 40, 38, G + 1, 40, 'barrel[facing=south]') # two benches, lockers
+    for x in range(49, 55): b.set(x, G, 40, 'decorated_pot[facing=south]')
 def galleries(b): # one bench each, before the great picture
     for x, z in ((13, 26), (13, 47)): bench(b, x, z, 4, 'west', 'dark_oak')
     bench(b, 73, 26, 4, 'east', 'dark_oak')
-def court(b):
-    b.mesh('head', 34.5, G + .01, 33.5, -90)
-    b.fill(53, G, 22, 54, G + 1, 23, 'waxed_oxidized_copper')                                                                                      # Eight of the Same
-    for i in range(3): b.fill(33 + i * 1, G, 22, 33 + i, G + i, 22, 'blue_concrete')                                                                # One, Two, Three
-    b.fill(51, G, 33, 51, G + 3, 33, 'red_concrete'); b.fill(55, G, 33, 55, G + 3, 33, 'red_concrete'); b.fill(51, G + 4, 33, 55, G + 4, 33, 'red_concrete') # Gate, Shut
+def court(b): # five works round an empty floor
+    b.mesh('head', 33.0, G + .01, 22.6, -90)
+    b.fill(55, G, 21, 56, G + 1, 22, 'waxed_oxidized_copper')                                                     # Eight of the Same
+    b.fill(31, G, 36, 38, G, 36, 'yellow_concrete')                                                               # Eight, Waiting
+    for i in range(3): b.fill(49 + i, G, 36, 49 + i, G + i, 36, 'blue_concrete')                                  # One, Two, Three
+    b.fill(55, G, 31, 55, G + 3, 31, 'red_concrete'); b.fill(55, G, 34, 55, G + 3, 34, 'red_concrete'); b.fill(55, G + 4, 31, 55, G + 4, 34, 'red_concrete') # Gate, Shut
 def cafe(b):
-    b.fill(81, G, 44, 81, G, 51, 'quartz_bricks'); b.fill(85, G, 44, 85, G, 51, 'barrel[facing=up]')
-    for x, z in ((69, 46), (75, 46), (69, 51), (75, 51)): b.set(x, G, z, 'birch_fence'); b.set(x, G + 1, z, 'birch_pressure_plate') if False else b.set(x, G + 1, z, 'white_carpet'); b.set(x - 1, G, z, stair('birch', 'west')); b.set(x + 1, G, z, stair('birch', 'east'))
+    b.fill(83, G, 44, 83, G, 51, 'quartz_bricks'); b.fill(85, G, 44, 85, G, 51, 'barrel[facing=up]')
+    for x, z in ((68, 50), (73, 50), (78, 50)): b.set(x, G, z, 'birch_fence'); b.set(x, G + 1, z, 'birch_pressure_plate') if False else b.set(x, G + 1, z, 'white_carpet'); b.set(x - 1, G, z, stair('birch', 'west')); b.set(x + 1, G, z, stair('birch', 'east'))
     b.fill(67, G, 57, 71, G + 1, 57, 'bookshelf')
     for x, v in ((68, 'sea'), (70, 'pool')): b.painting(v, x, 7, 57, 'north')
-    for x in (72, 78): b.set(x, 10, 48, 'chain'); b.set(x, 9, 48, 'lantern[hanging=true]')
     b.walk(72, 54, 1, 0, 4, 9, G, 'quartz', WHITE)
     for x in range(75, 81): b.set(x, U, 53, 'iron_bars')
     for z in range(53, 58): b.set(74, U, z, 'iron_bars')
 def depot(b):
-    rows(b, 37, 14, 42, 15, (2, 3, 3), 'oak_planks'); rows(b, 43, 14, 46, 15, (2, 2, 1), 'barrel[facing=up]'); b.fill(39, G, 14, 41, G, 14, None); b.fill(38, G, 15, 41, G, 15, None) # a crawl through the crates
-    b.mesh('wrapped', 48.5, G + .01, 14.7); b.mesh('wrapped', 50.5, G + .01, 14.7, 90); b.mesh('frame_stack', 31.3, G + .01, 13.4, 90) if False else None
+    rows(b, 37, 14, 41, 15, (2, 3, 3), 'oak_planks'); rows(b, 42, 14, 45, 15, (2, 2, 1, 1), 'barrel[facing=up]'); rows(b, 46, 14, 48, 15, (2, 1, 1), 'white_wool'); b.fill(38, G, 14, 40, G, 14, None); b.fill(38, G, 15, 40, G, 15, None) # a crawl through the crates
+    b.mesh('wrapped', 50.4, G + .01, 14.7); b.mesh('frame_stack', 31.3, G + .01, 13.4, 90) if False else None
 def dock(b):
     b.mesh('van', 81.5, G + .01, 8.2); rows(b, 61, 13, 66, 14, (1, 2, 2), 'oak_planks')
 def terrace(b):
@@ -173,19 +174,19 @@ def forecourt(b):
     b.fill(0, 3, 60, 87, 3, 70, 'smooth_sandstone')
     for x0, x1 in ((3, 12), (24, 33), (54, 63)):
         b.fill(x0, 3, 65, x1, 3, 68, 'grass_block')
-        for x in range(x0, x1 + 1): b.set(x, G, 68, leaf('oak')); b.set(x, G, 65, 'red_tulip' if x0 != 24 else 'white_tulip')
+        for x in range(x0, x1 + 1): b.set(x, G, 68, leaf('oak')); b.set(x, G, 65, 'red_tulip')
     cx, cz = 18, 66
     for x in range(cx - 4, cx + 5):
         for z in range(cz - 3, cz + 4):
             d = math.hypot(x - cx, z - cz)
-            if d <= 3.5: b.set(x, 3, z, 'prismarine_bricks'); b.set(x, G, z, 'prismarine_bricks' if d > 2.5 else 'water')
-    b.fill(cx, G, cz, cx, G + 1, cz, 'prismarine_bricks')
+            if d <= 3.5: b.set(x, 3, z, 'stone_bricks'); b.set(x, G, z, 'stone_bricks' if d > 2.5 else 'water')
+    b.fill(cx, G, cz, cx, G + 1, cz, 'stone_bricks')
     for x in (37, 39.4, 48.6, 51): b.mesh('column', x, G + .01, 61.4)
     b.fill(35, 13, 60, 52, 13, 62, 'smooth_sandstone'); b.fill(35, 14, 60, 52, 14, 62, 'cut_sandstone')
     for i in range(9): y = 15 + i // 2; b.fill(35 + i, y, 60, 52 - i, y, 60, 'smooth_sandstone')
     b.text('DO NOT TOUCH', 44, 13.95, 63.1, 0, 1.15, 'bold', '#e8b83a', '#3a2a20', depth=.16)
     for x, n in ((7.5, 'a'), (19.5, 'b')): b.mesh('banner_' + n, x, 11.6, 60.065)
-    for x in (6, 27, 55, 68): bench(b, x, 61, 4, 'south', 'spruce')
+    for x in (6, 27, 55, 68): bench(b, x, 61, 4, 'south', 'dark_oak')
     for x in (2, 14, 22, 34, 53, 65): b.fill(x, G, 63, x, G + 3, 63, 'dark_oak_fence'); b.set(x, G + 4, 63, 'lantern')
     b.walk(73, 60, 1, 0, 4, 9, G, 'sandstone', 'smooth_sandstone'); b.fill(82, G, 60, 85, 12, 63, 'smooth_sandstone'); b.fill(82, 13, 58, 85, 17, 59, None); b.fill(82, 12, 58, 85, 12, 59, 'smooth_sandstone')
     for z in range(60, 64): b.set(86, U, z, 'smooth_sandstone'); 
@@ -232,7 +233,7 @@ def labels(b):
             if lo[l] < d < hi[l]:
                 if lo[k] <= a < hi[k]: a = hi[k]
                 if lo[k] < c <= hi[k]: c = lo[k]
-        n = max(1, round((c - a) / 3.4)); l = (c - a) / n
+        n = max(1, round((c - a) / 7.2)); l = (c - a) / n
         for i in range(n + 1): q = a + i * l; nodes.add((round(q, 2), G + .01, round(d, 2)) if oz else (round(d, 2), G + .01, round(q, 2)))
         for i in range(n): q = a + i * l; cords.append(((q, G + .01, d) if oz else (d, G + .01, q + l), 0 if oz else 90 * -1, round(l * 100)))
     b.cords = sorted({l for _, _, l in cords})
@@ -249,7 +250,7 @@ def names(b):
     T('BIG DAYS', 31.08, 9.5, 49, -90, .5); T('CAFE', 56.92, 9.5, 49, 90); T('FACES & FIELDS', 31.08, 9.5, 28, -90, .4); T('MODERN', 56.92, 9.5, 28, 90, .55); T('TOWN & PATTERN', 25, 9.5, 19.08, 0, .36)
     b.text('CAFE', 64, 9.5, 61.08, 0, .6, 'bold', '#3a3448', None, depth=.12); b.text('NIGHT SHIFT', 75, 9.5, 14.92, 180, .55, 'marker', '#c8402f', None, depth=.12)
 
-def lights(b, want=9):
+def lights(b, want=8):
     """Unseen fill light: every floor a player can stand on gets at least this much."""
     import build as B, numpy as np
     lo, hi = (-1, 2, -1), (89, 24, 71); S = [hi[i] - lo[i] + 1 for i in range(3)]; op = np.zeros(S, bool); L = np.zeros(S, np.int16)
@@ -270,15 +271,12 @@ def lights(b, want=9):
             m[op & (L < 1)] = 0; m = np.maximum(m, L)
             if (m == L).all(): return L
             L = m
-    for x0, z0, x1, z1, y in ((2, 18, 27, 37, 12), (2, 40, 27, 57, 12), (2, 2, 27, 15, 12), (60, 18, 85, 37, 12), (30, 2, 57, 15, 9), (60, 2, 85, 15, 9), (60, 40, 85, 57, 9), (30, 18, 57, 37, 13), (30, 40, 57, 57, 13)): # evenly lit, day and night
-        for x in range(x0 + 2, x1, 3):
-            for z in range(z0 + 2, z1, 3):
-                if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=15]'); L[x - lo[0], y - lo[1], z - lo[2]] = 15
-    for name, f, plane, at, y, w, h, fr in b.frames: # and every picture gets its own light, two blocks in front
-        o = {'south': 1, 'north': -2, 'east': 1, 'west': -2}[f]
-        for k in range(int(w / 4 + .75)):
-            c = int(at + (k + .5) * w / int(w / 4 + .75)); q = int(plane + o); p = (c, int(y + h * .55), q) if f in ('south', 'north') else (q, int(y + h * .55), c)
-            if p not in b.b: b.set(*p, 'light[level=15]'); L[p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]] = 15
+    for x0, z0, x1, z1, ys in ((2, 18, 27, 37, (7, 10)), (2, 40, 27, 57, (7, 10)), (2, 2, 27, 15, (7, 10)), (60, 18, 85, 37, (7, 10)), (30, 2, 57, 15, (6, 8)), (60, 2, 85, 15, (6, 8)), (60, 40, 85, 57, (6, 8)), (30, 18, 57, 37, (7, 11)), (30, 40, 57, 57, (7, 11, 15, 18))): # whole planes: no spots on walls and ceilings
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                for y in ys:
+                    v = 14 if ys == (6, 8) else 13
+                    if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=%d]' % v); L[x - lo[0], y - lo[1], z - lo[2]] = v
     L = flood(L); n = 0
     spots = sorted({(int(math.floor(x)), int(math.floor(f + .01)), int(math.floor(z))) for x, z, f in reachable(b, .45, .9)})
     for lvl in range(0, want):
@@ -312,13 +310,15 @@ def museum():
     R.seed(11); b = Museum()
     for f in (shell, rooms, roofs, windows, doors, pictures, hall, galleries, court, cafe, depot, dock, forecourt, terrace, city, labels, names): f(b)
     b.connect(); lights(b); return b
+ROOMS = dict(teal=(2, 18, 27, 37, 4, 12, 'gallery'), oxblood=(2, 40, 27, 57, 4, 12, 'gallery'), mustard=(2, 2, 27, 15, 4, 12, 'gallery'), white=(60, 18, 85, 37, 4, 12, 'gallery'), hall=(30, 40, 57, 57, 4, 20, 'main'), court=(30, 18, 57, 37, 4, 15, 'main'), cafe=(60, 40, 85, 57, 4, 10, 'side'),
+             depot=(30, 2, 57, 15, 4, 10, 'main'), dock=(60, 2, 85, 15, 4, 10, 'side'), terrace=(60, 40, 85, 57, 13, 20, 'outdoor'), forecourt=(1, 60, 86, 69, 4, 11, 'outdoor'))
 def standing(b, s):
     """A spot lifted onto the carpet that may lie there."""
     import build as B
     x, y, z = s['pos']; n, p = b.get(math.floor(x), math.floor(y), math.floor(z)); t = max((c[4] for c in B.boxes(n, p)), default=0) if n != 'minecraft:air' else 0; assert t < .2, 'spawn in a block: %s %s' % (s, n); return dict(s, pos=[x, y + t, z])
 def manifest(b):
     m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [standing(b, spot(*s)) for s in HSPAWN]; m['spawns']['seekers'] = [standing(b, s) for s in m['spawns']['seekers']]; m['spawns']['conversions'] = [standing(b, s) for s in m['spawns']['conversions']]; m['safe'] = standing(b, m['safe']); m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
-    m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
+    m['_rooms'] = {k: dict(box=[x0, y, z0, x1, t, z1], kind=q) for k, (x0, z0, x1, z1, y, t, q) in ROOMS.items()}; m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
 
 VIEWS = {'preview': (26.4, 6.6, 48.9, 2, 8.6, 48.9, 78), 'hall': (44, 6.5, 57, 44, 9.5, 40, 85), 'hall_back': (44, 6.5, 41, 44, 11, 58, 90), 'axis': (84.5, 6.6, 28, 40, 6.6, 28, 60), 'teal': (26.5, 6.6, 28, 2, 7, 28, 80), 'teal_back': (4, 6.6, 22, 27, 6.6, 34, 85), 'teal_side': (24, 6.6, 34, 8, 6.8, 18, 80),
          'oxblood': (26.5, 6.6, 49, 2, 7.6, 49, 80), 'oxblood_back': (4, 6.6, 44, 26, 6.6, 55, 85), 'mustard': (26.5, 6.6, 9, 2, 7, 9, 80), 'mustard_back': (4.2, 6.6, 12, 24, 6.8, 4, 85), 'white': (61.5, 6.6, 28, 86, 7.4, 28, 80), 'white_back': (83.5, 6.6, 22, 64, 6.6, 36, 85), 'court': (44, 6.6, 37, 44, 8, 18, 85), 'court_back': (36, 6.6, 20.5, 52, 6.6, 37, 85),
@@ -365,8 +365,7 @@ def check(b):
     for w, h in ((.45, .9), (.9, .9), (.9, 2.7)): r = R_[(w, h)] = reachable(b, w, h); print('reach %.2f x %.1f: %d spots, %d ground, %d upper' % (w, h, len(r), sum(f < 11 for _, _, f in r), sum(f >= 11 for _, _, f in r)))
     big = R_[(.9, 2.7)]; low = R_[(.9, .9)]
     miss = [s for s in b_spots(m) if min((math.dist((s[0], s[2]), (x, z)) for x, z, f in low if abs(f - s[1]) < 1.3), default=9) > 1]; print('spawns out of reach:', miss)
-    ROOMS = dict(teal=(2, 18, 27, 37, 4), oxblood=(2, 40, 27, 57, 4), mustard=(2, 2, 27, 15, 4), white=(60, 18, 85, 37, 4), hall=(30, 40, 57, 57, 4), court=(30, 18, 57, 37, 4), cafe=(60, 40, 85, 57, 4), depot=(30, 2, 57, 15, 4), dock=(60, 2, 85, 15, 4), terrace=(60, 40, 85, 57, 13), forecourt=(1, 60, 86, 69, 4))
-    for n, (x0, z0, x1, z1, y) in ROOMS.items():
+    for n, (x0, z0, x1, z1, y, _, _) in ROOMS.items():
         c = Counter(); 
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
