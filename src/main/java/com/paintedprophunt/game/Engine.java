@@ -116,7 +116,12 @@ public final class Engine implements GameService, Match.World {
         Person p = people.get(who.getUUID());
         if (p != null && p.connected) return;
         // Somebody on the death screen has no body to move: respawn them first, as their own button would.
-        if (who.isDeadOrDying() || who.isRemoved()) who = who.connection.player = server.getPlayerList().respawn(who, false, Entity.RemovalReason.KILLED);
+        // Somebody in the credits after the dragon has not died and keeps everything.
+        if (who.wonGame) { who.wonGame = false; who = who.connection.player = server.getPlayerList().respawn(who, true, Entity.RemovalReason.CHANGED_DIMENSION); }
+        else if (who.isDeadOrDying() || who.isRemoved()) {
+            who = who.connection.player = server.getPlayerList().respawn(who, false, Entity.RemovalReason.KILLED);
+            if (server.isHardcore()) who.setGameMode(GameType.SPECTATOR);
+        }
         ServerPlayer sp = who;
         boolean back = p != null;
         if (!back) people.put(sp.getUUID(), p = new Person(server, sp.getUUID(), sp.getScoreboardName()));

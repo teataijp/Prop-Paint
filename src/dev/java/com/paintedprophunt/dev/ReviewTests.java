@@ -32,5 +32,14 @@ public final class ReviewTests {
             t.check(cmd[0] < 1_500_000_000L && w[0] < 700_000_000L, "nobody waits for the desk");
             t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint close"));
         });
+        DevMod.add("review/credits", t -> {
+            Bot a = t.bot("Eve"); t.ticks(5);
+            t.run(() -> { a.player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); a.player.getInventory().setItem(4, new ItemStack(Items.ELYTRA)); a.player.setExperienceLevels(30); a.player.showEndCredits(); t.check(a.player.isRemoved() && a.player.wonGame, "watching the credits"); });
+            t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint lobby"));
+            t.until(1500, "the desk opens", () -> Services.game.open()); t.ticks(5);
+            t.check(t.get(() -> a.player.level().dimension() == Dims.DESK && a.player.getInventory().isEmpty()), "at the desk with empty hands");
+            t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint close")); t.ticks(5);
+            t.check(t.get(() -> a.player.getInventory().getItem(4).is(Items.ELYTRA) && a.player.experienceLevel == 30), "everything is still there");
+        });
     }
 }
