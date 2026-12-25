@@ -23,3 +23,34 @@ the rest waits in a queue (2048 actions, 1 MB). Honest clients keep at most 400 
 Memory: a painted 64x64 face takes 32 KiB on the server (colour and last writer per pixel) and 16 KiB on each client, twice that while its own edits are unconfirmed. Undo keeps changed 16x16 tiles only: 50 ordinary drags
 took 525 KiB, 50 repaints of a whole noisy 64x64 face 929 KiB. Limits: 50 steps and 4 MiB per artist and form, 16 MiB per artist, 4M pixels per form, 8M pixels per player. Over a limit the oldest undo steps go; pixels never do.
 Everything is released on reset (`paint/forms-reset` checks this over two rounds).
+
+## Whole server with 16 players
+
+Measured on 2026-12-24 with `tools/server.sh perf/painting-16` and `tools/server.sh perf/two-matches`: one real dedicated server on the 2-core build machine, maximum heap 1700 MB, Java 21.0.13, view distance 8, all modules real, the bundled Test Arena.
+Other builds were running at times (load average 1 to 6), so the maxima are pessimistic. The players are bots: real join, payload handlers and paint operations, but no real clients, no latency and no frame times.
+Tick time covers all of Minecraft and the mod without the bots' own movement; handling of incoming packets is separate. "On the wire" is after Minecraft's compression, without TCP/IP framing. Heap is after a garbage collection.
+
+| Situation | Tick average / p95 / max | Incoming, average / max | Allocated per tick | To one client | To all 16 |
+|---|---|---|---|---|---|
+| Preparation, nobody does anything | 2.4 / 3.5 / 6.0 ms | | 110 KB | 0.1 KB/s | 1.7 KB/s |
+| Preparation, all 16 paint without a break, 7 samples per tick, 30 s | 2.0 / 2.9 / 11.5 ms | 0.20 / 15.3 ms | 100 KB | 4.8 KB/s | 78 KB/s |
+
+All 9600 strokes sent in the second row were accepted. Painting costs so little that the difference to the idle row is noise.
+
+Two matches in a row in one session (`perf/two-matches`). In each, 16 players paint for 15 s of preparation and 15 s of hunt, 7 of 15 hiders are hit, then results, reset and gallery:
+
+| Window | Match 1: tick average / p95 / max | Match 2 | To one client, match 1 / 2 |
+|---|---|---|---|
+| Preparation, 15 s | 3.7 / 9.7 / 23.9 ms | 2.6 / 6.6 / 17.2 ms | 4.9 / 5.0 KB/s |
+| Hunt with 7 hits, 15 s | 3.5 / 12.0 / 17.3 ms | 2.4 / 6.1 / 11.0 ms | 3.8 / 3.8 KB/s |
+| End of the hunt, all results sent, 5 s | 2.6 / 5.9 / 16.8 ms | 2.1 / 5.7 / 14.7 ms | 2.0 / 2.1 KB/s |
+| Reset, desk, new gallery, 10 s | 2.3 / 8.5 / 23.3 ms | 3.0 / 10.3 / 54.8 ms | 1.3 / 1.2 KB/s |
+
+| Heap | Before the first match | After match 1 | After match 2 |
+|---|---|---|---|
+| At the desk | 243 MB | 230 MB | 231 MB |
+
+So nothing piles up from match to match (an earlier run gave 241, 229 and 228 MB). One tick of the second reset took 54.8 ms, a little over the 50 ms a tick has; it happens while everybody is moved to the desk. Every painting here is one painted
+32x32 face; larger ones raise the two sending rows, see the newcomer rows above for their size. The server holds no ragdolls, so their cost is on the clients and is not in these numbers.
+
+Still not measured: frame times, texture uploads, active ragdolls and many mob or multipart forms on real clients.

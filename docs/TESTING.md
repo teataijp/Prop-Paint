@@ -16,7 +16,7 @@ run; it is never a pass, but it does not turn a job red. Read `SUMMARY.txt`, not
 `tools/server.sh all 1500` runs everything except fixtures registered with `addManual` (tours, `perf/`, `restart/`). Log: `run/out.log`.
 A second boot of the same world: `tools/server.sh restart/a 200`, then `KEEP=1 tools/server.sh restart/b 200`.
 
-`harness/places` tests the helpers with which tours find their places. `perf/painting-16` lets 16 bots join, measures idle and painting ticks, and prints `PERF` lines for `docs/PERFORMANCE.md`: tick time of all
+`harness/places` tests the helpers with which tours find their places. `perf/two-matches` measures two whole matches in a row and the heap after each. `perf/painting-16` lets 16 bots join, measures idle and painting ticks, and prints `PERF` lines for `docs/PERFORMANCE.md`: tick time of all
 modules without the bots' own cost, time spent handling the payloads, allocation per tick, heap after GC, and network bytes encoded with the
 real codec (plain, and compressed above 256 bytes like a vanilla server). Painting needs the paint module's payloads: its `PaintTests.register()` sets
 `PerfTests.painter`. Without it the fixture reports idle cost and ends as SKIP. Measure on an otherwise idle machine, or on GitHub with `server:perf`.
