@@ -300,9 +300,9 @@
     },
     {
       "text": "THE TREE",
-      "pos": [51.9, 18.95, 12],
+      "pos": [51.9, 18.45, 12],
       "yaw": 90,
-      "size": 0.9,
+      "size": 0.95,
       "style": "marker",
       "color": "#ffd257",
       "outline": "#5a1420",
@@ -472,8 +472,8 @@
       {
         "type": "minecraft:villager",
         "name": "Geography",
-        "pos": [10.5, 15, 47.5],
-        "yaw": -90,
+        "pos": [9.5, 15, 50.5],
+        "yaw": -120,
         "nbt": {"VillagerData": {"type": "minecraft:savanna", "profession": "minecraft:cartographer", "level": 1}}
       },
       {
@@ -495,7 +495,7 @@
     "moving": [
       {
         "id": "stage_lights",
-        "region": {"from": [49, 17, 7], "to": [49, 17, 15]},
+        "region": {"from": [49, 18, 7], "to": [49, 18, 15]},
         "motion": {"type": "toggle", "property": "lit"},
         "delay": 260,
         "open_for": 60,

@@ -459,7 +459,7 @@ def theatre(b):
     for x, z in ((54, 15), (57, 16)): stack(b, x, 11, z, 'brown_concrete', 'lime_concrete', 'lime_concrete')
     b.set(54, 11, 8, 'chest[facing=west]'); b.set(55, 11, 13, 'gold_block'); b.set(53, 11, 9, 'barrel[facing=up]'); b.set(59, 11, 9, 'light_gray_concrete'); b.set(54, 11, 11, None); b.set(60, 11, 12, 'hay_block'); b.set(53, 11, 14, 'oak_stairs[facing=east]'); b.set(55, 11, 10, 'yellow_concrete')
     # lights
-    b.fill(49, 18, 6, 49, 18, 17, 'iron_bars'); [b.set(49, 17, z, 'redstone_lamp[lit=true]') for z in (7, 9, 11, 13, 15)]
+    b.fill(49, 19, 6, 49, 19, 17, 'iron_bars'); [b.set(49, 18, z, 'redstone_lamp[lit=true]') for z in (7, 9, 11, 13, 15)]
     b.fill(57, 19, 7, 57, 19, 16, lambda x, y, z: 'redstone_lamp[lit=true]' if z % 3 == 0 else 'dark_oak_planks')
     for x in (40, 45):
         for z in (8, 15): b.fill(x, 18, z, x, 19, z, 'chain'); b.set(x, 17, z, 'lantern[hanging=true]')
@@ -608,8 +608,8 @@ def hall(b):
 
 def office(b):
     """The seekers wait here. Closed with full cubes on every side."""
-    skin(b, 59, 53, 67, 62, G, 'dark_oak_planks', 'green_terracotta', 'stripped_dark_oak_log[axis=x]', 'stripped_dark_oak_log[axis=x]', 'NES')
-    b.fill(58, 9, 53, 58, 13, 62, lambda x, y, z: 'dark_oak_planks' if y < 12 else 'green_terracotta'); floor(b, 59, 53, 67, 62, G, 'dark_oak_planks')
+    skin(b, 59, 53, 67, 62, G, 'mangrove_planks', 'yellow_terracotta', 'stripped_dark_oak_log[axis=x]', 'stripped_oak_log[axis=x]', 'NES')
+    b.fill(58, 9, 53, 58, 13, 62, lambda x, y, z: 'mangrove_planks' if y < 12 else 'yellow_terracotta'); floor(b, 59, 53, 67, 62, G, 'dark_oak_planks')
     # double doors, each wing slides into the wall
     for z in range(56, 60): b.fill(58, 9, z, 58, 12, z, 'stripped_mangrove_log' if z in (56, 59) else 'mangrove_planks'); b.set(58, 11, z, 'yellow_concrete' if z in (57, 58) else 'stripped_mangrove_log')
     b.fill(57, 9, 56, 57, 12, 59, None); b.fill(57, 13, 55, 57, 13, 60, 'stripped_oak_log[axis=z]'); b.fill(57, 9, 55, 57, 12, 55, 'stripped_oak_log'); b.fill(57, 9, 60, 57, 12, 60, 'stripped_oak_log')
@@ -677,9 +677,9 @@ def geography(b):
     b.set(13, 16, 44, 'dead_bush'); b.set(12, 16, 44, 'dandelion'); b.set(25, 15, 45, 'barrel[facing=up]'); b.set(25, 15, 51, 'barrel[facing=up]'); b.set(24, 15, 51, 'barrel[facing=north]'); b.set(25, 16, 51, 'potted_dead_bush'); b.set(6, 15, 45, 'cartography_table'); b.set(6, 15, 51, 'chest[facing=north]')
     b.fill(6, 15, 47, 7, 15, 49, 'spruce_slab'); lamps(b, (9, 15, 21), (47, 50), 19)
 def detention(b):
-    skin(b, 5, 54, 26, 62, U, 'orange_concrete', 'white_terracotta', 'dark_oak_planks', 'stripped_dark_oak_log[axis=x]', pil='stripped_dark_oak_log'); floor(b, 6, 55, 25, 61, U, checker('birch_planks', 'oak_planks', 1))
+    skin(b, 5, 54, 26, 62, U, 'orange_concrete', 'white_terracotta', 'spruce_planks', 'stripped_oak_log[axis=x]', pil='stripped_oak_log'); floor(b, 6, 55, 25, 61, U, checker('birch_planks', 'oak_planks', 1))
     for x in range(12, 24, 2):
-        for z in (57, 60): desk(b, x, z, U, 'north', 'dark_oak', 'dark_oak', pick(None, 'white_carpet', 'white_carpet', 'candle')) if z == 57 or x != 16 else None
+        for z in (57, 60): desk(b, x, z, U, 'north', 'dark_oak', 'spruce', pick(None, 'white_carpet', 'white_carpet', 'candle')) if z == 57 or x != 16 else None
     b.set(16, 15, 60, 'white_wool'); b.set(6, 15, 55, 'dark_oak_planks'); b.set(6, 15, 56, 'dark_oak_planks'); b.set(6, 16, 55, 'bell[attachment=floor]'); b.set(6, 16, 56, 'bookshelf'); b.set(7, 15, 57, None); b.set(6, 15, 60, 'oak_planks'); b.set(6, 16, 60, 'potted_dead_bush'); b.set(6, 15, 61, 'barrel[facing=up]'); b.set(25, 15, 61, 'composter'); b.set(25, 15, 55, 'bookshelf'); b.set(25, 16, 55, 'bookshelf')
     for p in ((10, 58), (19, 59), (24, 58), (14, 61)): b.set(p[0], 15, p[1], 'white_carpet') if (p[0], 15, p[1]) not in b.b else None
     lamps(b, (9, 15, 21), (58,), 19)
@@ -962,7 +962,7 @@ def scenery():
     for x, y, z, yaw in ((28, 9.4, 33.5, -90), (68, 9.4, 40.5, 90), (28, 15.4, 45.5, -90), (68, 15.4, 33.5, 90), (43.6, 9.4, 52, 180)): m('extinguisher', x, y, z, yaw)
     # texts
     w('OLD OAK SCHOOL', 48, 14.35, 64.16, 0, 1.05, '#2c7a72', '#f8ecc8', 'bold', .18)
-    w("WALK, DON'T RUN", 48, 14.5, 53.08, 0, .55, '#f6ecd2', '#7a2a24', 'marker'); w('THE TREE', 51.9, 18.95, 12, 90, .9, '#ffd257', '#5a1420', 'marker', .14, glow=True)
+    w("WALK, DON'T RUN", 48, 14.5, 53.08, 0, .55, '#f6ecd2', '#7a2a24', 'marker'); w('THE TREE', 51.9, 18.45, 12, 90, .95, '#ffd257', '#5a1420', 'marker', .14, glow=True)
     for n, x, z, yaw, y in (('GYM', 28.06, 22.5, -90, 12), ('CANTEEN', 28.06, 38.5, -90, 12), ('STAFF ONLY', 67.94, 21.5, 90, 12), ('LIBRARY', 67.94, 37.5, 90, 12), ('ART', 67.94, 50.5, 90, 12), ('MUSIC', 67.94, 9.5, 90, 12), ('THEATRE', 41.5, 20.06, 0, 12), ('MUSEUM', 31.5, 51.94, 180, 12), ('HEADMASTER', 56.94, 58, 90, 13),
                             ('MATHS', 28.06, 38.5, -90, 18), ('GEOGRAPHY', 28.06, 48.5, -90, 18), ('CHEMISTRY', 67.94, 21.5, 90, 18), ('READING ROOM', 67.94, 37.5, 90, 18), ('BIOLOGY', 67.94, 50.5, 90, 18), ('LOST + FOUND', 30.5, 51.94, 180, 18), ('COMPUTERS', 63.5, 51.94, 180, 18), ('DETENTION', 29.06, 58.5, -90, 18), ('COSTUMES', 65.5, 20.06, 0, 18)):
         w(n, x, y + .5, z, yaw, .5 if len(n) < 9 else .4)
@@ -984,9 +984,9 @@ MAN = {
     'scenery': SCENERY, 'texts': TEXTS,
     'dressing': {
         'mobs': [{'type': 'minecraft:chicken', 'pos': [x + .5, 8, z + .5], 'yaw': 40, 'area': box(19, 8, 71, 20, 9, 72)} for x, z in ((19, 71), (20, 72))] + [{'type': 'minecraft:cat', 'pos': [88.5, 15, 44.5], 'yaw': 120, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:british_shorthair'}}, {'type': 'minecraft:cat', 'pos': [22.5, 3, 44.5], 'yaw': 20, 'behavior': 'stand', 'nbt': {'variant': 'minecraft:black'}}],
-        'npcs': [npc('butcher', 15.5, 9, 59.0, 180, 'The cook'), npc('librarian', 88.4, 9, 36.5, 90, 'The librarian'), npc('cleric', 79.5, 15, 10.5, 0, 'Chemistry'), npc('cartographer', 10.5, 15, 47.5, -90, 'Geography', 'savanna'), npc('toolsmith', 20.5, 3, 41.5, 60, 'The caretaker'), npc('fletcher', 80.5, 9, 56.5, 150, 'Art', 'desert')],
+        'npcs': [npc('butcher', 15.5, 9, 59.0, 180, 'The cook'), npc('librarian', 88.4, 9, 36.5, 90, 'The librarian'), npc('cleric', 79.5, 15, 10.5, 0, 'Chemistry'), npc('cartographer', 9.5, 15, 50.5, -120, 'Geography', 'savanna'), npc('toolsmith', 20.5, 3, 41.5, 60, 'The caretaker'), npc('fletcher', 80.5, 9, 56.5, 150, 'Art', 'desert')],
         'props': [{'type': 'minecraft:armor_stand', 'pos': [64.6, 15, 11.5], 'yaw': -90, 'nbt': {'ShowArms': True}}],
-        'moving': [{'id': 'stage_lights', 'region': box(49, 17, 7, 49, 17, 15), 'motion': {'type': 'toggle', 'property': 'lit'}, 'delay': 260, 'open_for': 60, 'closed_for': 420, 'sound': 'minecraft:block.lever.click'}, {'id': 'sea_flat', 'region': box(56, 11, 6, 56, 13, 9), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 4, 'ticks': 80}, 'delay': 300, 'open_for': 300, 'closed_for': 500, 'sound': 'minecraft:block.barrel.open'}]}}
+        'moving': [{'id': 'stage_lights', 'region': box(49, 18, 7, 49, 18, 15), 'motion': {'type': 'toggle', 'property': 'lit'}, 'delay': 260, 'open_for': 60, 'closed_for': 420, 'sound': 'minecraft:block.lever.click'}, {'id': 'sea_flat', 'region': box(56, 11, 6, 56, 13, 9), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 4, 'ticks': 80}, 'delay': 300, 'open_for': 300, 'closed_for': 500, 'sound': 'minecraft:block.barrel.open'}]}}
 
 ROOMS = [gym, strips, theatre, backstage, music, lounge, library, art, museum, hall, office, cafeteria, kitchen, maths, geography, detention, lost, computers, chemistry, biology, corridors, attic, terrace, cellar_rooms, courtyard, yard, surroundings]
 def school():

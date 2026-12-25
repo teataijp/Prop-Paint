@@ -54,5 +54,23 @@ front yard with the bus, z 64..75            attic over the south front, terrace
 ```
 Loops: corridor ring on two floors; cellar loop boiler - tunnel - pool - archive with four ways up; roof loop attic - terrace - east stairs; tree house bridges between west and north corridor.
 Sightlines: each corridor arm is cut by an arch and an island; the longest free view is the hall to the courtyard door.
-Crawlspaces: under the stage, radiator ducts between rooms, below the gym stand, bus underside, tunnel pipes.
+Crawlspaces: under the stage, below the gym stand, bus underside, attic eaves, serving hatch.
 Release: office at the east side of the hall; door faces the dinosaur, seekers see nothing before.
+
+## Result
+Generator `tools/assets/map_detention.py`, meshes `tools/mesh/detention.py`, fixture `map/detention` (`MapDetentionTests`).
+
+| Measure (`tools/preview/audit.py --map detention`) | Value |
+|---|---|
+| Play box | 88 x 72, 6336 m2 (rule 4200), four levels |
+| Floor for standing seekers 0.9 x 2.7 | 9463 spots, 7.7 x the test arena (rule 3) |
+| Crawling 0.9 x 0.9 / hiders 0.45 x 0.9 | 9928 / 10038 |
+| Darkest floor in reach | light 7; routes are filled to 9, the cellar to 8 |
+| Block kinds in reach | 229, of them 111 with 8 or more copies |
+| Meshes | 45 kinds, 169 placed, 32966 quads, up to 9785 in view |
+| Ordinary blocks | 95 % of the surface in reach |
+
+- The roofs are protected regions. The attic and terrace are ordinary routes with three ways up: two attic stairs and the east stair.
+- Crawl-only places: under the stage (two front gaps, one at the back), under the bus, the serving hatch, the eaves of the attic. All are seen from legal spots.
+- Soft fill light comes from invisible `light` blocks placed by `brighten()`, only where a route would be darker than the target.
+- Left as they are: 28 spots on the wall bars of the gym that only hiders climb to (in plain sight), and the foot of the archive stair, which hangs on one passage.
