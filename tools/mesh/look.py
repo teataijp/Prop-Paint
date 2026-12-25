@@ -9,9 +9,7 @@ import build as B, mapdata, render
 def scene(id, boxes=False, alone=False):
     m = mapdata.mesh(id); P = np.concatenate([np.array(g['vertices'], float).reshape(-1, 8)[:, :3] for g in m['groups']]); lo, hi = P.min(0), P.max(0); r = max(1.2, *(hi - lo)[[0, 2]] / 2 + .6); b = B.Build(); R = math.ceil(r); s = render.Scene(); y = min(0, math.floor(lo[1] + 1e-3)) # floor below hanging parts
     b.fill(-R - 1, y - 1, -R - 1, R, y - 1, R, lambda x, _, z: 'light_gray_concrete' if (x + z) % 2 else 'white_concrete'); s.add(b); s.soup.mesh(id)
-    if boxes:
-        import kit; red = kit.glass('#ff3030', .25)
-        for c in m['collision']: s.soup.kit(kit.box(c[3] - c[0] + .01, c[4] - c[1] + .01, c[5] - c[2] + .01, None).at((c[0] + c[3]) / 2, c[1] - .005, (c[2] + c[5]) / 2), col=(1, .2, .2), flags=2 | 4); s.soup.q[-1]['i'][:, 0] = s.soup.q[-2]['i'][:, 0] = s.soup.tex('red', Image.new('RGBA', (1, 1), (255, 90, 90, 90)))
+    if boxes: s.soup.boxes(m['collision'])
     if not alone: s.entity('player', R - .1, y, -R + .4, 30, scale=1.5); s.entity('player', R - .9, y, -R + .4, 30, scale=.5)
     return s, lo, hi, y
 def shots(lo, hi, views, zoom, y, path):

@@ -270,8 +270,9 @@ class Scene:
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('out'); a.add_argument('--nbt', action='append', default=[]); a.add_argument('--map'); a.add_argument('--cam', action='append', default=[]); a.add_argument('--plan', nargs='?', const='', default=None)
-    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=None); a.add_argument('--fast', action='store_true'); a.add_argument('--plain', action='store_true', help='without scenery'); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
+    a.add_argument('--iso', action='store_true'); a.add_argument('--size', default='960x540'); a.add_argument('--time', type=int, default=None); a.add_argument('--fast', action='store_true'); a.add_argument('--boxes', action='store_true', help='collision boxes of meshes in red'); a.add_argument('--plain', action='store_true', help='without scenery'); o = a.parse_args(); s = Scene(); size = tuple(map(int, o.size.split('x')))
     if o.map: s.add_map(o.map, not o.plain); o.time = o.time if o.time is not None else s.grids[0].m.get('time')
+    if o.boxes and o.map: s.soup.boxes(mapdata.solids(s.grids[0].m))
     for n in o.nbt: f, _, at = n.partition('@'); s.add(B.Build.load(f, tuple(map(int, at.split(','))) if at else (0, 0, 0)))
     o.time = 3000 if o.time is None else o.time
     if o.plan is not None: return s.plan(o.out, int(o.plan) if o.plan else None, size, fast=o.fast)

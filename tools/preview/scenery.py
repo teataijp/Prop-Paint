@@ -28,6 +28,11 @@ class Soup:
         for f in m.f:
             n = f.normal(); k = len(f.p); out += [[[*f.p[j], .5, .5, *n] for j in (0, i, i + 1, min(i + 2, k - 1))] for i in range(1, k - 1, 2)]
         if out: a = np.array(out); a[..., :3] = mapdata.turned(a[..., :3], yaw, 0, 1, pos); a[..., 5:] = mapdata.turned(a[..., 5:], yaw); self.quads(a, self.tex('white', Image.new('RGBA', (1, 1), (255, 255, 255, 255))), flags, col)
+    def boxes(self, l):
+        import kit; t = self.tex('red', Image.new('RGBA', (1, 1), (255, 60, 60, 110)))
+        for c in l:
+            n = len(self.q); self.kit(kit.box(c[3] - c[0] + .01, c[4] - c[1] + .01, c[5] - c[2] + .01, None).at((c[0] + c[3]) / 2, c[1] - .005, (c[2] + c[5]) / 2), col=(1, 1, 1), flags=2 | 4)
+            for r in self.q[n:]: r['i'][:, 0] = t
     def text(self, text, pos, yaw=0, size=1., style='bold', color='#ffffff', outline=None, depth=.12, glow=False, **_):
         import kit; fl = 1 | 32 if glow else 0; o = kit.outline(text, style, size); mid = -size / 2
         self.kit(kit.extrude(o, max(depth, .01), None).at(0, mid, -depth / 2), pos, yaw, kit.rgb(color), fl)

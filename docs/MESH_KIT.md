@@ -65,3 +65,10 @@ Boxes are axis aligned: place big meshes at yaw 0, 90, 180, 270.
 
 ## Seeing it in the map
 `tools/preview/render.py out.png --map museum --cam ex,ey,ez,tx,ty,tz,fov [--fast]` draws blocks, meshes, pictures, texts and ropes together. `--fast` for layout, full quality for judging. `VANILLA_LIGHT=1` shows the plain game's light.
+Shots from Python: `render.Scene().add_map('museum').shoot([(path, (ex, ey, ez, tx, ty, tz, fov), None), ...], (960, 540), time)`; many shots in one call are much cheaper than many calls. Blocks are cached, unchanged maps load at once.
+`--boxes` shows mesh collision in red (also in `look.py`). `--plan 8` cuts at y = 8.
+
+## Checking a map
+`tools/preview/audit.py --map museum --png out/audit.png` measures the rules of Maps-V2: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
+hider spots nobody can see, quads, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision.
+WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
