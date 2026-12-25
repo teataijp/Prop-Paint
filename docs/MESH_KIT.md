@@ -106,3 +106,20 @@ python3 tools/preview/fit.py --map museum --shots out/fit     plus close-ups of 
 | WALL | a picture without full blocks behind it, or with blocks right in front | |
 
 Light cones and sun beams (translucent) may touch but not enter blocks and meshes: end them at the first thing they meet. Shading laid flat on a floor may run under other things.
+
+## Is it open? (`tools/preview/open.py`)
+```
+python3 tools/preview/open.py --map museum --rooms --png out/open.png        the numbers of docs/design/Maps-V3-Open.md against 2.0.0, per room, and floor plans before and after
+python3 tools/preview/open.py --map museum --props hall                      every loose prop and every block kind of one room, to decide what goes
+```
+**Rooms.** Write them into `map.json` from your generator; keys that start with `_` are ignored by the game:
+```
+"_rooms": { "hall": { "box": [30,4,40, 57,12,57], "kind": "main" }, "teal": { "box": [2,4,18, 27,11,37], "kind": "gallery" } }
+```
+`box` = block corners, both inclusive: inside of the walls, y from the feet level to just below the ceiling. `kind`: `main` and `gallery` (open 70 %, ceiling 6), `side`, `corridor` (ceiling 5), `outdoor`. At most 14 block kinds per room, 9 in a gallery;
+stairs, slabs, fences and walls of a material count as that material. Without `_rooms` you see areas of 16 x 16.
+
+**Loose prop**: stands on the floor and ends below the ceiling, less than 4 high. A group of touching equal blocks is one prop, a mesh is one prop: six equal crates in a stack are 1, six different things are 6, a cake on a table is table + cake.
+Walls, piers, carpets, wild grass and everything fixed to a wall or ceiling do not count. Piers and floor-to-ceiling shelves in the middle of a room are counted separately.
+**Open** is measured against the same rooms when empty: the two rows of floor along a wall can never have two free blocks, so "70 %" means 70 % of what the walls allow. The plain share of all floor stands beside it as `(all)`.
+In the plan red spots touch something, orange have one free block, green two and more; dark squares are loose props, violet ones sets of four or more, cream dots meshes, white crosses lamps lower than 4.5.
