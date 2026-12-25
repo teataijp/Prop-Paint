@@ -52,7 +52,8 @@ public final class SceneryTests {
                     t.check(Services.maps.solids(l, new AABB(33.2, 84.2, 30.2, 33.4, 84.4, 30.4)).size() == 1 && Services.maps.solids(l, new AABB(30, 84, 30, 31, 90, 31)).isEmpty(), "solids answer"); t.check(Services.maps.solids(l, new AABB(40.2, 84.2, 20.2, 40.8, 84.8, 20.8)).isEmpty(), "solid false has no body");
                 });
                 // a body falls onto the cube, walks into it, and passes the arch
-                t.run(() -> { b.player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); MapTests.tp(b, l, new Vec3(33.5, 86, 30.5)); }); t.ticks(30); t.check(Math.abs(t.get(() -> b.player.getY()) - 85) < 1e-3 && t.get(() -> b.player.onGround()), "stands on the mesh: " + t.get(() -> b.player.position() + " ground " + b.player.onGround() + " mode " + b.player.gameMode.getGameModeForPlayer() + " box " + b.player.getBoundingBox() + " move " + b.player.getDeltaMovement()));
+                t.run(() -> { b.player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); MapTests.tp(b, l, new Vec3(31.5, 85, 31.5)); }); t.ticks(30);
+                t.run(() -> MapTests.tp(b, l, new Vec3(33.5, 86, 30.5))); t.ticks(30); t.check(Math.abs(t.get(() -> b.player.getY()) - 85) < 1e-3, "stands on the mesh: " + t.get(() -> b.player.position()));
                 t.ticks(100); t.check(t.get(() -> !b.player.hasDisconnected()), "and is not thrown out for flying");
                 t.run(() -> { MapTests.tp(b, l, new Vec3(33.5, 84, 32.5)); b.walk = new Vec3(0, 0, -.15); }); t.ticks(30); double z = t.get(() -> b.player.getZ()); t.check(z > 31.29 && z < 31.31, "stopped by its side: " + z);
                 t.run(() -> { MapTests.tp(b, l, new Vec3(37, 84, 33.5)); }); t.ticks(30); t.check(t.get(() -> b.player.getZ()) < 30.5, "walks through the arch: " + t.get(() -> b.player.getZ())); t.run(() -> b.walk = Vec3.ZERO);

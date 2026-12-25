@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtension
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
-/** The eyedropper: colour of the texel under a ray before light, shade and fog. Texture times biome tint for the world, paint for painted forms. */
+/** The eyedropper: colour of the texel under a ray before light, shade and fog. Texture times biome tint for the world, the texel of scenery meshes and pictures, paint for painted forms. */
 final class Sampler {
     private final Vec3 from, dir; private double best; private int colour = -1;
     private Sampler(Vec3 from, Vec3 dir, double reach) { this.from = from; this.dir = dir; best = reach; }
@@ -32,7 +32,11 @@ final class Sampler {
         Minecraft mc = Minecraft.getInstance(); ClientLevel level = mc.level;
         if (level == null || dir.lengthSqr() < 1e-9) return -1;
         Sampler s = new Sampler(from, dir.normalize(), Math.min(reach, 256));
-        s.world(mc, level); s.entities(mc, level, partial);
+        s.world(mc, level);
+        // a picture lies on the wall itself, so it may be a hair behind what the wall gave
+        ClientServices.Decor.Hit d = ClientServices.decor.sample(from, s.dir, s.best, partial);
+        if (d != null) { s.best = Math.min(s.best, d.distance()); s.colour = d.colour(); }
+        s.entities(mc, level, partial);
         return s.colour;
     }
 
