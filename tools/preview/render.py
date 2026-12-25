@@ -251,6 +251,8 @@ class Scene:
         a = (time % 24000 / 12000) * math.pi; day = max(0, math.sin(a)) if time < 12600 else 0; s = np.array([math.cos(a), math.sin(a), .32]); s /= np.linalg.norm(s)
         if day <= .02: s = np.array([-.4, .8, .35]); s /= np.linalg.norm(s); sc, am, sa, sb = (.10, .13, .2), (.16, .19, .3), (.02, .03, .08), (.05, .07, .14)
         else: w = min(1, day * 2.2); sc = (.62, .40 + .18 * w, .22 + .3 * w); am = (.42 + .1 * w, .46 + .1 * w, .56 + .08 * w); sa, sb = (.36, .56, .92), (.62 + .25 * (1 - w), .76, .95 - .2 * (1 - w))
+        if 11600 <= time < 12600: # golden hour: the sun stays just above the horizon, long warm shadows, violet shade
+            s = np.array([-.93, .27, .26]); s /= np.linalg.norm(s); sc, am, sa, sb = (.92, .56, .28), (.40, .37, .47), (.30, .37, .64), (.93, .70, .56)
         td = tempfile.mkdtemp(); tr = B.ROOT + '/out/preview/trace'; src = B.HERE + '/trace.c'
         if not os.path.exists(tr) or os.path.getmtime(tr) < max(os.path.getmtime(src), os.path.getmtime(B.HERE + '/bvh.h')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', tr, src, '-lm', '-lpthread'], check=True)
         for i in self.soup.im: assert i.mode == 'RGBA'

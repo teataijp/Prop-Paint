@@ -178,7 +178,7 @@ def plaza(b):
                 ed = d > .55; b.set(x, 9, z, 'smooth_sandstone' if ed else 'grass_block')
                 if not ed: b.set(x, 10, z, ('red_tulip', 'white_tulip', 'dandelion', 'orange_tulip', 'oxeye_daisy')[(x + z) % 5])
                 elif (x + z) % 4 == 0: b.set(x, 10, z, 'potted_red_tulip')
-    b.fill(46, 10, 20, 46, 12, 20, 'dark_oak_fence'); b.set(46, 13, 20, 'lantern')
+    for x in (43, 49): b.set(x, 10, 20, 'lantern')
     # queue fences lead to the booths and break the long look across the square
     for z in range(20, 24): b.set(36, 9, z, 'spruce_fence'); b.set(56, 9, z, 'spruce_fence')
     for x in range(33, 37): b.set(x, 9, 23, 'spruce_fence')
@@ -283,6 +283,12 @@ def carousel(b):
     for x, f, z in ((13, 'west', 36), (31, 'east', 40), (13, 'west', 43), (31, 'east', 33)): b.fill(x, 9, z, x, 9, z + 2, 'oak_stairs[facing=%s]' % f); b.set(x, 9, z + 3, 'potted_orange_tulip'); b.set(x, 9, z - 1, 'barrel[facing=up]')
     b.fill(23, 9, 30, 27, 9, 30, 'spruce_planks'); b.fill(23, 10, 30, 27, 11, 30, lambda x, y, z: ('light_blue_concrete', 'light_blue_concrete', 'cyan_concrete')[(x + y) % 3]); b.set(24, 11, 30, None); b.set(26, 10, 30, None); b.fill(23, 12, 30, 27, 12, 30, 'spruce_slab')    # photo wall
     for x, z, s in ((16, 30, ['white_wool', 'red_wool']), (17, 30, ['red_wool']), (16, 46, ['yellow_concrete', 'red_concrete']), (17, 46, ['light_blue_concrete']), (18, 46, ['white_concrete']), (33, 45, ['pink_wool', 'pink_wool']), (33, 46, ['white_wool']), (33, 30, ['barrel[facing=up]', 'potted_poppy']), (8, 44, ['oak_planks', 'spruce_planks']), (8, 45, ['oak_planks']), (9, 44, ['lantern'])): crate(b, x, 9, z, *s)
+
+def carousel_rail(b):
+    """The animals sweep over the platform, so it is a show: rail outside, protected inside."""
+    ring = {(x, z) for x in range(10, 34) for z in range(27, 51) if math.hypot(x + .5 - CAR[0], z + .5 - CAR[1]) < 7.6}
+    for x, z in {(x + i, z + j) for x, z in ring for i in (-1, 0, 1) for j in (-1, 0, 1)} - ring: b.set(x, 9, z, ('spruce_fence', 'birch_fence')[(x + z) % 2])
+    for x, z, f in ((21, 30, 'north'), (21, 46, 'south'), (13, 38, 'west'), (29, 38, 'east')): b.set(x, 9, z, 'spruce_fence_gate[facing=%s]' % f)
 
 def stall(b, side, z0, c, kind):
     """Game stall, 7 deep, 6 wide: counter, stepped prize wall, side openings so it can be walked through."""
@@ -554,7 +560,7 @@ def furnish(b):
     P((7, 9, 47, ['barrel[facing=up]']), (7, 9, 53, ['potted_pink_tulip']), (9, 9, 47, ['oak_planks']), (9, 9, 56, ['light_blue_concrete', 'yellow_concrete']), (31, 9, 49, ['orange_concrete']), (31, 9, 52, ['lime_concrete', 'magenta_concrete']), (32, 9, 56, ['white_concrete']))
     b.fill(7, 9, 50, 7, 9, 52, 'oak_stairs[facing=east]')
     # ghost roof: props waiting for their cue
-    P((66, 14, 63, ['deepslate_bricks', 'deepslate_bricks']), (67, 14, 63, ['deepslate_bricks']), (69, 14, 67, ['barrel[facing=up]', 'jack_o_lantern[facing=west]']), (73, 14, 68, ['bone_block', 'bone_block']), (74, 14, 68, ['bone_block[axis=x]']), (77, 14, 64, ['purple_wool', 'white_wool']), (79, 14, 67, ['deepslate_bricks', 'deepslate_bricks', 'skeleton_skull[rotation=6]']), (80, 14, 67, ['deepslate_bricks']), (64, 14, 71, ['hay_block']), (76, 14, 72, ['pumpkin', 'pumpkin']), (75, 14, 72, ['pumpkin']), (83, 14, 71, ['cauldron']), (71, 14, 63, ['purple_terracotta', 'blue_terracotta']), (86, 14, 66, ['spruce_planks', 'spruce_planks']), (86, 14, 67, ['spruce_planks']))
+    P((66, 14, 69, ['deepslate_bricks', 'deepslate_bricks']), (67, 14, 69, ['deepslate_bricks']), (69, 14, 67, ['barrel[facing=up]', 'jack_o_lantern[facing=west]']), (73, 14, 68, ['bone_block', 'bone_block']), (74, 14, 68, ['bone_block[axis=x]']), (77, 14, 64, ['purple_wool', 'white_wool']), (79, 14, 67, ['deepslate_bricks', 'deepslate_bricks', 'skeleton_skull[rotation=6]']), (80, 14, 67, ['deepslate_bricks']), (64, 14, 71, ['hay_block']), (76, 14, 72, ['pumpkin', 'pumpkin']), (75, 14, 72, ['pumpkin']), (83, 14, 71, ['cauldron']), (71, 14, 63, ['purple_terracotta', 'blue_terracotta']), (86, 14, 66, ['spruce_planks', 'spruce_planks']), (86, 14, 67, ['spruce_planks']))
     # sea side of the ghost train and the huts: nets, kelp racks, crates of ice
     P((76, 9, 78, ['dried_kelp_block', 'dried_kelp_block']), (69, 9, 77, ['barrel[facing=up]']), (76, 9, 75, ['purple_wool']), (72, 9, 75, ['jack_o_lantern[facing=south]']), (67, 9, 75, ['barrel[facing=up]', 'tube_coral_block']), (89, 9, 68, ['oak_planks']), (91, 9, 63, ['blue_ice', 'packed_ice']), (90, 9, 63, ['packed_ice']), (89, 9, 73, ['potted_fern']), (91, 9, 74, ['oak_planks', 'oak_planks']), (89, 9, 58, ['yellow_wool', 'red_wool']), (91, 9, 58, ['barrel[facing=up]']), (74, 9, 57, ['pumpkin']), (78, 9, 58, ['purple_wool', 'jack_o_lantern[facing=north]']), (86, 9, 58, ['hay_block']))
     # pier head: fishing rods in barrels, folded chairs
@@ -565,6 +571,15 @@ def furnish(b):
     for x, z, c in ((68, 17, 'pink'), (78, 18, 'orange'), (86, 17, 'lime')): b.set(x, 9, z, 'barrel[facing=east]'); b.set(x + 1, 9, z, c + '_wool'); b.fill(x, 10, z, x, 11, z, 'spruce_fence'); b.set(x, 12, z, c + '_wool'); b.set(x + 1, 12, z, 'white_wool'); b.set(x + 1, 10, z, 'flower_pot')
     # pen for the two smallest performers
     for x in range(22, 27): b.set(x, 9, 22, 'oak_fence') if (x, 9, 22) not in b.b else None
+
+def seaside(b):
+    """Third pass: the walk along the sea. Everything a pier needs and nobody tidies up."""
+    P = lambda y, *a: [crate(b, x, y, z, *q) for x, z, q in a if b.get(x, y, z)[0] == 'minecraft:air' and b.get(x, y - 1, z)[0] not in ('minecraft:air', 'minecraft:water') and not b.get(x, y - 1, z)[0].endswith('_stairs')]
+    P(9, (91, 37, ['barrel[facing=up]', 'potted_red_tulip']), (91, 38, ['white_wool', 'light_blue_wool']), (91, 43, ['packed_ice', 'packed_ice']), (91, 44, ['blue_ice']), (90, 44, ['oak_planks']), (91, 46, ['yellow_concrete', 'white_concrete']), (91, 51, ['dried_kelp_block', 'dried_kelp_block']), (91, 53, ['barrel[facing=west]']), (89, 56, ['hay_block', 'hay_block']), (88, 56, ['hay_block']), (85, 57, ['barrel[facing=up]', 'barrel[facing=up]']), (84, 57, ['barrel[facing=up]']), (80, 57, ['red_concrete', 'white_concrete', 'red_concrete']), (76, 57, ['yellow_wool']), (89, 66, ['packed_ice']), (89, 67, ['packed_ice', 'blue_ice']), (91, 72, ['dried_kelp_block']), (90, 75, ['barrel[facing=up]', 'lantern']), (91, 77, ['white_wool', 'red_wool']), (86, 78, ['spruce_planks']), (80, 79, ['barrel[facing=up]']), (79, 79, ['barrel[facing=north]', 'dried_kelp_block']))
+    P(9, (7, 59, ['barrel[facing=up]', 'potted_dandelion']), (7, 61, ['light_blue_wool', 'white_wool']), (7, 62, ['white_wool']), (7, 72, ['hay_block']), (7, 74, ['oak_planks', 'oak_planks']), (7, 75, ['spruce_planks']), (7, 77, ['barrel[facing=up]']), (15, 79, ['packed_ice', 'packed_ice']), (17, 79, ['yellow_wool']), (19, 79, ['barrel[facing=up]', 'barrel[facing=up]']), (20, 79, ['barrel[facing=north]']), (23, 79, ['oak_planks']), (29, 79 - 3, ['red_wool']), (31, 79, ['light_blue_concrete', 'white_concrete']), (13, 60, ['red_concrete', 'white_concrete']), (19, 60, ['hay_block']), (22, 61, ['barrel[facing=up]']), (10, 61, ['yellow_concrete']), (30, 66, ['oak_planks', 'spruce_planks']), (29, 65, ['yellow_wool']), (12, 74, ['cyan_wool']))
+    P(9, (52, 88, ['barrel[facing=up]', 'dried_kelp_block']), (44, 89, ['oak_planks']), (57, 89, ['packed_ice', 'packed_ice']), (56, 89, ['blue_ice']), (36, 76, ['yellow_wool', 'red_wool']), (36, 74, ['oak_planks', 'barrel[facing=up]']), (48, 73, ['hay_block', 'hay_block']), (54, 74, ['barrel[facing=up]']), (55, 74, ['barrel[facing=up]', 'potted_blue_orchid']), (58, 76, ['white_concrete', 'cyan_concrete']), (60, 70, ['barrel[facing=up]']), (60, 82, ['barrel[facing=up]', 'barrel[facing=up]']), (62, 58, ['hay_block']), (35, 60, ['red_wool']), (35, 65, ['oak_planks', 'yellow_concrete']), (36, 57, ['barrel[facing=up]']))
+    # ghost train queue, folded once
+    for x in range(67, 73): b.set(x, 9, 58, 'dark_oak_fence') if x != 70 and (x, 9, 58) not in b.b else None
 
 def signs(b):
     """Small print. Every joke is short and harmless."""
@@ -606,7 +621,7 @@ def scatter(b):
                 b.set(x, 8, z, 'grass_block'); b.set(x, 9, z, pick('short_grass', 'dandelion', 'short_grass', 'fern'))
 
 def ride():
-    R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); gates(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); signs(b); trestles(b)
+    R.seed(11); b = Build(); ground(b); edges(b); steps(b); wagon(b); plaza(b); gates(b); yard(b); food(b); carousel(b); midway(b); mirrors(b); tent(b); ferris(b); arcade(b); ghost(b); pierhead(b); basket(b, 36, 85); furnish(b); seaside(b); signs(b); trestles(b); carousel_rail(b)
     below(b); tunnel_lights(b); scatter(b); b.connect(); return b
 
 HIDERS = [(46.5, 9, 23.5, 0), (34.5, 9, 28.5, 0), (58.5, 9, 28.5, 0), (32.5, 9, 14.5, 90), (60.5, 9, 14.5, -90), (46.5, 9, 30.5, 0), (48.5, 9, 40.5, 0), (46.5, 9, 48.5, 0), (34.5, 9, 40.5, 90), (61.5, 9, 41.5, -90), (22.5, 9, 47, 90), (75.5, 9, 33.5, 0), (32.5, 9, 48.5, 0), (47.5, 9, 55.5, 0), (64.5, 9, 28.5, 0), (26.5, 9, 23.5, 0)]
@@ -625,13 +640,13 @@ MAP = {
                 + [{'type': 'minecraft:wandering_trader', 'name': 'Lost tourist', 'pos': [30.5, 9, 43.5], 'yaw': 120}],
         'moving': [{'id': 'hoist', 'region': box(25, 9, 17, 25, 9, 17), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 3, 'ticks': 60}, 'delay': 300, 'open_for': 260, 'closed_for': 360},
                    {'id': 'booth_shutters', 'region': box(34, 12, 14, 38, 12, 18), 'motion': {'type': 'toggle', 'property': 'open'}, 'delay': 200, 'open_for': 400, 'closed_for': 400, 'sound': 'minecraft:block.wooden_trapdoor.open'}]},
-    'protected': [{'name': 'sea', 'region': box(0, 0, 32, W, 3, D)}, {'name': 'wagon roof', 'region': box(39, 14, 6, 53, 26, 13)}, {'name': 'station roof', 'region': box(38, 19, 59, 58, 26, 69)}, {'name': 'workshop roof', 'region': box(7, 13, 6, 22, 26, 18)}]}
+    'protected': [{'name': 'carousel', 'region': box(14, 9, 34, 28, 14, 42)}, {'name': 'carousel north', 'region': box(17, 9, 31, 25, 14, 33)}, {'name': 'carousel south', 'region': box(17, 9, 43, 25, 14, 45)}, {'name': 'sea', 'region': box(0, 0, 32, W, 3, D)}, {'name': 'wagon roof', 'region': box(39, 14, 6, 53, 26, 13)}, {'name': 'station roof', 'region': box(38, 19, 59, 58, 26, 69)}, {'name': 'workshop roof', 'region': box(7, 13, 6, 22, 26, 18)}]}
 
 def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}))
 def scenery():
-    l = [M('face', 46.5, 9, 26.5, 180), M('tent_roof', 76.5, 9, 41.5), M('legs', 21, 9, 70), M('wheel', 21, 27, 70, type='spin', axis='z', degrees_per_second=5), M('carousel_ride', 21.5, 9.5, 38.5, type='spin', axis='y', degrees_per_second=14), M('carousel_top', 21.5, 9.1, 38.5, type='spin', axis='y', degrees_per_second=14),
-         M('balloon', 38, 9, 87, type='bob', height=.18, seconds=7), M('train', 47, 14.55, 64.5), M('title', 47.5, 19, 61.2, 180), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4)]
-    for i in range(12): l.append(M('gondola_' + ('red', 'gold', 'teal')[i % 3], 21, 27, 70, type='orbit', axis='z', degrees_per_second=5, radius=13, phase=round(i / 12, 4)))
+    l = [M('face', 46.5, 9, 26.5, 180), M('tent_roof', 76.5, 9, 41.5), M('legs', 21, 9, 70), M('wheel', 21, 28.2, 70, type='spin', axis='z', degrees_per_second=5), M('carousel_ride', 21.5, 9.5, 38.5, type='spin', axis='y', degrees_per_second=14), M('carousel_top', 21.5, 9.1, 38.5, type='spin', axis='y', degrees_per_second=14),
+         M('balloon', 38, 9, 87, type='bob', height=.18, seconds=7), M('train', 47, 14.55, 64.5), M('title', 47.5, 19, 61.2, 180), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4), M('dusk', 48, 0, 48, 0, 4), M('glitter', 48, 3.95, 48, 0, 4)]
+    for i in range(12): l.append(M('gondola_' + ('red', 'gold', 'teal')[i % 3], 21, 28.2, 70, type='orbit', axis='z', degrees_per_second=5, radius=13, phase=round(i / 12, 4)))
     for n, o in json.load(open(HERE + '/map_ride_pieces.json')).items(): l.append(M(n, *o))
     icon = dict(wool='bear', duck='duck', pots='pot', target='target', heads='head', tiles='tile')
     for side, z, c, k in STALLS: x, y = (44, -90) if side == 'w' else (53, 90); l.append(M('awning_' + dict(red='red', cyan='teal', yellow='gold')[c], x, 13, z + 3, y)); l.append(M('icon_' + icon[k], 41.5 if side == 'w' else 55.5, 14, z + 3, y, **(dict(type='swing', axis='y', degrees=14, seconds=6) if k in ('duck', 'wool') else {})))
@@ -644,12 +659,17 @@ def scenery():
     l += [M('wagonwheel', x, 9, 14.02) for x in (39.9, 53.1)] + [M('misprint', 25, 9, 7.5), M('spare_hare', 15.5, 9.06, 12.5, 30), M('rowboat_red', 48.5, 3.4, 80.5, 80, type='bob', height=.07, seconds=5), M('rowboat_teal', 11.5, 4.9, 38, 25), M('rowboat_teal', 28, 3.4, 83.5, 100, type='bob', height=.08, seconds=6), M('rowboat_red', 64.5, 3.4, 84, 60, type='bob', height=.08, seconds=5)]
     l += [M('gull', x, y, z, w) for x, y, z, w in ((59.5, 10, 89.6 + .9, 20), (24.5, 10, 80.5, 160), (6.5, 10, 55.5, 70), (92.5, 10, 45.5, -80), (65.5, 14.5, 79.5, 200), (41.5, 18.5, 60.5, 150), (12.5, 18, 12.5, 40))]
     l += [M('lighthouse', -46, 4.4, 118, 30), M('sailboat', -34, 3.6, 62, 110, 1.6), M('sailboat', 58, 3.6, 136, 60, 1.6)]
+    l += [M('garland_14', 38.2, 14.4, 13.4, 90), M('garland_14', 54.8, 14.4, 13.4, 90)]
+    for i, (x, z, w) in enumerate(((8.5, 63.5, 90), (8.5, 65, 90), (7.8, 69 - .5, 90), (89.8, 51, -90), (90.2, 60.5, -90), (90.2, 62, -90), (47.6, 88.4, 0), (49, 88.4, 0), (74.6, 78.4, 0), (81.5, 78.4, 0), (8.2, 48.6, 90))): l.append(M('deckchair_' + ('red', 'teal')[i % 2], x, 9, z, w))
+    l += [M('netrack', 82, 9, 77.9, 0), M('netrack', 58.6, 9, 82, 90), M('netrack', 90.6, 9, 68.4, 90), M('netrack', 38, 5, 82.8, 90)]
+    l += [M('lifebuoy', x, y, z, w) for x, y, z, w in ((9.98, 10.6, 53, 90), (57.98 + .15, 10.8, 68.6, -90), (62 - .15, 10.7, 68, 90), (35, 10.0, 86.98 - .3, 90), (22.5, 10.6, 79.15, 0))]
+    l += [M('poster_' + k, x, y, z, w) for k, x, y, z, w in (('wheel', 27, 9.4, 47.95, 180), ('top', 24.5, 9.6, 47.95, 180), ('ghost', 40.5, 9.7, 57.95, 180) if False else ('ghost', 61.95, 9.8, 65.5, 90), ('wheel', 58.05, 9.8, 67.2, -90), ('top', 36.95, 9.8, 67.3, 90), ('ghost', 31.05, 9.8, 50.5, -90), ('top', 72.5, 9.8, 60.95, 180), ('wheel', 81.5, 9.8, 60.95, 180), ('ghost', 88.05, 9.8, 64, -90), ('top', 88.05, 9.8, 70, -90))]
     l += [M('gear', x, y, 59.25, 0, k, type='spin', axis='z', degrees_per_second=v, phase=f) for x, y, k, v, f in ((12.1, 6.2, 1, 16, 0), (14.95, 6.45, 1, -16, .042), (17.3, 6.0, .72, 22.2, 0), (24.0, 6.3, 1, 16, 0), (26.85, 6.1, 1, -16, .042))]
     l += [M('claw', 44, 9, 65.2, 90), M('claw', 51.3, 9, 65.2, -90), M('neonstar_pink', 41, 11.6, 58.95 + .1, 0), M('neonstar_blue', 53.6, 11.7, 69.9, 180), M('neonstar_pink', 47.5, 12.1, 69.6, 180, .7)]
     return l
 def TX(t, x, y, z, yaw=0, size=1., color='#f4ead2', outline='#2b2440', style='bold', **k): return dict(text=t, pos=[x, y, z], yaw=yaw, size=size, style=style, color=color, outline=outline, **k)
 def texts():
-    l = [TX('TICKETS', 46.5, 16.2, 14.15, 0, 1.3, '#ffd45a') if False else TX('MIRRORS', 20.5, 12.6, 47.85, 180, 1.0, '#ffd45a'), TX('ARCADE', 47.5, 12.55, 57.85, 180, 1.0, '#7fe0dc', glow=True), TX('GHOST TRAIN', 75, 12.6, 60.75, 180, 1.35, '#c9f2a0', style='marker', glow=True), TX('BIG TOP', 76, 14.35, 27.35, 180, 1.4, '#ffd45a'), TX('COME AGAIN', 47.5, 21.2, 61.45, 0, 2.2, '#f4ead2'), TX('BIG TOP', 61.9, 14.35, 41.5, 90, 1.4, '#ffd45a'),
+    l = [TX('TICKETS', 46.5, 16.2, 14.15, 0, 1.3, '#ffd45a') if False else TX('HA', 37.4, 14.2, 25.2, 180, 1.4, '#ffd45a', style='marker', motion=dict(type='swing', axis='z', degrees=5, seconds=2.4)), TX('HA', 55.6, 14.2, 25.2, 180, 1.4, '#ffd45a', style='marker', motion=dict(type='swing', axis='z', degrees=5, seconds=2.4, phase=.5)), TX('MIRRORS', 20.5, 12.6, 47.85, 180, 1.0, '#ffd45a'), TX('ARCADE', 47.5, 12.55, 57.85, 180, 1.0, '#7fe0dc', glow=True), TX('GHOST TRAIN', 75, 12.6, 60.75, 180, 1.35, '#c9f2a0', style='marker', glow=True), TX('BIG TOP', 76, 14.35, 27.35, 180, 1.4, '#ffd45a'), TX('COME AGAIN', 47.5, 21.2, 61.45, 0, 2.2, '#f4ead2'), TX('BIG TOP', 61.9, 14.35, 41.5, 90, 1.4, '#ffd45a'),
          TX('EATS', 60.85, 13.5, 15.5, 90, 1.2, '#ffb0a0'), TX('YARD', 32.15, 13.5, 15.5, -90, 1.0), TX('BAIT', 65.5, 12.6, 75.9, 180, .8, '#7fe0dc')]
     name = dict(wool='CUDDLES', duck='DUCKS', pots='SMASH', target='BULLSEYE', heads='HEADS', tiles='TILES')
     for side, z, c, k in STALLS: x, y = (44.1, -90) if side == 'w' else (52.9, 90); l.append(TX(name[k], x, 13.62, z + 3, y, .95, '#ffd45a' if c == 'red' else '#cf2f2a' if c == 'yellow' else '#f4ead2'))
@@ -676,7 +696,7 @@ def scene(b, people=True):
 def look(b, out, want):
     for x in range(41, 52): # the views show the wagon after release
         for y in range(13, 9, -1): b.b[(x, y + 4, 13)] = b.b.pop((x, y, 13))
-    s = scene(b); size = tuple(map(int, os.environ.get('SIZE', '640x360').split('x'))); t = int(os.environ.get('TIME', '11000'))
+    s = scene(b); size = tuple(map(int, os.environ.get('SIZE', '640x360').split('x'))); t = int(os.environ.get('TIME', '12200'))
     s.shoot([('%s/%s.png' % (out, v), VIEWS[v], None) for v in want if v in VIEWS], size, t) if any(v in VIEWS for v in want) else None
     for n, c in (('plan', 12), ('plan_low', 8), ('plan_top', 18)): s.plan('%s/%s.png' % (out, n), c, (1000, 1000)) if n in want else None
 
@@ -695,6 +715,16 @@ def annotate(folder):
             for s in MAP['spawns']['conversions']: x, z = P(s['pos'][0] - .5, s['pos'][2] - .5); d.rectangle((x - 5, z - 5, x + 5, z + 5), fill=(255, 40, 40), outline='black')
         for x, z, t in LABELS[n]: d.text(P(x, z), t, font=f, fill='white', stroke_width=3, stroke_fill='black', anchor='mm')
         out = ROOT + '/docs/design/maps/last_ride'; os.makedirs(out, exist_ok=True); im.resize((800, 800), Image.LANCZOS).quantize(128).save(out + '/%s.png' % n)
+
+def clearance(b):
+    """Room above every floor a seeker reaches: under the coaster and under the lowest cabin of the wheel."""
+    import map_ride_track as T
+    p, _, _ = T.path(); fl = [(x, z, f) for x, z, f in reached(b)['seeker'] if f >= 5]; worst = []
+    for x, z, f in fl:
+        for q in p:
+            if abs(q[0] - x) < 1.5 and abs(q[2] - z) < 1.5 and q[1] > f - 1 and not (37 < x < 58 and 62 < z < 67): worst.append((round(float(q[1] - .72 - f), 2), x, z, f))
+        if abs(z - 70) < 2 and abs(x - 21) < 14.5: d = x - 21; worst.append((round(28.2 - math.sqrt(max(0, 13 ** 2 - max(0, abs(d) - 1.25) ** 2)) - 2.45 - f, 2), x, z, f))
+    worst.sort(); print('lowest clearance above seeker floors (they are 2.7 tall):', worst[:1], 'too low:', sorted({q[1:] for q in worst if q[0] < 2.75}))
 
 def reached(b):
     import reach
@@ -728,17 +758,17 @@ def report(b):
     return r
 
 GALLERY = {'x_wagon': (52.3, 12.4, 12.3, 41, 11, 8, 92), 'x_plaza': (58.5, 11.4, 23.8, 44, 14, 13, 80), 'x_face': (46.5, 11.4, 16.5, 46.5, 16, 27, 92), 'g01_release': VIEWS['release'], 'g02_midway': (48.6, 11.4, 35.5, 47.2, 14.5, 60, 82), 'g03_carousel': (33.4, 11.4, 45.8, 20, 12.5, 37, 84), 'g04_wheel': VIEWS['ferris'], 'g05_bigtop': (66, 11.6, 41, 84, 13.5, 41.8, 88), 'g06_food': (91, 11.4, 19.5, 66, 11.5, 15.5, 80), 'g07_mirrors': (12, 11.4, 55.5, 26, 10.5, 53.5, 86),
-           'g08_ghost': (72, 11.4, 58.4, 84, 13, 63.5, 86), 'g09_dinner': (71.8, 11.4, 66.8, 78, 9.8, 71, 92), 'g10_arcade': (39, 11.4, 61.9, 54, 10.2, 67, 90), 'g11_station': (39.2, 16.5, 60.8, 53, 15, 66, 84), 'g12_head': VIEWS['head'], 'g13_cellar': (29, 7.4, 73, 15, 5.8, 60, 86), 'g14_lost': (51.5, 7.4, 47.5, 58, 5.4, 36, 84),
+           'g08_ghost': (72, 11.4, 58.4, 84, 13, 63.5, 86), 'g09_dinner': (71.8, 11.4, 66.8, 78, 9.8, 71, 92), 'g10_arcade': (39, 11.4, 61.9, 54, 10.2, 67, 90), 'g11_station': (43.6, 16.5, 68.2, 52, 14.6, 62.5, 88), 'g12_head': (59, 11.4, 83.5, 38, 14.5, 76, 84), 'g13_cellar': (29, 7.4, 73, 15, 5.8, 60, 86), 'g14_lost': (51.5, 7.4, 47.5, 58, 5.4, 36, 84),
            'g15_yard': (29.8, 11.4, 15.6, 14, 10.4, 24, 82), 'g16_terrace': (87.4, 12.6, 25.8, 66, 13, 22.5, 80), 'g17_prone': (47.6, 9.6, 53, 42, 10.4, 40, 80), 'g18_pier': (30, 11.4, 78.8, 12, 15, 60, 84), 'g19_roofs': (63.6, 16.5, 72.5, 40, 17, 52, 82), 'g20_seaside': (91, 11.4, 58.5, 84, 13, 30, 84)}
 VIEWS.update(GALLERY)
 
 def main():
     b = ride()
-    if len(sys.argv) > 1 and sys.argv[1] == 'reach': report(b); return
+    if len(sys.argv) > 1 and sys.argv[1] == 'reach': report(b); clearance(b); return
     if len(sys.argv) > 2 and sys.argv[1] == 'look': look(b, sys.argv[2], sys.argv[3:] or list(VIEWS)); return
     if len(sys.argv) > 1 and sys.argv[1] == 'plans': look(b, '/tmp/ride', ['plan_top', 'plan_low']); annotate('/tmp/ride'); return
     os.makedirs(RES, exist_ok=True); write(pieces(b, MAP, RES), RES + '/map.json')
     if len(sys.argv) > 1 and sys.argv[1] == 'preview' or not os.path.exists(RES + '/preview.png'):
         from PIL import Image
-        VIEWS['preview'] = (-9, 24, 101, 44, 14.5, 47, 50); os.environ.update(SIZE='1280x720', TIME='11300'); look(b, '/tmp/ride', ['preview']); Image.open('/tmp/ride/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
+        VIEWS['preview'] = (-9, 24, 101, 44, 14.5, 47, 50); os.environ.update(SIZE='1280x720', TIME='12200'); look(b, '/tmp/ride', ['preview']); Image.open('/tmp/ride/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
 if __name__ == '__main__': main()

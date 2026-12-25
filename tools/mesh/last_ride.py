@@ -12,7 +12,7 @@ LIT = bulb('#ffd98a')
 def dot(p, r=.09, mat=None): return box(r * 2, r * 2, r * 2, mat or LIT).at(p[0], p[1] - r, p[2])
 def dots(pts, r=.09, mat=None): return sum((dot(p, r, mat) for p in pts), Mesh())
 def ell(x, y, rx, ry, n=9): return affinity.translate(affinity.scale(Point(0, 0).buffer(1, quad_segs=n), rx, ry), x, y)
-LOW = [1.]
+LOW = [.86]
 def ball(x, y, z, r, mat, ry=None, rz=None, seg=12, rings=8):
     seg, rings = max(5, round(seg * LOW[0])), max(4, round(rings * LOW[0]))
     m = sphere(r, mat, seg, rings, ry); return (m.scale(1, 1, rz / r, False) if rz else m).at(x, y, z)
@@ -64,15 +64,15 @@ def gondola(col):
     roof = lathe([(0, -.05), (.5, -.2), (1.25, -.55), (1.25, -.68)], [P(col), P(col).stripes(P(CREAM), 5), P(GOLD)], 10); under = disc(1.25, P(CREAM), 10, up=False, y=-.68)
     return tub + ins + roof + under + sum((cylinder(.05, 1.05, brass(), 4).at(.85 * cos(a), -1.6, .85 * sin(a)) for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)), Mesh()) + dots([(1.27 * cos(tau * i / 10), -.62, 1.27 * sin(tau * i / 10)) for i in range(10)], .06) + ball(0, .02, 0, .14, brass(), seg=6, rings=4)
 def legs():
-    """Two A frames; feet at x -9 and 9, z -3 and 3, height 18 to the hub."""
+    """Two A frames; feet at x -9 and 9, z -3 and 3, height 19.2 to the hub."""
     m = Mesh(); st = P(TEAL).worn(P('#17605f'), .3)
     for z in (-3., 3.):
-        s = 1 if z > 0 else -1; hub = (0, 18, 1.95 * s)
+        s = 1 if z > 0 else -1; hub = (0, 19.2, 1.95 * s)
         for x in (-9., 9.): m += sweep([(-.3, -.3), (.3, -.3), (.3, .3), (-.3, .3)], [(x, 2.45, z), hub], st, up=(0, 0, 1))
         for t in (.3, .62):
-            a = [(-9 + 9 * t, 2.45 + 15.55 * t, z + (hub[2] - z) * t), (9 - 9 * t, 2.45 + 15.55 * t, z + (hub[2] - z) * t)]; m += sweep([(-.14, -.14), (.14, -.14), (.14, .14), (-.14, .14)], a, st, up=(0, 1, 0))
-        m += cylinder(.95, .5, iron(), 10, bevel=.1).rot('x', 90 * s).at(0, 18, 1.75 * s) if False else extrude(ell(0, 0, .95, .95, 3), .5, iron(), bevel=.1).at(0, 18, 1.75 if s > 0 else -2.25)
-        for x in (-9, 9): m += box(1.1, .35, 1.1, iron(), .06).at(x, 2.2, z); m += dots([(x * (1 - t), 2.45 + 15.55 * t, z + (hub[2] - z) * t + .36 * s) for t in np.linspace(.08, .9, 11)], .1)
+            a = [(-9 + 9 * t, 2.45 + 16.75 * t, z + (hub[2] - z) * t), (9 - 9 * t, 2.45 + 16.75 * t, z + (hub[2] - z) * t)]; m += sweep([(-.14, -.14), (.14, -.14), (.14, .14), (-.14, .14)], a, st, up=(0, 1, 0))
+        m += cylinder(.95, .5, iron(), 10, bevel=.1).rot('x', 90 * s).at(0, 19.2, 1.75 * s) if False else extrude(ell(0, 0, .95, .95, 3), .5, iron(), bevel=.1).at(0, 19.2, 1.75 if s > 0 else -2.25)
+        for x in (-9, 9): m += box(1.1, .35, 1.1, iron(), .06).at(x, 2.2, z); m += dots([(x * (1 - t), 2.45 + 16.75 * t, z + (hub[2] - z) * t + .36 * s) for t in np.linspace(.08, .9, 11)], .1)
     return m
 
 # ---------------------------------------------------------------- carousel. Animals nobody has seen elsewhere, all heads forward (+x at angle 0 goes round).
@@ -101,9 +101,9 @@ def whale():
     return m + saddle(GOLD).at(-.05, .38, 0) + tube([(.45, .5, 0), (.45, .75, 0)], .04, P(SKY), 4) + ball(.45, .85, 0, .16, cloud('#dff4ff'), .1, seg=7, rings=4)
 def carousel_ride():
     kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .62
-    for i in range(10):
-        a = 36 * i; r = 5.55 if i % 2 == 0 else 4.0; h_ = 1.55 + .45 * (i % 3) / 2; an = (kinds[i % 5]() if i < 5 else kinds[(i * 2 + 1) % 5]()).at(0, h_, r) + tube([(0, .02, r), (0, 5.0, r)], .055, brass().stripes(P(CREAM), 3, axis='v'), 6); m += an.rot('y', a)
-    LOW[0] = 1.; return m
+    for i in range(8):
+        a = 45 * i; r = 5.55 if i % 2 == 0 else 4.0; h_ = 1.55 + .45 * (i % 3) / 2; an = (kinds[i % 5]() if i < 5 else kinds[(i * 2 + 1) % 5]()).at(0, h_, r) + tube([(0, .02, r), (0, 5.0, r)], .055, brass().stripes(P(CREAM), 3, axis='v'), 6); m += an.rot('y', a)
+    LOW[0] = .86; return m
 def carousel_top():
     """Canopy; rim at y 5, drum radius 1.6 comes up to 5."""
     n = 20; g = P(RED); w = P(CREAM); R_ = 8.1; m = Mesh(); prof = [(0.35, 8.4), (2.2, 7.35), (5.2, 6.3), (R_, 5.55)]
@@ -271,7 +271,7 @@ def wagonwheel(): return (torus(.95, .13, P(RED), 18, 6).rot('x', 90) + sum((box
 def popcorn():
     """Box of popcorn, 3.4 tall, for a roof."""
     m = lathe([(1.15, 2.1), (.85, 0)], P(RED).stripes(P(CREAM), 6), 4, phase=45) + disc(1.1, P(CREAM), 4, y=2.0).rot('y', 45)
-    return m + sum((ball(.72 * sin(i * 2.4) * (1 - .1 * (i // 7)), 2.25 + .32 * (i // 7) + .1 * (i % 3), .72 * cos(i * 2.4) * (1 - .1 * (i // 7)), .38, cloud('#ffeeb0', ao=.8), .32, seg=7, rings=5) for i in range(18)), Mesh())
+    return m + sum((ball(.72 * sin(i * 2.4) * (1 - .1 * (i // 7)), 2.25 + .32 * (i // 7) + .1 * (i % 3), .72 * cos(i * 2.4) * (1 - .1 * (i // 7)), .38, cloud('#ffeeb0', ao=.8), .32, seg=7, rings=5) for i in range(14)), Mesh())
 def title():
     """LAST RIDE in bulbs on a painted board, reads towards +z. Origin at the lower middle."""
     o = outline('LAST RIDE', 'bold', 4.0); x0, y0, x1, y1 = o.bounds; o = affinity.translate(o, -(x0 + x1) / 2, .55 - y0); hh = y1 - y0; w = (x1 - x0) / 2 + .8
@@ -299,7 +299,31 @@ def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r
 
 def horizon():
     """Sunset clouds, stored at a quarter of their size round the middle of the map."""
-    return sum((cloudbank().scale(k / 4, k / 4, k / 4, False).yaw(w).at((x - 48) / 4, y / 4, (z - 48) / 4) for x, y, z, w, k in ((-190, 26, 40, -90, 2), (-160, 44, 190, -45, 1.6), (120, 38, 260, 0, 1.8), (-230, 60, 110, -80, 1.2))), Mesh()).paint(cloud('#f6c3a0', rough=.05).glow())
+    return sum((cloudbank().scale(k / 4, k / 4, k / 4, False).yaw(w).at((x - 48) / 4, y / 4, (z - 48) / 4) for x, y, z, w, k in ((-104, 24, 20, -90, 1.2), (-86, 40, 150, -45, 1.), (110, 34, 190, 0, 1.2), (-112, 47, 92, -80, .8))), Mesh()).paint(cloud('#f6c3a0', rough=.05).glow())
+def deckchair(col):
+    """Striped canvas chair, front towards +z."""
+    w = wood('#c99a5c'); m = Mesh()
+    for x in (-.36, .36): m += tube([(x, .05, .55), (x, 1.15, -.5)], .035, w, 4) + tube([(x * .9, .05, -.45), (x * .9, .62, .3)], .035, w, 4)
+    m += box(.8, .06, .06, w).at(0, 1.1, -.48) + box(.72, .06, .06, w).at(0, .58, .28)
+    return m + sheet(lambda a, t: ((a - .5) * .64, 1.12 - .56 * t - .34 * sin(t * pi), -.46 + .74 * t), 2, 5, fabric(col).stripes(fabric(CREAM), 2))
+def netrack():
+    """Fishing net drying on a frame, 2.6 wide, 2 high, floats along the hem."""
+    n = Mat('#7d9a8c', lambda c: h(c.u, c.v, 2) - .5, mode='cutout', alpha=lambda c: ((c.u + c.v) % 4 == 0) | ((c.u - c.v) % 4 == 0)); w = wood('#7a5a3a'); m = box(2.7, .1, .1, w).at(0, 1.95, 0)
+    for x in (-1.25, 1.25): m += box(.1, 2.0, .1, w).at(x, 0, 0) + box(.12, .1, .9, w).at(x, 0, 0)
+    q = sheet(lambda a, t: ((a - .5) * 2.4, 1.95 - 1.6 * t - .18 * sin(a * 3 * pi) ** 2 * t, .22 * sin(a * 2 * tau) * t), 8, 4, n); return m + q + sum((ball(-1.1 + .37 * i, .42 + .06 * (i % 2), .1, .1, P((RED, CREAM, GOLD)[i % 3]), seg=6, rings=4) for i in range(7)), Mesh())
+def lifebuoy():
+    m = Mesh()
+    for i in range(8): m += torus(.42, .12, P(RED if i % 2 else CREAM), 3, 6, 45).rot('y', 45 * i)
+    return m.rot('x', 90)
+def poster(k):
+    """Printed bill, 1.1 x 1.6, flat on a wall at z 0."""
+    a = np.zeros((26, 18, 3)); bg, fg, sp = [(TEAL, CREAM, GOLD), (GOLD, RED, INK), (PLUM, '#e8f4ff', ORANGE)][k]; yy, xx = np.mgrid[0:26, 0:18]; a[:] = rgb(bg); a[(np.floor(np.arctan2(yy - 13.5, xx - 8.5) / pi * 8) % 2 == 0)] = mixc(bg, '#ffffff', .18)
+    d = np.hypot(xx - 8.5, (yy - 13)); a[d < 5.6] = rgb(sp); a[d < 4.7] = rgb(fg)
+    if k == 0: a[(np.abs(d - 4) < .6)] = rgb(RED); a[(np.abs(xx - 8.5) < .6) & (d < 4) | (np.abs(yy - 13) < .6) & (d < 4)] = rgb(RED)
+    if k == 1: a[(np.abs(xx - 8.5) < (yy - 8) * .5) & (yy < 16) & (yy > 8)] = rgb(CREAM)
+    if k == 2: a[12:14, 6] = a[12:14, 11] = rgb(INK); a[15:17, 8:10] = rgb(INK)
+    a[2:4, 3:15] = rgb(fg); a[21:23, 2:16] = rgb(fg); a[2:4, 6:15:4] = rgb(bg); a[21:23, 4:16:5] = rgb(bg); a[0] = a[-1] = rgb(CREAM); a[:, 0] = a[:, -1] = rgb(CREAM)
+    return box(1.125, 1.625, .04, P(CREAM), front=Pic(a))
 def gear(n=12, r=1.3, col=GOLD):
     o = []
     for i in range(n):
@@ -329,7 +353,7 @@ HERO = dict(face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs,
             garland_9=(lambda: garland(9.), 'cloth', 500), garland_14=(lambda: garland(14.), 'cloth', 500), icon_duck=(icon_duck, 'icons', 900), icon_bear=(icon_bear, 'icons', 1200), icon_pot=(icon_pot, 'icons', 500), icon_target=(icon_target, 'icons', 500), icon_head=(icon_head, 'icons', 700), icon_tile=(icon_tile, 'icons', 300),
             mirror_wide=(lambda: mirror(0), 'props', 300), mirror_wave=(lambda: mirror(1), 'props', 300), cannon=(cannon, 'props', 700), telescope=(telescope, 'props', 300), gull=(gull, 'props', 400), rowboat_red=(lambda: rowboat(RED), 'props', 400), rowboat_teal=(lambda: rowboat(TEAL), 'props', 400), icecream=(icecream, 'icons', 700),
             ghost=(ghost, 'ghosts', 500), ghostcart=(ghostcart, 'ghosts', 500), fishsign=(fishsign, 'props', 500), wagonwheel=(wagonwheel, 'props', 400), popcorn=(popcorn, 'icons', 900), misprint=(misprint, 'props', 500), anchor=(anchor, 'props', 300), spare_hare=(spare_hare, 'props', 600),
-            lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), horizon=(horizon, 'sky', 2000), gear=(gear, 'props', 500), claw=(claw, 'icons', 1000), neonstar_pink=(lambda: neonstar('#ff5fa8'), 'cloth', 200), neonstar_blue=(lambda: neonstar('#58d8ff'), 'cloth', 200))
+            lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), horizon=(horizon, 'sky', 2000), gear=(gear, 'props', 500), claw=(claw, 'icons', 1000), deckchair_red=(lambda: deckchair(RED), 'cloth', 200), deckchair_teal=(lambda: deckchair(TEAL), 'cloth', 200), netrack=(netrack, 'props', 300), lifebuoy=(lifebuoy, 'props', 200), poster_wheel=(lambda: poster(0), 'cloth', 20), poster_top=(lambda: poster(1), 'cloth', 20), poster_ghost=(lambda: poster(2), 'cloth', 20), neonstar_pink=(lambda: neonstar('#ff5fa8'), 'cloth', 200), neonstar_blue=(lambda: neonstar('#58d8ff'), 'cloth', 200))
 BASED = {'face', 'train', 'striker', 'cannon', 'icon_duck'}
 def sea():
     """Open water beyond the blocks to the horizon: a ring of large quads with its own coarse texture. Map coordinates, y 0 is the surface."""
@@ -349,6 +373,17 @@ def sea():
     for q in (v, w): # stored at a quarter of its size round the middle of the map
         for i in range(0, len(q), 8): q[i] = (q[i] - 48) / 4; q[i + 1] = round(q[i + 1] / 4, 4); q[i + 2] = (q[i + 2] - 48) / 4
     json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/sea', mode='solid', smooth=False, vertices=v), dict(texture='paintedprophunt:scenery/last_ride/land', mode='solid', smooth=False, vertices=w)], collision=[]), open(ASSETS + '/scenery/last_ride/sea.json', 'w')); print('sea', len(v) // 32, 'quads')
+def sunset():
+    """Pixel sunset: a dithered band of evening colours along the western horizon and the light of the sun on the water. Glowing, stored at a quarter of its size."""
+    D = ASSETS + '/textures/scenery/last_ride/'; W_, H_ = 512, 48; B_ = np.array([[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22], [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25], [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21]]) / 64.
+    yy, xx = np.mgrid[0:H_, 0:W_]; t = 1 - yy / (H_ - 1.); side = np.abs(xx / (W_ - 1.) * 2 - 1); d = B_[yy % 8, xx % 8]; C_ = np.array([rgb(c) for c in ('#ffd58a', '#ffbd72', '#ff9f68', '#f58a7c', '#d97f97', '#a97fae')]); i = np.clip(np.floor(t * 6.2 + side * .8 + d - .5), 0, 5).astype(int); al = (1 - t) ** 1.1 * 1.25 * (1 - side ** 3) > d
+    Image.fromarray(np.dstack([(C_[i] * 255).astype(np.uint8), (al * 255).astype(np.uint8)])).save(D + 'dusk.png'); n = 128; yy, xx = np.mgrid[0:64, 0:n]; q = 1 - np.abs(yy - 31.5) / 32; g = (mats.h(xx // 5, yy, 3) < .52 * q ** 1.6 * (1.1 - xx / n * .55)); Image.fromarray(np.dstack([np.full((64, n), 255, np.uint8), np.where(mats.h(xx // 5, yy, 4) > .6, 232, 196).astype(np.uint8), np.where(mats.h(xx // 5, yy, 4) > .6, 176, 116).astype(np.uint8), (g * 255).astype(np.uint8)])).save(D + 'glitter.png')
+    v, w, seg = [], [], 16; r = 41.; P_ = lambda j: (r * cos(pi - 1.75 + 3.5 * j / seg), r * sin(pi - 1.75 + 3.5 * j / seg))
+    for j in range(seg):
+        (x0, z0), (x1, z1) = P_(j), P_(j + 1); m = unit(np.array([-(x0 + x1), 0, -(z0 + z1)])); u0, u1 = j / seg, (j + 1) / seg; q = [(x0, 11, z0, u0, 0), (x0, .9, z0, u0, 1), (x1, .9, z1, u1, 1), (x1, 11, z1, u1, 0)]; c = np.cross(np.array(q[1][:3]) - q[0][:3], np.array(q[2][:3]) - q[0][:3]); q = q if c @ m > 0 else q[::-1]
+        for p in q: v += [round(float(t), 4) for t in (*p, *m)]
+    for x0, x1, u0, u1 in ((-39, -26, 1, .5), (-26, -12.2, .5, 0)): w += [x0, 0, -4, u0, 0, 0, 1, 0, x0, 0, 12, u0, 1, 0, 1, 0, x1, 0, 12, u1, 1, 0, 1, 0, x1, 0, -4, u1, 0, 0, 1, 0]
+    json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/dusk', mode='glow', smooth=False, vertices=v)], collision=[]), open(ASSETS + '/scenery/last_ride/dusk.json', 'w')); json.dump(dict(groups=[dict(texture='paintedprophunt:scenery/last_ride/glitter', mode='glow', smooth=False, vertices=w)], collision=[]), open(ASSETS + '/scenery/last_ride/glitter.json', 'w'))
 def main():
     k = Kit('last_ride'); want = set(sys.argv[1:]); sheets = {v[1] for n, v in HERO.items() if n in want}
     for n, (f, sh, bud) in HERO.items():
@@ -360,7 +395,7 @@ def main():
         p = ASSETS + '/scenery/last_ride/%s.json' % n; d = json.load(open(p)); f = lambda v, q: int(v) if float(v).is_integer() else round(v, q)
         for g in d['groups']: g['vertices'] = [f(v, (3, 3, 3, 5, 5, 2, 2, 2)[i % 8]) for i, v in enumerate(g['vertices'])]
         json.dump(d, open(p, 'w'), separators=(',', ':'))
-    if not want or 'sea' in want: sea()
+    if not want or 'sea' in want: sea(); sunset()
     for f in os.listdir(ASSETS + '/textures/scenery/last_ride'):
         p = ASSETS + '/textures/scenery/last_ride/' + f; im = Image.open(p)
         if im.mode == 'RGBA' and im.getextrema()[3][0] == 255: im.convert('RGB').quantize(256, dither=Image.Dither.NONE).save(p, optimize=True)

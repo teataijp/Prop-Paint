@@ -132,6 +132,9 @@
     ]
   },
   "protected": [
+    {"name": "carousel", "region": {"from": [14, 9, 34], "to": [28, 14, 42]}},
+    {"name": "carousel north", "region": {"from": [17, 9, 31], "to": [25, 14, 33]}},
+    {"name": "carousel south", "region": {"from": [17, 9, 43], "to": [25, 14, 45]}},
     {"name": "sea", "region": {"from": [0, 0, 32], "to": [95, 3, 95]}},
     {"name": "wagon roof", "region": {"from": [39, 14, 6], "to": [53, 26, 13]}},
     {"name": "station roof", "region": {"from": [38, 19, 59], "to": [58, 26, 69]}},
@@ -141,7 +144,7 @@
     {"mesh": "last_ride/face", "pos": [46.5, 9, 26.5], "yaw": 180},
     {"mesh": "last_ride/tent_roof", "pos": [76.5, 9, 41.5], "yaw": 0},
     {"mesh": "last_ride/legs", "pos": [21, 9, 70], "yaw": 0},
-    {"mesh": "last_ride/wheel", "pos": [21, 27, 70], "yaw": 0, "motion": {"type": "spin", "axis": "z", "degrees_per_second": 5}},
+    {"mesh": "last_ride/wheel", "pos": [21, 28.2, 70], "yaw": 0, "motion": {"type": "spin", "axis": "z", "degrees_per_second": 5}},
     {"mesh": "last_ride/carousel_ride", "pos": [21.5, 9.5, 38.5], "yaw": 0, "motion": {"type": "spin", "axis": "y", "degrees_per_second": 14}},
     {"mesh": "last_ride/carousel_top", "pos": [21.5, 9.1, 38.5], "yaw": 0, "motion": {"type": "spin", "axis": "y", "degrees_per_second": 14}},
     {"mesh": "last_ride/balloon", "pos": [38, 9, 87], "yaw": 0, "motion": {"type": "bob", "height": 0.18, "seconds": 7}},
@@ -149,84 +152,86 @@
     {"mesh": "last_ride/title", "pos": [47.5, 19, 61.2], "yaw": 180},
     {"mesh": "last_ride/sea", "pos": [48, 3.86, 48], "yaw": 0, "scale": 4},
     {"mesh": "last_ride/horizon", "pos": [48, 0, 48], "yaw": 0, "scale": 4},
+    {"mesh": "last_ride/dusk", "pos": [48, 0, 48], "yaw": 0, "scale": 4},
+    {"mesh": "last_ride/glitter", "pos": [48, 3.95, 48], "yaw": 0, "scale": 4},
     {
       "mesh": "last_ride/gondola_red",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.0}
     },
     {
       "mesh": "last_ride/gondola_gold",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.0833}
     },
     {
       "mesh": "last_ride/gondola_teal",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.1667}
     },
     {
       "mesh": "last_ride/gondola_red",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.25}
     },
     {
       "mesh": "last_ride/gondola_gold",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.3333}
     },
     {
       "mesh": "last_ride/gondola_teal",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.4167}
     },
     {
       "mesh": "last_ride/gondola_red",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.5}
     },
     {
       "mesh": "last_ride/gondola_gold",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.5833}
     },
     {
       "mesh": "last_ride/gondola_teal",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.6667}
     },
     {
       "mesh": "last_ride/gondola_red",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.75}
     },
     {
       "mesh": "last_ride/gondola_gold",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.8333}
     },
     {
       "mesh": "last_ride/gondola_teal",
-      "pos": [21, 27, 70],
+      "pos": [21, 28.2, 70],
       "yaw": 0,
       "motion": {"type": "orbit", "axis": "z", "degrees_per_second": 5, "radius": 13, "phase": 0.9167}
     },
-    {"mesh": "last_ride/track_0", "pos": [61.0, 17.0, 65.0], "yaw": 0},
+    {"mesh": "last_ride/track_0", "pos": [60.0, 19.0, 65.0], "yaw": 0},
     {"mesh": "last_ride/track_1", "pos": [93.0, 26.0, 56.0], "yaw": 0},
-    {"mesh": "last_ride/track_2", "pos": [89.0, 21.0, 22.0], "yaw": 0},
+    {"mesh": "last_ride/track_2", "pos": [89.0, 22.0, 22.0], "yaw": 0},
     {"mesh": "last_ride/track_3", "pos": [56.0, 17.0, 29.0], "yaw": 0},
-    {"mesh": "last_ride/track_4", "pos": [33.0, 18.0, 51.0], "yaw": 0},
-    {"mesh": "last_ride/timber_0", "pos": [74.0, 9.0, 66.0], "yaw": 0},
+    {"mesh": "last_ride/track_4", "pos": [33.0, 19.0, 51.0], "yaw": 0},
+    {"mesh": "last_ride/timber_0", "pos": [73.0, 9.0, 66.0], "yaw": 0},
     {"mesh": "last_ride/timber_1", "pos": [37.0, 9.0, 33.0], "yaw": 0},
     {"mesh": "last_ride/awning_red", "pos": [44, 13, 33], "yaw": -90},
     {"mesh": "last_ride/icon_bear", "pos": [41.5, 14, 33], "yaw": -90, "motion": {"type": "swing", "axis": "y", "degrees": 14, "seconds": 6}},
@@ -286,6 +291,38 @@
     {"mesh": "last_ride/lighthouse", "pos": [-46, 4.4, 118], "yaw": 30},
     {"mesh": "last_ride/sailboat", "pos": [-34, 3.6, 62], "yaw": 110, "scale": 1.6},
     {"mesh": "last_ride/sailboat", "pos": [58, 3.6, 136], "yaw": 60, "scale": 1.6},
+    {"mesh": "last_ride/garland_14", "pos": [38.2, 14.4, 13.4], "yaw": 90},
+    {"mesh": "last_ride/garland_14", "pos": [54.8, 14.4, 13.4], "yaw": 90},
+    {"mesh": "last_ride/deckchair_red", "pos": [8.5, 9, 63.5], "yaw": 90},
+    {"mesh": "last_ride/deckchair_teal", "pos": [8.5, 9, 65], "yaw": 90},
+    {"mesh": "last_ride/deckchair_red", "pos": [7.8, 9, 68.5], "yaw": 90},
+    {"mesh": "last_ride/deckchair_teal", "pos": [89.8, 9, 51], "yaw": -90},
+    {"mesh": "last_ride/deckchair_red", "pos": [90.2, 9, 60.5], "yaw": -90},
+    {"mesh": "last_ride/deckchair_teal", "pos": [90.2, 9, 62], "yaw": -90},
+    {"mesh": "last_ride/deckchair_red", "pos": [47.6, 9, 88.4], "yaw": 0},
+    {"mesh": "last_ride/deckchair_teal", "pos": [49, 9, 88.4], "yaw": 0},
+    {"mesh": "last_ride/deckchair_red", "pos": [74.6, 9, 78.4], "yaw": 0},
+    {"mesh": "last_ride/deckchair_teal", "pos": [81.5, 9, 78.4], "yaw": 0},
+    {"mesh": "last_ride/deckchair_red", "pos": [8.2, 9, 48.6], "yaw": 90},
+    {"mesh": "last_ride/netrack", "pos": [82, 9, 77.9], "yaw": 0},
+    {"mesh": "last_ride/netrack", "pos": [58.6, 9, 82], "yaw": 90},
+    {"mesh": "last_ride/netrack", "pos": [90.6, 9, 68.4], "yaw": 90},
+    {"mesh": "last_ride/netrack", "pos": [38, 5, 82.8], "yaw": 90},
+    {"mesh": "last_ride/lifebuoy", "pos": [9.98, 10.6, 53], "yaw": 90},
+    {"mesh": "last_ride/lifebuoy", "pos": [58.129999999999995, 10.8, 68.6], "yaw": -90},
+    {"mesh": "last_ride/lifebuoy", "pos": [61.85, 10.7, 68], "yaw": 90},
+    {"mesh": "last_ride/lifebuoy", "pos": [35, 10.0, 86.68], "yaw": 90},
+    {"mesh": "last_ride/lifebuoy", "pos": [22.5, 10.6, 79.15], "yaw": 0},
+    {"mesh": "last_ride/poster_wheel", "pos": [27, 9.4, 47.95], "yaw": 180},
+    {"mesh": "last_ride/poster_top", "pos": [24.5, 9.6, 47.95], "yaw": 180},
+    {"mesh": "last_ride/poster_ghost", "pos": [61.95, 9.8, 65.5], "yaw": 90},
+    {"mesh": "last_ride/poster_wheel", "pos": [58.05, 9.8, 67.2], "yaw": -90},
+    {"mesh": "last_ride/poster_top", "pos": [36.95, 9.8, 67.3], "yaw": 90},
+    {"mesh": "last_ride/poster_ghost", "pos": [31.05, 9.8, 50.5], "yaw": -90},
+    {"mesh": "last_ride/poster_top", "pos": [72.5, 9.8, 60.95], "yaw": 180},
+    {"mesh": "last_ride/poster_wheel", "pos": [81.5, 9.8, 60.95], "yaw": 180},
+    {"mesh": "last_ride/poster_ghost", "pos": [88.05, 9.8, 64], "yaw": -90},
+    {"mesh": "last_ride/poster_top", "pos": [88.05, 9.8, 70], "yaw": -90},
     {"mesh": "last_ride/gear", "pos": [12.1, 6.2, 59.25], "yaw": 0, "motion": {"type": "spin", "axis": "z", "degrees_per_second": 16, "phase": 0}},
     {
       "mesh": "last_ride/gear",
@@ -314,6 +351,26 @@
     {"mesh": "last_ride/neonstar_pink", "pos": [47.5, 12.1, 69.6], "yaw": 180, "scale": 0.7}
   ],
   "texts": [
+    {
+      "text": "HA",
+      "pos": [37.4, 14.2, 25.2],
+      "yaw": 180,
+      "size": 1.4,
+      "style": "marker",
+      "color": "#ffd45a",
+      "outline": "#2b2440",
+      "motion": {"type": "swing", "axis": "z", "degrees": 5, "seconds": 2.4}
+    },
+    {
+      "text": "HA",
+      "pos": [55.6, 14.2, 25.2],
+      "yaw": 180,
+      "size": 1.4,
+      "style": "marker",
+      "color": "#ffd45a",
+      "outline": "#2b2440",
+      "motion": {"type": "swing", "axis": "z", "degrees": 5, "seconds": 2.4, "phase": 0.5}
+    },
     {"text": "MIRRORS", "pos": [20.5, 12.6, 47.85], "yaw": 180, "size": 1.0, "style": "bold", "color": "#ffd45a", "outline": "#2b2440"},
     {"text": "ARCADE", "pos": [47.5, 12.55, 57.85], "yaw": 180, "size": 1.0, "style": "bold", "color": "#7fe0dc", "outline": "#2b2440", "glow": true},
     {
