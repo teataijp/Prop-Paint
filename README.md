@@ -40,6 +40,21 @@ with an NBT editor. The file disappears as soon as the things have been given ba
 
 Alone? `/paint test` gives you the whole round without victory checks. On the desk, the green cutting mat lets everybody try shapes and paint.
 
+## Maps
+
+| Map | Where you are | Players |
+|---|---|---|
+| **Do Not Touch** | An art museum: galleries, a whale over the great hall, sculpture court, café, shop and depot. Hiders can climb into the pictures | 4 to 16 |
+| **Grandma's House** | You are as tall as a teacup. Crawl under the sofa, over the dining table and through the attic | 4 to 16 |
+| **Closing Time** | A department store after hours, three floors round a balloon giraffe, with an escalator | 6 to 16 |
+| **Detention** | An old school on four levels with classrooms, gym, library, theatre and a courtyard | 4 to 16 |
+| **Last Ride** | A fairground on a pier at sunset, with a big wheel, a coaster and a tent | 6 to 16 |
+| **Test Arena** | The small painter's yard for quick rounds | 2 to 12 |
+
+**Inside the pictures.** Stand before a picture in the museum and hold **Shift**: you sink into it until less than one pixel is left outside. **W A S D** move you pixel by
+pixel, a left click turns you, **F** paints you in front of the picture, **Space** steps out. When the preparation ends, ropes keep seekers at least one block away
+from every picture, so nobody can look along the wall. They can still shoot. Minecraft's own paintings can be copied like a block and make an empty canvas of their size.
+
 ## Controls
 
 | Who | Key | Action |
@@ -47,6 +62,7 @@ Alone? `/paint test` gives you the whole round without victory checks. On the de
 | Hider | Right-click | copy a placed block or mob |
 | Hider | R / G | back to the white figure / taunt |
 | Hider | hold Shift 2 s, then A / D | attach, then turn by a quarter |
+| Hider in a picture | W A S D / left-click / Space | move by a pixel / turn / step out |
 | Everyone in a round | F | open or close the paint editor |
 | Hider | mouse wheel | zoom, all the way in is first person (seekers are always in first person, except while painting) |
 | Seeker | left-click / hold Shift | fire / crawl |
@@ -79,8 +95,8 @@ drops, the match pauses. Settings, limits and defaults: [docs/CONFIGURATION.md](
 ## Own maps and taunts
 
 - **Maps:** a folder with `map.json`, vanilla structure files and `preview.png` in `<server>/paintedprophunt/maps/<name>/`, then `/paint reload`. Start from
-  [examples/maps/test_arena](examples/maps/test_arena) and read [docs/MAP_AUTHORING.md](docs/MAP_AUTHORING.md). *Grandma's House*, *Closing Time* and *Detention* are separate
-  projects and will use the same format.
+  [examples/maps/test_arena](examples/maps/test_arena) and read [docs/MAP_AUTHORING.md](docs/MAP_AUTHORING.md). Custom
+  meshes, floating letters, pictures and ropes are described in [docs/SCENERY.md](docs/SCENERY.md).
 - **Taunts:** `.ogg` clips of up to six seconds in `<server>/paintedprophunt/taunts/`, see [docs/TAUNTS.md](docs/TAUNTS.md). Players get them automatically.
 
 ## What has been tested, and known limits

@@ -108,8 +108,7 @@ Natural spawning, day and weather changes, fire, flowing water, falling sand, gr
 - `tools/preview/build.py` builds structures from Python, with fence, pane, wall and stair connections. `tools/preview/reach.py` lists where a body of a given size can get to. `tools/assets/map.py` uses both for the test arena (`map.py look DIR` renders its views).
 - The desk (`data/paintedprophunt/desk/desk.json`) uses the same format with only `format`, `pieces`, `bounds`, `time`, `weather`, `dressing`, `practice` (regions whose blocks may be copied in the lobby) and `markers` (`spawn` is required; the lobby uses `panel`, `practice`, `trial_taunts`, `map_display`, `settings_board`, `exhibit_0` to `exhibit_11`). A sketchbook page is three markers: its middle, and with `_right` and `_top` the points one block further along its edges.
 
-## The three planned maps
-These are separate projects and not part of this repository. Notes for whoever builds them:
-- **Grandma's House**: suggested id `paintedprophunt:grandmas_house`. An oversized home gives crawl room under sofas and beds. Watch ceilings: keep 3 clear blocks under lamps. The garage or cellar suits the waiting room.
-- **Closing Time**: suggested id `paintedprophunt:closing_time`. Shelves repeat, so small forms hide well; break long aisles with displays so one glance does not clear a row. Roller shutters are `slide` doors. Use `time` 13000 or later with plenty of placed light.
-- **Detention**: suggested id `paintedprophunt:detention`. Corridors need side doors for loops. Lockers and desks repeat; vents make crawlspaces. Vanilla doors are too low, use 3 high openings or `slide` doors.
+## The five large maps
+They are built by generators and use everything this format and [SCENERY.md](SCENERY.md) offer; each has a design document in [design/maps](design/maps).
+`tools/assets/map_museum.py`, `map_grandma.py`, `map_closing_time.py`, `map_detention.py` and `map_ride.py` write the structures and `map.json`, the scripts of
+similar names in `tools/mesh/` write the meshes ([MESH_KIT.md](MESH_KIT.md)). Run `tools/preview/audit.py <map>` after every change: it checks size, reach, light, sight and block families.
