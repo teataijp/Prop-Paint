@@ -146,7 +146,6 @@ public final class GameTests {
         t.check(t.get(() -> Services.game.open()), "session open");
         // New Nether chunks take a while; entities there are only tracked and ticked once they are complete.
         t.until(6000, "chunks", () -> w.level.isPositionEntityTicking(new BlockPos(0, 201, 0)) && w.level.isPositionEntityTicking(new BlockPos(24, 201, 0)) && w.level.isPositionEntityTicking(new BlockPos(44, 201, 0)));
-        t.run(() -> Services.game.settings());
         w.set(MatchSettings.DEFAULT);
         t.ticks(3);
         for (Bot b : l) t.run(b::clearInbox);
@@ -162,6 +161,7 @@ public final class GameTests {
             w.cmd(a.player, "paint set prepare 601"); w.hears(a, "set.range"); t.check(Services.game.settings().prepareSeconds() == 180, "601 refused");
             w.cmd(a.player, "paint set prepare 600"); t.check(Services.game.settings().prepareSeconds() == 600, "600 works");
             Bot b = t.bot("Ben");
+            t.run(() -> t.server.getPlayerList().deop(b.player.getGameProfile())); // the list outlives a run
             t.ticks(22);
             t.check(t.get(() -> b.last(GameNet.Settings.class).settings().prepareSeconds()) == 600, "everyone sees the settings");
             t.check(!t.get(() -> b.last(GameNet.State.class).host()), "Ben is no host");

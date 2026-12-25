@@ -158,7 +158,7 @@ public final class ScenarioTests {
             t.run(() -> { NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerTickEvent.Post.class, g.tick); t.server.tickRateManager().setTickRate(100); });
             try { body.run(t, g); }
             finally {
-                t.run(() -> { t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint close"); NeoForge.EVENT_BUS.unregister(g.tick); t.server.tickRateManager().setTickRate(20); });
+                t.run(() -> { t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint close"); for (String n : t.server.getPlayerList().getOps().getUserList()) t.server.getProfileCache().get(n).ifPresent(t.server.getPlayerList()::deop); NeoForge.EVENT_BUS.unregister(g.tick); t.server.tickRateManager().setTickRate(20); });
                 t.check(!Services.game.open(), "closed");
             }
         });

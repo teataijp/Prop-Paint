@@ -497,7 +497,7 @@ public final class FormTests {
         t.ticks(3);
         t.run(() -> { t.check(a.player.getPose() == net.minecraft.world.entity.Pose.STANDING && Math.abs(a.player.getBbHeight() - 0.9) < 1e-4, "no sneaking pose"); a.player.setShiftKeyDown(false); });
         Mob pig = t.get(() -> { Mob m = EntityType.PIG.create(s.level); m.setNoAi(true); m.moveTo(s.v(2, 0, 0.5)); s.level.addFreshEntity(m); return m; });
-        t.run(() -> { s.copyMob(a, pig); t.check(p.appearance.kind() == Appearance.Kind.ENTITY, "pig"); pig.discard(); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
+        t.run(() -> { s.copyMob(a, pig); t.check(p.appearance.kind() == Appearance.Kind.ENTITY, "pig: " + a.last(FormNet.Refused.class) + " from " + a.player.position() + " eye " + a.player.getEyeHeight() + ", pig at " + pig.position() + " " + pig.isAlive() + " " + Sources.copyable(pig) + ", range " + a.player.entityInteractionRange()); pig.discard(); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
         t.ticks(2);
         t.run(() -> t.check(s.shot(s.v(0.9, 0.8, -3), s.v(0.9, 0.8, 3)) != null && s.shot(s.v(0.97, 0.8, -3), s.v(0.97, 0.8, 3)) == null, "mob hitbox"));
     }
