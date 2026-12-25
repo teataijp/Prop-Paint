@@ -1,0 +1,57 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/play+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:33:42Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/play: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/play: /paint start -> 
+[PPTEST]   tour/play: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/play: STEP OK match-two-hiders 4811 ms
+[PPTEST]   tour/play: shot preview-before brightness=96 varied=99%
+[PPTEST]   tour/play: shot preview-own-view brightness=97 varied=99%
+[PPTEST]   tour/play: shot preview-second-client brightness=99 varied=99%
+[PPTEST]   tour/play: shot preview-on-a-slab brightness=104 varied=99%
+[PPTEST]   tour/play: STEP OK lock-preview 6694 ms
+[PPTEST]   tour/play: shot stack-aim brightness=102 varied=99%
+[PPTEST]   tour/play: shot stack-preview brightness=102 varied=98%
+[PPTEST]   tour/play: shot stacked brightness=98 varied=99%
+[PPTEST]   tour/play: STEP OK stack 14279 ms
+[PPTEST]   tour/play: shot fallen brightness=96 varied=99%
+[PPTEST]   tour/play: STEP OK support-leaves 1530 ms
+[PPTEST]   tour/play: CLIMB disguised: from (34.5, 84.0, 31.5) to (34.5, 85.0, 29.418618465152196), stair BlockPos{x=34, y=84, z=29} rising north, up 1.0, yaw -180.0
+[PPTEST]   tour/play: shot climb-disguised brightness=98 varied=99%
+[PPTEST]   tour/play: CLIMB real: from (36.5, 84.0, 31.5) to (36.5, 85.0, 29.267110453730695), stair BlockPos{x=36, y=84, z=29} rising north, up 1.0, yaw -180.0
+[PPTEST]   tour/play: shot climb-real brightness=103 varied=99%
+[PPTEST]   tour/play: shot standing-on-a-stair brightness=90 varied=99%
+[PPTEST]   tour/play: STEP OK stand-on-disguised-stair 10853 ms
+[PPTEST]   tour/play: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/play: STEP OK cleanup 300 ms
+[PPTEST]   tour/play: /paint start -> 
+[PPTEST]   tour/play: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/play: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/play: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/play: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/play: STEP OK match-seeker 6461 ms
+[PPTEST]   tour/play: shot outline-half-covered brightness=99 varied=99%
+[PPTEST]   tour/play: OUTLINE points on the pillar 0 of 588, beside it 51
+[PPTEST]   tour/play: shot outline-fully-covered brightness=108 varied=99%
+[PPTEST]   tour/play: STEP OK outline-ends-at-cover 4169 ms
+[PPTEST]   tour/play: shot in-view brightness=88 varied=99%
+[PPTEST]   tour/play: VIEW looked for 3.0 s, counted 3.01 s
+[PPTEST]   tour/play: VIEW looked for 3.0 s, counted 2.91 s
+[PPTEST]   tour/play: VIEW looked for 0.15 s, counted 0.00 s
+[PPTEST]   tour/play: VIEW behind a wall counted 0.0 s
+[PPTEST]   tour/play: STEP OK time-in-view 19239 ms
+[PPTEST]   tour/play: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/play: STEP OK cleanup 296 ms
+[PPTEST]   tour/play: Actor glErrors={} heapMb=428
+[PPTEST]   tour/play: Camera glErrors={} heapMb=439
+[PPTEST]   tour/play: STEP OK gl-errors 196 ms
+[PPTEST]   tour/play: TOUR ok=8 skipped=0 failed=[]
+[PPTEST] PASS tour/play (118619 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
