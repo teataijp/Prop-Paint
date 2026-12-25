@@ -3,19 +3,18 @@ Every maker returns a Mesh with its foot at the origin, looking south. Textures 
 import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from lobby_mesh import Mesh, V, rot, yaw, shades, noise, put, field, rgb
+from lobby_mesh import BAYER, RES, Mesh, V, rot, yaw, shades, noise, put, field, rgb
 T = Mesh.textures
 PAPER, INK = ['#d2c2a6', '#ecdfc4', '#f8f0dc', '#fffaec', '#fffef8'], '#35293f'
 RED = ['#6e1420', '#96202a', '#bf2f2f', '#dc4636', '#f0644a', '#ff8f6b']; SUN = ['#8a4d10', '#bd7414', '#e59d1e', '#f8bf35', '#ffd75e', '#ffedA0']; TEAL = ['#0d4650', '#14626a', '#1c8285', '#2ea39c', '#55c2b1', '#94e0c9']
 PINK = ['#9a2f5e', '#c4467c', '#e4659a', '#f585b1', '#ffa9c8', '#ffd3e2']; STEEL = ['#4a5163', '#6f788b', '#98a2b3', '#bfc8d3', '#e0e6ea', '#ffffff']; WOOD = ['#8a5a34', '#a8713f', '#c48a50', '#d9a468', '#e9be86', '#f5d6a6']
 NAVY = ['#141c40', '#1d2a5c', '#27397a', '#35509a', '#4b6cb8']; LIME = ['#3c6a1f', '#568f28', '#78b634', '#9bd44a', '#c2ec78', '#e2f8ae']; SKY = ['#1d5a94', '#2b7cc0', '#409fe0', '#69bdf0', '#9ad8fa', '#d2f0ff']; ORANGE = ['#8c3a10', '#bd5616', '#e4761f', '#f89737', '#ffb765', '#ffd9a0']
 
-def shadow(m, pts, y=.02, tex='shadow', mode='translucent'):
+def shadow(m, pts, y=.02):
     """Soft contact shadows: [(x, z, rx, rz)] discs just over the table."""
-    for i, (x, z, rx, rz) in enumerate(pts): h = y + i * .004; m.quad(tex, [(x - rx, h, z + rz), (x + rx, h, z + rz), (x + rx, h, z - rz), (x - rx, h, z - rz)], [(0, 1), (1, 1), (1, 0), (0, 0)], None, mode)
-def soft(n, colour, alpha, power=1.6, steps=0):
-    x, y = field(n, n); d = np.clip(1 - np.hypot(x - n / 2, y - n / 2) / (n / 2), 0, 1); a = d ** power if power > 0 else np.minimum(1, d * 4)
-    if steps: a = np.round(a * steps) / steps
+    for i, (x, z, rx, rz) in enumerate(pts): h = y + i * .004; m.quad('shadow', [(x - rx, h, z + rz), (x + rx, h, z + rz), (x + rx, h, z - rz), (x - rx, h, z - rz)], [(0, 1), (1, 1), (1, 0), (0, 0)], None, 'translucent')
+def soft(n, colour, alpha, power=1.6):
+    x, y = field(n, n); d = np.clip(1 - np.hypot(x - n / 2, y - n / 2) / (n / 2), 0, 1); a = d ** power
     t = np.zeros((n, n, 4), np.uint8); t[..., :3] = rgb(colour); t[..., 3] = a * alpha; return t
 def base_textures():
     T['shadow'] = soft(48, '#2a1626', 150, 1.1)
@@ -81,7 +80,7 @@ def note(w=7.4, colour=SUN):
     """Sticky note, one corner curling up."""
     n = 118; m = Mesh(); x, y = field(n, n); t = shades(.72 + noise(n, n, 30, 8, 6) * .18 - .3 * (y < 16) * (1 - y / 16), colour[2:]); T['note'] = t
     def f(u, v): k = max(0, u + (1 - v) - 1.45); return ((u - .5) * w, .035 + k * k * 4.2, (.5 - v) * w + k * k * -.8)
-    m.grid('note', f, 10, 10, both=False); m.grid('note', f, 10, 10, flip=True); return m
+    m.grid('note', f, 10, 10, both=True); return m
 
 # ---------------------------------------------------------------- mug, steam
 def mug(r=4.1, h=8.6, handle=90):
@@ -92,7 +91,6 @@ def mug(r=4.1, h=8.6, handle=90):
     m.lathe('mug', [(r * .8, 0), (r * .9, .22), (r * .95, .8), (r, 2.4), (r, h - .3)], 28); T['mug_lip'] = shades(np.full((8, 64), .8) + noise(64, 8, 8) * .2, ['#d8c7ae', '#f3e8d6', '#ffffff'])
     m.lathe('mug_lip', [(r, h - .3), (r - .08, h - .05), (r - .28, h + .04), (r - .48, h - .05), (r - .55, h - .3)], 28); m.lathe('mug_lip', [(r - .55, h - .3), (r - .55, h - 1.3)], 28)
     n = 128; x, y = field(n, n); d = np.hypot(x - n / 2, y - n / 2); g = np.arctan2(y - n / 2, x - n / 2); c = shades(.42 + .38 * np.sin(d / 5.5 + g) * np.clip(1 - d / 60, 0, 1) + .15 * noise(n, n, 6), ['#3a1f14', '#5a3220', '#7c4a2c', '#a86e42', '#d6a470', '#f0d2a4']); put(c, d > n / 2 - 5, '#d6a470'); T['coffee'] = c
-    m.quad('coffee', [(-r, h - 1.1, r), (r, h - 1.1, r), (r, h - 1.1, -r), (-r, h - 1.1, -r)], [(0, 1), (1, 1), (1, 0), (0, 0)]) if False else m.grid('coffee', lambda u, q: ((r - .5) * q * math.sin(u * 2 * math.pi), h - 1.1, (r - .5) * q * math.cos(u * 2 * math.pi)), 0, 0, us=[0], vs=[0]) if False else None
     R = r - .5
     for i in range(24):
         p, q = i / 24 * 2 * math.pi, (i + 1) / 24 * 2 * math.pi; P = [(0, h - 1.1, 0), (R * math.sin(p), h - 1.1, R * math.cos(p)), (R * math.sin(q), h - 1.1, R * math.cos(q))]; U = [(.5 + z[0] / R / 2, .5 + z[2] / R / 2) for z in P]; m.quad('coffee', P + [P[2]], U + [U[2]], [(0, 1, 0)] * 4)
@@ -122,7 +120,7 @@ def tin(r=4.4, h=8.2, front=0):
     T['drip'] = d
     def run(u, v):
         deg = -52 + 102 * u; L = length(deg); near = min(abs(deg - c) / b for c, b, l in lobes); fat = .42 * max(.18, 1 - near * near) ** .5; q = (1 - v) * (L + 1.1); a = math.radians(deg)
-        if q < .55: rr, yy = r - .5 + q * .35, h - .75 + q * 1.5 + 0
+        if q < .55: rr, yy = r - .5 + q * .35, h - .75 + q * 1.5
         elif q < 1.1: k = (q - .55) / .55; rr, yy = r - .3 + k * .62, h + .09 + .1 * math.sin(k * math.pi)
         else: k = (q - 1.1) / max(.01, L); rr, yy = r + .06 + .27 * (k < .02) + fat * (.55 + .75 * k) * (1 if k < .93 else max(0, (1 - k) / .07) ** .5), h + .02 - k * L
         return V(rr * math.sin(a), max(.03, yy), rr * math.cos(a))
@@ -156,7 +154,7 @@ def cone(H, d, floor=0., r0=5., r1=9.5):
     """Light of the lamp: a cone from the shade to the table, fading downwards."""
     m = Mesh(); w, h = 8, 64; t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#ffe2a0'); t[..., 3] = np.round((1 - field(w, h)[1] / h) ** 1.3 * 20); T['beam'] = t
     a = H + d * 5.1; b = H + d * ((floor + .1 - H[1]) / d[1]); x = np.cross(d, (0, 0, 1)); x /= np.linalg.norm(x); z = np.cross(d, x)
-    def f(u, v): g = 2 * math.pi * u; q = 1 - v; c = a + (b - a) * q; r = r0 + (r1 - r0) * q; e0 = c + (x * math.cos(g) + z * math.sin(g)) * r; e1 = c + V(math.sin(g) * 0 + 1, 0, 0) * 0 + (x * math.cos(g) + z * math.sin(g)) * r; e1 = e1 + V(0, (floor + .1 - e1[1]) * q ** 8, 0); return e1
+    def f(u, v): g = 2 * math.pi * u; q = 1 - v; c = a + (b - a) * q; r = r0 + (r1 - r0) * q; e = c + (x * math.cos(g) + z * math.sin(g)) * r; return e + V(0, (floor + .1 - e[1]) * q ** 8, 0)
     m.grid('beam', f, 24, 4, mode='translucent', both=True); return m, b
 
 # ---------------------------------------------------------------- pencils, tape, paper
@@ -188,7 +186,7 @@ def crumple(r=1.6, seed=1):
 def card(w=5.6, h=2.1, col=None):
     """Folded place card; the client letters its front, which stands upright."""
     m = Mesh(); a, b = int(w * 16), int(h * 16) + 10; x, y = field(a, b); t = shades(.88 + noise(a, b, 20) * .1, PAPER); put(t, y < 4, col or SUN, .6 + noise(a, b, 7) * .3); T['card_%d' % rgb((col or SUN)[2])[2]] = t; n = 'card_%d' % rgb((col or SUN)[2])[2]
-    m.box(n, (-w / 2, 0, -.14), (w / 2, h, 0), bevel=.03); m.grid(n, lambda u, v: V((.5 - u) * w, h * v, -.14 - (1 - v) * 1.1), 1, 1); m.grid(n, lambda u, v: V((.5 - u) * w, h * v, -.2 - (1 - v) * 1.1), 1, 1, flip=True) if False else None
+    m.box(n, (-w / 2, 0, -.14), (w / 2, h, 0), bevel=.03); m.grid(n, lambda u, v: V((.5 - u) * w, h * v, -.14 - (1 - v) * 1.1), 1, 1)
     m.boxes = [(-w / 2, 0, -.7, w / 2, h, 0)]; return m
 
 # ---------------------------------------------------------------- the studio around, painted out of focus
@@ -202,9 +200,8 @@ def _wall(w, h, dark=0.):
 def _soft(im, w, h, texel, blur, seed=0):
     """Out of focus, then put back on a coarse pixel grid with a little hand-made grain."""
     im = im.filter(ImageFilter.GaussianBlur(blur)).resize((int(w * texel), int(h * texel)), Image.BOX); a = np.asarray(im.convert('RGB'), float); H, W = a.shape[:2]
-    d = np.tile(BAY, (H // 4 + 1, W // 4 + 1))[:H, :W, None]; a = np.round(np.clip(a + d * 9, 0, 255) / 9) * 9; out = np.full((H, W, 4), 255, np.uint8); out[..., :3] = np.clip(a, 0, 255); return out
-from lobby_mesh import BAYER as BAY
-def studio(x0=-26.5, x1=82.5, y0=-24.5, y1=43.5, z0=-26.5, z1=66.5, texel=4):
+    d = np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W, None]; a = np.round(np.clip(a + d * 9, 0, 255) / 9) * 9; out = np.full((H, W, 4), 255, np.uint8); out[..., :3] = np.clip(a, 0, 255); return out
+def studio(x0=-22.5, x1=74.5, y0=-24.5, y1=41.5, z0=-23.5, z1=60.5, texel=4):
     """Inside of the room, seen from the table. y = 0 is the table top. Ignores the world's light, so it always looks like late afternoon."""
     w, d, h = x1 - x0, z1 - z0, y1 - y0; m = Mesh(); X = lambda v: (v - x0) * 8; Z = lambda v: (v - z0) * 8; Y = lambda v: (y1 - v) * 8; q = np.random.default_rng(12)
     def dado(D, W):
@@ -221,7 +218,7 @@ def studio(x0=-26.5, x1=82.5, y0=-24.5, y1=43.5, z0=-26.5, z1=66.5, texel=4):
     D.rectangle((X(a) - 60, Y(t) - 40, X(b) + 60, Y(t) - 30), fill='#7a4630')
     for e, sg in ((X(a), -1), (X(b), 1)):
         for i in range(8): u = e + sg * (i * 12 - 26); D.polygon([(u, Y(t) - 32), (u + 13, Y(t) - 32), (u + 13 + sg * 10, Y(s - 5)), (u + sg * 10, Y(s - 5))], fill=['#f3cf7a', '#e6b558', '#f8dc98'][i % 3])
-    for cx, r, c in ((62, 0, '#d8402f'), (72, 0, '#f2b632')):
+    for cx, r, c in ((60, 0, '#d8402f'), (69, 0, '#f2b632')):
         D.rectangle((X(cx - 4), Y(26 if r == 0 else 20), X(cx + 4), Y(13)), fill='#8a5638'); D.rectangle((X(cx - 3.4), Y(25.4), X(cx + 3.4), Y(13.6)), fill='#fbf1dd'); D.ellipse((X(cx - 2.2), Y(22), X(cx + 2.2), Y(17.4)), fill=c)
     T['studio_n'] = _soft(im, w, h, texel, 5)
     # west: a shelf of paint jars, two frames
@@ -247,18 +244,18 @@ def studio(x0=-26.5, x1=82.5, y0=-24.5, y1=43.5, z0=-26.5, z1=66.5, texel=4):
     k = 8; fx, fy = field(w * k, d * k); t = shades(.4 + .35 * noise(w * k, d * k, 60, 200, 6) + .2 * ((fx.astype(int) // 48) % 2) - .2 * (fy / (d * k)), ['#4b2a24', '#65382a', '#7d4a30', '#94603c', '#b07a4c'], 0, 0); im = Image.fromarray(t).convert('RGB'); D = ImageDraw.Draw(im)
     for r, c in ((30, '#b8402f'), (27, '#fbe3b8'), (24, '#2a8a86'), (17, '#fbe3b8'), (14, '#d8702f'), (7, '#f2b632')): D.ellipse(((28 - x0 - r) * 8, (40 - z0 - r * .8) * 8, (28 - x0 + r) * 8, (40 - z0 + r * .8) * 8), fill=c)
     T['studio_f'] = _soft(im, w, d, 2, 7); cx, cy = field(w * 2, d * 2); T['studio_c'] = shades(np.clip(1 - np.hypot((cx / 2 + x0 - 25) / 70, (cy / 2 + z0 + 20) / 90), 0, 1), ['#c79a68', '#dcb482', '#efcf9f', '#fbe6bd', '#fff4d8'], .8, .1)
-    A = lambda x, y, z: (x, y, z); U = [(0, 1), (1, 1), (1, 0), (0, 0)]
+    A = lambda x, y, z: (x, y, z)
     for tx, P in (('n', [A(x0, y0, z0), A(x1, y0, z0), A(x1, y1, z0), A(x0, y1, z0)]), ('s', [A(x1, y0, z1), A(x0, y0, z1), A(x0, y1, z1), A(x1, y1, z1)]), ('w', [A(x0, y0, z1), A(x0, y0, z0), A(x0, y1, z0), A(x0, y1, z1)]), ('e', [A(x1, y0, z0), A(x1, y0, z1), A(x1, y1, z1), A(x1, y1, z0)]),
-                  ('f', [A(x0, y0, z1), A(x1, y0, z1), A(x1, y0, z0), A(x0, y0, z0)]), ('c', [A(x0, y1, z0), A(x1, y1, z0), A(x1, y1, z1), A(x0, y1, z1)])): m.quad('studio_' + tx, P, U, None, 'glow')
+                  ('f', [A(x0, y0, z1), A(x1, y0, z1), A(x1, y0, z0), A(x0, y0, z0)]), ('c', [A(x0, y1, z0), A(x1, y1, z0), A(x1, y1, z1), A(x0, y1, z1)])): a, b, c, d = map(np.array, P); m.grid('studio_' + tx, lambda u, v, a=a, b=b, d=d: a + (b - a) * u + (d - a) * v, 7, 5, mode='glow', smooth=False)     # cut up, so distance fog falls on it as on blocks
     return m
-def sunbeams(x0=2, z0=-24):
+def sunbeams(x0=2, z0=-22):
     """Three broad shafts of light from the window."""
     m = Mesh(); w, h = 32, 32; x, y = field(w, h); t = np.zeros((h, w, 4), np.uint8); t[..., :3] = rgb('#fff0c4'); t[..., 3] = np.round(np.sin(x / w * math.pi) ** .8 * (1 - y / h) * 5) / 5 * 34; T['ray'] = t
     for i in range(3): a = x0 + i * 16.6; m.grid('ray', lambda u, v, a=a, i=i: V(a + u * 14 + (1 - v) * 16, 36 - (1 - v) * 36, z0 + (1 - v) * (34 + i * 3)), 1, 1, mode='translucent', both=True)
     return m
 
 # ---------------------------------------------------------------- the floating name of the game
-FONT = Mesh and __import__('lobby_mesh').RES + '/font/marker.ttf'
+FONT = RES + '/font/marker.ttf'
 def _glyphs(text, size, spacing=.05):
     """Outlines of the mod's marker lettering as one shapely shape, capitals size high, centred on x = 0."""
     from fontTools.ttLib import TTFont; from fontTools.pens.recordingPen import DecomposingRecordingPen; from shapely.geometry import Polygon; from shapely.ops import unary_union; from shapely import affinity
@@ -292,7 +289,7 @@ def _slab(m, tex, shape, z0, z1, u, bevel=0., back=False, cell=None):
             for a, b in zip(c, c[1:]):
                 n = V(b[1] - a[1], a[0] - b[0], 0); L = np.linalg.norm(n)
                 if L < 1e-6: continue
-                n /= L; h = z1 - (bevel or 0); s = lambda q: (lambda k: (min(1, max(0, k[0])), min(1, k[1] + .0)))(u(*q))
+                n /= L; h = z1 - bevel
                 m.quad(tex + '_side', [V(*a, z0), V(*b, z0), V(*b, h), V(*a, h)], [(0, 1), (1, 1), (1, 0), (0, 0)], [n] * 4, 'glow')
                 if bevel: q = [V(a[0] - n[0] * bevel, a[1] - n[1] * bevel, z1), V(b[0] - n[0] * bevel, b[1] - n[1] * bevel, z1)]; m.quad(tex, [V(*a, h), V(*b, h), q[1], q[0]], [u(*a), u(*b), u(q[1][0], q[1][1]), u(q[0][0], q[0][1])], [(n + V(0, 0, 1)) / 1.414] * 4, 'glow')
 def title(text, size, ramp, name, drips=()):

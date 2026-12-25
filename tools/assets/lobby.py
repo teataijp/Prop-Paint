@@ -5,7 +5,7 @@
   lobby.py look DIR [view ...]  renders eye level views into DIR. --boards=DIR = with the lettering BoardsTest wrote, --crowd = sixteen players, --size=WxH
 x runs east, z south. The table top is the block layer y = 12, feet stand at y = 13. Everybody arrives in the south-west corner and looks north-east: practice mat on the left,
 sketchbook with the red button in the middle, bell on the right, the gallery along the front edge. The shapes are in lobby_things.py."""
-import functools, json, math, os, random, sys
+import functools, math, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, ROOT + '/tools/preview'); sys.path.insert(0, HERE)
 from build import Build, DIR, parse
 import build
@@ -103,7 +103,7 @@ def before(d, s=0.): a = math.radians(TURN); return BOOK[0] - math.sin(a) * d + 
 BUTTON, BELL, MUG, TIN, LAMP = before(7.6), (44.4, 27.), (20., 4.9), (9.6, 4.8), (50.5, 8.5)
 LAMP_ARM = dict(elbow=(3.2, 15.5, 5.5), head=(-2.6, 17.6, 18.2), aim=(-.2, -1, .06))
 RAIL = [(9.9, 37.05, 0, 'red'), (28., 37.05, 180, 'teal'), (46.1, 37.05, 0, 'sun'), (.95, 9.3, 90, 'sun'), (.95, 27.3, -90, 'red'), (55.05, 9.3, -90, 'teal'), (55.05, 27.3, 90, 'lime'), (45.6, .95, 180, 'red')]
-CARDS = {'practice': (21.6, 16.4, 48, 4.2, G.LIME), 'taunts': (49.7, 27., 66, 4.2, G.ORANGE)}
+CARDS = {'practice': (22.6, 18.2, 46, 4.2, G.LIME), 'taunts': (49.7, 27., 66, 4.2, G.ORANGE)}
 def turned(m, deg): o = Mesh(); o.add(m, yaw(deg)); o.boxes = []; return o
 def things():
     """name -> mesh, and the list of placements for desk.json."""
