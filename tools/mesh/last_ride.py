@@ -125,13 +125,13 @@ def carousel_top():
 def tent_roof():
     n = 32; ez = .5; m = Mesh(); red, cream = fabric('#c9302c', edge=0, ao=0), fabric('#f3ead6', edge=0, ao=0); peak = 17.2; eave = 4.55
     def at(a, t): # t 0 mast .. 1 eave. Fans round both masts, a sagging saddle of four gores on either side between them
-        c, s = cos(a), sin(a); dev = math.degrees(math.asin(max(-1, min(1, s)))); f = max(-1, min(1, dev / 33.75)); pz = 5. * f; w = 1 - abs(f); ix, iz = (.5 * c if w <= 0 else .28 * (1 if c > 0 else -1)), pz + (.5 * s if w <= 0 else 0)
+        c, s = cos(a), sin(a); dev = math.degrees(math.asin(max(-1, min(1, s)))); f = max(-1, min(1, dev / 33.75)); pz = 5. * f; w = 1 - abs(f); ix, iz = (.5 * c if w <= 0 else .02 * (1 if c > 0 else -1)), pz + (.5 * s if w <= 0 else 0)
         k = t; h_ = peak + (eave - peak) * (1 - (1 - k) ** 1.75); return (ix + (14.35 * c - ix) * k, h_ - 1.7 * (1 - f * f) * (1 - k) ** 2, iz + (14.35 * s - iz) * k)
     T_ = [0, .12, .28, .5, .75, 1]
     for i in range(n):
         a0, a1 = tau * i / n, tau * (i + 1) / n; g = [[at(a1, t), at(a0, t)] for t in T_]; mat = red if i % 2 else cream; q = surf(g, mat, 1); q = q if q.f[-1].normal()[1] > 0 else q.flip(); m += q; m += q.map(lambda p: np.column_stack([p[:, 0] * (1 - .1 / np.maximum(.3, np.abs(p[:, 0]))), p[:, 1] - .12, p[:, 2]])).flip()
         c = (a0 + a1) / 2; x0, x1 = np.array(at(a0, 1)), np.array(at(a1, 1)); w = np.linalg.norm(x1 - x0); v = extrude(unary_union([rect(-w / 2, -.1, w / 2, .1), ell(0, -.1, w / 2, .75, 4).intersection(rect(-9, -2, 9, 0))]), .08, P(GOLD) if i % 2 else P(TEAL)); mid = (x0 + x1) / 2; m += v.rot('y', 90 - math.degrees(c)).at(*mid) ; m += dot((x0[0], x0[1] + .05, x0[2]), .13)
-    for z in (-5, 5): m += lathe([(0, 1.3), (.3, 1.0), (.62, .3), (.62, -.3)], P(GOLD), 10).at(0, peak - .1, z); m += cylinder(.08, 3.4, P(CREAM), 6).at(0, peak, z) + flag(2.4, 1.3, P(RED if z > 0 else TEAL).stripes(P(CREAM), 5, axis='v')).at(.06, peak + 1.9, z)
+    for z in (-5, 5): m += lathe([(0, 1.3), (.3, 1.0), (.62, .3), (.62, -.3)], P(GOLD), 10).at(0, peak - .1, z) + disc(.6, P(GOLD), 10, up=False).at(0, peak - .38, z); m += cylinder(.08, 3.4, P(CREAM), 6).at(0, peak, z) + flag(2.4, 1.3, P(RED if z > 0 else TEAL).stripes(P(CREAM), 5, axis='v')).at(.06, peak + 1.9, z)
     for i in range(16): m += cylinder(.13, .62, P(GOLD), 6).at(0, 4.01, 12.5).rot('y', 11.25 + 22.5 * i)      # short poles on the ring wall
     m += cord((0, peak + .3, -5), (0, peak + .3, 5), .8, P(CREAM), .04, 10, 4) + dots(sag((0, peak + .2, -5), (0, peak + .2, 5), .8, 12)[1:-1], .13)
     return m
