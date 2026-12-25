@@ -1,0 +1,211 @@
+{
+ "scenery": [
+  {
+   "mesh": "demo/cube",
+   "pos": [
+    33.5,
+    4,
+    30.5
+   ]
+  },
+  {
+   "mesh": "demo/arch",
+   "pos": [
+    37,
+    4,
+    31.5
+   ]
+  },
+  {
+   "mesh": "demo/lamp",
+   "pos": [
+    40.5,
+    4,
+    29.5
+   ]
+  },
+  {
+   "mesh": "demo/cube",
+   "pos": [
+    32.5,
+    4,
+    34.5
+   ],
+   "scale": 0.5,
+   "yaw": 30,
+   "pitch": 25
+  },
+  {
+   "mesh": "demo/wheel",
+   "pos": [
+    33.5,
+    8,
+    28.5
+   ],
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "degrees_per_second": 30
+   }
+  },
+  {
+   "mesh": "demo/board",
+   "pos": [
+    36.5,
+    9.5,
+    20.5
+   ],
+   "motion": {
+    "type": "swing",
+    "degrees": 20,
+    "seconds": 3
+   }
+  },
+  {
+   "mesh": "demo/drum",
+   "pos": [
+    39,
+    4,
+    34
+   ],
+   "motion": {
+    "type": "spin",
+    "degrees_per_second": 40
+   }
+  },
+  {
+   "mesh": "demo/duck",
+   "pos": [
+    36.5,
+    7,
+    19
+   ],
+   "motion": {
+    "type": "orbit",
+    "radius": 2,
+    "degrees_per_second": 45,
+    "height": 0.2,
+    "seconds": 2
+   }
+  },
+  {
+   "mesh": "demo/wall",
+   "pos": [
+    33.6,
+    4,
+    21
+   ],
+   "yaw": 30
+  },
+  {
+   "mesh": "demo/cube",
+   "pos": [
+    40.5,
+    4,
+    20.5
+   ],
+   "solid": false
+  }
+ ],
+ "texts": [
+  {
+   "text": "SCENERY",
+   "pos": [
+    37,
+    8.6,
+    31.5
+   ],
+   "yaw": 180,
+   "size": 0.9,
+   "color": "#ffcc33",
+   "outline": "#2b2440",
+   "depth": 0.3
+  },
+  {
+   "text": "glow",
+   "pos": [
+    41.8,
+    8.4,
+    34.5
+   ],
+   "yaw": 90,
+   "size": 0.6,
+   "style": "bold",
+   "color": "#ff5a8a",
+   "glow": true,
+   "depth": 0.1
+  },
+  {
+   "text": "Hello\nyou",
+   "pos": [
+    33.5,
+    6.6,
+    33.5
+   ],
+   "size": 0.4,
+   "style": "hand",
+   "color": "#f6f0e2",
+   "outline": "#2a8f8a",
+   "billboard": true,
+   "motion": {
+    "type": "bob",
+    "height": 0.1,
+    "seconds": 3
+   }
+  },
+  {
+   "text": "HUNT",
+   "pos": [
+    36.5,
+    11,
+    20
+   ],
+   "yaw": 0,
+   "size": 1,
+   "color": "#de3c34",
+   "phases": [
+    "hunt"
+   ]
+  }
+ ],
+ "canvases": [
+  {
+   "id": "hills",
+   "corner": [
+    42,
+    5,
+    33
+   ],
+   "facing": "west",
+   "w": 3,
+   "h": 3,
+   "texture": "demo/picture_a"
+  },
+  {
+   "id": "askew",
+   "corner": [
+    42,
+    5.25,
+    26.25
+   ],
+   "facing": "west",
+   "w": 2.5,
+   "h": 2,
+   "texture": "demo/picture_b"
+  }
+ ],
+ "ropes": [
+  {
+   "from": [
+    41,
+    4,
+    33
+   ],
+   "to": [
+    42,
+    7,
+    36
+   ]
+  }
+ ]
+}
