@@ -80,35 +80,37 @@ Locally: `MODS_DIR=/home/claude/mcdev/mods tools/fetch_deps.sh`.
 
 ## Acceptance checklist
 
-Status is one of pass, fail, untested, with run id and date. Tour steps are written `tour:step`. Fixture prefixes are the modules' own files; the
-exact fixture names go in when they are merged.
+Real clients: client run 51723014622, commit 79d7f90, 2026-12-25, all ten tours without a skipped step. Server fixtures: same commit, all pass (`mappreset/` needs
+`LEVEL='paintedprophunt\:painted_prop_hunt' tools/server.sh mappreset 200`). "Fixtures only" means bots proved the rule on a real server and nobody has
+watched it with real clients yet. Tour steps are written `tour:step`.
 
 | ID | Item | Real clients | Server fixtures, pure tests | Status |
 |---|---|---|---|---|
-| 01 | Integrated and dedicated start | smoke:joined, solo:world, both flavours | `smoke/`, build job | |
-| 02 | One player refused, test mode | solo:normal-start-refused, test-mode, phases | `game/` | |
-| 03 | Preparation 180, 600, 601 | none | `game/` | |
-| 04 | Invalid map, external package | hud:map-browser, countdown | `map/` | |
-| 05 | Placed or dropped lantern, item display, cow, player | solo:hider, dropped-lantern-ignored, forms:form-lantern-hanging, form-cow | `form/` (item display, player) | |
-| 06 | Four furnace faces separately, live | core:paint-front, white-back, editor:fill-one-face, rotate-model-underside | `paint/` | |
-| 07 | Stairs, slabs, fence, trapdoor, pot, limbs | forms:form-*, editor:limbs-independent | `form/`, `render/` | |
-| 08 | Switching forms, undo, redo | editor:undo-redo, limbs-independent | `paint/` | |
-| 09 | Colour picking, copy/paste, collaboration | editor:eyedropper | `paint/`, `editor/` (light and shadow, both toggles) | |
-| 10 | Lock timing and rotation | core:lock-flush | `form/` | |
-| 11 | Button, stair, stacking | forms:form-button-wall | `form/` | |
-| 12 | Larger form below a ceiling, blocked turn | none | `form/` | |
-| 13 | Hits on button and flower | none | `form/`, `seeker/` | |
-| 14 | Zoom, corner shot, crawling | seeker:zoom, prone, right-click-nothing, core:shot-blocked-by-wall | `seeker/`, `camera/` | |
-| 15 | Fire cycle, limited ammunition | seeker:two-second-cycle, firing-cycle | `seeker/`, `game/` | |
-| 16 | Manual and forced taunts | hud:taunt-warning, manual-taunt, `Camera.ogg` | `taunt/` | |
-| 17 | Shot in the middle of a stroke | editor:shot-mid-stroke, core:hit, body-stays | `paint/`, `remains/`, `scenario/` | |
-| 18 | Elimination modes | spectate:cycle, free, infection | `game/`, `seeker/` | |
-| 19 | Reconnect alive and after being shot | none | `game/`, `scenario/` | |
-| 20 | Only seeker disconnects | none | `game/` | |
-| 21 | Host leaves, late joiner | none | `game/`, `paint/` | |
-| 22 | Time in view | none | `view/` | |
-| 23 | Results, Continue, 30 seconds, gallery | core:results, gallery, hud:results, results-timeout | `game/`, `lobby/` | |
-| 24 | Two matches, pause, reload | hud:pause, spectate (three matches in a row) | `scenario/`, `game/` | |
-| 25 | HUD, waiting room, gallery at GUI scales | hud:*, editor:layout | none | |
+| 01 | Integrated and dedicated start | smoke:joined, solo:world, both flavours | `smoke/`, build job | pass |
+| 02 | One player refused, test mode | solo:normal-start-refused, test-mode, phases | `scenario/solo`, `game/test-mode` | pass |
+| 03 | Preparation 180, 600, 601 | none | `game/rules` | pass, fixtures only |
+| 04 | Invalid map, external package | hud:map-browser, countdown | `map/external`, `scenario/maps`, `map/doors` | pass; invalid and external packages by fixtures only |
+| 05 | Placed or dropped lantern, item display, cow, player | solo:hider, dropped-lantern-ignored, forms:form-lantern-hanging, form-cow | `form/copy-eligibility` | pass |
+| 06 | Four furnace faces separately, live | core:paint-front, white-back, editor:fill-one-face, rotate-model-underside | `paint/live` | pass |
+| 07 | Stairs, slabs, fence, trapdoor, pot, limbs | forms:form-*, editor:limbs-independent | `form/copy-whole-objects`, FaceGeoTest | pass |
+| 08 | Switching forms, undo, redo | editor:undo-redo, limbs-independent | `paint/forms-reset`, PaintCoreTest | pass |
+| 09 | Colour picking, copy/paste, collaboration | editor:sample-light-and-shadow, eyedropper, copy-paste, collaboration, extras-hidden | `paint/refusals`, `paint/collaboration` | pass |
+| 10 | Lock timing and rotation | core:lock-flush | `form/lock-timing-and-turns` | pass |
+| 11 | Button, stair, stacking | forms:form-button-wall | `form/lock-attachments`, `form/stack-and-stairs`, `scenario/stacking` | pass; stair and stacking by fixtures only |
+| 12 | Larger form below a ceiling, blocked turn | none | `form/fit` | pass, fixtures only |
+| 13 | Hits on button and flower | none | `form/precise-hits`, `seeker/cover` | pass, fixtures only |
+| 14 | Zoom, corner shot, crawling | seeker:zoom, prone, right-click-nothing, core:shot-blocked-by-wall | `seeker/corner`, `seeker/at-the-wall`, `seeker/prone`, RigTest | pass; corner shot and wall also seen in pictures |
+| 15 | Fire cycle, limited ammunition | seeker:two-second-cycle, firing-cycle | `seeker/cycle`, `seeker/ammo`, `game/shots` | pass; limited ammunition by fixtures only |
+| 16 | Manual and forced taunts | hud:taunt-warning, manual-taunt, `Camera.ogg` | `taunt/schedule`, `taunt/clips` | pass |
+| 17 | Shot in the middle of a stroke | editor:shot-mid-stroke, core:hit, body-stays | `paint/freeze`, `remains/bodies`, `scenario/furnace` | pass |
+| 18 | Elimination modes | spectate:cycle, free, infection | `game/modes`, `scenario/infection` | pass |
+| 19 | Reconnect alive and after being shot | none | `game/reconnect`, `scenario/away`, `form/stand-in` | pass, fixtures only |
+| 20 | Only seeker disconnects | none | `game/sole-seeker` | pass, fixtures only |
+| 21 | Host leaves, late joiner | none | `game/host`, `paint/sync` | pass, fixtures only |
+| 22 | Time in view | none | `view/example`, `view/invented`, SightTest | pass, fixtures only |
+| 23 | Results, Continue, 30 seconds, gallery | core:results, gallery, hud:results, results-timeout | `game/two-matches`, `lobby/exhibit`, `lobby/match` | pass |
+| 24 | Two matches, pause, reload | hud:pause, spectate (three matches in a row) | `game/two-matches`, `scenario/phases`, `game/restart` | pass; reload by fixtures only |
+| 25 | HUD, waiting room, gallery at GUI scales | hud:*, editor:layout | UiLayoutTest, UiScreensTest | pass |
 
-Items with "none" under real clients rest on bots alone until somebody plays them.
+Not tested anywhere: a hardware graphics card, a shader pack, Essential, the internet between players, more than three real clients.
+Known and cosmetic: hairlines between the blocks of the garage door while it moves.

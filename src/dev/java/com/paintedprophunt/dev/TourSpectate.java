@@ -12,7 +12,7 @@ final class TourSpectate implements Tour.Scenario {
     @Override public void run(Tour o) throws Exception {
         TestCtx t = o.t; RealClient a = o.a, b = o.b;
         o.step("match", () -> { o.match(b, 1); o.hunt(); });
-        o.step("eliminate", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); t.check(t.get(() -> Services.game.settings().elimination()) == ElimMode.FOLLOW, "follow spectator is the default"); o.eliminate(b, a); t.ticks(30); o.shot(a, "spectating"); });
+        o.step("eliminate", () -> { o.needPhase(Phase.HUNT); o.need(Services.seekers, "seeker"); t.check(t.get(() -> Services.game.settings().elimination()) == ElimMode.FOLLOW, "follow spectator is the default"); o.eliminate(b, a, o.c); t.ticks(30); o.shot(a, "spectating"); });
         o.step("cycle", () -> {
             dead(o); List<String> seen = new ArrayList<>(); seen.add(a.state("followed"));
             for (int i = 0; i < 3; i++) { a.op("mouse", 1, "hold", 1); t.ticks(8); seen.add(a.state("followed")); o.shot(a, "follow-forward-" + (i + 1)); }

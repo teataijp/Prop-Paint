@@ -83,8 +83,11 @@ TIMED_OUT=
 while running; do
   if [ $((SECONDS - T0)) -gt $MAX ]; then echo "TIME LIMIT" | tee "$OUT/limit.txt"; TIMED_OUT=1; break; fi
   if ! clients_alive; then for i in $(seq 30); do running || break; sleep 1; done; break; fi
-  for n in "${!PID[@]}"; do # a crashed client makes the rest of a tour worthless
-    if ! kill -0 "${PID[$n]}" 2>/dev/null && ls "$R/$n"/crash-reports/*.txt > /dev/null 2>&1; then echo "CLIENT CRASHED: $n" | tee "$OUT/limit.txt"; grep -h -m1 -A12 '^Description' "$R/$n"/crash-reports/*.txt | tee -a "$OUT/limit.txt"; TIMED_OUT=1; fi
+  for n in "${!PID[@]}"; do # a client that died makes the rest of a tour worthless
+    if [ -n "$SRV" ] && ! kill -0 "${PID[$n]}" 2>/dev/null && ! grep -q 'TOUR ok=' "$MAIN"; then
+      sleep 12; if grep -q 'TOUR ok=' "$MAIN"; then break; fi
+      { echo "CLIENT DIED: $n"; grep -m3 -A8 -E 'Description:|OutOfMemoryError|/FATAL\]' "$OUT/client-$n.log" | cut -c1-240; } | tee "$OUT/limit.txt"; TIMED_OUT=1; break
+    fi
   done; [ -z "$TIMED_OUT" ] || break
   if ! grep -q 'STEP ' "$MAIN" && grep -hE 'Client disconnected with reason|Mod loading has failed|Preparing crash report' "$OUT"/client-*.log; then echo "CLIENT FAILED TO JOIN" | tee "$OUT/limit.txt"; sleep 5; TIMED_OUT=1; break; fi
   sleep 2

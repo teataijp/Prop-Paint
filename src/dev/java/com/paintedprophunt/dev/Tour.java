@@ -144,6 +144,7 @@ public final class Tour {
     ServerLevel level() { MapService.Arena m = Services.maps.arena(); return m != null ? m.level() : p(a).serverLevel(); }
 
     /** Starts a match and gives these clients their roles while preparing. Bots are the remaining hiders. */
+    /* With seeker null every client hides and the first bot seeks. */
     void match(RealClient seeker, int extraHiders) throws Exception {
         lobby();
         while (bots.size() < extraHiders) bots.add(t.bot("Bot" + bots.size()));
@@ -151,9 +152,9 @@ public final class Tour {
         String said = cmd(a, "paint start");
         try { t.until(1200, "preparation", () -> Services.game.phase() == Phase.PREPARE); } catch (AssertionError e) { throw new AssertionError("no match after /paint start: " + said + "; problems shown: " + a.state("problems")); }
         t.ticks(10);
-        role(seeker.name(), Role.SEEKER);
+        role(seeker != null ? seeker.name() : bots.getFirst().player.getScoreboardName(), Role.SEEKER);
         for (RealClient x : clients()) if (x != seeker) role(x.name(), Role.HIDER);
-        for (Bot x : bots) role(x.player.getScoreboardName(), Role.HIDER);
+        for (Bot x : bots) if (seeker != null || x != bots.getFirst()) role(x.player.getScoreboardName(), Role.HIDER);
         t.check(t.get(() -> Services.game.phase()) == Phase.PREPARE, "still preparing after the roles were set");
         cmd(a, "paint time set 600");
         for (RealClient x : clients()) { x.op("settle", 40000); String role = x.state("body." + x.name()); t.check(role.startsWith((x == seeker ? "SEEKER" : "HIDER") + ",true"), x.name() + " shows as " + role); }
@@ -208,6 +209,8 @@ public final class Tour {
                 View v = stand(m.level(), p.immutable(), only);
                 if (v != null) l.add(v);
             }
+            Vec3 near = m.hiders().getFirst().pos(); l.removeIf(v -> Math.abs(v.feet.y - near.y) > 5); // wall tops and roofs are out of bounds
+            l.sort(Comparator.comparingDouble(v -> v.feet.distanceTo(near)));
             return l;
         });
         t.check(!out.isEmpty(), "the arena has a visible " + what);
@@ -314,9 +317,17 @@ public final class Tour {
     }
 
     /** Shoots from different places until the hider is out, as a player would. */
-    void eliminate(RealClient seeker, RealClient hider) throws InterruptedException {
+    void eliminate(RealClient seeker, RealClient hider) throws InterruptedException { eliminate(seeker, hider, null); }
+    /** film: a third client that films the burst and the flight from the side, in slow motion. */
+    void eliminate(RealClient seeker, RealClient hider, RealClient film) throws InterruptedException {
         for (double dist : new double[]{4, 3, 6, 5}) {
-            shoot(seeker, opposite(seeker, hider, dist));
+            Vec3 at = opposite(seeker, hider, dist);
+            if (film != null) {
+                Vec3 d = at.subtract(t.get(() -> p(seeker).getEyePosition())).multiply(1, 0, 1).normalize(), eye = see(at.add(0, .4, 0), new Vec3(-d.z, 0, d.x).subtract(d.scale(.5)), 5.5), look = at.add(d.scale(1.5)).add(0, .3, 0);
+                film.op("hud", "off"); film.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); film.op("settle", 8000);
+                t.ticks(42); aim(seeker, at); pace(5);
+                try { var f = film.go("burst", "flight-" + (int) dist, "0,1,2,3,4,5,6,8,10,12,14,17,20,25,30,40"); seeker.op("mouse", 0, "hold", 1); f.done(); } finally { pace(20); }
+            } else shoot(seeker, at);
             for (int i = 0; i < 10; i++) { if (!t.get(() -> of(hider).livingHider())) return; t.ticks(1); }
             shot(seeker, "missed-from-" + (int) dist);
         }
