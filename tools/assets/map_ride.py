@@ -642,7 +642,7 @@ MAP = {
                    {'id': 'booth_shutters', 'region': box(34, 12, 14, 38, 12, 18), 'motion': {'type': 'toggle', 'property': 'open'}, 'delay': 200, 'open_for': 400, 'closed_for': 400, 'sound': 'minecraft:block.wooden_trapdoor.open'}]},
     'protected': [{'name': 'carousel', 'region': box(14, 9, 34, 28, 14, 42)}, {'name': 'carousel north', 'region': box(17, 9, 31, 25, 14, 33)}, {'name': 'carousel south', 'region': box(17, 9, 43, 25, 14, 45)}, {'name': 'sea', 'region': box(0, 0, 32, W, 3, D)}, {'name': 'wagon roof', 'region': box(39, 14, 6, 53, 26, 13)}, {'name': 'station roof', 'region': box(38, 19, 59, 58, 26, 69)}, {'name': 'workshop roof', 'region': box(7, 13, 6, 22, 26, 18)}]}
 
-def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}))
+def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}), **({'solid': False} if motion and mesh.startswith('rowboat') else {}))
 def scenery():
     l = [M('face', 46.5, 9, 26.5, 180), M('tent_roof', 76.5, 9, 41.5), M('legs', 21, 9, 70), M('wheel', 21, 28.2, 70, type='spin', axis='z', degrees_per_second=5), M('carousel_ride', 21.5, 9.5, 38.5, type='spin', axis='y', degrees_per_second=14), M('carousel_top', 21.5, 9.1, 38.5, type='spin', axis='y', degrees_per_second=14),
          M('balloon', 38, 9, 87, type='bob', height=.18, seconds=7), M('train', 47, 14.55, 64.5), M('title', 47.5, 19, 61.2, 180), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4), M('dusk', 48, 0, 48, 0, 4), M('glitter', 48, 3.95, 48, 0, 4)]

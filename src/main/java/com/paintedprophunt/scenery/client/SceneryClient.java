@@ -102,7 +102,7 @@ public final class SceneryClient implements ClientServices.Decor {
 
     // ---- geometry, loaded in the background
 
-    private static Object key(Decor.Text t) { return new Decor.Text(t.text(), Vec3.ZERO, 0, 0, t.size(), t.style(), t.colour(), t.outline(), t.depth(), false, t.glow(), com.paintedprophunt.scenery.Sway.NONE, 0); }
+    private static Object key(Decor.Text t) { return new Decor.Text(t.text(), Vec3.ZERO, 0, 0, t.size(), t.style(), t.colour(), t.outline(), t.depth(), false, t.glow(), false, com.paintedprophunt.scenery.Sway.NONE, 0); }
 
     /** Starts loading for both levels as soon as their placement is known, and drops what neither needs. */
     private static void preload() {

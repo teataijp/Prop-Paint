@@ -53,7 +53,7 @@ public final class Tour {
 
     public static void register() {
         TOURS.put("smoke", new TourSmoke()); TOURS.put("core", new TourCore()); TOURS.put("forms", new TourForms()); TOURS.put("editor", new TourEditor());
-        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo()); TOURS.put("play", new TourPlay()); TOURS.put("reconnect", new TourReconnect());
+        TOURS.put("hud", new TourHud()); TOURS.put("seeker", new TourSeeker()); TOURS.put("spectate", new TourSpectate()); TOURS.put("solo", new TourSolo()); TOURS.put("play", new TourPlay()); TOURS.put("reconnect", new TourReconnect()); TOURS.put("scenery", new TourScenery());
         TOURS.forEach((name, s) -> DevMod.addManual("tour/" + name, t -> new Tour(t).run(s)));
     }
 
