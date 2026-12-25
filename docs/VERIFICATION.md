@@ -1,4 +1,4 @@
-# Verification report, version 2.0.0
+# Verification report, version 2.1.0
 
 What was run, on what, and what came out. Details per acceptance item: table at the end of [TESTING.md](TESTING.md). Requirement by requirement: [COMPLIANCE.md](COMPLIANCE.md).
 
@@ -11,33 +11,32 @@ Minecraft 1.21.1, NeoForge 21.1.268, Java 21, Ragdollified 1.2.2 and Zarith 0.4.
 | Build | `./gradlew build` on GitHub Actions | passes; the jar holds no developer classes and no third-party code |
 | Logic without the game | `tools/unit.sh` | 28 of 28 suites pass |
 | Real dedicated server with bots | `tools/all_servers.sh` | 113 of 113 fixtures in 16 groups pass |
-| Real clients on a real dedicated server, and one integrated server | GitHub workflow `client`, run 51775878664 | 20 of 20 jobs pass: every map, the lobby, the pictures, the seeker, a whole round, spectating, reconnecting; five of the jobs also with Sodium and Iris |
+| Real clients on a real dedicated server, and one integrated server | GitHub workflow `client`, run 51858738765 | 25 of 25 jobs pass: every map, the lobby, the pictures, the seeker, a whole round, spectating, reconnecting; eight of the jobs with Sodium and Iris |
 | Stopping the server at bad moments | `tools/stop_test.sh` | no hang; vanilla could hang here, the mod guards against it |
 
 The real clients were driven through Minecraft's own keyboard and mouse handlers and photographed. They used software rendering.
 
-## The five large maps
+## The maps
 
-Measured with one method (`tools/preview/audit.py`). The floor counts where a standing seeker can be with the doors open.
+Version 2.1.0 redesigned all maps to be open and calm ([design/Maps-V3-Open.md](design/Maps-V3-Open.md)). Measured with `tools/preview/audit.py`, `open.py` and `fit.py`; version 2.0.0 in brackets.
 
-| Map | Play area | Compared with the test arena | Seeker floor | Compared |
-|---|---|---|---|---|
-| Test Arena | 1368 m² | 1 | 1223 | 1 |
-| Closing Time | 4704 | 3.4 | 8739 | 7.1 |
-| Grandma's House | 5673 | 4.1 | 5501 | 4.5 |
-| Do Not Touch | 5934 | 4.3 | 6622 | 5.4 |
-| Detention | 6336 | 4.6 | 9456 | 7.7 |
-| Last Ride | 7395 | 5.4 | 7157 | 5.9 |
+| Map | Play area, compared with the test arena | Seeker floor, compared | Loose props per 100 m² | Open floor | Meshes overlapping, flickering or floating |
+|---|---|---|---|---|---|
+| Do Not Touch | 5934 m², 4.3 x | 4.5 x | 2.7 (17.3) | 69 % (29) | 0 (246) |
+| Grandma's House | 7260 m², 5.3 x | 5.3 x | 1.1 (13.5) | 85 % (33) | 0 (105) |
+| Closing Time | 4704 m², 3.4 x | 6.5 x | 1.6 (20.8) | 72 % (13) | 0 (99) |
+| Detention | 6688 m², 4.9 x | 4.4 x | 3.5 (21.9) | 58 % (9) | 0 (142) |
+| Last Ride | 7395 m², 5.4 x | 4.7 x | 2.5 (22.9) | 65 % (7) | 0 (143) |
+| Test Arena | 1368 m², 1 | 1 | 7.4 (22.6) | 50 % (22) | 0 (0) |
 
-`match/<map>` plays a whole match on each of them with bots and loads the next map after it: 0.8 to 3 seconds from Start to the spawns, slowest server tick 75 ms (first load on a cold
-server) and otherwise 10 to 12 ms. `roam/<map>` let 14 bots wander for about 900 player-minutes per map; nobody ended up outside the limits. `tools/preview/nooks.py` finds no
-block-sized hiding place that a seeker can neither see nor hit.
+`match/<map>` plays a whole match on each large map with bots and loads the next map after it. `roam/<map>` let bots wander for about 1100 player-minutes per map; nobody was trapped.
+`nooks.py` and `inside.py` find no block-sized hiding place on the five large maps that a seeker can neither see nor hit.
 
-**Pictures** (`tour/museum-play`): a hider sinks into three pictures, paints and disappears; the seeker was stopped at all 39 pictures with the eyes 1.95 blocks away, and can still shoot the hider.
+**Pictures** (`tour/museum-play`): a hider sinks into three pictures, paints and disappears; the seeker was stopped at every picture and can still shoot the hider.
 Known: seen from 3 to 6 blocks, texel borders of a perfectly painted hider lie up to two screen pixels beside those of the picture. With a shader pack a faint outline remains.
 
-Small open points: the high striker hides the T of LAST RIDE from the middle of the midway; bullets pass through thin overhead decoration (lamps, garlands, awnings); two posters in the
-school overlap a window and a shelf.
+Below the design goal: open floor in the Test Arena (50 %, goal 55), in Detention's classroom (60 %, goal 70) and hall (68 %). From a good spot a seeker overlooks most of a room, so
+hiding depends on the painting more than on cover. Bullets pass through some thin decoration.
 
 ## Acceptance checklist
 
