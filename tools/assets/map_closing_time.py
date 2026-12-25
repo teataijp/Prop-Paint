@@ -160,7 +160,8 @@ def tower(b):
     """Walls of the back stairs, on the drawing grid, and lamps in dark corners."""
     for x, y, z in ((3, 7, 12), (3, 7, 15), (65, 7, 3), (68, 7, 3), (70, 14, 8), (70, 14, 13), (25, 8, 8), (70, 7, 10)): b.set(x, y, z, 'sea_lantern')
     tubes(b, 78, 80, 10, 23); tubes(b, 72, 74, 10, 23); tubes(b, 71, 73, 10, 39); tubes(b, 80, 82, 10, 39); tubes(b, 75, 77, 10, 49); tubes(b, 84, 86, 10, 49)
-    b.fill(63, 4, 4, 63, 24, 21, 'light_gray_concrete'); b.fill(63, 7, 4, 63, 7, 21, 'yellow_concrete'); b.fill(63, 14, 4, 63, 14, 21, 'red_concrete'); b.fill(63, 21, 4, 63, 21, 21, 'light_blue_concrete')
+    skin = lambda x, y, z: ('cyan_terracotta' if (y + z) % 2 else 'white_terracotta') if y < 7 else 'quartz_bricks' if y < 11 else COP if y in (11, 18) else ['red', 'orange', 'yellow', 'lime'][y - 12] + '_concrete' if y < 16 else 'light_blue_concrete' if y < 18 else 'mossy_stone_bricks' if y < 21 and (y * 3 + z) % 4 == 0 else 'bricks' if y < 21 else 'quartz_bricks'
+    b.fill(63, 4, 4, 63, 24, 21, skin)
     b.fill(63, 5, 16, 63, 7, 19, None); b.fill(63, 12, 4, 63, 14, 6, None); b.fill(63, 12, 17, 63, 14, 20, None); b.fill(63, 19, 16, 63, 21, 19, None); b.fill(63, 19, 4, 63, 21, 6, None)
     for x, z, s in ((67, 6, 'barrel[facing=up]'), (68, 6, 'water_cauldron[level=2]'), (69, 5, 'barrel[facing=west]'), (69, 6, 'barrel[facing=up]'), (69, 13, 'white_concrete'), (68, 13, 'white_concrete'), (69, 12, 'cauldron'), (69, 10, 'chest[facing=west]'), (67, 9, 'barrel[facing=up]'), (69, 4, 'spruce_planks')): b.set(x, 5, z, s)
 def stairs(b):
