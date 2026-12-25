@@ -667,6 +667,20 @@ def spread(im):
     return im
 def num(v, d): s = '%.*f' % (d, v); s = s.rstrip('0').rstrip('.') if '.' in s else s; return '0' if s in ('-0', '') else s
 
+def unstack(faces):
+    """Faces of one mesh that lie on each other in one plane would flicker. Small ones on top of large ones come .006 forward, on the underside and the back they go .006 in. Returns one offset per face."""
+    so = ROOT + '/out/mesh/fit.so'; src = [ROOT + '/tools/preview/fit.c', ROOT + '/tools/preview/bvh.h']
+    if not os.path.exists(so) or os.path.getmtime(so) < max(map(os.path.getmtime, src)): os.makedirs(os.path.dirname(so), exist_ok=True); tmp = '%s.%d' % (so, os.getpid()); subprocess.run(['gcc', '-O3', '-march=native', '-w', '-shared', '-fPIC', '-o', tmp, src[0], '-lm'], check=True); os.replace(tmp, so)
+    T_ = [(np.concatenate([f.p[0], f.p[i], f.p[i + 1]]), k) for k, f in enumerate(faces) if f.mat.mode != 'translucent' for i in range(1, len(f.p) - 1)]; off = np.zeros((len(faces), 3))
+    if not T_: return off
+    A = np.ascontiguousarray([t for t, _ in T_], np.float64); I = np.ascontiguousarray([k for _, k in T_], np.int32); out = np.zeros((40000, 2), np.int32); n = ctypes.CDLL(so).layers(len(A), _p(A), _p(I), ctypes.c_double(.0045), ctypes.c_double(5e-5), 40000, _p(out)); nb = {}
+    for a, b in out[:n].tolist(): nb.setdefault(a, set()).add(b); nb.setdefault(b, set()).add(a)
+    area = lambda f: np.linalg.norm(sum(np.cross(f.p[i] - f.p[0], f.p[i + 1] - f.p[0]) for i in range(1, len(f.p) - 1))); lo = np.vstack([f.p for f in faces]).min(0); lev = {}
+    for k in sorted(nb, key=lambda k: (-area(faces[k]), k)):
+        used = {lev[j] for j in nb[k] if j in lev}; l = 0
+        while l in used: l += 1
+        lev[k] = l; q = faces[k].normal(); back = q[1] < -.99 and faces[k].p[:, 1].min() < lo[1] + .02 or q[2] < -.99 and faces[k].p[:, 2].min() < lo[2] + .02; off[k] = q * l * (-.006 if back else .006)
+    return off
 class Kit:
     """Collects the meshes of one map and writes meshes and textures."""
     def __init__(self, map, out=OUT, ao=True, quiet=False): self.map, self.out, self.ao, self.quiet, self.items = map, out, ao, quiet, {}
@@ -682,7 +696,9 @@ class Kit:
             fine = {n for n in names if self.items[n]['mesh'].f and np.ptp(self.items[n]['mesh'].points(), 0).max() < .5}
             for n, b in zip(names, baked):
                 g = {}; it = self.items[n]
-                for f, c, loc in b:
+                off = unstack([f for f, _, _ in b])
+                for (f, c, loc), o_ in zip(b, off):
+                    if o_.any(): f = f.copy(); f.p = f.p + o_
                     x, y = pl[at]; at += 1; e = .01; q = np.column_stack([np.clip(loc[:, 0], e, c.shape[1] - e) + x, np.clip(loc[:, 1], e, c.shape[0] - e) + y]) / (W, H); nn = f.n if f.n is not None else np.repeat(f.normal()[None], len(f.p), 0); mode = f.mat.mode; mode = 'cutout' if mode == 'solid' and (c[..., 3] < 128).any() else mode; l = g.setdefault((mode, f.n is not None), []); m = len(f.p)
                     for i in range(1, m - 1, 2):
                         r = np.round([f.p[j] for j in (0, i, i + 1, min(i + 2, m - 1))], 3 if n not in fine else 5); cr = np.cross(r[2] - r[0], r[3] - r[1])
