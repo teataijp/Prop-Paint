@@ -43,7 +43,7 @@ class Museum(Build):
         s.canvases.append(dict(id=name, corner=list(c), facing=face, w=w, h=h, texture='museum/' + name)); s.frames = getattr(s, 'frames', []); s.frames.append((name, face, plane, at, y, w, h, frame))
     def rope(s, face, plane, a, b, y, inlay=('polished_deepslate', 'smooth_quartz'), depth=1.5):
         """Keeps seekers off a picture wall from a to b (block edges)."""
-        o = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[face]; p = plane + (o[0] + o[1]) * depth; lo, hi = min(plane, p), max(plane, p); h = 3 if y < 12 else 3
+        o = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[face]; p = plane + (o[0] + o[1]) * depth; lo, hi = min(plane, p), max(plane, p); h = 7 # up to the ceiling, or somebody climbs along the top
         s.ropes.append(dict(face=face, plane=plane, a=a, b=b, y=y, **({'from': [a, y, lo], 'to': [b, y + h, hi]} if o[1] else {'from': [lo, y, a], 'to': [hi, y + h, b]})))
         for i in range(int(a), int(b)):
             for k in range(2):
@@ -97,7 +97,7 @@ def upper(b):
     b.fill(30, 12, 40, 57, 12, 43, 'smooth_stone'); 
     for x in (30, 54): b.fill(x, 12, 44, x + 3, 12, 47, 'smooth_stone')
     # twin stairs
-    for x in (30, 54): b.walk(x, 56, 0, -1, 4, 9, G, 'quartz', 'calcite')
+    for x in (30, 54): b.walk(x, 56, 0, -1, 4, 9, G, 'quartz', lambda x, y, z: 'polished_andesite' if y == 4 else 'quartz_bricks')
     # bridge over the court
     b.fill(30, 12, 26, 57, 12, 29, lambda x, y, z: 'iron_block' if z in (26, 29) else 'smooth_quartz')
     # history balcony and stair
@@ -297,6 +297,11 @@ def court(b):
     bench(b, 40, 30, 3, 'south', m='birch'); bench(b, 45, 30, 3, 'south', m='birch'); bench(b, 41, 23, 2, 'north', m='birch'); bench(b, 45, 23, 2, 'north', m='birch')
     for x, z in ((39, 22), (48, 22), (31, 24), (56, 24), (31, 30), (56, 30), (39, 36), (48, 36)): b.set(x, G, z, 'polished_andesite'); b.set(x, G + 1, z, 'lantern')
     for x in (39, 48): b.set(x, G, 37, 'decorated_pot[facing=north]'); b.set(x - 1 if x < 44 else x + 1, G, 37, 'moss_block'); b.set(x - 1 if x < 44 else x + 1, G + 1, 37, 'fern')
+    # upper walls: pilasters, tapestries, niches with pots
+    for z, o in ((18, 1), (37, -1)):
+        for x in (33, 40, 47, 54): b.fill(x, 13, z, x, 20, z, 'quartz_pillar'); b.set(x, 12, z, 'chiseled_quartz_block'); b.set(x, 20, z, 'chiseled_quartz_block')
+        for i, x in enumerate((37, 51)): b.mesh('tapestry_' + ('teal', 'red')[(i + (z > 20)) % 2], x, 19.7, 18.12 if z == 18 else 37.88, 0 if z == 18 else 180)
+        for x in (43, 44): b.fill(x, 14, z - o, x, 17, z - o, None); b.set(x, 13, z - o, 'chiseled_quartz_block'); b.set(x, 14, z - o, 'decorated_pot[facing=%s]' % ('south' if o > 0 else 'north') if x == 43 else pick(*GREENS)); b.set(x, 18, z - o, stair('quartz', 'north' if o > 0 else 'south', True))
     # ivy down the walls, bridge rails
     for x in range(30, 58):
         for z in (26, 29): b.set(x, U, z, 'smooth_quartz' if x % 7 == 2 else 'iron_bars'); x % 7 == 2 and b.set(x, U + 1, z, pick(*GREENS, 'lantern', *FLOWERS))
@@ -360,6 +365,11 @@ def shop(b):
         if z not in (48, 57): b.set(2, G, z, 'bookshelf' if z % 3 else 'barrel[facing=east]'); z % 2 and b.set(2, G + 1, z, pick('lantern', 'potted_bamboo', 'candle[candles=4]', 'cake', 'flower_pot'))
     for x in (17, 18, 19, 20, 25, 26): b.set(x, G, 48, 'birch_slab[type=top]') if x < 21 else None
     for i, x in enumerate(range(13, 21)): b.set(x, G, 48, pick('chest[facing=south]', 'barrel[facing=south]')); b.set(x, G + 1, 48, pick(*FLOWERS, 'lantern', 'cake', 'bell[attachment=floor,facing=south]'))
+    for x in rows:
+        for z in (50, 52, 54): b.set(x, G + 2, z, rows[x][(z + x) % len(rows[x])]); b.set(x, G + 3, z, R.choice(tops[x]))
+    for x in (3, 4, 5, 6, 7): b.set(x, G, 48, 'bookshelf' if x % 2 else 'decorated_pot[facing=south]'); b.set(x, G + 1, 48, pick('candle[candles=2]', 'cake', 'potted_cactus', 'lantern', 'decorated_pot[facing=south]'))
+    for i, (x, z, q) in enumerate(((16, 50, 'pumpkin'), (15, 50, 'melon'), (16, 51, 'hay_block'), (14, 53, 'white_wool'), (14, 52, 'light_blue_wool'), (7, 56, 'barrel[facing=up]'), (20, 57, 'chest[facing=north]'), (21, 57, 'barrel[facing=north]'), (22, 57, 'barrel[facing=up]'), (24, 57, 'red_glazed_terracotta'), (25, 57, 'green_glazed_terracotta'), (3, 57, 'potted_bamboo'), (4, 57, 'barrel[facing=up]'), (5, 57, 'loom[facing=north]'))): b.set(x, G, z, q)
+    put(b, [(7, G + 1, 56, 'potted_poppy'), (21, G + 1, 57, 'lantern'), (4, G + 1, 57, 'candle[candles=3,lit=true]'), (24, G + 1, 57, 'cyan_glazed_terracotta'), (22, G + 1, 57, 'decorated_pot[facing=north]')])
     # till
     b.fill(26, G, 50, 26, G, 54, 'birch_planks'); put(b, [(26, G + 1, 50, 'lantern'), (26, G + 1, 52, 'bell[attachment=floor,facing=east]'), (26, G + 1, 54, 'cake'), (27, G, 57, 'chest[facing=west]'), (27, G, 56, 'chest[facing=west]'), (27, G + 1, 56, 'potted_fern'), (26, G + 1, 53, 'lectern[facing=west]')])
     b.mesh('postcards', 13.0, G, 51.5); b.mesh('postcards', 15.4, G, 54.2, 25); b.mesh('globe', 25, G, 47.0) if False else None
@@ -432,9 +442,14 @@ def workshop(b):
     for i in range(9): c = ['red', 'orange', 'yellow', 'lime', 'cyan', 'light_blue', 'blue', 'purple', 'magenta'][i]; b.set(43, G, 2 + i if i < 8 else 14, c + '_concrete_powder'); i % 2 and b.set(43, G + 1, 2 + i, c + '_concrete')
     for x0, z0 in ((33, 7), (37, 11)): table(b, x0, z0, 'spruce_slab[type=top]', leg='spruce_fence', w=4, d=2)
     put(b, [(33, G + 2, 7, 'lantern'), (34, G + 2, 8, 'red_candle[candles=3]'), (35, G + 2, 7, 'flower_pot'), (36, G + 2, 8, 'decorated_pot[facing=north]'), (37, G + 2, 11, 'white_wool'), (39, G + 2, 12, 'cyan_candle[candles=4]'), (40, G + 2, 11, 'lantern'), (38, G + 2, 12, 'yellow_glazed_terracotta'), (31, G, 13, 'loom[facing=east]'), (30, G, 13, 'loom[facing=east]'), (30, G, 12, 'cartography_table'), (30, G + 1, 12, 'potted_blue_orchid'), (30, G, 14, 'water_cauldron[level=2]'), (30, G, 15, 'water_cauldron[level=3]'), (31, G, 15, 'smithing_table'), (39, G, 15, 'fletching_table'), (40, G, 15, 'barrel[facing=up]'), (41, G, 15, 'barrel[facing=north]'), (41, G + 1, 15, 'barrel[facing=up]'), (40, G + 1, 15, 'white_concrete'), (42, G, 15, 'white_concrete'), (43, G, 15, 'stonecutter[facing=north]')])
+    for i, x in enumerate(range(35, 40)): b.set(x, G, 4, pick('white_concrete_powder', 'barrel[facing=up]', 'white_wool')) if False else None
+    for i, x in enumerate((31, 32, 33)): b.set(x, G, 9, ('red', 'yellow', 'blue')[i] + '_concrete'); i != 1 and b.set(x, G + 1, 9, ('red', 'yellow', 'blue')[i] + '_candle[candles=4]')
+    for x in (39, 40, 41): b.set(x, G + 2, 15, 'spruce_slab[type=top]') if (x, G + 2, 15) not in b.b else None; b.set(x, G + 3, 15, pick('flower_pot', 'candle[candles=3]', 'decorated_pot[facing=north]', 'lantern'))
+    for z in (12, 13, 14): b.set(33, G, z, 'white_wool' if z % 2 else 'light_gray_wool'); b.set(34, G, z, 'white_concrete') if z == 14 else None
+    b.set(33, G + 1, 13, 'white_wool'); b.set(36, G, 15, 'cauldron'); b.set(35, G, 15, 'water_cauldron[level=1]') if False else None
     b.mesh('magnifier', 34.6, G + 2, 7.5); b.mesh('magnifier', 38.5, G + 2, 11.6, 180); b.mesh('easel', 41.2, G, 6.2, 60); b.mesh('easel', 32.3, G, 10.4, -70)
     for x in (31, 32): b.fill(x, G, 4 - 2 + 0, x, G + 2, 2, 'scaffolding[distance=0]'); 
-    for x, z, c in ((36, 5, 'red'), (37, 6, 'yellow'), (39, 8, 'light_blue'), (35, 10, 'white'), (40, 7, 'magenta'), (32, 5, 'orange'), (41, 9, 'lime'), (36, 13, 'cyan')): (x, G, z) not in b.b and b.set(x, G, z, c + '_carpet')
+    for x, z, c in ((36, 5, 'red'), (37, 6, 'yellow'), (39, 8, 'light_blue'), (35, 10, 'white'), (40, 7, 'magenta'), (32, 5, 'orange'), (41, 9, 'lime'), (36, 13, 'cyan'), (34, 6, 'cyan'), (38, 10, 'red'), (39, 13, 'yellow'), (42, 13, 'white')): (x, G, z) not in b.b and b.set(x, G, z, c + '_carpet')
     for x, z in ((33, 5), (39, 5), (33, 12), (40, 9)): lamp(b, x, 8, z, 2)
 
 def depot(b):
@@ -462,7 +477,8 @@ def dock(b):
         for y in range(h): b.set(x, G + y, z, pick('oak_planks', 'barrel[facing=up]', 'spruce_planks', 'birch_planks'))
     put(b, [(70, G, 15, 'chest[facing=north]'), (66, G + 1, 14, 'lantern') if False else (66, G + 2, 15, 'lantern'), (84, G, 15, 'barrel[facing=up]'), (85, G, 15, 'barrel[facing=up]'), (85, G + 1, 15, 'cake'), (72, G, 3, 'white_wool'), (72, G + 1, 3, 'white_wool'), (74, G, 2, stair('spruce', 'north')), (75, G, 2, stair('spruce', 'north')), (76, G, 2, 'crafting_table')])
     for x in (69, 74, 79, 84):
-        for z in (5, 11): x < 80 and lamp(b, x, 8, z, 2) or b.set(x, 10, z, 'sea_lantern') if x > 80 else lamp(b, x, 8, z, 2)
+        for z in (5, 11): x < 80 and lamp(b, x, 8, z, 2) or b.set(x, 11, z, 'sea_lantern') if x > 80 else lamp(b, x, 8, z, 2)
+    for x in range(70, 80, 3): b.set(x, 11, 8, 'sea_lantern'); b.set(x + 1, 11, 8, 'sea_lantern')
     b.mesh('clock', 75, 8.2, 2.02, 0, scale=.8) if False else None
 
 def mustard(b):
@@ -490,6 +506,14 @@ def modern(b):
         for k in range(3): b.set(12 + i * 3, U, 32 + k * 1, stair('birch', 'north')) if k != 1 else None
     # "Untidy, on Loan": a heap of cubes in the corner
     for x, y, z, c in ((26, 0, 35, 'red'), (27, 0, 35, 'yellow'), (27, 0, 34, 'blue'), (27, 1, 35, 'white'), (26, 0, 34, 'white'), (27, 0, 33, 'black'), (25, 0, 35, 'light_blue'), (27, 1, 34, 'orange')): b.set(x, U + y, z, c + '_concrete')
+    # "Forty Candles, Thirty-Nine Paid For", "Pots (Empty, Like Us)", "Bale, Bale, Bale"
+    for x in range(24, 28):
+        for z in (26, 27, 28, 29):
+            if x > 25 and z in (27, 28): b.set(x, U, z, None)
+    for i in range(5): plinth(b, 11 + i * 2, 24, None, U, 'smooth_quartz_slab'); b.set(11 + i * 2, U, 24, 'white_candle[candles=%d,lit=true]' % (1 + i % 4))
+    for i in range(6): b.set(10 + i * 2, U, 35, 'flower_pot' if i % 3 != 1 else 'potted_dead_bush')
+    for x, y, z in ((5, 0, 33), (5, 0, 32), (5, 1, 33)): b.set(x, U + y, z, 'hay_block[axis=x]')
+    for i, x in enumerate((10, 13, 17, 20)): b.set(x, U, 22, 'black_carpet'); b.set(x + 1, U, 22, 'red_carpet' if i % 2 else 'white_carpet')
     # "Ladder to Nowhere", fire bucket, cushions
     for z in (20, 21, 22): b.set(27, U, z, ['white_wool', 'red_wool', 'white_wool'][z - 20])
     put(b, [(27, U + 1, 21, 'red_wool'), (27, U, 24, 'polished_andesite'), (27, U + 1, 24, 'lantern'), (27, U, 31, 'polished_andesite'), (27, U + 1, 31, 'lantern'), (4 + 1, U, 35, 'potted_cactus')])
@@ -531,7 +555,7 @@ def terrace(b):
     b.mesh('telescope', 85.3, U, 54.6, -90); b.mesh('telescope', 70.5, U, 57.3, 0)
 
 def forecourt(b):
-    b.fill(0, 3, 60, 87, 3, 69, lambda x, y, z: 'smooth_sandstone' if (x // 2 + z // 2) % 2 else 'cut_sandstone')
+    b.fill(0, 3, 60, 87, 3, 69, lambda x, y, z: 'polished_granite' if x % 8 == 4 or z in (60, 63) else 'polished_andesite' if (x % 8, z) in ((0, 61), (0, 62), (0, 66)) else pick('smooth_sandstone', 'smooth_sandstone', 'cut_sandstone', 'smooth_stone') if 36 <= x <= 51 else pick('sandstone', 'smooth_sandstone', 'cut_sandstone', 'end_stone_bricks'))
     # lawns
     for x0, x1 in ((2, 10), (17, 35), (54, 62)):
         for x in range(x0, x1 + 1):
@@ -723,11 +747,54 @@ def reachable(b, w, h, start=(44.5, 4., 27.5)):
                 for z in range(math.floor(q[2]), math.ceil(q[5])):
                     for y in range(math.floor(q[1]), math.ceil(q[4])): solid[(x, y, z)] = 1
         c.b = dict(b.b); [c.b.setdefault(k, B.parse('barrier')) for k in solid]
+    import mapdata
+    try: ms = mapdata.solids(dict(scenery=b.scenery))
+    except FileNotFoundError: ms = [] # meshes not written yet
+    c.b = dict(c.b)
+    for q in ms:
+        for x in range(round(q[0]), max(round(q[0]) + 1, round(q[3]))):
+            for z in range(round(q[2]), max(round(q[2]) + 1, round(q[5]))):
+                for y in range(round(q[1]), max(round(q[1]) + 1, round(q[4]))): c.b.setdefault((x, y, z), B.parse('barrier'))
     return reach.reach(c, start, w, h, (1, 1, 87, 70))
+def check(b):
+    """Numbers for the design document: size, reach, families, quads, how each picture can be seen."""
+    import build as B, mapdata, numpy as np
+    from collections import Counter
+    m = manifest(b); q = Counter(); box_ = mapdata.solids(m)
+    for s in m['scenery']: q[s['mesh']] += sum(len(g['vertices']) // 32 for g in mapdata.mesh(s['mesh'])['groups'])
+    print('scenery: %d pieces, %d kinds, %d quads, %d collision boxes, %d texts, %d pictures, %d ropes, fill lights %d, darkest floor %d' % (len(m['scenery']), len(q), sum(q.values()), len(box_), len(m['texts']), len(m['canvases']), len(m['ropes']), *b.lit)); print('  most quads:', q.most_common(6))
+    R_ = {}
+    for w, h in ((.45, .9), (.9, .9), (.9, 2.7)): r = R_[(w, h)] = reachable(b, w, h); print('reach %.2f x %.1f: %d spots, %d ground, %d upper' % (w, h, len(r), sum(f < 11 for _, _, f in r), sum(f >= 11 for _, _, f in r)))
+    big = R_[(.9, 2.7)]; low = R_[(.9, .9)]
+    miss = [s for s in b_spots(m) if min((math.dist((s[0], s[2]), (x, z)) for x, z, f in low if abs(f - s[1]) < 1.3), default=9) > 1]; print('spawns out of reach:', miss)
+    ROOMS = dict(teal=(2, 18, 27, 37, 4), oxblood=(2, 2, 27, 15, 4), masters=(2, 40, 27, 45, 4), shop=(2, 48, 27, 57, 4), hall=(30, 40, 57, 57, 4), court=(30, 18, 57, 37, 4), history=(60, 18, 85, 37, 4), cafe=(60, 40, 85, 57, 4), workshop=(30, 2, 43, 15, 4), depot=(46, 2, 63, 15, 4), dock=(66, 2, 85, 15, 4), mustard=(2, 40, 27, 57, 13), modern=(2, 18, 27, 37, 13), terrace=(60, 40, 85, 57, 13), forecourt=(1, 60, 86, 69, 4))
+    for n, (x0, z0, x1, z1, y) in ROOMS.items():
+        c = Counter(); 
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                for yy in range(y, y + 4):
+                    k = b.get(x, yy, z)[0][10:]; k not in ('air', 'light') and c.update([k])
+        f = [(k, v) for k, v in c.most_common() if v >= 3]; print('%-10s seeker floor %4d  props %4d  kinds %3d  families of 3+: %d  %s' % (n, sum(x0 <= x <= x1 + 1 and z0 <= z <= z1 + 1 and abs(ff - y) < 2 for x, z, ff in big), sum(c.values()), len(c), len(f), ', '.join('%s %d' % k for k in f[:6])))
+    print('all block kinds in the play area:', len({n for (x, y, z), (n, p) in b.b.items() if 1 <= x <= 86 and 1 <= z <= 69 and 4 <= y <= 20}))
+    lo, hi = (-2, 0, -2), (92, 32, 74); S = [hi[i] - lo[i] for i in range(3)]; op = np.zeros(S, bool)
+    for (x, y, z), (n, p) in b.b.items():
+        i = (x - lo[0], y - lo[1], z - lo[2])
+        if all(0 <= i[k] < S[k] for k in range(3)): op[i] = B.opaque(n, p)
+    F = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}
+    eyes = np.array([(x, f + 2.45, z) for x, z, f in big])
+    for c in m['canvases']:
+        o = np.array([F[c['facing']][0], 0, F[c['facing']][1]], float); r = np.array([o[2], 0, -o[0]]); k = np.array(c['corner'], float); best = np.zeros(len(eyes), bool); worst = None; flat = 90; near = 99
+        for u in (.03, .5, .97):
+            p = k + r * c['w'] * u + (0, c['h'] * .5, 0) + o * .05; d = eyes - p; dist = np.linalg.norm(d, axis=1); front = d @ o; ok = (front > .3) & (dist < 30); idx = np.where(ok)[0]; t = np.arange(.005, 1, .009)[:, None, None]
+            P = np.floor(p + d[idx] * t).astype(int) - lo; hit = op[np.clip(P[..., 0], 0, S[0] - 1), np.clip(P[..., 1], 0, S[1] - 1), np.clip(P[..., 2], 0, S[2] - 1)] if len(idx) else np.zeros((1, 0), bool); see = idx[~hit.any(0)]
+            if len(see): best[see] = True; ang = np.degrees(np.arcsin(front[see] / np.hypot(np.hypot(d[see] @ r, 0), front[see]))); j = see[ang.argmin()]; worst = eyes[j] if ang.min() < flat else worst; flat = min(flat, ang.min()); near = min(near, front[see].min())
+        print('  picture %-18s seen from %4d spots, nearest eye %.2f in front, flattest look %2d degrees' % (c['id'], best.sum(), near, flat), '' if best.sum() > 40 and near >= 1.4 else '  <-- look at this, from %s' % worst)
+def b_spots(m): return [tuple(s['pos']) for k in ('hiders', 'conversions') for s in m['spawns'][k]] + [tuple(m['safe']['pos'])]
 def main():
     a = sys.argv[1:]
     if a and a[0] == 'look': return look(a[1], a[2:] or list(VIEWS))
     b = museum()
+    if a and a[0] == 'check': return check(b)
     if a and a[0] == 'reach':
         for w, h in ((.45, .9), (.9, .9), (.9, 2.7)): r = reachable(b, w, h); print('%.2f x %.1f: %d spots, %d ground, %d upper' % (w, h, len(r), sum(f < 11 for _, _, f in r), sum(f >= 11 for _, _, f in r)))
         return

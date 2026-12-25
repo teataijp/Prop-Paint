@@ -165,6 +165,9 @@ def cat(): # one of the two stone cats by the door, asleep on duty
     m += box(.05, .09, .14, painted('#c87a6a')).at(1.82, .5, .1); return m.solid((-1.3, 0, -.55, 1.7, .9, .7))
 def vane(): return tube([(0, 0, 0), (0, 2.6, 0)], .05, gold(), 5) + tube([(-1.1, 1.7, 0), (1.1, 1.7, 0)], .04, gold(), 4) + extrude([(-1.1, -.1), (-.6, .0), (.2, .42), (.7, .4), (1.0, .1), (.7, -.12), (0, -.22), (-.6, -.12), (-1.3, -.45), (-1.25, .3)], .08, gold()).at(0, 2.45, -.04) + sphere(.14, gold(), 8, 6).at(0, .9, 0)
 def banner(t, c, d): return sheet(lambda s, v: ((s - .5) * 1.9, -v * 6.2, .06 * math.sin(v * 7) * v), 2, 8, fabric(c).band(fabric(d), -5.9, -5.4).band(fabric(d), -.6, -.3), .04) + tube([(-1.1, .02, 0), (1.1, .02, 0)], .05, brass(), 5) + sum((letters(ch, .75, .03, fabric('#f6efdc')).at(0, -1.7 - i * 1.0, .09) for i, ch in enumerate(t)), Mesh())
+def tapestry(c, d, e): # long cloth without words, a rising sun over waves
+    m = fabric(c); sun = lambda q: np.hypot(q.x, q.y + 2.2) < .62; wave = lambda q: (q.y < -3.6 + .16 * np.sin(q.x * 6)) & ((q.y * 2.6 + .4 * np.sin(q.x * 6)) % 1 < .5); m = m.on(sun, fabric(d)).on(wave, fabric(e)).on(lambda q: (np.abs(np.abs(q.x) - .84) < .05), fabric(d))
+    return sheet(lambda s, v: ((s - .5) * 2., -v * 6.6, .08 * math.sin(v * 6 + 1) * v), 2, 9, m, .04) + tube([(-1.15, .02, 0), (1.15, .02, 0)], .06, brass(), 5) + sum((cone(.07, .22, brass(), 5).rot('x', 180).at(x * .25, -6.58, .04) for x in range(-3, 4)), Mesh())
 def magnifier(): # lamp of the restorers, clamped to a table
     b = metal('#c8ccd0'); return box(.2, .12, .2, b, .02) + tube([(0, .1, 0), (-.35, .85, 0), (.4, 1.4, 0)], .03, b, 4) + torus(.28, .045, bulb('#fff0c8'), 12, 5).rot('z', 14).at(.62, 1.32, 0) + cylinder(.26, .02, glass(), 12).rot('z', 14).at(.62, 1.31, 0)
 def picturelamp(): b = brass(); return tube(curve([(0, 0, 0), (0, .25, .1), (0, .3, .45)], 3), .025, b, 4) + cylinder(.07, 1.1, b, 8).rot('z', 90).at(.55, .28, .45) + box(1.0, .02, .06, bulb()).at(0, .2, .45)
@@ -176,7 +179,7 @@ def main():
         if (w, h_, f) not in done: done.add((w, h_, f)); k.add('frame_%s_%dx%d' % (f, w, h_), frame(w, h_, f), [], 'frames', ground=False)
     k.add('post', post(), []); [k.add('swag_%d' % l, swag(l), []) for l in (2, 3, 4)]
     for n, m, col in (('whale', whale(), []), ('skeleton', skeleton(), [(-3.2, 0, -1.1, -1.2, 3.6, 1.1), (1.2, 0, -1.1, 2.6, 4., 1.1)]), ('head', head(), None), ('hand', hand(), None), ('mobile', mobile(), []), ('van', van(), None)): k.add(n, m, col, 'heroes', ground=n not in ('whale', 'mobile'))
-    for n, m in (('chandelier', chandelier()), ('moose', moose()), ('clock', clock()), ('pendant_teal', pendant()), ('pendant_red', pendant(RED)), ('vane', vane()), ('banner_a', banner('ART!', '#8e1b2e', MUST)), ('banner_b', banner('OPEN', '#1f6f7a', MUST)), ('picture_lamp', picturelamp())): k.add(n, m, [], 'small', ground=False)
+    for n, m in (('chandelier', chandelier()), ('moose', moose()), ('clock', clock()), ('pendant_teal', pendant()), ('pendant_red', pendant(RED)), ('vane', vane()), ('banner_a', banner('ART!', '#8e1b2e', MUST)), ('banner_b', banner('OPEN', '#1f6f7a', MUST)), ('tapestry_teal', tapestry('#1f6f7a', MUST, '#f2ead6')), ('tapestry_red', tapestry('#8e1b2e', MUST, '#f0a878')), ('picture_lamp', picturelamp())): k.add(n, m, [], 'small', ground=False)
     for n, m in (('globe', globe()), ('easel', easel()), ('parasol_red', parasol()), ('parasol_teal', parasol(TEAL)), ('coat_rack', coatrack()), ('postcards', cards()), ('telescope', telescope()), ('column', column()), ('cat', cat()), ('magnifier', magnifier()), ('bust', bust())): k.add(n, m, None, 'small')
     k.write()
 if __name__ == '__main__': main()
