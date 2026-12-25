@@ -23,7 +23,7 @@ def base(ref, name):
     out = B.ROOT + '/out/preview/base/' + ref; rel = 'src/main/resources/data/paintedprophunt/' + ('desk' if name == 'desk' else 'paintedprophunt_maps/' + name)
     if not os.path.exists(out + '/' + rel):
         if subprocess.run(['git', '-C', B.ROOT, 'cat-file', '-e', '%s:%s' % (ref, rel)], stderr=subprocess.DEVNULL).returncode: return None
-        os.makedirs(out, exist_ok=True); a = subprocess.Popen(['git', '-C', B.ROOT, 'archive', ref, rel, 'src/main/resources/assets/paintedprophunt/scenery'], stdout=subprocess.PIPE); subprocess.run(['tar', '-x', '-C', out], stdin=a.stdout, check=True)
+        os.makedirs(out, exist_ok=True); a = subprocess.Popen(['git', '-C', B.ROOT, 'archive', ref, rel, 'src/main/resources/assets/paintedprophunt/scenery', 'src/main/resources/assets/paintedprophunt/textures/scenery'], stdout=subprocess.PIPE); subprocess.run(['tar', '-x', '-C', out], stdin=a.stdout, check=True)
     return out + '/' + rel
 def plain(n):
     n = n.replace('_wall_', '_').replace('wall_torch', 'torch').replace('waxed_', '')
