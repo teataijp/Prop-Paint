@@ -43,6 +43,8 @@ public final class RigTest {
         r.place(floor, man, 0, 0, 1, R, p); near(p[0], 0.5, 1e-6, "eye x"); near(p[1], 1.62, 1e-6, "eye y"); near(p[2], 0.5, 1e-6, "eye z");
         r.zoom(1); run(r, floor, man, back, 1.5); check(!r.firstPerson() && r.distance() > 1.4, "scroll out returns to third person");
         r.zoom(50); check(r.notch() == Rig.MAX, "outer limit");
+        Rig pin = new Rig(true); pin.pinToEyes(true); run(pin, floor, man, back, 1 / 60.0); check(pin.firstPerson() && pin.distance() == 0, "pinned from the first frame");
+        pin.zoom(5); run(pin, floor, man, back, 1); check(pin.firstPerson() && pin.notch() == 0, "the wheel does not leave the eyes"); pin.pinToEyes(false); run(pin, floor, man, back, 2); near(pin.distance(), 4, 0.01, "chosen zoom is back after pinning");
 
         // A wall pushes at once, recovery is smooth, the chosen zoom stays.
         World wall = new World(); wall.fill(-20, -1, -20, 20, -1, 20); wall.fill(-5, 0, 3, 5, 6, 3);

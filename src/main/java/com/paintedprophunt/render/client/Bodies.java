@@ -28,7 +28,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Bodies {
     private Bodies() {}
-    private static final int SEEKER_EDGE = 0xFFFF5A36, MATE_EDGE = 0x35C9A5;
     private enum Look { VANILLA, HIDDEN, PAINTED }
 
     private static Look look(Entity e, BodyView v) {
@@ -65,16 +64,14 @@ public final class Bodies {
         Minecraft mc = Minecraft.getInstance(); FormsImpl forms = FormsImpl.INSTANCE;
         if (look == Look.HIDDEN || forms.suppressed(v.id()) || e == mc.player && ClientServices.cameras.firstPerson() && !ClientServices.editor.isOpen()) return true;
         Vec3 cam = new Vec3(net.minecraft.util.Mth.lerp(partial, e.xOld, e.getX()) - x, net.minecraft.util.Mth.lerp(partial, e.yOld, e.getY()) - y, net.minecraft.util.Mth.lerp(partial, e.zOld, e.getZ()) - z);
-        if (buffers instanceof OutlineBufferSource o) o.setColor(MATE_EDGE >> 16 & 255, MATE_EDGE >> 8 & 255, MATE_EDGE & 255, 255);
-        forms.drawBody(e, v, partial, pose, cam, buffers, light);
         boolean amHider = hiding();
+        if (buffers instanceof OutlineBufferSource o) {
+            // Teammates shine through walls when the host allows outlines at all; a seeker's outline ends where cover begins.
+            if (v.livingSeeker()) buffers = Glow.around(mc.renderBuffers().bufferSource(), amHider ? Glow.FOE : Glow.FRIEND);
+            else o.setColor(Glow.FRIEND >> 16 & 255, Glow.FRIEND >> 8 & 255, Glow.FRIEND & 255, 255);
+        }
+        forms.drawBody(e, v, partial, pose, cam, buffers, light);
         if (v.livingSeeker()) {
-            FormsImpl.Body b = forms.body(e, v, partial, false);
-            if (amHider) {
-                float size = (float) Math.min(.22, Math.max(.075, Math.sqrt(x * x + y * y + z * z) * .006));
-                pose.pushPose(); pose.translate(b.x - cam.x, b.y - cam.y, b.z - cam.z);
-                FormsImpl.hull(b.form.shape, b.pose, pose, buffers.getBuffer(PaintTypes.HULL), size, SEEKER_EDGE); pose.popPose();
-            }
             shadow(mc, e, x, y, z, partial, pose, buffers, .8f, .75f);
             return true;
         }
@@ -94,10 +91,12 @@ public final class Bodies {
     /** Only a living hider is ever told who is who. */
     private static boolean hiding() { BodyView me = ClientState.me(); return me != null && me.livingHider() && ClientState.phase.playing(); }
 
-    /** Teammate outlines through walls, drawn by vanilla's glow pass. */
+    /** Who gets a glow outline: seekers for everybody who is playing, hiders only for fellow hiders and only when the host turned it on. Never a hider for a seeker. */
     public static boolean glows(Entity e) {
-        if (ClientState.settings.ident() != IdentMode.OUTLINE || e == Minecraft.getInstance().player || !hiding()) return false;
-        BodyView v = BodyView.of(e); return v != null && v.livingHider();
+        BodyView me = ClientState.me(), v = BodyView.of(e);
+        if (v == null || me == null || !me.alive() || e == Minecraft.getInstance().player || !ClientState.phase.playing()) return false;
+        if (v.livingSeeker()) return me.role() != Role.SPECTATOR;
+        return v.livingHider() && me.livingHider() && ClientState.settings.ident() == IdentMode.OUTLINE;
     }
 
     private static void name(Minecraft mc, FormsImpl forms, Entity e, BodyView v, float partial, PoseStack pose, Vec3 cam, MultiBufferSource buffers, double x, double y, double z) {

@@ -35,7 +35,4 @@ abstract class PaintTypes extends RenderType {
                 CompositeState.builder().setLightmapState(LIGHTMAP).setShaderState(shader).setTextureState(new TextureStateShard(id, false, mip)).createCompositeState(true));
     }
 
-    /** Flat colour, back faces culled, depth tested: an inside-out hull shows as an outline that ends where cover begins. */
-    static final RenderType HULL = create("pph_hull", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
-            CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).createCompositeState(false));
 }

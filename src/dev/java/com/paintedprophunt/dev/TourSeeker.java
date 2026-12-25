@@ -14,16 +14,16 @@ final class TourSeeker implements Tour.Scenario {
     @Override public void run(Tour o) throws Exception {
         this.o = o; t = o.t; a = o.a; b = o.b;
         o.step("match", () -> { o.match(a, 1); o.hunt(); });
-        o.step("zoom", () -> {
-            ready(); spot(); t.check(a.state("firstPerson").equals("false"), "third person at the start"); o.shot(a, "third-person");
-            for (int i = 0; i < 12 && a.state("firstPerson").equals("false"); i++) { a.op("scroll", 1); t.ticks(3); }
-            t.check(a.state("firstPerson").equals("true"), "scrolling in ends in first person"); t.ticks(6); o.shot(a, "first-person");
-            a.op("scroll", -1); t.ticks(8); t.check(a.state("firstPerson").equals("false"), "scrolling out returns"); for (int i = 0; i < 3; i++) a.op("scroll", -1); t.ticks(8); o.shot(a, "third-person-far");
+        o.step("always-first-person", () -> {
+            ready(); spot(); t.check(a.state("firstPerson").equals("true"), "first person from the start"); o.shot(a, "first-person");
+            for (int i = 0; i < 6; i++) a.op("scroll", -1); t.ticks(10); t.check(a.state("firstPerson").equals("true"), "the wheel does not zoom a seeker out");
+            a.op("key", "key.keyboard.f5", "hold", 2); t.ticks(6); t.check(a.state("firstPerson").equals("true"), "F5 does not either");
+            a.op("key", "key.keyboard.f", "hold", 2); t.ticks(15); t.check(a.state("firstPerson").equals("false"), "painting shows the seeker from outside"); o.shot(a, "seeker-paints-third-person");
+            a.op("key", "key.keyboard.f", "hold", 2); t.ticks(10); t.check(a.state("firstPerson").equals("true"), "closing the editor returns to the eyes"); o.shot(a, "back-to-first-person");
         });
-        o.step("camera-against-wall", () -> { ready(); double far = Double.parseDouble(a.state("cameraDistance")); var w = wallBehind(); t.ticks(8); double near = Double.parseDouble(a.state("cameraDistance")); o.shot(a, "camera-wall-behind"); t.run(() -> w.forEach(q -> o.level().setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()))); t.ticks(12); double again = Double.parseDouble(a.state("cameraDistance")); t.check(near < far - .3 && Math.abs(again - far) < .2, "distance " + far + ", at the wall " + near + ", afterwards " + again); });
         o.step("right-click-nothing", () -> { ready(); a.op("mouse", 1, "down"); t.ticks(6); o.shot(a, "right-button-held"); a.op("mouse", 1, "up"); });
         o.step("rifle-views", () -> { ready(); spot(); for (int side : new int[]{20, 90, 200}) { o.track(b, t.get(() -> o.p(a)), 3.4, .7, side); t.ticks(5); o.shot(b, "rifle-" + side); } a.op("key", "key.keyboard.w", "down"); try { o.track(b, t.get(() -> o.p(a)), 3.6, .6, 60); b.op("burst", "walk", "3,6,9,12"); } finally { a.op("key", "key.keyboard.w", "up"); } });
-        o.step("firing-cycle", () -> { ready(); spot(); t.ticks(45); cycle("fire-third", false); while (a.state("firstPerson").equals("false")) { a.op("scroll", 1); t.ticks(3); } t.ticks(45); cycle("fire-first", true); });
+        o.step("firing-cycle", () -> { ready(); spot(); t.ticks(45); cycle("fire-third", false); t.ticks(45); cycle("fire-first", true); });
         o.step("two-second-cycle", () -> {
             ready(); spot(); t.ticks(45); int[] shots = {0}, prev = {0};
             a.op("mouse", 0, "hold", 2); t.ticks(3); String[] one = {a.state("cooldown")}; t.check(!one[0].equals("0"), "the rifle is not ready right after a shot");
@@ -42,6 +42,13 @@ final class TourSeeker implements Tour.Scenario {
             } finally { a.op("key", "key.keyboard.left.shift", "up"); }
         });
         o.step("stairs", () -> { ready(); Tour.View v = o.block("stairs", StairBlock.class); o.place(a, v.feet(), v.target()); o.track(b, t.get(() -> o.p(a)), 4, 1, 100); a.op("key", "key.keyboard.w", "down"); try { b.op("burst", "stairs", "4,8,12,16,20"); } finally { a.op("key", "key.keyboard.w", "up"); } o.shot(a, "on-stairs"); });
+        o.step("teammate-is-cyan", () -> {
+            ready(); o.cmd(a, "paint role " + b.player.getScoreboardName() + " seeker"); t.until(40, "Camera hunts too", () -> o.of(b).livingSeeker()); t.ticks(10); spot();
+            Vec3 mate = stand.add(0, 0, 4); o.place(b, mate, stand.add(0, 1.8, 0)); o.aim(a, mate.add(0, 1.4, 0)); t.ticks(15); o.shot(a, "teammate-cyan"); o.shot(b, "teammate-cyan-back");
+            java.util.List<Vec3> around = new java.util.ArrayList<>(); for (double y = -.1; y < 3; y += .05) for (double x = -1.2; x < 1.2; x += .02) around.add(mate.add(x, y, 0));
+            int n = 0; for (int c : o.pixels(a, around)) if (c >= 0 && (c >> 8 & 255) > 150 && (c & 255) > 150 && Math.min(c >> 8 & 255, c & 255) - (c >> 16 & 255) > 60) n++;
+            t.log("GLOW cyan points " + n + " of " + around.size()); t.check(n > 8, "a fellow seeker has a cyan outline");
+        });
         o.step("cleanup", o::end);
     }
 

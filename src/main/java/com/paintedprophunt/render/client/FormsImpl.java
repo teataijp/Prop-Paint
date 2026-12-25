@@ -198,21 +198,6 @@ final class FormsImpl implements ClientServices.Forms {
         }
     }
 
-    /** Inside-out hull around the inner cubes of a seeker, grown by size blocks. */
-    static void hull(Shape s, Shape.Pose p, PoseStack stack, VertexConsumer out, float size, int argb) {
-        Matrix4f m = stack.last().pose(); Vector3f v = new Vector3f(), e1 = new Vector3f(), e2 = new Vector3f();
-        for (int i = p.on.nextSetBit(0); i >= 0; i = p.on.nextSetBit(i + 1)) {
-            if (s.faces.get(i).twoSided) continue; // hat, jacket and so on
-            float[] a = p.p; int o = i * 12;
-            e1.set(a[o + 9] - a[o], a[o + 10] - a[o + 1], a[o + 11] - a[o + 2]).normalize(size); e2.set(a[o + 3] - a[o], a[o + 4] - a[o + 1], a[o + 5] - a[o + 2]).normalize(size);
-            float nx = p.n[i * 3] * size, ny = p.n[i * 3 + 1] * size, nz = p.n[i * 3 + 2] * size;
-            for (int j = 3; j >= 0; j--) {
-                float u = j < 2 ? -1 : 1, w = j == 0 || j == 3 ? -1 : 1; int c = o + j * 3;
-                m.transformPosition(a[c] + nx + e1.x * u + e2.x * w, a[c + 1] + ny + e1.y * u + e2.y * w, a[c + 2] + nz + e1.z * u + e2.z * w, v);
-                out.addVertex(v.x, v.y, v.z).setColor(argb);
-            }
-        }
-    }
 
     private final Shape.Pose picture = new Shape.Pose(); private final Form.Motion still = new Form.Motion();
     @Override public void draw(Object key, Appearance a, UUID owner, Painting painting, PoseStack pose, MultiBufferSource buffers, int light, float yaw, float age) { draw(key, a, owner, painting, pose, buffers, light, yaw, age, FinalPose.NONE); }

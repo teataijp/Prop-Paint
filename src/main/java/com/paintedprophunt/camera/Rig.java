@@ -17,13 +17,15 @@ public final class Rig {
     private final double[] e = new double[3];
     private int notch = DEFAULT;
     private double dist, blend, eye, height, lift, hold;
-    private boolean fresh = true, squeezed, hidden;
+    private boolean fresh = true, squeezed, hidden, eyes;
 
     /** firstPerson = false gives a spectator rig that never enters the body. */
     public Rig(boolean firstPerson) { min = firstPerson ? 0 : 1; }
 
-    public void zoom(int notchesOut) { notch = Math.max(min, Math.min(MAX, notch + notchesOut)); }
-    public int notch() { return notch; }
+    /** Pins the view to the eyes, whatever the chosen zoom; zoom() does nothing meanwhile. */
+    public void pinToEyes(boolean on) { if (eyes != on) { eyes = on; fresh = true; } }
+    public void zoom(int notchesOut) { if (!eyes) notch = Math.max(min, Math.min(MAX, notch + notchesOut)); }
+    public int notch() { return eyes ? 0 : notch; }
     public double distance() { return dist; }
     /** The view is inside or at the eyes of the body, so the body must not be drawn. */
     public boolean firstPerson() { return hidden; }
@@ -47,11 +49,11 @@ public final class Rig {
     public void step(Boom.Solids s, Body b, double bx, double by, double bz, double r, double dt) {
         if (fresh) { eye = b.eye; height = b.height; lift = lift(b, by); hold = 0; squeezed = false; }
         else { double k = 1 - Math.exp(-12 * dt); eye += (b.eye - eye) * k; height += (b.height - height) * k; lift += (lift(b, by) - lift) * k; }
-        double size = size(height), want = LADDER[notch] * size;
+        double size = size(height), want = LADDER[notch()] * size;
         pivot(s, b, r, 0);
         double limit = boom.sweep(s, e[0], e[1], e[2], bx, by, bz, Math.max(want, dist), r);
         squeezed = min == 0 && want > 0 && limit < (squeezed ? 0.75 : 0.45) * size;
-        boolean fp = notch == 0 || squeezed;
+        boolean fp = notch() == 0 || squeezed;
         double target = fp ? 0 : Math.min(want, limit);
         if (fresh) { dist = target; blend = fp ? 1 : 0; }
         if (limit < dist - 1e-3) hold = 0.12;
