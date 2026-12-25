@@ -38,18 +38,19 @@ the files pass the kit's `check()`.
 |---|---|---|
 | Table top | 104 x 70 | 56 x 38 (29 %) |
 | Blocks | 119,958 | 5,069 (2,167 of them the invisible edge) |
-| Server time of the first opening, same busy machine | 1119 ms | 297 ms |
+| Server time of the first opening, same busy machine | 1119 ms | 255 to 297 ms |
 | Mesh quads placed | 0 | 10,382 in 22 meshes, about 3,500 moving |
 
 ## Rounds of criticism
 1. Practice card and tape stood in the first view; labels near the spawn were too large. Moved, smaller.
-2. Paper looked grey, START covered the settings. Paper glows, START stands low in front of the button, in cream because red on red was lost.
+2. Paper looked grey, START covered the settings. Paper glows, START in cream because red on red was lost.
 3. TAUNT touched the settings page, GALLERY was hidden by the works. Bell moved east, label raised.
 4. Pockets behind the stands and in the corners without a way out: found by `lobby.py check`, closed.
 5. Fog across giant wall quads, room pulled in.
+6. Lead's review: six settings in large letters instead of eleven, START over the button at head height with the lowest fifth of both pages kept free for it, TAUNT clear of the book, free stands carry a blank sheet and "Reserved for the next match", long map names in two lines.
 
 Seen at player height, at half size (`half*.jpg`) and with sixteen people at the spawn (`crowd.jpg`): title, pages and all four words stay readable over the heads.
 
 ## Commands
-`tools/assets/lobby.py` writes everything and runs the walk check; `lobby.py look DIR [view] --boards=DIR --crowd` renders; `tools/server.sh lobby/` is the fixture.
+`tools/assets/lobby.py` writes everything and runs the walk check; `lobby.py look DIR [view] --boards=DIR --crowd` renders; `tools/server.sh lobby/` is the fixture, `tour/lobby` the real-client tour with the same camera positions (GitHub, started by the lead).
 The owner's wish for meshes in the lobby replaces "vanilla blocks only" of Master-Prompt §3 here.
