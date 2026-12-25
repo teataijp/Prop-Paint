@@ -37,7 +37,7 @@ final class TourCanvas implements Tour.Scenario {
         o.step("editor", () -> { o.editor(a, true); t.ticks(12); o.shot(a, "editor-straight-on"); a.op("mouse", 1, "down"); a.op("swing", 900, 60, 12); a.op("mouse", 1, "up"); t.ticks(8); o.shot(a, "editor-at-the-side"); o.editor(a, false); });
         o.step("figure-painted", () -> { paint(); same("figure"); side("painted-figure-side"); });
         o.step("block-painted", () -> {
-            out(); t.check(o.copy(a, o.find("bookshelf", (l, p) -> l.getBlockState(p).is(Blocks.BOOKSHELF))).contains("bookshelf"), "a bookshelf"); sink(); view(3); o.shot(b, "white-block"); paint(); side("painted-block-side"); same("block");
+            out(); t.check(o.copy(a, o.find("bookshelf", (l, p) -> l.getBlockState(p).is(Blocks.BOOKSHELF))).contains("bookshelf"), "a bookshelf"); sink(); view(3); o.shot(b, "white-block"); far(); paint(); side("painted-block-side"); same("block");
         });
         o.step("slide", () -> {
             Lock.Sunk k = sunk(); a.op("key", "key.keyboard.d", "hold", 1); t.ticks(6); t.check(sunk().u() == k.u() + 1 && sunk().v() == k.v(), "a tap is one pixel: " + k + sunk()); view(3); o.shot(b, "slid-by-one-pixel");
@@ -68,6 +68,17 @@ final class TourCanvas implements Tour.Scenario {
     private void view(double dist) { o.film(b, MIDDLE.add(-dist, 0, 0), MIDDLE, "view-" + (int) dist); }
     /** As near to the wall as the rope lets a seeker, beside the picture: the most anybody ever sees of the edge. */
     private void side(String name) { o.film(b, v(40.55, 6.5, 32), v(42, 6.5, 34.6), name); }
+
+    /** A white block from 2 to 40 blocks away, askew: every sampled point of its front is white, so nothing of the picture comes through. */
+    private void far() {
+        Vec3 o0 = sunk().origin().add(-.9 * PIXEL, 0, 0); java.util.List<Vec3> at = new java.util.ArrayList<>(); for (double y = .06; y < .95; y += .04) for (double z = -.44; z < .45; z += .04) at.add(o0.add(0, y, z));
+        for (Vec3 eye : new Vec3[]{v(40, 6.5, 33.6), v(34, 9, 32), v(23, 14, 32), v(8, 24, 26)}) {
+            double dist = eye.distanceTo(MIDDLE); b.op("fov", dist > 15 ? 30 : 0); o.film(b, eye, MIDDLE, "far-" + (int) dist); double lo = 999, hi = 0; int n = 0;
+            for (int c : o.pixels(b, at)) if (c >= 0) { double l = Tour.luma(c); lo = Math.min(lo, l); hi = Math.max(hi, l); n++; }
+            t.log(String.format(Locale.ROOT, "FAR %.1f blocks: %d points, brightness %.1f to %.1f", dist, n, lo, hi)); t.check(pack || n > 400 && hi - lo < 12, "white all over from " + dist + " blocks: " + lo + " to " + hi);
+        }
+        b.op("fov", 0);
+    }
 
     /** The picture's own texels onto the body, stroke by stroke through the editor's session. */
     private void paint() throws Exception {

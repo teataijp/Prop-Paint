@@ -54,6 +54,15 @@ Meshes, pictures and texts cannot be copied, and nothing can be locked onto a me
   Vanilla particles and entity shadows only know blocks. The waiting room check of the loader sees blocks only, so close that room with blocks.
 - **Eyedropper**: the unlit texel of meshes (times letter colour for texts) and pictures. What is drawn in front wins; a picture wins over the wall it lies on.
 
+## Pictures and hiders (module form, for map builders)
+- A hider within reach (4.5 blocks) holds Shift on a canvas and lies in it, less than a pixel deep. The body has to fit inside `w` x `h`: the white figure needs 0.5 x 0.9, a full block 1 x 1, a cow from the side 1.6 x 1.6. Two hiders never overlap.
+- Nothing of a hider reaches into the wall, one block of any solid wall is enough. Frames with collision may stand out up to 0.13 blocks from the picture plane, not more, or the picture cannot be aimed at.
+- Leave 1.3 blocks of free air in front, or nobody can step out again.
+- **Seekers keep one block away from every canvas by themselves**: to the front, to both sides, above, and down to the floor (up to 3 blocks). Keep doorways and stairs at least 2 blocks beside a picture, corridors with pictures at least 2.2 blocks wide on one side
+  and 3.2 with pictures on both, and at least one full block of wall or floor to the next room, or the zone reaches into it.
+- `ropes` add to that. They are solid for living seekers only. Start them on the floor and make them 4 high: a low one can be jumped onto. No seeker spawn, conversion spot or safe point inside.
+- Vanilla `painting` entities can be copied in every size up to 8 x 8 blocks as a blank picture, and hang on any solid block wall (not on meshes). They get no rope.
+
 ## API
 `Services.maps.canvases(level)`, `ropes(level)`, `solids(level, box)`, `solidHit(level, from, to[, shrink])` on both sides. Ropes are data: who may not pass is the business of the module that asks. `Canvas.texture()` is the full file location.
 `ClientServices.decor.sample(...)` and `hides(...)`: lines against what is drawn. `client.SceneryLight`: light and shade for things that must look like blocks; `at(level, facing, point)` gives exactly what a full block face shows there and what canvases
