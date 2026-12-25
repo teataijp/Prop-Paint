@@ -368,6 +368,12 @@ public final class FormTests {
         t.ticks(5);
         t.near(t.get(() -> c.player.getY()), Y + 1, 1e-6, "stands on the upper step");
         t.check(t.get(() -> a.player.position().equals(s.v(1.5, 0, 2.5))), "nobody pushed the stairs");
+        // a real client steps up by itself and reports it; the server must not put it back
+        t.run(() -> {
+            c.player.connection.teleport(s.ox + 0.5, Y, 2.5, 0, 0); s.settle(c); c.physics = false;
+            for (double[] p : new double[][]{{0.7, 0.5}, {0.95, 0.5}, {1.2, 1}, {1.5, 1}}) { c.player.connection.handleMovePlayer(new net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos(s.ox + p[0], Y + p[1], 2.5, true)); t.near(c.player.getY(), Y + p[1], 1e-6, "step reported at " + p[0]); t.near(c.player.getX(), s.ox + p[0], 1e-6, "place reported"); }
+            c.physics = true;
+        });
         s.hold(b, s.v(2, 0.9, 2.5), 45);
         t.run(() -> { c.player.connection.teleport(s.ox - 5, Y, 6.5, 0, 0); s.settle(c); });
         // b on top of a, then a's neighbour cell stays free, then the support goes.
