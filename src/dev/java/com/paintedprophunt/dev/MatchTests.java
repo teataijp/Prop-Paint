@@ -84,7 +84,7 @@ public final class MatchTests {
         List<Pal> h = g.hiders(); int places = 0, copies = 0, locks = 0; Set<String> kinds = new TreeSet<>(); StringBuilder no = new StringBuilder();
         for (int i = 0; i < a.hiders().size(); i++) {
             Pal p = h.get(i % h.size()); Vec3 at = a.hiders().get(i).pos(); places++;
-            t.run(() -> { if (p.me().lock.isPresent()) p.form(FormNet.Op.UNLOCK, Vec3.ZERO); }); t.ticks(5); t.run(() -> p.form(FormNet.Op.REVERT, Vec3.ZERO)); t.ticks(5); t.run(() -> p.sp().connection.teleport(at.x, at.y, at.z, 0, 0)); t.ticks(4);
+            t.run(() -> { if (p.me().lock.isPresent()) p.form(FormNet.Op.UNLOCK, Vec3.ZERO); }); t.ticks(5); t.run(() -> { p.form(FormNet.Op.REVERT, Vec3.ZERO); Vec3 was = p.sp().position(); for (Pal q : h) if (q != p && q.me().lock.isEmpty() && q.sp().position().distanceTo(at) < 2) q.sp().connection.teleport(was.x, was.y, was.z, 0, 0); }); t.ticks(5); t.run(() -> p.sp().connection.teleport(at.x, at.y, at.z, 0, 0)); t.ticks(4);
             if (!become(t, p)) { no.append(" nothing to copy at ").append(at(at)).append(';'); continue; }
             copies++; kinds.add(p.me().appearance.anchor().getBlock().builtInRegistryHolder().key().location().getPath()); t.run(() -> p.sp().connection.teleport(at.x, at.y, at.z, 0, 0)); t.ticks(4);
             if (settle(t, p)) locks++; else no.append(" no place to lock at ").append(at(at)).append(" as ").append(p.me().appearance.anchor().getBlock().getDescriptionId()).append(';');
@@ -96,9 +96,10 @@ public final class MatchTests {
         // out of the release on foot, to a hider who sits somewhere on the map
         Pal prey = null; List<Vec3> way = null; for (Pal p : h) if (p.me().lock.isPresent()) { List<Vec3> w = t.get(() -> path(s.sp(), s.sp().position(), v -> sees(s.sp(), v, p))); if (w != null && (way == null || w.size() > way.size())) { way = w; prey = p; } }
         t.check(way != null, "a way from the release to a hider"); int steps = walk(t, s, way, map); t.check(!a.waiting().contains(s.sp().position()), "outside");
-        Pal x = prey; Vec3 spot = x.sp().position(); t.log(map + ": seeker walked " + way.size() + " blocks in " + steps / 20 + " s of play to a locked " + x.me().appearance.anchor().getBlock().getDescriptionId() + " at " + at(spot));
+        List<Vec3> way0 = way; Pal x = prey; Vec3 spot = x.sp().position(); t.log(map + ": seeker walked " + way.size() + " blocks in " + steps / 20 + " s of play to a locked " + x.me().appearance.anchor().getBlock().getDescriptionId() + " at " + at(spot));
         t.run(() -> s.heard.clear()); t.until(400, "a forced taunt", () -> !s.got(TauntNet.Play.class).isEmpty()); TauntNet.Play loud = s.got(TauntNet.Play.class).getFirst(); long due = g.game().huntTicks() % 300; t.check(Math.min(due, 300 - due) <= 6 && !loud.notes().isEmpty(), "on time with somebody near: " + loud);
-        Vec3 aim = t.get(() -> target(s.sp(), s.sp().getEyePosition(), x)); t.check(aim != null, "in sight at the end of the way"); t.run(() -> s.fire(aim, 0)); t.ticks(4);
+        t.run(() -> { Vec3 end = way0.getLast(); t.check(end.distanceTo(s.sp().position()) < .8, "at the end of the way"); s.sp().connection.teleport(end.x, end.y + .01, end.z, 0, 0); }); t.ticks(4); // the last hand's breadth
+        Vec3 aim = t.get(() -> target(s.sp(), s.sp().getEyePosition(), x)); t.check(aim != null, "in sight at the end of the way: " + at(s.sp().position()) + " wanted " + at(way0.getLast()) + ", " + x.me().lock + ", planned " + t.get(() -> sees(s.sp(), way0.getLast(), x)) + ", eye " + s.sp().getEyeHeight() + " prone " + s.me().prone); t.run(() -> s.fire(aim, 0)); t.ticks(4);
         if (mode == ElimMode.INFECTION) { t.check(x.me().livingSeeker(), "converted"); t.run(() -> t.check(a.conversions().stream().anyMatch(c -> c.pos().distanceTo(x.sp().position()) < 1.5), "at a conversion spot: " + at(x.sp().position()))); }
         else t.check(!x.me().alive && x.sp().isSpectator(), "out");
         t.check(g.game().phase() == Phase.HUNT && g.hiders().size() == h.size() - 1, "the hunt goes on");
@@ -166,7 +167,9 @@ public final class MatchTests {
             }
             o.sort(Comparator.comparingDouble(Pick::rank)); return o;
         });
-        for (Pick c : l.subList(0, Math.min(8, l.size()))) { t.run(() -> p.copy(c.cell, c.aim)); t.ticks(5); if (p.me().appearance.kind() == Appearance.Kind.BLOCK) return true; }
+        StringBuilder why = new StringBuilder();
+        for (Pick c : l.subList(0, Math.min(8, l.size()))) { t.run(() -> p.copy(c.cell, c.aim)); t.ticks(5); if (p.me().appearance.kind() == Appearance.Kind.BLOCK) return true; why.append(at(Vec3.atLowerCornerOf(c.cell))).append(' ').append(t.get(() -> p.sp().level().getBlockState(c.cell).getBlock().getDescriptionId())).append(' ').append(p.refused).append("; "); }
+        t.log("could not copy from " + at(p.sp().position()) + ": " + why);
         return false;
     }
 
@@ -190,8 +193,9 @@ public final class MatchTests {
     private static Vec3 target(ServerPlayer s, Vec3 eye, Pal p) {
         AABB b = p.me().appearance.kind() == Appearance.Kind.BLOCK && p.me().lock.isPresent() ? new AABB(p.me().lock.get().cell()) : p.sp().getBoundingBox();
         for (double x : new double[]{.5, .15, .85}) for (double y : new double[]{.5, .15, .85, .05}) for (double z : new double[]{.5, .15, .85}) {
-            Vec3 v = new Vec3(b.minX + x * b.getXsize(), b.minY + y * b.getYsize(), b.minZ + z * b.getZsize()), end = eye.add(v.subtract(eye).scale(1 + 1 / v.distanceTo(eye)));
-            var i = new com.paintedprophunt.seeker.WorldScene(s.serverLevel(), s).first(eye, end); if (i != null && i.body() != null && i.body().body() == p.sp()) return i.point();
+            Vec3 v = new Vec3(b.minX + x * b.getXsize(), b.minY + y * b.getYsize(), b.minZ + z * b.getZsize());
+            Vec3 d = v.subtract(eye).normalize(); float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.asin(d.y));
+            var i = com.paintedprophunt.seeker.Ballistics.solve(new com.paintedprophunt.seeker.WorldScene(s.serverLevel(), s), eye, eye, yaw, pitch, false).impact(); if (i != null && i.body() != null && i.body().body() == p.sp()) return v;
         }
         return null;
     }
@@ -213,7 +217,7 @@ public final class MatchTests {
         List<Vec3> out = new ArrayList<>(4); AABB b = new AABB(v.x - w, v.y + 1e-3, v.z - w, v.x + w, v.y + h, v.z + w); double up = Entity.collideBoundingBox(s, new Vec3(0, 1.2, 0), b, l, List.of()).y;
         for (Direction d : Direction.Plane.HORIZONTAL) for (double r : up > .6 ? new double[]{.5, up} : new double[]{up}) {
             AABB c = b.move(0, r, 0); Vec3 m = Entity.collideBoundingBox(s, Vec3.atLowerCornerOf(d.getNormal()), c, l, List.of()); if (Math.abs(m.x) + Math.abs(m.z) < .999) continue;
-            double fall = Entity.collideBoundingBox(s, new Vec3(0, -6, 0), c.move(m), l, List.of()).y; if (fall <= -5.99) continue; Vec3 n = new Vec3(v.x + m.x, v.y + r + fall, v.z + m.z); if (Services.maps.arena().play().inflate(.3).contains(n)) out.add(n); break;
+            double fall = Entity.collideBoundingBox(s, new Vec3(0, -6, 0), c.move(m), l, List.of()).y; if (fall <= -5.99) continue; Vec3 n = new Vec3(v.x + m.x, v.y + 1e-3 + r + fall, v.z + m.z); if (Services.maps.arena().play().inflate(.3).contains(n)) out.add(n); break;
         }
         return out;
     }
@@ -228,7 +232,7 @@ public final class MatchTests {
             });
             if (done) break; t.check(st[1] < 120, map + ": the seeker is stuck at " + at(s.sp().position()) + " on the way to " + at(way.get(st[0]))); t.ticks(1);
         }
-        t.run(() -> { s.bot.forward = 0; s.bot.jump = false; s.bot.real = false; s.bot.physics = true; s.sp().setDeltaMovement(Vec3.ZERO); }); t.ticks(10); t.check(st[0] >= way.size(), map + ": arrived"); return st[2];
+        t.run(() -> { s.bot.forward = 0; s.bot.jump = false; s.sp().zza = 0; s.sp().setJumping(false); s.bot.real = false; s.bot.physics = true; s.sp().setDeltaMovement(Vec3.ZERO); }); t.ticks(10); t.check(st[0] >= way.size(), map + ": arrived"); return st[2];
     }
 
     // ---- roaming

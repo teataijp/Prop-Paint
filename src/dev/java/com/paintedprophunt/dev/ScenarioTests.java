@@ -50,7 +50,7 @@ public final class ScenarioTests {
     /** A player's client without pictures: the real paint replica, the roster it was told, answers to teleports and chunks. */
     static final class Pal implements PaintReplica.Out {
         final Play g; final Bot bot; final PaintReplica paint = new PaintReplica(this);
-        GameNet.State state; GameNet.Settings settings; SeekerNet.Own rifle; int progress, refusals, seq;
+        GameNet.State state; GameNet.Settings settings; SeekerNet.Own rifle; int progress, refusals, seq; FormNet.Refused refused;
         final Map<UUID, BodyView> bodies = new HashMap<>(); final List<Object> log = new ArrayList<>(); final List<CustomPacketPayload> heard = new ArrayList<>(); final List<GameNet.Result> results = new ArrayList<>();
         Pal(Play g, Bot b) { this.g = g; bot = b; }
         ServerPlayer sp() { return bot.player; }
@@ -78,7 +78,7 @@ public final class ScenarioTests {
                     case RemainsNet.Fall r -> heard.add(r);
                     case RemainsNet.Bodies r -> heard.add(r);
                     case FormNet.Progress p -> progress = p.ticks();
-                    case FormNet.Refused r -> refusals++;
+                    case FormNet.Refused r -> { refusals++; refused = r; }
                     case ClientboundPlayerPositionPacket p -> sp().connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.getId()));
                     case ClientboundChunkBatchFinishedPacket p -> sp().connection.chunkSender.onChunkBatchReceivedByClient(64);
                     default -> {}
