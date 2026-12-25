@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.sh <worktree> <configs> <targets...>
-unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; W=$1; shift
-MC=/home/claude/mcdev; X=$MC/x
-java -cp "/tmp/mixcheck/out:$W/out/classes:$W/src/main/resources:$(cat $MC/compile.cp):$EXTRA" MixCheck "$@"
+# Applies our mixins to the real classes offline and verifies them. run.sh <config[,config]> <target class...>   Run tools/build.sh first. EXTRA adds class path.
+source "$(dirname "$0")/../env.sh"; O=$ROOT/out/mixcheck; mkdir -p "$O"
+javac -nowarn -proc:none --release 21 -d "$O" -cp "$(cat $MC/compile.cp)" "$ROOT"/tools/mixcheck/*.java || exit 1
+cd "$O"; java -cp "$O:$ROOT/out/classes:$ROOT/src/main/resources:$(cat $MC/compile.cp):$EXTRA" MixCheck "$@"
