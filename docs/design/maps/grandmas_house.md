@@ -30,6 +30,7 @@ Nine cluttered rooms on two floors become six on one: pantry, dining room, attic
 **Surfaces.** One oak floor in the whole house (bathroom: plain stone), white dado and ceiling, one wall colour per room. Rugs lie flush in the floor. Pattern exists only on the quilt.
 **Up.** One idea everywhere: Grandma built low birch steps for the old cat, to the armchair, the table, the sewing table, the bed and the tub.
 **Small.** Two mouse holes through walls, dark space under armchair, bed, wardrobe and shelves.
+**The cat breathes**, so its mesh cannot have a body; barrier blocks inside keep players from walking through it and from hiding in it.
 **Gone.** Striped wallpaper, patchwork floors, ladders, stairs of books and wool, dishes, labels, garlands, dust sheets, train and village, about seventy meshes.
 
 ## 3. Built

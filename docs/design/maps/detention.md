@@ -28,7 +28,7 @@ z 4 +--------+--+------------------------------+--+--------+
 | Gym | 17 x 23, 11 high | the empty court with its blue circle | stand, mats, hay bales, bench of eight |
 | Canteen | 30 x 11, 7 high | three long tables | tables, benches, counter with eight cakes |
 | Theatre | 30 x 11, 11 high | the painted sunset on the stage | benches, stage crates, banners |
-| Pool | 17 x 16, 8 high | a giant duck in a dry basin | bench of eight, towels |
+| Pool | 17 x 16, 8 high | a giant duck in a dry basin | bench of eight, bench of five, towels |
 | Library | 17 x 20, 10 high | walls of books up to 7 high, planets above ONE table | five shelf walls |
 | Art | 17 x 18, 7 high | the colour wall | row of eight easels, big table with four pots |
 | Corridors | 5 wide, 6 high | the lawn behind big windows | niches with eight lockers each, prize pots, benches at the north ends |

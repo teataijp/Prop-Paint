@@ -19,7 +19,7 @@ Two floors only. Ground feet 5, seven blocks clear. First floor feet 14, eight b
 | CLOTH, ground north, 38 x 15 | the rainbow wall: bolts of wool from red to violet over the whole width | wood, rainbow | the wall, two piles of wool in the corners |
 | FOOD HALL, ground west, 24 x 56 | the pyramid of melons at the crossing of the aisles | white, yellow | tall wall shelves, one low row, the bakery with its ovens, two checkouts |
 | STOCK and loading bay, ground east, 20 x 56 | the high rack of crates; the lorry | brick, grey | crates, barrels, pallets, lorry |
-| TOYS, first north, 38 x 15 | the patchwork rabbit, big as a house, at the head of the atrium axis | light blue | castle in one corner, tower of cubes in the other, twelve equal red boxes |
+| TOYS, first north, 38 x 15 | the patchwork rabbit, big as a house, at the head of the atrium axis | light blue | castle in one corner, tower of cubes in the other, twelve equal red boxes, a shelf of toys with two places sold out in each row |
 | FASHION, first south, 38 x 15 | three wax people on a red runway | red, white | folded wool in the wall shelf, sixteen suitcases, two rows of chairs |
 | GARDEN, first north east, 20 x 27 | the old tree under the glass roof | green | round bed, one long flower table, a hedge |
 | LIVING, first south east, 20 x 28 | three show rooms like three stage sets: blue bedroom, yellow kitchen, green study | one colour per set | beds, ovens, bookshelves, chests of drawers, a row of chairs |
