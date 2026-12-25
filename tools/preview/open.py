@@ -6,7 +6,8 @@ Loose props      things that stand on that floor and end below the ceiling, less
                  things 6; what stands on a table counts too), a mesh is one prop. Not counted: walls and piers, things flat on the floor (carpets, rails, plates), wild grass, things fixed to walls or ceilings.
 Open             floor spots with at least 2 free blocks on every side (nothing between 0.6 and 2.7 above the floor), as a share of the spots that would have them if the same rooms were empty.
                  Reason: next to a wall no spot can have 2 free blocks, an empty room of 25 x 19 has them on only 66 % of its floor. The share of all floor is printed too, "(all)".
-Ceiling          mean height up to the first block above, indoors. Low lamps: hanging or wall things with their lowest point 1.8 to 4.5 above the floor, in front of or over it.
+Ceiling          mean height up to the first block above, indoors. Low lamps: lamps, bells, garlands, hanging meshes with their lowest point 1.8 to 4.5 above a floor spot people walk on (lamps
+                 close to a wall are fine).
 Kinds            different blocks one can see; stairs, slabs and walls of a material are the same kind.
 Rooms            from "_rooms" in map.json: { "hall": { "box": [x0,y0,z0,x1,y1,z1], "kind": "main" }, ... } block corners, both inclusive, y0 = feet level, y1 = just below the ceiling.
                  kind: main, gallery, side (default), corridor, outdoor. Without it the map is cut into areas of 16 x 16. The rooms of 2.0.0 are in rooms_v2.json where known."""
@@ -85,19 +86,22 @@ class Open:
                     if e in left and kind_[e] == kind_[c0]: left.remove(e); q.append(e); gr.append(e)
             G = np.array(gr); c = G.mean(0) + .5; self.props.append((names[g[c0]], len(gr), np.array([c[2], G[:, 0].min(), c[1]]) + W.lo, gr))
         # meshes: standing ones are props, hanging ones are lamps
-        self.low = []; self.pieces = []; fx = {}
-        for (x, _, z), y in zip(ix, F[:, 1]): fx.setdefault((x, z), []).append(y)
+        self.low = []; self.pieces = []; fx = {}; free = {}
+        for (x, _, z), y, c in zip(ix, F[:, 1], clear):
+            fx.setdefault((x, z), []).append(y)
+            if c >= 1: free.setdefault((x, z), []).append(y)
+        over = lambda x, z, y: any(q <= y - 1.8 and q > y - 4.5 for q in free.get((int(x - W.lo[0] // 1), int(z - W.lo[2] // 1)), []))
         for s in m.get('scenery', []):
             v = np.concatenate([np.array(q['vertices'], float).reshape(-1, 8)[:, :3] for q in mapdata.mesh(s['mesh'])['groups']]); v = mapdata.turned(v, s.get('yaw', 0), s.get('pitch', 0), s.get('scale', 1), s['pos']); a, b = v.min(0), v.max(0); c = (a + b) / 2; self.pieces.append((s['mesh'], c, a, b)); r = max(1, int(max(b[0] - a[0], b[2] - a[2]) / 2) + 2); i = int(c[0] - W.lo[0] // 1), int(c[2] - W.lo[2] // 1); ys = [y for dx in range(-min(r, 6), min(r, 6) + 1) for dz in range(-min(r, 6), min(r, 6) + 1) for y in fx.get((i[0] + dx, i[1] + dz), []) if y <= a[1] + .6]
             if not ys: continue
             f = max(ys)
             if a[1] - f < .35 and b[1] - f > .2: self.props.append((s['mesh'], 1, np.array([c[0], a[1], c[2]]), None))
-            elif 1.8 <= a[1] - f < 4.5 and max(b[0] - a[0], b[2] - a[2]) < 12: self.low.append((s['mesh'], np.array([c[0], a[1], c[2]])))
+            elif over(c[0], c[2], a[1]) and 1.8 <= a[1] - f < 4.5 and max(b[0] - a[0], b[2] - a[2]) < 12: self.low.append((s['mesh'], np.array([c[0], a[1], c[2]])))
         hang = np.array([any(t in q for t in ('lantern', 'chain', 'candle', 'torch', 'bell', 'end_rod')) for q in names])[g] & ~prop
         for y, z, x in np.argwhere(hang):
             if y and hang[y - 1, z, x]: continue
             ys = [q for dx in (-1, 0, 1) for dz in (-1, 0, 1) for q in fx.get((x + dx, z + dz), []) if q <= y + .5]
-            if ys and 1.8 <= y - max(ys) + W.lo[1] < 4.5: self.low.append((names[g[y, z, x]], np.array([x, y, z]) + W.lo + .5))
+            if ys and over(x + W.lo[0] + .5, z + W.lo[2] + .5, y + W.lo[1]) and 1.8 <= y - max(ys) + W.lo[1] < 4.5: self.low.append((names[g[y, z, x]], np.array([x, y, z]) + W.lo + .5))
         air = np.pad(W.opaque[g] == 0, 1, constant_values=False); self.seen = (sum(np.roll(air, k, ax)[1:-1, 1:-1, 1:-1].astype(int) for ax in range(3) for k in (1, -1)) > 0) & ~gone
         R = m.get('_rooms') or json.load(open(B.HERE + '/rooms_v2.json')).get(os.path.basename(d.folder)) or {}; self.rooms = {k: v if isinstance(v, dict) else {'box': v} for k, v in R.items()}; self.named = bool(R)
         if not R:

@@ -82,7 +82,7 @@ Shots from Python: `render.Scene().add_map('museum').shoot([(path, (ex, ey, ez, 
 `--boxes` shows mesh collision in red (also in `look.py`). `--plan 8` cuts at y = 8.
 
 ## Checking a map
-`tools/preview/audit.py --map museum --png out/audit.png` measures the rules of Maps-V2: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
+`tools/preview/audit.py --map museum --png out/audit.png` measures the safety and size rules: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
 hider spots nobody can see, quads in view through walls and doors, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision. `--map` also takes the folder of a map in another checkout and then uses the meshes from there.
 `tools/preview/nooks.py --map museum` follows hiders who lock themselves onto ledges and let go there, and lists cells no bullet from any seeker's eye reaches, pits nobody walks out of, blocks nobody can see behind or inside meshes, and meshes whose collision differs from what is drawn.
 WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.

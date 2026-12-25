@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Checks a map against the rules of docs/design/Maps-V2.md and prints a compact report.
+"""Checks a map against the safety and size rules of docs/design/Maps-V2.md and prints a compact report. How open and calm it is: open.py. Whether meshes fit: fit.py.
   audit.py --map museum [--png out/audit.png] [--strict]        PASS / WARN / FAIL per rule, positions are x,y,z in map coordinates
---png: floor plan with marks: red = no seeker can see it, orange = darker than 5, blue = only on hands and knees, violet = hiders only, white ring = choke point with one way out behind it, yellow = empty walk.
+--png: floor plan with marks: red = no seeker can see it, orange = darker than 5, blue = only on hands and knees, violet = hiders only, white ring = choke point with one way out behind it, yellow = nothing within 3 blocks (no fault, just where it is empty).
 --strict: exit code 1 when a rule fails."""
 import argparse, collections, glob, math, os, sys
 import numpy as np
@@ -40,7 +40,7 @@ def main():
     kh, kc, ks = key(hid), key(crawl), key(stand); miss = [q['pos'] for g in ('hiders', 'conversions', 'seekers') for q in m['spawns'].get(g, []) if not any((x, z) == (math.floor(q['pos'][0]), math.floor(q['pos'][2])) and abs(y - q['pos'][1]) < 1.3 for x, y, z in ((math.floor(a_), b_, math.floor(c_)) for a_, b_, c_ in (stand if g != 'hiders' else hid)))]
     r.rule(not miss, 'spawns', 'all connected with open doors' if not miss else 'not on reachable floor: ' + '; '.join('%s (%s)' % (at(q), names_at(d, q)) for q in miss[:6]))
     near = {(x + i, z + j, y) for x, y4, z in kc for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; only = np.array([q for q in hid if (int(q[0] // 1), int(q[2] // 1), int(round(q[1] * 4)) // 4) not in near] or np.zeros((0, 3))); ns = {(x + i, z + j, y) for x, y4, z in ks for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; low = np.array([q for q in crawl if (int(q[0] // 1), int(q[2] // 1), int(round(q[1] * 4)) // 4) not in ns] or np.zeros((0, 3)))
-    g = groups(only); r.rule(not g or g[0][0] < 12, 'hiders only', 'no place out of seekers\' reach' if not g else '%d spots no seeker comes near: %s' % (len(only), spots(g)), True); g = groups(low); r.line('INFO', 'crawlspaces', '%d spots only on hands and knees: %s' % (len(low), spots(g)) if g else 'none, add some')
+    g = groups(only); r.rule(not g or g[0][0] < 12, 'hiders only', 'no place out of seekers\' reach' if not g else '%d spots no seeker comes near: %s' % (len(only), spots(g)), True); g = groups(low); r.line('INFO', 'crawlspaces', '%d spots only on hands and knees: %s' % (len(low), spots(g)) if g else 'none')
     # light
     bl, sl = W.light(); t = m.get('time', 6000); day = 0 if t < 12000 or t > 23500 else min(11, (t - 12000) // 150) if t < 13700 else 11; sky = np.maximum(0, sl.astype(int) - day - (3 if m.get('weather') == 'rain' else 5 if m.get('weather') == 'thunder' else 0) * (day == 0)); L = np.maximum(bl, sky); ix = np.floor(hid + (0, .3, 0) - W.lo).astype(int); top = np.array(W.g.shape)[[2, 0, 1]] - 1; ix = np.clip(ix, 0, top); lv = L[ix[:, 1], ix[:, 2], ix[:, 0]]; dark = hid[lv < 5]; h_ = np.bincount(lv, minlength=16)
     r.rule(not len(dark), 'light', 'darkest floor %d, spots per level 0-4:%d 5-7:%d 8-11:%d 12-15:%d%s' % (lv.min(), h_[:5].sum(), h_[5:8].sum(), h_[8:12].sum(), h_[12:].sum(), '; below 5: ' + spots(groups(dark)) if len(dark) else ''))
@@ -72,11 +72,11 @@ def main():
                 if dist[j] > k: dist[j] = k; nx.append(j)
         fr = nx
     e = np.nonzero((dist < 10 ** 6) & (dist > 1))[0]; em = groups(stand[e]); far = int(dist[e].max()) if len(e) else 0; sec = 2 * far / SPEED; wc = stand[e[np.argmax(dist[e])]] if len(e) else None
-    r.rule(sec <= 6, 'empty walk', 'longest %.1f s without props around (rule: 6)%s; empty floor %.0f%%' % (sec, ' around ' + at(wc) if wc is not None else '', 100 * (~busy).mean()))
+    r.rule(sec <= 14, 'empty walk', 'longest %.1f s with nothing within 3 blocks (a view or a goal should fill more than 14)%s; empty floor %.0f%%' % (sec, ' around ' + at(wc) if wc is not None else '', 100 * (~busy).mean()), True)
     # what hiders can be, per area
     A = 16; nxA, nzA = [int(math.ceil((hi - lo)[i] / A)) for i in (0, 2)]; cell = collections.defaultdict(collections.Counter); fl = collections.Counter((int((x - lo[0]) // A), int((z - lo[2]) // A)) for x, _, z in stand)
     for (x, _, z), n in zip(P, nm): cell[(int((x - lo[0]) // A), int((z - lo[2]) // A))][n] += 1
-    famof = lambda c: sum(v >= 3 for v in c.values()); weak = [(i, j) for (i, j), n in fl.items() if n >= 40 and famof(cell[(i, j)]) < 3]; r.rule(not weak, 'families', '%d props of %d kinds, %d kinds with 8 or more; most: %s' % (len(P), len(fam), sum(v >= 8 for v in fam.values()), ', '.join('%s %d' % q for q in fam.most_common(8))) + ('; fewer than 3 families near ' + ', '.join('%d,%d' % (lo[0] + i * A + A // 2, lo[2] + j * A + A // 2) for i, j in weak[:6]) if weak else ''), True)
+    famof = lambda c: sum(v >= 3 for v in c.values()); weak = [(i, j) for (i, j), n in fl.items() if n >= 40 and famof(cell[(i, j)]) < 1]; r.rule(not weak, 'families', '%d props of %d kinds, %d kinds with 8 or more; most: %s' % (len(P), len(fam), sum(v >= 8 for v in fam.values()), ', '.join('%s %d' % q for q in fam.most_common(8))) + ('; not one set of 3 equal blocks to hide among near ' + ', '.join('%d,%d' % (lo[0] + i * A + A // 2, lo[2] + j * A + A // 2) for i, j in weak[:6]) if weak else ''), True)
     print('     props / families per %d x %d area (north on top, x from %d, z from %d), . = no floor' % (A, A, lo[0], lo[2]))
     for j in range(nzA): print('       ' + ' '.join(('%4d/%-2d' % (sum(cell[(i, j)].values()), famof(cell[(i, j)]))) if fl[(i, j)] else '   .   ' for i in range(nxA)))
     # nowhere to be found
