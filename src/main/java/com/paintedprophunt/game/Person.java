@@ -5,6 +5,7 @@ import com.paintedprophunt.api.Participant;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
@@ -24,6 +25,16 @@ final class Person extends Participant {
     UUID follow;
     /** Where this player stood when the match was paused. */
     Vec3 frozen;
+
+    /** The walking cycle as every client that sees this player computes it; vanilla's server does not move players' legs. */
+    final WalkAnimationState walk = new WalkAnimationState();
+    private Vec3 stood = Vec3.ZERO;
+
+    void stride(Vec3 at) {
+        double x = at.x - stood.x, z = at.z - stood.z;
+        stood = at;
+        walk.update(Math.min(1, (float) Math.sqrt(x * x + z * z) * 4), 0.4f);
+    }
 
     Person(MinecraftServer server, UUID id, String name) { super(id, name); this.server = server; }
 

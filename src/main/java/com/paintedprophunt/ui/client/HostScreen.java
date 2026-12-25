@@ -142,4 +142,5 @@ public final class HostScreen extends PaperScreen {
     }
     /** For the headless check. */
     PanelLayout layout() { return at; }
+    @Override UiBox sheet() { return at.panel; }
 }

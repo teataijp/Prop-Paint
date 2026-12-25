@@ -19,8 +19,9 @@ import java.util.*;
 /** Who taunts when, and how the host's own clips reach everybody. Server thread only. */
 public final class TauntServer implements GameListener {
     public static final TauntServer INSTANCE = new TauntServer();
-    /** Shortest time between two manual taunts, and between two trial taunts. */
-    public static final int MANUAL_GAP = 30, TRIAL_GAP = 15;
+    /** Shortest time between two trial taunts. */
+    public static final int TRIAL_GAP = 15;
+    public static int manualGap() { return Config.now().tauntGapTicks(); }
     static final int WARN = 200;
     /** A camera or a followed body can be this far from the player it belongs to. */
     private static final double EARS = 24;
@@ -49,7 +50,8 @@ public final class TauntServer implements GameListener {
     void stop() { server = null; pool = TauntFolder.Pool.EMPTY; reset(); deliveries.clear(); }
 
     private void load() {
-        pool = TauntFolder.read(folder(server));
+        Config.Values c = Config.now();
+        pool = TauntFolder.read(folder(server), new TauntFolder.Limits(c.clips(), c.clipBytes(), c.clipTotalBytes(), c.clipSeconds()));
         version++;
         deliveries.clear();
         if (!pool.clips().isEmpty() || !pool.messages().isEmpty()) PaintedPropHunt.LOG.info("Taunts: {} built in, {} from {}", BuiltIn.ALL.size(), pool.clips().size(), folder(server));
@@ -111,7 +113,7 @@ public final class TauntServer implements GameListener {
         if (p == null || !g.open() || a.match() != g.matchId() || !Services.maps.isGameLevel(sp.level())) return;
         if (a.trial() ? g.phase() != Phase.LOBBY : !g.mayHide(p)) return;
         int now = sp.server.getTickCount(), before = last.getOrDefault(p.id, Integer.MIN_VALUE / 2);
-        if (now - before < (a.trial() ? TRIAL_GAP : MANUAL_GAP)) return;
+        if (now - before < (a.trial() ? TRIAL_GAP : manualGap())) return;
         last.put(p.id, now);
         MapService.Desk desk = a.trial() ? Services.maps.desk() : null;
         MapService.Spot spot = desk == null || desk.level() != sp.level() || desk.markers() == null ? null : desk.markers().get("trial_taunts");

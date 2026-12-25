@@ -14,6 +14,7 @@ public final class PaintedPropHunt {
     public static final Logger LOG = LogUtils.getLogger();
 
     public PaintedPropHunt(IEventBus modBus, ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, com.paintedprophunt.api.Config.SPEC, com.paintedprophunt.api.Config.FILE);
         com.paintedprophunt.map.MapModule.init(modBus);
         com.paintedprophunt.game.GameModule.init(modBus);
         com.paintedprophunt.form.FormModule.init(modBus);

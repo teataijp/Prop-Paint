@@ -63,8 +63,11 @@ abstract class PaperScreen extends Screen {
         for (Controls.Base w : controls) if (w.clip == null) w.render(g, mx, my, partial);
         over(g, mx, my);
         for (Controls.Base w : controls) if (w.over(mx, my)) { String s = w.hint.get(); if (s != null) Ui.tooltip(g, s, mx, my, width, height); }
+        Hud.warning(g, width, height, partial, sheet());
         g.pose().popPose();
     }
+    /** The paper itself, so that a warning finds a place beside it. */
+    UiBox sheet() { return UiBox.NONE; }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && scroll.press(mx, my)) return true;

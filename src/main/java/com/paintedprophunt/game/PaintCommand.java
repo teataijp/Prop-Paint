@@ -67,7 +67,8 @@ final class PaintCommand {
                 }))))
                 .then(literal("reload").executes(run(Who.HOST, c -> {
                     if (E.phase() != Phase.LOBBY || E.isLoading()) return text("lobby_only");
-                    List<String> bad = new java.util.ArrayList<>(Services.maps.reload());
+                    List<String> bad = new java.util.ArrayList<>(com.paintedprophunt.api.Config.reload());
+                    bad.addAll(Services.maps.reload());
                     bad.addAll(com.paintedprophunt.taunt.TauntModule.reload());
                     E.reload();
                     E.change(E.settings());

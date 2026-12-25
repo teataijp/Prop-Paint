@@ -1,6 +1,7 @@
 package com.paintedprophunt.game;
 
 import com.paintedprophunt.api.Appearance;
+import com.paintedprophunt.api.FinalPose;
 import com.paintedprophunt.api.Snapshot;
 import com.paintedprophunt.core.paint.Canvas;
 import com.paintedprophunt.core.paint.Painting;
@@ -25,7 +26,7 @@ public final class SnapshotIO {
         RegistryFriendlyByteBuf b = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries, ConnectionType.NEOFORGE);
         try {
             b.writeUUID(s.player()); b.writeUtf(s.name()); Appearance.CODEC.encode(b, s.appearance()); b.writeFloat(s.bodyYaw());
-            b.writeVarLong(s.survivedTicks()); b.writeDouble(s.viewTicks()); b.writeBoolean(s.survivor());
+            b.writeVarLong(s.survivedTicks()); b.writeDouble(s.viewTicks()); b.writeBoolean(s.survivor()); FinalPose.CODEC.encode(b, s.pose());
             byte[] head = new byte[b.readableBytes()];
             b.readBytes(head);
             ByteArrayOutputStream raw = new ByteArrayOutputStream();
@@ -49,7 +50,7 @@ public final class SnapshotIO {
             if (n < 0 || n > 4 << 20) throw new IOException("snapshot head " + n);
             RegistryFriendlyByteBuf b = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(in.readNBytes(n)), registries, ConnectionType.NEOFORGE);
             Painting g = new Painting();
-            Snapshot s = new Snapshot(b.readUUID(), b.readUtf(), Appearance.CODEC.decode(b), g, b.readFloat(), b.readVarLong(), b.readDouble(), b.readBoolean());
+            Snapshot s = new Snapshot(b.readUUID(), b.readUtf(), Appearance.CODEC.decode(b), g, b.readFloat(), b.readVarLong(), b.readDouble(), b.readBoolean(), FinalPose.CODEC.decode(b));
             g.revision = in.readInt();
             for (int i = in.readInt(); i > 0; i--) {
                 Canvas c = g.open(in.readInt(), in.readUnsignedShort(), in.readUnsignedShort());

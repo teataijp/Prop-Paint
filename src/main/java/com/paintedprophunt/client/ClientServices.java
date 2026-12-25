@@ -28,6 +28,8 @@ public final class ClientServices {
         default FormMesh posed(Entity body, BodyView view, float partial) { return FormMesh.EMPTY; }
         /** Draws any painted form standing on the pose stack's origin, for the editor, results, burst and gallery. painting may be null. key identifies a texture cache entry; reuse it while the picture shows the same thing. */
         default void draw(Object key, Appearance a, UUID skinOwner, Painting painting, PoseStack pose, MultiBufferSource buffers, int light, float yaw, float ageTicks) {}
+        /** The same with the head and limbs of a final pose. Blocks ignore it. */
+        default void draw(Object key, Appearance a, UUID skinOwner, Painting painting, PoseStack stack, MultiBufferSource buffers, int light, float yaw, float ageTicks, com.paintedprophunt.api.FinalPose pose) { draw(key, a, skinOwner, painting, stack, buffers, light, yaw, ageTicks); }
         default void release(Object key) {}
         /** Pixels of a canvas changed; w and h may cover the whole canvas. */
         default void dirty(UUID player, String formKey, int surface, int x, int y, int w, int h) {}
