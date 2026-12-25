@@ -9,5 +9,8 @@
   "paintedprophunt.form.reason.no_surface": "Aim at a surface in reach",
   "paintedprophunt.form.reason.no_support": "This shape can't attach there",
   "paintedprophunt.form.reason.occupied": "That spot is taken",
-  "paintedprophunt.form.reason.cannot_turn": "No room to turn"
+  "paintedprophunt.form.reason.cannot_turn": "No room to turn",
+  "paintedprophunt.form.reason.too_big": "That shape is bigger than the picture",
+  "paintedprophunt.form.reason.no_way_out": "No room to step out here",
+  "paintedprophunt.form.rope": "Please do not touch the art"
 }

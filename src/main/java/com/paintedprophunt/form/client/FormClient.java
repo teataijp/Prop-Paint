@@ -16,6 +16,7 @@ import com.paintedprophunt.form.FormNet;
 import com.paintedprophunt.form.FormServer;
 import com.paintedprophunt.form.Placement;
 import com.paintedprophunt.form.Reason;
+import com.paintedprophunt.form.Sink;
 import com.paintedprophunt.form.Sources;
 import com.paintedprophunt.form.Trace;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
@@ -47,6 +49,8 @@ public final class FormClient implements InputContext {
         CameraHooks.copyable = FormClient::copyable;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> tick());
         NeoForge.EVENT_BUS.addListener(LockPreview::render);
+        NeoForge.EVENT_BUS.addListener(RopeFeel::render);
+        Bodies.glide = Slider::origin;
     }
 
     private static void receive(CustomPacketPayload p) {
@@ -60,6 +64,7 @@ public final class FormClient implements InputContext {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return false;
         if (t.block() != null) return Sources.eligible(p.level().getBlockState(t.block().getBlockPos()));
+        if (t.entity() instanceof Painting a) return Sources.painting(a) != null;
         return t.entity() instanceof Mob m && Sources.copyable(m) && t.distance() <= p.entityInteractionRange();
     }
 
@@ -71,6 +76,13 @@ public final class FormClient implements InputContext {
     @Override public boolean press(Action a) {
         LocalPlayer p = Minecraft.getInstance().player;
         boolean locked = FormActions.locked();
+        if (FormActions.sunk()) switch (a) {
+            case ATTACK, USE -> { send(a == Action.ATTACK ? FormNet.Op.RIGHT : FormNet.Op.LEFT, p); return true; }
+            case FORWARD, BACK, LEFT, RIGHT -> { Slider.go(p, a, 0); return true; }
+            // Consumed: who steps out of a picture does not jump at the same time.
+            case JUMP -> { unlock(p); return true; }
+            default -> {}
+        }
         switch (a) {
             case USE -> { return copy(p); }
             case REVERT -> { send(FormNet.Op.REVERT, p); return true; }
@@ -83,6 +95,7 @@ public final class FormClient implements InputContext {
     }
 
     @Override public void hold(Action a, int ticks) {
+        if (a == Action.FORWARD || a == Action.BACK || a == Action.LEFT || a == Action.RIGHT) { if (FormActions.sunk()) Slider.go(Minecraft.getInstance().player, a, ticks); return; }
         if (a == Action.SHIFT && FormActions.locking) { if (FormActions.locked()) stop(); else reach(Minecraft.getInstance().player); }
     }
 
@@ -100,13 +113,18 @@ public final class FormClient implements InputContext {
         if (p == null || me == null) return;
         double reach = p.blockInteractionRange();
         Vec3 aim = Aim.point(reach, 1, ClipContext.Block.COLLIDER);
+        // A picture in the crosshair is meant by its own surface, not by the wall behind it.
+        Aim.Ray ray = Aim.cameraRay(1);
+        Sink.Seen art = Sink.look(p.level(), ray.origin(), aim.add(ray.dir().scale(0.2)));
+        if (art != null) aim = art.at();
+        java.util.List<net.minecraft.world.phys.AABB> model = art == null ? java.util.List.of() : Slider.model(me);
         float yaw = p.getYRot();
         if (sentAim == null || sentAim.distanceToSqr(aim) > 1e-6 || Math.abs(yaw - sentYaw) > 0.01f || ++sentAgo >= 10) {
             sentAim = aim; sentYaw = yaw; sentAgo = 0;
-            send(new FormNet.Act(ClientState.matchId, FormNet.Op.HOLD, aim, yaw));
+            send(new FormNet.Act(ClientState.matchId, FormNet.Op.HOLD, aim, yaw, BlockPos.ZERO, -1, model));
         }
-        Placement.Result r = new Placement(p.level(), p).aim(me.appearance(), p.getEyePosition(), aim, reach, yaw);
-        FormActions.preview = r.lock() == null ? null : new FormActions.Preview(r.lock().cell(), r.lock().support(), r.lock().turns(), r.look(), r.pos(), r.ok() ? null : Component.translatable(r.reason().key()));
+        Placement.Result r = new Placement(p.level(), p).model(model).aim(me.appearance(), p.getEyePosition(), aim, reach, yaw);
+        FormActions.preview = r.lock() == null ? null : new FormActions.Preview(r.lock().cell(), r.lock().support(), r.lock().turns(), r.look(), r.pos(), r.ok() ? null : Component.translatable(r.reason().key()), r.lock());
     }
 
     private static Sources.Aimed look(LocalPlayer p) {
@@ -134,7 +152,7 @@ public final class FormClient implements InputContext {
         if (to == null) return;
         Appearance a = me.appearance();
         if (a.kind() == Appearance.Kind.BLOCK) { a = a.withTurn(a.parts(), a.turns(), yaw); p.yBodyRotO = p.yBodyRot = yaw; }
-        ClientState.bodies.put(me.id(), new BodyView(me.id(), me.name(), me.entityId(), me.role(), me.alive(), a, Optional.empty(), me.prone(), me.connected()));
+        ClientState.bodies.put(me.id(), me.with(a, Optional.empty()));
         p.setDeltaMovement(Vec3.ZERO);
         if (!to.equals(p.position())) p.setPos(to);
         Bodies.refresh(p);
@@ -148,7 +166,8 @@ public final class FormClient implements InputContext {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer me = mc.player;
-        if (mc.level == null || me == null) { stop(); FormActions.reason = null; FormActions.targetName = null; return; }
+        if (mc.level == null || me == null) { Slider.reset(); RopeFeel.reset(); stop(); FormActions.reason = null; FormActions.targetName = null; return; }
+        Slider.tick(me); RopeFeel.tick(me);
         // Also outside a session: whoever just left gets the ordinary size back.
         for (Player p : mc.level.players()) Bodies.refresh(p);
         if (!ClientState.open || !Services.maps.isGameLevel(mc.level)) { stop(); FormActions.reason = null; FormActions.targetName = null; return; }
@@ -157,7 +176,7 @@ public final class FormClient implements InputContext {
         Bodies.Body b = Bodies.of(me);
         if (b != null && b.lock() != null) {
             me.setDeltaMovement(Vec3.ZERO);
-            if (b.shape().isBlock() && b.origin(1).distanceToSqr(me.position()) > 1e-10) me.setPos(b.origin(1));
+            if (b.shape().isBlock() && !b.sunk() && b.origin(1).distanceToSqr(me.position()) > 1e-10) me.setPos(b.origin(1));
         }
         FormActions.targetName = ClientState.hiding() ? target(me) : null;
     }

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Marker;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -40,8 +41,8 @@ import java.util.Optional;
 public final class Sources {
     private Sources() {}
 
-    /** First thing on the line. Exactly one of block, mob, refusal is set. */
-    public record Aimed(BlockPos block, Mob mob, Reason refusal, Vec3 at) {}
+    /** First thing on the line. Exactly one of block, mob, refusal is set. mob: a creature or a hanging painting. */
+    public record Aimed(BlockPos block, Entity mob, Reason refusal, Vec3 at) {}
 
     /** Looks from the eye through the aim point, no farther than the ordinary reaches. */
     public static Aimed look(Level level, Entity self, Vec3 eye, Vec3 aim, double blockReach, double mobReach) {
@@ -64,6 +65,8 @@ public final class Sources {
         var body = Trace.nearest(level, eye, stop, b -> b.entity() != self);
         if (body != null) return new Aimed(null, null, Reason.NOT_COPYABLE, body.point());
         if (hit != null) {
+            // A painting hangs on the wall like a block of the build, so it may be as far away as one.
+            if (hit instanceof Painting p) return painting(p) == null ? new Aimed(null, null, Reason.NOT_COPYABLE, stop) : new Aimed(null, p, null, stop);
             if (!(hit instanceof Mob m) || !copyable(m)) return new Aimed(null, null, Reason.NOT_PLACED, stop);
             return best > mobReach * mobReach ? new Aimed(null, null, Reason.NOTHING, stop) : new Aimed(null, m, null, stop);
         }
@@ -157,6 +160,14 @@ public final class Sources {
     }
 
     private static boolean dripleaf(BlockState s) { return s.is(Blocks.BIG_DRIPLEAF_STEM) || s.is(Blocks.BIG_DRIPLEAF); }
+
+    // ---- paintings ----
+
+    /** Size only, the picture itself is the hider's to paint. Null when a canvas could not hold it. */
+    public static Appearance painting(Painting p) {
+        var v = p.getVariant().value();
+        return v.width() < 1 || v.height() < 1 || v.width() > 8 || v.height() > 8 ? null : Appearance.picture(v.width(), v.height());
+    }
 
     // ---- mobs ----
 

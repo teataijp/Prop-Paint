@@ -58,7 +58,7 @@ final class Hud {
         ammo = seeker && !editor ? ClientState.ammo < 0 ? "∞" : "" + ClientState.ammo : "";
         pause = match && ClientState.paused ? ClientState.pauseReason.isEmpty() ? tr("paused") : tr("paused") + ": " + ClientState.pauseReason : "";
         test = match && ClientState.testing && full ? tr("testing") : "";
-        String why = hider && !editor ? own.locking() ? own.lockProblem() : own.reason() : null;
+        String why = editor ? null : hider ? own.locking() ? own.lockProblem() : own.reason() : seeker ? own.reason() : null;
         reason = why == null || why.isEmpty() ? List.of() : Ui.wrap(why, Type.HAND, HudLayout.reasonText(windowW), 2);
         sinceShot = ClientState.cooldown > 0 ? 0 : Math.min(99, sinceShot + 1);
         free = spectator && ClientState.settings.elimination() == ElimMode.FREE;
@@ -79,7 +79,8 @@ final class Hud {
         if (p == Phase.RESULTS) { l.add(key("key.results", Action.PANEL)); return l; }
         if (hider && !minimal) {
             String target = own.target();
-            if (locked) { l.add(key("key.turn", Action.LEFT, Action.RIGHT)); l.add(key("key.release", Action.FORWARD, Action.JUMP)); }
+            if (me != null && me.sunk()) { l.add(key("key.slide", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT)); l.add(key("key.turn", Action.ATTACK, Action.USE)); l.add(key("key.step_out", Action.JUMP)); }
+            else if (locked) { l.add(key("key.turn", Action.LEFT, Action.RIGHT)); l.add(key("key.release", Action.FORWARD, Action.JUMP)); }
             else {
                 if (target != null) l.add(new Key(caps(Action.USE), tr("key.copy", target)));
                 l.add(key("key.lock", Action.SHIFT));
@@ -201,6 +202,7 @@ final class Hud {
             float pop = ready && sinceShot < 5 ? 1 + .35f * (1 - (sinceShot + partial) / 5) : 1;
             Ui.push(g, cx, cy, 0, Math.max(1, pop)); Ui.art(g, UiArt.CROSS, x, y, ready ? Ui.WHITE : 0x80FFFFFF); Ui.pop(g);
             if (hunt && !ready) Ui.ring(g, x + 8.5f, y + 8.5f, 1, 1 - left, 0xE0FFFFFF);
+            why(g, l);
             return;
         }
         Ui.art(g, UiArt.CROSS, x, y);
@@ -209,6 +211,9 @@ final class Hud {
             Ui.ring(g, x + 8.5f, y + 8.5f, 1, bad ? 0 : own.lockProgress(), Ui.SUN);
             if (bad) Ui.art(g, UiArt.I_CLOSE, l.lock.x(), l.lock.y() + 1); else Ui.art(g, UiArt.I_UNLOCK, l.lock.x(), l.lock.y() + 1);
         } else if (locked) Ui.art(g, UiArt.I_LOCK, l.lock.x(), l.lock.y());
+        why(g, l);
+    }
+    private static void why(GuiGraphics g, HudLayout l) {
         if (!l.reason.empty()) {
             Ui.tag(g, l.reason, Ui.NOTE); Ui.art(g, UiArt.I_WARN, l.reason.x() + 5, l.reason.y() + (l.reason.h() - 16) / 2);
             for (int i = 0; i < reason.size(); i++) Ui.text(g, Ui.fit(reason.get(i), Type.HAND, l.reason.w() - 30), l.reason.x() + 25, l.reason.y() + 5 + i * 11, Type.HAND, Ui.INK);

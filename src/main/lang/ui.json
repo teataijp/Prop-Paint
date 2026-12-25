@@ -124,6 +124,8 @@
  "paintedprophunt.ui.key.lock": "Hold to attach",
  "paintedprophunt.ui.key.revert": "Back to figure",
  "paintedprophunt.ui.key.turn": "Turn",
+ "paintedprophunt.ui.key.slide": "Slide in the picture",
+ "paintedprophunt.ui.key.step_out": "Step out",
  "paintedprophunt.ui.key.release": "Let go",
  "paintedprophunt.ui.key.paint": "Paint",
  "paintedprophunt.ui.key.taunt": "Taunt",

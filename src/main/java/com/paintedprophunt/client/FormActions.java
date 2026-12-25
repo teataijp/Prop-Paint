@@ -13,9 +13,9 @@ public final class FormActions {
 
     /**
      * Where a held Shift would lock. look stands exactly as it would in the world with its anchor in cell, or, for mobs and humanoids, with its
-     * feet at pos turned by turns * 90 degrees. support points from the cell to what carries it. problem is null when the spot is valid.
+     * feet at pos turned by turns * 90 degrees. support points from the cell to what carries it. problem is null when the spot is valid. lock is what would be committed.
      */
-    public record Preview(BlockPos cell, Direction support, int turns, Appearance look, Vec3 pos, Component problem) { public boolean valid() { return problem == null; } }
+    public record Preview(BlockPos cell, Direction support, int turns, Appearance look, Vec3 pos, Component problem, com.paintedprophunt.api.Lock lock) { public boolean valid() { return problem == null; } }
 
     /** 0..1 while the lock fills, confirmed by the server. */
     public static float lockProgress;
@@ -31,6 +31,8 @@ public final class FormActions {
     public static Component targetName;
 
     public static boolean locked() { BodyView m = ClientState.me(); return m != null && m.lock().isPresent(); }
+    /** Pressed into a picture: other keys. */
+    public static boolean sunk() { BodyView m = ClientState.me(); return m != null && m.sunk(); }
     /** What the own body currently looks like, for the HUD. */
     public static Component disguiseName() { BodyView m = ClientState.me(); return m == null ? Component.empty() : name(m.appearance()); }
 

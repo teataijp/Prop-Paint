@@ -35,10 +35,13 @@ public final class Bodies {
     /** The physical part of a participant's state. lock is null while moving. */
     public record Body(UUID id, Entity entity, Appearance look, Lock lock, boolean prone) {
         public FormShape shape() { return FormShape.of(look); }
-        public EntityDimensions dims() { return shape().dims(lock != null, prone); }
+        public EntityDimensions dims() { return shape().dims(lock, prone); }
         public Vec3 origin(float partial) { return Bodies.origin(entity, look, lock, partial); }
         public float yaw(float partial) { return Bodies.yaw(entity, look, lock, partial); }
-        boolean lockedBlock() { return lock != null && look.kind() == Appearance.Kind.BLOCK; }
+        /** Fills cells of the grid like real blocks. */
+        boolean lockedBlock() { return lock != null && lock.sunk() == null && look.kind() == Appearance.Kind.BLOCK; }
+        /** Pressed into a picture. */
+        public boolean sunk() { return lock != null && lock.sunk() != null; }
     }
 
     /** Installed by the client half: everything the server told us. */
@@ -75,17 +78,17 @@ public final class Bodies {
     /** Collision of locked block forms, exactly as if the blocks stood there, added to what vanilla found. */
     public static List<VoxelShape> collisions(Level level, Entity mover, AABB box, List<VoxelShape> base) {
         if (!Services.maps.isGameLevel(level) || box.getSize() < 1.0E-7) return base;
-        List<VoxelShape> out = null;
+        List<VoxelShape> out = Ropes.collisions(level, mover, box);
         CollisionContext ctx = null;
         if (level.isClientSide) {
             for (BodyView v : clientViews.get()) {
-                if (!v.alive() || v.lock().isEmpty() || v.appearance().kind() != Appearance.Kind.BLOCK || mover != null && mover.getId() == v.entityId()) continue;
+                if (!v.alive() || !v.gridBlock() || mover != null && mover.getId() == v.entityId()) continue;
                 if (!near(v.appearance(), v.lock().get().cell(), box) || level.getEntity(v.entityId()) == null) continue;
                 if (ctx == null) ctx = mover == null ? CollisionContext.empty() : CollisionContext.of(mover);
                 out = collect(v.appearance(), v.lock().get().cell(), box, ctx, out);
             }
         } else for (Participant p : Services.game.all()) {
-            if (p.lock.isEmpty() || p.appearance.kind() != Appearance.Kind.BLOCK || !near(p.appearance, p.lock.get().cell(), box) || !active(p)) continue;
+            if (p.lock.isEmpty() || p.lock.get().sunk() != null || p.appearance.kind() != Appearance.Kind.BLOCK || !near(p.appearance, p.lock.get().cell(), box) || !active(p)) continue;
             Entity e = p.body();
             if (e == null || e == mover || e.level() != level) continue;
             if (ctx == null) ctx = mover == null ? CollisionContext.empty() : CollisionContext.of(mover);
@@ -116,7 +119,12 @@ public final class Bodies {
 
     // ---- where a form stands ----
 
+    /** Where a sunk body is drawn while it slides; the client half puts a smooth one here. */
+    public interface Glide { Vec3 origin(Entity e, Lock.Sunk s, float partial); }
+    public static volatile Glide glide = (e, s, partial) -> s.origin();
+
     static Vec3 origin(Entity e, Appearance a, Lock lock, float partial) {
+        if (lock != null && lock.sunk() != null) return e.level().isClientSide ? glide.origin(e, lock.sunk(), partial) : lock.sunk().origin();
         if (a.kind() != Appearance.Kind.BLOCK) return e.getPosition(partial);
         return lock != null ? Vec3.atBottomCenterOf(lock.cell()) : e.getPosition(partial).add(FormShape.turn(FormShape.of(a).rest, yaw(e, a, null, partial)));
     }

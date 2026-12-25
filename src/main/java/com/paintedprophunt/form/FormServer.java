@@ -39,11 +39,14 @@ public final class FormServer implements FormService, GameListener {
     /** Sideways room a new form may take to clear a wall beside it. */
     private static final double NUDGE = 0.6;
 
-    private static final class Hold { Vec3 aim; float yaw; Placement.Result target; int ticks; int sent; }
+    private static final class Hold { Vec3 aim; float yaw; List<AABB> model = List.of(); Placement.Result target; int ticks; int sent; }
     private final Map<UUID, Hold> holds = new HashMap<>();
     private final Map<UUID, Integer> lastChange = new HashMap<>();
     /** Tick of the last release that found no room. */
     private final Map<UUID, Integer> stuck = new HashMap<>();
+    /** Sixteenths a slider may still go, and when that was worked out. */
+    private static final class Purse { int left = 24, tick; }
+    private final Map<UUID, Purse> purses = new HashMap<>();
     private boolean dirty;
     private int ticks;
 
@@ -62,7 +65,7 @@ public final class FormServer implements FormService, GameListener {
             case HOLD -> {
                 if (p.lock.isPresent()) return;
                 Hold h = holds.computeIfAbsent(p.id, i -> new Hold());
-                h.aim = a.aim(); h.yaw = a.yaw();
+                h.aim = a.aim(); h.yaw = a.yaw(); h.model = honest(p.appearance, a.model());
             }
             case UNLOCK -> {
                 if (p.lock.isEmpty()) return;
@@ -70,11 +73,42 @@ public final class FormServer implements FormService, GameListener {
                 Integer last = stuck.get(p.id);
                 if (last != null && ticks - last < 4) { Services.game.changed(p); return; }
                 if (letGo(p, a.yaw(), false)) { stuck.remove(p.id); settleSupports(); }
-                else { stuck.put(p.id, ticks); refuse(sp, Reason.NO_ROOM); Services.game.changed(p); }
+                else { stuck.put(p.id, ticks); refuse(sp, p.lock.get().sunk() != null ? Reason.NO_WAY_OUT : Reason.NO_ROOM); Services.game.changed(p); }
             }
             case LEFT, RIGHT -> { if (p.lock.isPresent() && !tooFast(p, 1)) turn(p, sp, a.op() == FormNet.Op.RIGHT ? 1 : -1); }
             default -> {}
         }
+    }
+
+    /**
+     * The client's word for how large the resting model of a creature is, as far as it can be true: nothing far outside the natural box and
+     * not much less than it. Otherwise the natural box itself, so a changed client gains nothing by lying.
+     */
+    static List<AABB> honest(Appearance a, List<AABB> model) {
+        if (a.kind() != Appearance.Kind.ENTITY || a.picture() || model.isEmpty()) return List.of();
+        AABB b = FormShape.of(a).bounds, all = null; double r = Math.max(b.getXsize(), b.getYsize()) * 1.5 + 1;
+        for (AABB m : model) {
+            if (!(m.minX >= -r && m.maxX <= r && m.minY >= -r && m.maxY <= r * 1.5 && m.minZ >= -r && m.maxZ <= r)) return List.of();
+            all = all == null ? m : all.minmax(m);
+        }
+        return Math.max(all.getXsize(), all.getZsize()) < b.getXsize() * 0.5 || all.getYsize() < b.getYsize() * 0.5 ? List.of() : model;
+    }
+
+    static void slide(ServerPlayer sp, FormNet.Slide s) { INSTANCE.slid(sp, s); }
+
+    private void slid(ServerPlayer sp, FormNet.Slide s) {
+        Participant p = Services.game.of(sp);
+        if (p == null || p.body() != sp || !Services.game.open() || s.matchId() != Services.game.matchId() || !Services.maps.isGameLevel(sp.level())) return;
+        Lock lock = p.lock.orElse(null);
+        if (lock == null || lock.sunk() == null || !Services.game.mayHide(p)) { Services.game.changed(p); return; }
+        Purse b = purses.computeIfAbsent(p.id, i -> new Purse());
+        b.left = (int) Math.min(24, b.left + (long) Math.max(0, ticks - b.tick) * (Sink.FASTEST + 1)); b.tick = ticks;
+        int far = Math.max(Math.abs(s.u() - lock.sunk().u()), Math.abs(s.v() - lock.sunk().v())), steps = Math.min(far, b.left);
+        if (steps <= 0) { Services.game.changed(p); return; }
+        Lock to = Sink.walk(sp.level(), sp, p.appearance, lock, s.u(), s.v(), steps);
+        b.left -= steps;
+        if (to != lock) { p.lock = Optional.of(to); move(sp, to.sunk().feet(), false); }
+        Services.game.changed(p);
     }
 
     private static boolean finite(FormNet.Act a) { return Double.isFinite(a.aim().x) && Double.isFinite(a.aim().y) && Double.isFinite(a.aim().z) && Float.isFinite(a.yaw()) && Math.abs(a.yaw()) < 1e7; }
@@ -95,7 +129,8 @@ public final class FormServer implements FormService, GameListener {
         Appearance look = null;
         if (a.op() == FormNet.Op.COPY_MOB) {
             // The mob may have walked on since the click: near enough and in plain sight is fair.
-            if (level.getEntity(a.entity()) instanceof Mob m && (m == seen.mob() || Sources.copyable(m) && reachable(sp, m, sp.entityInteractionRange() + 0.5))) look = Sources.mob(m);
+            if (level.getEntity(a.entity()) instanceof net.minecraft.world.entity.decoration.Painting m && m == seen.mob()) look = Sources.painting(m);
+            else if (level.getEntity(a.entity()) instanceof Mob m && (m == seen.mob() || Sources.copyable(m) && reachable(sp, m, sp.entityInteractionRange() + 0.5))) look = Sources.mob(m);
         } else if (seen.block() != null && Sources.whole(level, seen.block()).contains(a.cell())) {
             look = Sources.block(level, seen.block());
             if (look == null) { refuse(sp, Reason.NOT_COPYABLE); return; }
@@ -120,7 +155,8 @@ public final class FormServer implements FormService, GameListener {
         Placement place = new Placement(body.level(), body);
         EntityDimensions d = FormShape.of(look).free;
         Vec3 at = body.position(), to;
-        if (p.lock.isPresent() && p.appearance.kind() == Appearance.Kind.BLOCK) {
+        if (p.lock.isPresent() && p.lock.get().sunk() != null) to = Sink.out(place, p.appearance, p.lock.get(), d);
+        else if (p.lock.isPresent() && p.appearance.kind() == Appearance.Kind.BLOCK) {
             Vec3 cell = Vec3.atBottomCenterOf(p.lock.get().cell());
             to = place.settle(d, cell.subtract(FormShape.of(p.appearance).rest), NUDGE);
             if (to == null) to = place.settle(d, cell, NUDGE);
@@ -170,7 +206,8 @@ public final class FormServer implements FormService, GameListener {
             if (!forced) return false;
             look = Appearance.HUMANOID;
             Vec3 cell = Vec3.atBottomCenterOf(lock.cell());
-            to = place.settle(FormShape.of(look).free, cell, NUDGE);
+            if (lock.sunk() != null) cell = lock.sunk().feet();
+            to = lock.sunk() != null ? Sink.out(place, p.appearance, lock, FormShape.of(look).free) : place.settle(FormShape.of(look).free, cell, NUDGE);
             if (to == null) to = cell;
         }
         Vec3 from = body.position();
@@ -193,6 +230,7 @@ public final class FormServer implements FormService, GameListener {
         Placement.Result r = new Placement(sp.level(), sp, all).carriedBy(ids).turn(p.appearance, lock, by);
         if (!r.ok()) { refuse(sp, Reason.CANNOT_TURN); return; }
         set(p, r.look(), r.lock());
+        if (r.lock().sunk() != null) move(sp, r.pos(), false);
         settleSupports();
     }
 
@@ -204,7 +242,7 @@ public final class FormServer implements FormService, GameListener {
         for (boolean more = true; more; ) {
             more = false;
             for (Body b : all) {
-                if (b.lock() == null || out.contains(b.id())) continue;
+                if (b.lock() == null || b.sunk() || out.contains(b.id())) continue;
                 boolean on = false;
                 if (b.lockedBlock()) for (Appearance.Part part : b.look().parts()) on |= out.contains(owner.get(b.lock().cell().offset(part.offset()).relative(b.lock().support())));
                 else on = out.contains(owner.get(BlockPos.containing(b.entity().position().add(0, -0.01, 0))));
@@ -240,8 +278,8 @@ public final class FormServer implements FormService, GameListener {
     }
 
     private static boolean inPlace(Body b) {
-        Vec3 at = Vec3.atBottomCenterOf(b.lock().cell()), is = b.entity().position();
-        return Math.abs(at.x - is.x) < 0.01 && Math.abs(at.z - is.z) < 0.01 && (!b.lockedBlock() || Math.abs(at.y - is.y) < 0.01);
+        Vec3 at = Placement.spot(b.look(), b.lock()), is = b.entity().position();
+        return Math.abs(at.x - is.x) < 0.01 && Math.abs(at.z - is.z) < 0.01 && (Double.isNaN(at.y) || Math.abs(at.y - is.y) < 0.01);
     }
 
     private void drop(Participant p) {
@@ -252,8 +290,8 @@ public final class FormServer implements FormService, GameListener {
     private void hold(Participant p, Hold h) {
         ServerPlayer sp = p.player();
         if (sp == null || p.lock.isPresent() || !Services.game.mayHide(p) || p.body() != sp || !Services.maps.isGameLevel(sp.level())) { drop(p); return; }
-        Placement.Result r = new Placement(sp.level(), sp).aim(p.appearance, sp.getEyePosition(), h.aim, sp.blockInteractionRange(), h.yaw);
-        boolean same = r.ok() && h.target != null && h.target.lock().equals(r.lock()) && h.target.look().equals(r.look());
+        Placement.Result r = new Placement(sp.level(), sp).model(h.model).aim(p.appearance, sp.getEyePosition(), h.aim, sp.blockInteractionRange(), h.yaw);
+        boolean same = r.ok() && h.target != null && sameSpot(h.target, r);
         h.ticks = !r.ok() ? 0 : same ? h.ticks + 1 : 1;
         h.target = r.ok() ? r : null;
         if (h.ticks >= LOCK_TICKS) {
@@ -261,6 +299,13 @@ public final class FormServer implements FormService, GameListener {
             set(p, r.look(), r.lock());
             if (!r.pos().equals(from)) move(sp, r.pos(), true);
         } else if (h.ticks != h.sent) { h.sent = h.ticks; Net.to(sp, new FormNet.Progress(h.ticks)); }
+    }
+
+    /** In a picture the place may be chosen until the last moment; a hand that trembles by a sixteenth starts nothing over. */
+    private static boolean sameSpot(Placement.Result a, Placement.Result b) {
+        Lock x = a.lock(), y = b.lock();
+        if (!a.look().equals(b.look())) return false;
+        return x.sunk() == null || y.sunk() == null ? x.equals(y) : x.sunk().canvas().equals(y.sunk().canvas()) && x.support() == y.support() && x.turns() == y.turns();
     }
 
     // ---- GameListener ----
@@ -274,15 +319,16 @@ public final class FormServer implements FormService, GameListener {
             }
             // Doors and other scripted features may take a support away without telling us.
             if (dirty || ticks % 5 == 0) settleSupports();
+            Ropes.guard();
         }
         for (Participant p : Services.game.all()) { Entity b = p.body(); if (b != null) Bodies.refresh(b); }
     }
 
     @Override public void sync(Participant p) { if (p.body() != null) Bodies.refresh(p.body()); }
     @Override public void left(Participant p) { holds.remove(p.id); if (p.body() != null) Bodies.refresh(p.body()); }
-    @Override public void removed(Participant p) { holds.remove(p.id); lastChange.remove(p.id); stuck.remove(p.id); dirty = true; }
+    @Override public void removed(Participant p) { holds.remove(p.id); lastChange.remove(p.id); stuck.remove(p.id); purses.remove(p.id); dirty = true; }
     @Override public void eliminated(com.paintedprophunt.api.Elimination e) { drop(e.victim()); dirty = true; }
-    @Override public void reset() { holds.clear(); lastChange.clear(); stuck.clear(); dirty = true; }
+    @Override public void reset() { holds.clear(); lastChange.clear(); stuck.clear(); purses.clear(); Ropes.forget(); dirty = true; }
 
     // ---- FormService ----
 
@@ -294,7 +340,7 @@ public final class FormServer implements FormService, GameListener {
         return h == null ? null : new Hit(h.body().entity(), BodyView.of(h.body().entity()), h.point(), h.distance());
     }
 
-    @Override public float height(BodyView v) { return FormShape.of(v.appearance()).dims(v.lock().isPresent(), v.prone()).height(); }
+    @Override public float height(BodyView v) { return FormShape.of(v.appearance()).dims(v.lock().orElse(null), v.prone()).height(); }
     @Override public Vec3 origin(Entity body, BodyView v, float partial) { return Bodies.origin(body, v.appearance(), v.lock().orElse(null), partial); }
     @Override public float yaw(Entity body, BodyView v, float partial) { return Bodies.yaw(body, v.appearance(), v.lock().orElse(null), partial); }
 }
