@@ -89,15 +89,18 @@ public final class Aim {
         return d.dot(dir) < 0.35 ? dir : d.normalize();
     }
 
-    /** Nearest block, ordinary entity or living participant on a segment, never the local player. Null if the way is free. */
+    /** Nearest block, ordinary entity, living participant or scenery mesh on a segment, never the local player. Null if the way is free; a mesh is a target without anything in it. */
     public static Target first(LocalPlayer me, Vec3 from, Vec3 to, ClipContext.Block shape) {
         BlockHitResult b = me.level().clip(new ClipContext(from, to, shape, ClipContext.Fluid.NONE, me));
         boolean solid = b.getType() == HitResult.Type.BLOCK;
         Vec3 end = solid ? b.getLocation() : to;
         FormService.Hit h = Services.forms.trace(me.level(), from, end, v -> !v.id().equals(me.getUUID()));
         if (h != null) end = h.point();
+        var mesh = Services.maps.solidHit(me.level(), from, end);
+        if (mesh != null) end = mesh.point();
         EntityHitResult e = ProjectileUtil.getEntityHitResult(me, from, end, new AABB(from, end).inflate(1), x -> !x.isSpectator() && x.isPickable() && BodyView.of(x) == null && !remains(x), from.distanceToSqr(end));
         if (e != null) return new Target(e.getLocation(), e.getLocation().distanceTo(from), null, e.getEntity(), null);
+        if (mesh != null) return new Target(end, end.distanceTo(from), null, null, null);
         if (h != null) return new Target(h.point(), h.point().distanceTo(from), null, null, h);
         return solid ? new Target(end, end.distanceTo(from), b, null, null) : null;
     }
