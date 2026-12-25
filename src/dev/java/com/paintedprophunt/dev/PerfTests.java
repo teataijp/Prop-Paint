@@ -84,10 +84,9 @@ public final class PerfTests {
                 if (tick % 40 == 20 && shot[0] < 7) { var s = Services.game.living(Role.SEEKER).getFirst(); var h = Services.game.living(Role.HIDER).getFirst(); Services.game.resolveShot(s, h, h.body().position(), new net.minecraft.world.phys.Vec3(1, 0, 0)); shot[0]++; }
             });
             t.check(t.get(() -> Services.game.living(Role.HIDER).size()) == 8 && t.get(() -> Services.remains.count()) == 7, "seven hits"); long ops = t.get(() -> bots.stream().mapToLong(painter::accepted).sum()) - before; t.log("PERF " + n + ": " + ops + " paint operations accepted"); t.check(ops > 5000, "painted");
-            t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint time set 1")); t.until(100, "results", () -> Services.game.phase() == Phase.RESULTS);
-            measure(t, bots, n + ", results with 15 paintings sent to 16 players", 100, null);
-            t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint skip")); t.until(100, "lobby", () -> Services.game.phase() == Phase.LOBBY);
-            measure(t, bots, n + ", reset, desk and gallery", 200, null);
+            // the packets of the change itself belong to the window
+            measure(t, bots, n + ", end of the hunt, 15 paintings to 16 players", 100, tick -> { if (tick == 0) t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint time set 1"); }); t.check(t.get(() -> Services.game.phase()) == Phase.RESULTS, "results");
+            measure(t, bots, n + ", back to the desk, new gallery", 200, tick -> { if (tick == 0) t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint skip"); }); t.check(t.get(() -> Services.game.phase()) == Phase.LOBBY, "lobby");
             t.log("PERF heap at the desk after " + n + ": " + heap() + " MB");
         }
         t.run(() -> t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint close"));

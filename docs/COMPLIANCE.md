@@ -15,21 +15,27 @@ Status: **done** = implemented and executed as named. **partial** / **missing** 
 | 2 | 5, 11.11 | Lock preview was never drawn; fixed here, needs one look on a real client | `form/client/LockPreview.java` |
 | 3 | 5 | A copied lit furnace is up to 41 of 255 darker than the real one, which lights its own surroundings. Tour step `forms:same-light-lit-furnace` fails | `render/client/BlockForm.java`, `WorldLight` |
 | 4 | 6 | With copy/paste on, the server cannot tell that pasted pixels came from an authorised painting: the payload carries free pixels. A modified client can paste any picture | `paint/PaintServer.java`, `draw` |
-| 5 | 1, 11 | No readable configuration file. Match settings live in the world's saved data, everything else is constants; `/paint reload` reads maps and taunts only | `game/Store.java`, `game/PaintCommand.java` |
-| 6 | 2, 7 | The taunt countdown is hidden while a hider has the host panel or player list open. The editor shows it | `ui/client/Hud.java`, `draw` |
-| 7 | 9, 10 | A snapshot keeps shape, paint and body yaw, not limb or head pose; results and gallery show the form idling | `api/Snapshot.java` |
 | 8 | 5 | Mob forms are hit by the mob's box, not its model (ruling 2 in `TEAM.md`): empty corners of a cow count as a hit | `form/Trace.java`, `hit` |
-| 9 | 12 | Not profiled: mobs with multipart forms on real clients, active ragdolls, two matches in a row, real frame times | `docs/PERFORMANCE.md` |
-| 10 | 3 | A map without a preview picture is accepted, the table calls it required | `map/Manifest.java`, `read` |
+| 9 | 12 | Not profiled: mobs with multipart forms on real clients, active ragdolls, real frame times. Server side is measured, two matches in a row included | `docs/PERFORMANCE.md` |
 
-Decisions worth knowing, not counted as gaps: the hider count is not drawn in the editor (undo and redo sit there); hiders' own steps are not sent to others; a stroke that leaves its face and returns goes on in the same undo step without a line
+Decisions worth knowing, not counted as gaps: the hider count is not drawn in the editor (undo and redo sit there); moving hiders step, splash and land audibly, locked ones make no sound; a stroke that leaves its face and returns goes on in the same undo step without a line
 between; a painting seeker collects no time in view; results use pages when cells would get unreadable; no forced taunt sounds at the very end of the hunt.
+
+## Closed after the review
+
+Numbers are those of the gap list at the time of the review.
+
+| # | § | Now | Evidence |
+|---|---|---|---|
+| 5 | 1, 11 | `config/paintedprophunt.toml` with comments and ranges, read at server start and by `/paint reload`; `docs/CONFIGURATION.md` | U:Config, S:scenario config |
+| 6 | 2, 7 | The countdown is drawn beside or on the upper edge of every open sheet of the mod | offline pictures `panel-taunt`, `players-taunt`; no real client yet |
+| 7 | 9, 10 | Snapshots carry head turn, pitch and walking cycle; results and gallery draw them, older gallery files open without. The cycle is the server's own count, so legs may be at another point of the step than on a seeker's screen | S:scenario pose (data only), drawing not seen on a real client |
+| 10 | 3 | A map without a preview is refused with "preview is missing" | S:map external |
 
 ## Fixed in this review
 
 | § | Was | Test |
 |---|---|---|
-| 5 | Lock preview computed but never drawn | `U:LockPreview` (geometry only) |
 | 3, 6 | Copied pixels survived into the next match, also from desk practice | `U:ClipScope` |
 | 11 | No pause when the only seeker with rounds left was the disconnected one | `S:game` last-armed-seeker |
 | 11 | Settings changed in the panel and Continue were not logged | `S:game` log |
@@ -57,7 +63,7 @@ between; a painting seeker collects no time in view; results use pages when cell
 | Practice, trial taunt, map display, settings board, no range | `lobby/`, `game/Engine.practise` | S:scenario practice, S:lobby, S:taunt | done |
 | Gallery of final forms with paging, replaced only by a completed match | `lobby/Gallery` | S:lobby, S:scenario, R:core | done |
 | Reset of equipment, paint, bodies, size; belongings returned | `game/Engine.cleanUp`, `game/Baggage` | S:game belongings, S:scenario | done |
-| Versioned manifest, all five groups, multiple pieces, checks, lobby reload | `map/Manifest`, `map/Catalogue` | U:Manifest, S:map | partial (10) |
+| Versioned manifest, all five groups, multiple pieces, checks, lobby reload | `map/Manifest`, `map/Catalogue` | U:Manifest, S:map | done |
 | Packaged and external maps through one loader; sample | `map/MapSource`, `examples/maps` | S:map external, S:scenario maps | done |
 | Rules of the two levels only: spawning, weather, time, hunger, blocks, damage | `map/WorldRules`, `game/Protection` | S:map rules, isolation | done |
 | Test arena with every listed element | `examples/maps/test_arena` | block list read from the structure file | done |
@@ -118,7 +124,7 @@ between; a painting seeker collects no time in view; results use pages when cell
 | Seeker outline for hiders, only visible portions | `render/client/Bodies`, `PaintTypes.HULL` | depth test read | client |
 | None of: heartbeat, recording mode, votes, rankings, grid, colour wheel, extra tools, hit hints | whole tree | text search and reading | done |
 | Common schedule, independent sounds, manual does not shift it, off, pause, stand-ins | `taunt/TauntServer`, `TauntClock` | U:TauntClock, S:taunt | done |
-| Countdown in the last 10 s only, hiders only | `taunt/TauntServer.warn` | S:taunt, R:hud | partial (6) |
+| Countdown in the last 10 s only, hiders only | `taunt/TauntServer.warn` | S:taunt, R:hud; over open sheets: pictures only | client |
 | Built-in pool, clip folder, checks, delivery, fallback | `taunt/TauntFolder`, `client/ClipStore` | U:OggVorbis, U:ClipDecode, S:taunt | done |
 
 ## §8 Seekers
@@ -134,7 +140,7 @@ between; a painting seeker collects no time in view; results use pages when cell
 
 | Requirement | Where | Evidence | Status |
 |---|---|---|---|
-| Freeze paint, times, shape; close editors; one event | `game/Engine.lifeOver`, `resolveShot` | S:scenario furnace, R:editor shot-mid-stroke | partial (7) |
+| Freeze paint, times, shape; close editors; one event | `game/Engine.lifeOver`, `resolveShot` | S:scenario furnace, pose, R:editor shot-mid-stroke | done |
 | Burst, original skin, independent ragdoll until the end, reconnect | `remains/` | S:remains, S:scenario, R:core body-stays | done |
 | Follow, both directions, own orbit, target disappears | `camera/client/Spectate` | S:game, R:spectate | done |
 | Free inside bounds | `game/Engine.upkeep`, `map/Limits` | S:game, R:spectate | done |
@@ -148,6 +154,7 @@ between; a painting seeker collects no time in view; results use pages when cell
 | Survival on the hunt clock; union of intervals from 0.25 s, from first exposure, clamped | `view/ViewLedger` | U:ViewLedger, S:view (5 s example) | done |
 | Visible shape sampled from the true camera, error table | `view/Sight`, `docs/VISIBILITY.md` | U:Sight | client |
 | All hiders together, winner above, no ranking or replay | `ui/client/ResultsScreen` | U:UiScreens, R:core, R:hud | done |
+| Final pose of head and limbs in results and gallery | `api/FinalPose`, `render/client/FormsImpl.draw` | S:scenario pose; drawing not executed | client |
 
 ## §11 Recovery and commands
 
@@ -166,10 +173,11 @@ between; a painting seeker collects no time in view; results use pages when cell
 
 | Requirement | Where | Evidence | Status |
 |---|---|---|---|
+| Readable configuration (§1), applied by `/paint reload` | `api/Config`, `docs/CONFIGURATION.md` | U:Config, S:scenario config | done |
 | Client code never loaded by a dedicated server | dist checks | every server fixture boots one | done |
 | Protocol version, match id, sequence numbers, stale edits refused | `*Net` | S:paint refusals | done |
 | Sparse paint, ordered strokes, bounded resync, prediction | `core/paint/PaintReplica` | U:PaintReplica, S:paint | done |
-| Performance record | `docs/PERFORMANCE.md` | read | partial (9) |
+| Performance record | `docs/PERFORMANCE.md` | read, `perf/painting-16`, `perf/two-matches` | partial (9) |
 | Handoff documents | map and taunt guides exist | read | partial (1) |
 
 ## Acceptance rows
@@ -185,7 +193,6 @@ between; a painting seeker collects no time in view; results use pages when cell
 | 07 | S:form, R:forms; form-slab-bottom fails, its slabs lie on the protected garage roof, so it says nothing about slabs | client (bottom slab) |
 | 08 | S:paint, S:scenario, R:editor | done |
 | 09 | S:paint for the switches; colour in light and shadow never executed | client |
-| 10 | S:form | done |
 | 11 | S:form, S:scenario stacking | done |
 | 12 | S:form fit | done |
 | 13 | S:form precise-hits, S:seeker, S:scenario | done |
