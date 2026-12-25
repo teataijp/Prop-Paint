@@ -228,17 +228,17 @@ public final class MapTests {
 
     private interface Edit { void on(JsonObject o); }
     private static void bad(Path root, String name, String json, byte[] nbt, byte[] png, Edit e) throws Exception { JsonObject o = JsonParser.parseString(json).getAsJsonObject(); o.addProperty("id", "test:" + name); e.on(o); pack(root, name, o.toString(), nbt, png); }
-    private static void pack(Path root, String name, String json, byte[] nbt, byte[] png) throws Exception { Path d = root.resolve(name); Files.createDirectories(d.resolve("pieces")); Files.writeString(d.resolve("map.json"), json); Files.write(d.resolve("pieces/part_0_0.nbt"), nbt); Files.write(d.resolve("preview.png"), png); }
+    static void pack(Path root, String name, String json, byte[] nbt, byte[] png) throws Exception { Path d = root.resolve(name); Files.createDirectories(d.resolve("pieces")); Files.writeString(d.resolve("map.json"), json); Files.write(d.resolve("pieces/part_0_0.nbt"), nbt); Files.write(d.resolve("preview.png"), png); }
     private static JsonArray arr(double... v) { JsonArray a = new JsonArray(); for (double d : v) a.add(d); return a; }
     private static void pos(JsonObject o, String list, double x, double y, double z) { o.getAsJsonObject("spawns").getAsJsonArray(list).get(0).getAsJsonObject().add("pos", arr(x, y, z)); }
-    private static byte[] res(TestCtx t, String path) throws Exception { try (InputStream in = t.server.getResourceManager().open(ResourceLocation.fromNamespaceAndPath("paintedprophunt", "paintedprophunt_maps/test_arena/" + path))) { return in.readAllBytes(); } }
-    private static byte[] change(byte[] nbt, int x, int y, int z, String block) throws Exception {
+    static byte[] res(TestCtx t, String path) throws Exception { try (InputStream in = t.server.getResourceManager().open(ResourceLocation.fromNamespaceAndPath("paintedprophunt", "paintedprophunt_maps/test_arena/" + path))) { return in.readAllBytes(); } }
+    static byte[] change(byte[] nbt, int x, int y, int z, String block) throws Exception {
         CompoundTag c = NbtIo.readCompressed(new ByteArrayInputStream(nbt), NbtAccounter.unlimitedHeap()); ListTag pal = c.getList("palette", Tag.TAG_COMPOUND), bl = c.getList("blocks", Tag.TAG_COMPOUND); CompoundTag s = new CompoundTag(); s.putString("Name", block); pal.add(s); boolean hit = false;
         for (int i = 0; i < bl.size(); i++) { ListTag p = bl.getCompound(i).getList("pos", Tag.TAG_INT); if (p.getInt(0) == x && p.getInt(1) == y && p.getInt(2) == z) { bl.getCompound(i).putInt("state", pal.size() - 1); hit = true; } }
         if (!hit) throw new AssertionError("no block to change at " + x + " " + y + " " + z);
         java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); NbtIo.writeCompressed(c, o); return o.toByteArray();
     }
-    private static void wipe(Path p) throws java.io.IOException { if (!Files.exists(p)) return; try (var s = Files.walk(p)) { for (Path f : s.sorted(Comparator.reverseOrder()).toList()) Files.delete(f); } }
+    static void wipe(Path p) throws java.io.IOException { if (!Files.exists(p)) return; try (var s = Files.walk(p)) { for (Path f : s.sorted(Comparator.reverseOrder()).toList()) Files.delete(f); } }
     private static long dirSize(Path p) throws java.io.IOException { try (var s = Files.walk(p)) { return s.filter(Files::isRegularFile).mapToLong(f -> f.toFile().length()).sum(); } }
 
     /** Prepares through the public service and waits; worst receives the longest tick and the number of ticks. */

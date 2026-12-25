@@ -85,11 +85,24 @@ final class Stage {
 
     void tick() { tick(System.nanoTime() + BUDGET); }
 
+    /** A block, block entity or mob that throws while it is placed costs the map, never the server. */
     private void tick(long until) {
+        boolean ready;
+        try { ready = step(until); }
+        catch (RuntimeException | LinkageError | StackOverflowError e) {
+            PaintedPropHunt.LOG.error("Map {} failed in step {}", map.info().id(), step, e);
+            if (step == Step.CLEARING) { release(); return; } // the level is never saved, so what is left goes with its chunks
+            fail("something in it threw an error: " + e); return;
+        }
+        if (ready) done.accept(null);
+    }
+
+    /** True once, when everything stands. */
+    private boolean step(long until) {
         if (step == Step.LOADING) {
             for (ChunkPos c : chunks) if (level.getChunkSource().getChunkNow(c.x, c.z) == null || until != Long.MAX_VALUE && !level.areEntitiesLoaded(c.toLong())) {
                 if (++waited > LOAD_TICKS) fail("the arena chunks did not load within a minute");
-                return;
+                return false;
             }
             sweep(); next(Step.WIPING);
         }
@@ -98,21 +111,23 @@ final class Stage {
         if (step == Step.SHELL && (shell == null || shell(until))) {
             next(Step.LIGHT);
             light = CompletableFuture.allOf(chunks.stream().map(c -> level.getChunkSource().getLightEngine().waitForPendingTasks(c.x, c.z)).toArray(CompletableFuture[]::new));
-            return;
+            return false;
         }
         if (step == Step.LIGHT && (light.isDone() || ++waited > 400)) next(Step.VERIFY);
         if (step == Step.VERIFY && verify(until)) { dressing = new Dressing(this); next(Step.DRESSING); }
         if (step == Step.DRESSING) {
             String problem = dressing.place(until);
-            if (problem == null) return;
-            if (!problem.isEmpty()) { fail(problem); return; }
-            next(Step.READY); done.accept(null);
+            if (problem == null) return false;
+            if (!problem.isEmpty()) { fail(problem); return false; }
+            next(Step.READY); return true;
         }
         if (step == Step.CLEARING && (missing() || wipe(until))) {
-            sweep(); step = Step.GONE;
-            for (ChunkPos c : chunks) level.getChunkSource().removeRegionTicket(TICKET, c, 2, c);
+            sweep(); release();
         }
+        return false;
     }
+
+    private void release() { step = Step.GONE; for (ChunkPos c : chunks) level.getChunkSource().removeRegionTicket(TICKET, c, 2, c); }
 
     private boolean missing() { for (ChunkPos c : chunks) if (level.getChunkSource().getChunkNow(c.x, c.z) == null) return true; return false; }
     private void next(Step s) { step = s; cursor = 0; waited = 0; }
