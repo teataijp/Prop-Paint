@@ -140,7 +140,7 @@ final class TourCore implements Tour.Scenario {
         o.needPhase(Phase.HUNT); alive(); o.need(Services.seekers, "seeker");
         art = o.painting(a); key = o.form(a);
         Vec3 target = o.opposite(b, a, 4); t.ticks(42); o.aim(b, target);
-        Vec3 shot = target.subtract(t.get(() -> o.p(b).getEyePosition())).multiply(1, 0, 1).normalize(), look = target.add(shot.scale(1.8)), eye = o.see(look, new Vec3(-shot.z, 0, shot.x), 5);
+        Vec3 shot = target.subtract(t.get(() -> o.p(b).getEyePosition())).multiply(1, 0, 1).normalize(), look = target, eye = o.see(look, new Vec3(-shot.z, 0, shot.x).subtract(shot.scale(.6)), 4.5);
         // the shooter still aims with its own camera while this one films from the side
         b.op("hud", "off"); b.op("cam", eye.x, eye.y, eye.z, look.x, look.y, look.z); b.op("settle", 6000);
         o.pace(4);
@@ -187,7 +187,7 @@ final class TourCore implements Tour.Scenario {
         for (RealClient x : o.clients()) x.op("settle", 30000);
         var desk = t.get(() -> Services.maps.desk()); if (desk == null) throw new DevMod.Skip("no desk");
         var m = desk.markers().get("exhibit_0"); if (m == null) throw new DevMod.Skip("the desk has no exhibit_0 marker");
-        Vec3 p = m.pos(), d = desk.bounds().getCenter().subtract(p).multiply(1, 0, 1).normalize();
-        o.film(b, p.add(d.scale(5)).add(0, 2.5, 0), p.add(0, 1, 0), "gallery"); o.shot(a, "back-in-lobby");
+        Vec3 p = m.pos(), d = Vec3.directionFromRotation(0, m.yaw());
+        o.film(b, p.add(d.scale(4.5)).add(1, 1.6, 0), p.add(1, .9, 0), "gallery"); o.film(b, p.add(d.scale(9)).add(7, 4, 0), p.add(5, 1, 0), "gallery-row"); o.shot(a, "back-in-lobby");
     }
 }

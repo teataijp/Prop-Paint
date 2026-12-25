@@ -58,8 +58,59 @@ final class TourEditor implements Tour.Scenario {
         });
         o.step("close-with-f", () -> { open(); String was = o.painting(a); o.tap(a, "f"); t.ticks(5); t.check(a.state("editor").equals("false"), "F closes"); t.check(o.painting(a).equals(was), "nothing lost"); });
         o.step("seeker-editor", () -> { o.needPhase(Phase.PREPARE); o.editor(b, true); t.ticks(6); o.shot(b, "editor-seeker-waiting-room"); o.editor(b, false); });
+        o.step("sample-light-and-shadow", this::shadow);
+        o.step("extras-hidden", () -> { open(); String w = a.op("widgets"); t.check(!w.contains("select;") && !w.contains("copy;") && !w.contains("partners;"), "no copy or partner tools while the host has them off"); });
         o.step("shot-mid-stroke", this::midStroke);
         o.step("cleanup", o::end);
+        o.step("copy-paste", this::paste);
+        o.step("collaboration", this::together);
+        o.step("cleanup", () -> { o.end(); if (!Tour.inert(Services.game)) { o.cmd(a, "paint set copypaste false"); o.cmd(a, "paint set collaboration false"); } });
+    }
+
+    /** The same block in the sun and in a dark box must give the same colour, one that its texture really has. */
+    private void shadow() throws Exception {
+        o.needPhase(Phase.PREPARE); if (a.state("editor").equals("true")) o.editor(a, false);
+        BlockPos c = o.open(6, 6); var old = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>(); BlockPos sun = c.offset(0, 0, 3), dark = c.offset(4, 0, 3);
+        t.run(() -> {
+            for (BlockPos q : BlockPos.betweenClosed(dark.offset(-1, 0, -1), dark.offset(1, 2, 1))) if (o.level().getBlockState(q).isAir() && !(q.getX() == dark.getX() && q.getZ() == dark.getZ() + 1 && q.getY() == dark.getY() || q.equals(dark.above()))) { old.put(q.immutable(), o.level().getBlockState(q)); o.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); }
+            for (BlockPos q : new BlockPos[]{sun, dark}) { old.putIfAbsent(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); o.level().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState()); }
+        });
+        try {
+            t.ticks(20); String[] got = new String[2]; double[] seen = new double[2]; int i = 0;
+            for (BlockPos q : new BlockPos[]{sun, dark}) {
+                Vec3 at = Vec3.atCenterOf(q).add(.1, .1, .5), eye = at.add(0, .2, 1.6); a.op("cam", eye.x, eye.y, eye.z, at.x, at.y, at.z); a.op("settle", 6000); o.shot(a, i == 0 ? "sample-in-the-sun" : "sample-in-the-dark");
+                StringBuilder s = new StringBuilder(); for (double u = -.3; u < .4; u += .15) s.append(a.op("sample", at.x + u, at.y, at.z)).append(' '); got[i] = s.toString(); seen[i++] = Tour.luma(o.pixels(a, java.util.List.of(at))[0]);
+            }
+            a.op("cam", "off"); t.log("SAMPLE sun " + got[0] + "dark " + got[1] + "brightness on screen " + seen[0] + " and " + seen[1]);
+            t.check(got[0].equals(got[1]) && !got[0].contains("none"), "light does not change the sampled colour: " + got[0] + "/ " + got[1]); t.check(seen[0] > seen[1] * 1.3, "one of them really is darker: " + seen[0] + " and " + seen[1]);
+            int[] tex = o.texels(a, "minecraft:block/bricks"); for (String h : got[0].trim().split(" ")) t.check(Arrays.stream(tex).skip(2).anyMatch(v -> v == Integer.parseInt(h, 16)), h + " is a colour of the texture");
+        } finally { t.run(() -> old.forEach((q, s) -> o.level().setBlockAndUpdate(q, s))); }
+    }
+
+    private void paste() throws Exception {
+        o.lobby(); o.cmd(a, "paint set copypaste true"); o.match(b, 1);
+        o.copy(a, o.find("furnace", (l, p) -> l.getBlockState(p).getBlock() instanceof FurnaceBlock)); BlockPos f = o.open(5, 5).offset(2, 0, 2); o.place(a, Vec3.atBottomCenterOf(f), Vec3.atBottomCenterOf(f).add(0, .5, 4)); id = t.get(() -> o.p(a).getId());
+        o.editor(a, true); a.op("drag", 1, ".5,.75;.52,.75", 2); o.mustClick(a, "pencil"); o.swatch(a, 0xC03020); Tour.Face one = shown(); a.op("stroke", id, one.id(), ".3,.3;.7,.3;.5,.6", 3); t.ticks(8);
+        String was = o.painting(a); o.mustClick(a, "select"); a.op("stroke", id, one.id(), ".2,.2;.8,.7", 3); t.ticks(3); o.shot(a, "paste-1-selected"); o.mustClick(a, "copy"); t.ticks(3);
+        t.check(o.painting(a).equals(was), "selecting and copying paints nothing");
+        Tour.Face two = null; for (int i = 0; i < 16 && two == null; i++) { a.op("drag", 1, ".5,.75;.6,.75", 4); t.ticks(2); Tour.Face g = shown(); if (g.id() != one.id()) two = g; }
+        t.check(two != null, "another face can be turned to"); point(two); t.ticks(4); o.shot(a, "paste-2-preview"); a.op("mouse", 0, "hold", 1); t.ticks(8); o.shot(a, "paste-3-done");
+        String now = o.painting(a); t.check(now.contains(was) || Arrays.asList(now.split(" ")).contains(was), "the source stays as it was"); t.check(ids().equals(Set.of("" + one.id(), "" + two.id())), "pasted onto the other face only: " + now); o.synced(b, a); o.editor(a, false);
+    }
+
+    /** Actor asks, Camera accepts, Actor paints Camera's disguise, both see the same. */
+    private void together() throws Exception {
+        o.end(); o.lobby(); o.cmd(a, "paint set collaboration true"); o.match(null, 1);
+        BlockPos f = o.open(5, 5).offset(2, 0, 2); o.place(b, Vec3.atBottomCenterOf(f), Vec3.atBottomCenterOf(f).add(0, .5, 4)); o.place(a, Vec3.atBottomCenterOf(f.offset(-1, 0, 2)), Vec3.atBottomCenterOf(f).add(0, .5, 0)); t.ticks(10);
+        o.editor(a, true); o.mustClick(a, "partners"); t.ticks(4); o.shot(a, "partners-list"); o.mustClick(a, "ask Camera"); t.ticks(8);
+        o.editor(b, true); o.mustClick(b, "partners"); t.ticks(4); o.shot(b, "partners-asked"); o.mustClick(b, "accept Actor"); t.ticks(8); o.editor(b, false);
+        o.mustClick(a, "paint Camera"); t.ticks(10); o.shot(a, "painting-a-friend"); int mine = id; id = t.get(() -> o.p(b).getId());
+        try {
+            o.mustClick(a, "pencil"); o.swatch(a, 0x2060D0); Tour.Face g = null;
+            for (int i = 0; i < 16 && g == null; i++) { a.op("drag", 1, ".5,.75;.6,.75", 4); t.ticks(2); for (Tour.Face x : o.faces(a, b)) if (g == null && x.w() * x.h() >= 256) try { point(x, .2, .2); point(x, .8, .8); g = x; } catch (AssertionError ignored) {} }
+            t.check(g != null, "a face of the friend is in sight"); a.op("stroke", id, g.id(), ".2,.2;.8,.8", 4); t.ticks(8); o.shot(a, "painted-a-friend");
+            t.check(o.painting(b).startsWith(g.id() + ":"), "Camera's disguise is painted: " + o.painting(b)); t.check(o.painting(a).equals("none"), "Actor's own is not"); o.synced(b, b); o.synced(a, b);
+        } finally { id = mine; }
     }
 
     /** Acceptance 17: the hit lands while the button is down. The editor closes and both clients get the same last accepted picture. */

@@ -233,9 +233,21 @@ public final class ClientRunner {
         } catch (NoSuchMethodException ignored) {} catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
         return out;
     }
+    /** Our own widgets in a scrolled area know the part that is visible in a field "clip" (a UiBox). */
+    private static int[] clip(AbstractWidget w) {
+        for (Class<?> k = w.getClass(); k != AbstractWidget.class && k != null; k = k.getSuperclass()) try {
+            Field f = k.getDeclaredField("clip"); f.setAccessible(true);
+            return f.get(w) instanceof com.paintedprophunt.client.UiBox b ? new int[]{b.x(), b.y(), b.w(), b.h()} : null;
+        } catch (NoSuchFieldException ignored) {} catch (IllegalAccessException e) { throw new RuntimeException(e); }
+        return null;
+    }
     private static void collect(ContainerEventHandler c, List<Control> out) {
         for (GuiEventListener g : c.children()) {
-            if (g instanceof AbstractWidget w && w.visible) out.add(new Control(w.getMessage().getString(), w.getX(), w.getY(), w.getWidth(), w.getHeight(), w.active));
+            if (g instanceof AbstractWidget w && w.visible) {
+                double x0 = w.getX(), y0 = w.getY(), x1 = x0 + w.getWidth(), y1 = y0 + w.getHeight(); int[] v = clip(w);
+                if (v != null) { x0 = Math.max(x0, v[0]); y0 = Math.max(y0, v[1]); x1 = Math.min(x1, v[0] + v[2]); y1 = Math.min(y1, v[1] + v[3]); }
+                if (x1 > x0 && y1 > y0) out.add(new Control(w.getMessage().getString(), x0, y0, x1 - x0, y1 - y0, w.active));
+            }
             if (g instanceof ContainerEventHandler n) collect(n, out);
         }
     }
