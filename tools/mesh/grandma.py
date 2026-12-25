@@ -172,6 +172,10 @@ def portrait(kind):
 def frame(kind):
     w, hh = 2.5, 3.25; g = gold() if kind != 1 else wood('#4a2c1a'); m = quad([(-w / 2, 0, .06), (w / 2, 0, .06), (w / 2, hh, .06), (-w / 2, hh, .06)], Pic(portrait(kind), fit=True))
     return m + S([box(w + .7, .36, .3, g, .07).at(0, y, .15) for y in (-.33, hh - .03)]) + S([box(.36, hh + .1, .3, g, .07).at(x, -.05, .15) for x in (-w / 2 - .17, w / 2 + .17)])
+def pendant(col):
+    """Ceiling lamp, the origin is where the cord meets the ceiling; five blocks long."""
+    f = fabric(col).stripes(fabric(CREAM), 2, 14); m = lathe([(.55, -2.9), (1.5, -3.3), (2.3, -4.3)], f, 18) + lathe([(2.25, -4.3), (1.45, -3.35), (.5, -2.95)], bulb(), 18) + torus(2.3, .1, wool(CREAM), 18, 5).at(0, -4.3, 0) + ball(.6, bulb(), 10, 7).at(0, -4.5, 0) + cylinder(.6, .25, brass(), 12).at(0, -2.95, 0) + tube([(0, 0, 0), (0, -2.8, 0)], .06, painted(INK), 5) + cylinder(.5, .2, brass(), 12).at(0, -.2, 0)
+    return m + S([tube([(2.3 * math.cos(a), -4.3, 2.3 * math.sin(a)), (2.3 * math.cos(a), -4.75, 2.3 * math.sin(a))], .08, wool(CREAM), 4, radii=[.05, .1]) for a in [tau * i / 18 for i in range(18)]])
 def raindrops():
     W, H = 112, 112; a = np.zeros((H, W, 4), np.uint8); q = np.random.default_rng(5)
     for _ in range(120):
@@ -183,7 +187,7 @@ def main():
     k = Kit('grandma')
     for n, m in dict(cat_bed=cat_bed(), rocking_chair=rocking_chair(), chair_feet=chair_feet(), teapot=teapot(), teacup=teacup(), yarn_red=yarn(RED), yarn_teal=yarn(TEAL), yarn_mustard=yarn(MUST), needles=needles(), lampshade=lampshade(), spectacles=spectacles(), bunting=bunting(), train=train(), track=track(),
                      gramophone=gramophone(), chandelier=chandelier(), kettle=kettle(), bowl=bowl(), rolling_pin=rolling_pin(), pie=pie(), sewing_machine=sewing_machine(), button_red=button(RED), button_teal=button(TEAL), button_mustard=button(MUST, 2), scissors=scissors(), dress_form=dress_form(), cat=cat(), pendulum=pendulum(), clock_face=clock_face(), clock_crown=clock_crown(),
-                     duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), rocking_horse=rocking_horse(), knob=knob(), portrait_0=frame(0), portrait_1=frame(1), portrait_2=frame(2), raindrops=raindrops()).items():
-        k.add(n, m, ground=n not in ('pendulum', 'clock_face', 'bunting', 'chandelier', 'knob', 'duck', 'raindrops', 'portrait_0', 'portrait_1', 'portrait_2', 'lampshade'))
+                     duck=duck(), slipper=slipper(), alarm_clock=alarm_clock(), rocking_horse=rocking_horse(), knob=knob(), portrait_0=frame(0), portrait_1=frame(1), portrait_2=frame(2), raindrops=raindrops(), pendant_teal=pendant(TEAL), pendant_pink=pendant(PINK), pendant_red=pendant(RED), pendant_mustard=pendant(MUST)).items():
+        k.add(n, m, ground=n not in ('pendulum', 'clock_face', 'bunting', 'chandelier', 'knob', 'duck', 'raindrops', 'portrait_0', 'portrait_1', 'portrait_2', 'lampshade', 'pendant_teal', 'pendant_pink', 'pendant_red', 'pendant_mustard'))
     k.write()
 if __name__ == '__main__': main()

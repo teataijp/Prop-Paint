@@ -14,7 +14,7 @@ ROOMS = {'kitchen': (12, 12, 37, 35, 22), 'pantry': (41, 12, 50, 31, 22), 'dinin
 DOORS = [(22, 36, 25, 38, 10), (38, 26, 40, 29, 10), (51, 16, 53, 19, 10), (61, 36, 66, 38, 10), (74, 22, 76, 25, 10), (51, 54, 53, 61, 11), (74, 40, 76, 43, 10), (74, 64, 76, 67, 10), (92, 32, 95, 34, 10), (84, 47, 87, 49, 10)]
 def roof(z): return 25 + max(0, min(z - 10, 72 - z)) // 2
 PAPER = {  # skirting, dado, rail, stripes, cornice, floor
-    'kitchen': ('calcite', ['white_concrete', 'red_concrete'], 'stripped_birch_log', ['smooth_sandstone', 'smooth_sandstone', 'cut_sandstone'], 'birch_planks'),
+    'kitchen': ('calcite', ['white_concrete', 'red_concrete'], 'stripped_birch_log', ['smooth_sandstone', 'smooth_sandstone', 'smooth_sandstone', 'white_terracotta'], 'birch_planks'),
     'pantry': ('stone_bricks', ['diorite', 'calcite', 'polished_diorite'], 'spruce_planks', ['calcite', 'calcite', 'diorite', 'calcite', 'calcite'], 'spruce_planks'),
     'dining': ('calcite', ['stripped_dark_oak_log', 'dark_oak_planks', 'dark_oak_planks'], 'stripped_dark_oak_log', ['stripped_crimson_hyphae', 'stripped_crimson_hyphae', 'crimson_planks'], 'dark_oak_planks'),
     'sewing': ('calcite', ['white_terracotta', 'cherry_planks'], 'stripped_birch_log', ['cherry_planks', 'cherry_planks', 'stripped_cherry_log', 'stripped_cherry_log'], 'birch_planks'),
@@ -25,13 +25,14 @@ PAPER = {  # skirting, dado, rail, stripes, cornice, floor
 def paper(room, u, y, top):
     sk, dado, rail, st, corn = PAPER[room]
     if y < F + 2: return sk
-    if y < F + 5:
+    if y < F + 5 or room == 'kitchen' and y < F + 7:
         if room in ('kitchen', 'bathroom'): return dado[(u + y) % 2]
         return dado[u % len(dado)]
-    if y == F + 5: return rail + ('[axis=y]' if rail.endswith(('log', 'pillar')) else '')
+    if y == F + (7 if room == 'kitchen' else 5): return rail + ('[axis=y]' if rail.endswith(('log', 'pillar')) else '')
     if y == top: return corn
     s = st[u % len(st)]
     if room == 'bedroom' and (u % 8, y % 6) in ((1, 0), (5, 3)): return 'yellow_terracotta'      # little stars
+    if room == 'kitchen' and u % 6 == 1 and y % 5 in (2, 3): return 'red_concrete' if y % 5 == 2 else 'lime_terracotta'     # cherries
     if room == 'dining' and u % 6 == 2 and y % 5 == 1: return 'pink_terracotta'
     if room == 'living' and u % 8 == 3 and y % 6 == 3: return 'prismarine_bricks'
     if room == 'sewing' and u % 8 == 5 and y % 4 == 0: return 'pink_terracotta'
@@ -69,7 +70,7 @@ def shell(b):
         for x in range(x0, x1 + 1):
             for z in range(z0, z1 + 1):
                 b.set(x, 7, z, FLOOR[n](x, z))
-                if c < 99: b.set(x, c, z, {'kitchen': 'birch_planks', 'pantry': 'spruce_planks', 'bathroom': 'white_concrete', 'living': 'white_terracotta', 'dining': 'white_terracotta', 'sewing': 'white_concrete', 'bedroom': 'white_terracotta'}[n])
+                if c < 99: b.set(x, c, z, {'kitchen': 'birch_planks', 'pantry': 'spruce_planks', 'bathroom': 'white_concrete', 'living': 'smooth_quartz', 'dining': 'smooth_quartz', 'sewing': 'white_concrete', 'bedroom': 'smooth_quartz'}[n])
         for y in range(F, top + 1 if c < 99 else 40):
             for x in range(x0, x1 + 1):
                 for z in (z0 - 1, z1 + 1):
@@ -93,9 +94,11 @@ def doorway(b, x0, z0, x1, z1, h, frame='calcite'):
     for i in range(3):
         for c in range(z0, z1 + 1) if ew else range(x0, x1 + 1): b.set(*((x0 + i, F - 1, c) if ew else (c, F - 1, z0 + i)), 'dark_oak_planks' if i == 1 else 'spruce_planks')
 
+WINDOWS = []
 def window(b, wall, a0, a1, y0, y1, rail=True, cloth=('white_wool', 'red_wool'), drop=None, every=4):
     """wall: 'north' 'south' 'west' 'east' of the house. Panes outside, deep sill inside, curtains hanging on both sides."""
     s = {'north': 11, 'south': 71, 'west': 11, 'east': 103}[wall]; o = {'north': 10, 'south': 72, 'west': 10, 'east': 104}[wall]; i = {'north': 12, 'south': 70, 'west': 12, 'east': 102}[wall]; ns = wall in ('north', 'south')
+    WINDOWS.append((wall, a0, a1, y0, y1))
     P = (lambda a, y, d: (a, y, d)) if ns else (lambda a, y, d: (d, y, a))
     for a in range(a0, a1 + 1):
         for y in range(y0, y1 + 1): b.set(*P(a, y, s), None); b.set(*P(a, y, o), 'birch_planks' if (a - a0) % every == every - 1 and a < a1 or y == (y0 + y1) // 2 + 1 else 'glass_pane')
@@ -109,6 +112,12 @@ def window(b, wall, a0, a1, y0, y1, rail=True, cloth=('white_wool', 'red_wool'),
             for a in (a0 - 3 + k, a1 + 3 - k):
                 for y in range(drop if drop is not None else y0 - 2, y1 + 2):
                     if k < 3 or y > y1 - 1: b.set(*P(a, y, i), cloth[(k + (y == y0)) % len(cloth)])
+
+def leaf(b, x, z, along, sign, w=4, h=10, skin='calcite', panel='birch_planks'):
+    """An open door: one block thick, hinge at x, z, reaching w blocks along 'x' or 'z'."""
+    for i in range(w):
+        for y in range(F, F + h):
+            k = y - F; edge = i in (0, w - 1) or k in (0, 4, h - 1); b.set(x + (i * sign if along == 'x' else 0), y, z + (i * sign if along == 'z' else 0), skin if edge else panel)
 
 def attic(b):
     for x in range(54, 103):
@@ -163,7 +172,7 @@ def garden(b):
 
 def house():
     import grandma_rooms as G
-    R.seed(11); b = Build(); shell(b); attic(b); garden(b); G.furnish(b); b.connect()
+    R.seed(11); WINDOWS.clear(); b = Build(); shell(b); attic(b); garden(b); G.furnish(b); b.connect()
     import grandma_check as C; C.lit(b, {'bounds': box(0, 4, 0, W, H, D)}, G.LIT); return b
 
 def spot(x, y, z, yaw): return {'pos': [x, y, z], 'yaw': yaw}
