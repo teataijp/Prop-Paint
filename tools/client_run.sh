@@ -35,7 +35,7 @@ fi
 PORT=25565
 if [ -n "${LATENCY:-}" ]; then echo "$LATENCY" > "$R/delay"; python3 -I "$ROOT/tools/relay.py" 25566 25565 "$R/delay" > "$OUT/relay.log" 2>&1 & PIDS+=($!); PORT=25566; fi
 if [ "$TOUR" != tour/solo ]; then
-  tail -f /dev/null | GAME_JVM="-Xmx1300m -Dpaintedprophunt.dev=true -Dpaintedprophunt.test=$TOUR -Dpaintedprophunt.clients=$CLIENTS -Dpaintedprophunt.control=$R" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
+  tail -f /dev/null | GAME_JVM="-Xmx1300m -Dpaintedprophunt.dev=true -Dpaintedprophunt.test=$TOUR -Dpaintedprophunt.clients=$CLIENTS -Dpaintedprophunt.control=$R -Dpaintedprophunt.flavour=$FLAVOUR" "$ROOT/build/launch/server.sh" --nogui > "$OUT/server.log" 2>&1 &
   SRV=$!; PIDS+=($SRV)
   until grep -qE 'Done \([0-9.,]+s\)!' "$OUT/server.log"; do
     if ! kill -0 $SRV 2>/dev/null || [ $((SECONDS - T0)) -gt 240 ]; then echo "SERVER DID NOT START" | tee "$OUT/SUMMARY.txt"; tail -60 "$OUT/server.log"; exit 1; fi; sleep 1; done

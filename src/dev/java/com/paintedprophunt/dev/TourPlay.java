@@ -76,11 +76,19 @@ final class TourPlay implements Tour.Scenario {
         Direction up = t.get(() -> o.of(b).appearance.anchor().getValue(StairBlock.FACING)); BlockPos low = cell.relative(up.getOpposite(), 2);
         if (!o.form(a).equals("humanoid")) o.tap(a, "r");
         Vec3 beyond = Vec3.atBottomCenterOf(cell.relative(up, 4)).add(0, .8, 0); walkTo(a, low, beyond); double y = t.get(() -> o.p(a).getY());
-        a.op("view", "back"); double best = 0; a.op("key", "key.keyboard.w", "down");
-        try { for (int i = 0; i < 40 && best < .95; i++) { t.ticks(1); best = Math.max(best, t.get(() -> o.p(a).getY()) - y); } } finally { a.op("key", "key.keyboard.w", "up"); }
-        t.ticks(4); t.check(best > .95, "walks up the disguised stair without jumping, climbed " + best);
+        double fake = climb(y, cell, up, "disguised");
+        // the same walk on a real stair of the same state is the measure
+        BlockState real = t.get(() -> o.of(b).appearance.anchor()); BlockPos next = cell.relative(up.getClockWise(), 2); t.run(() -> o.level().setBlockAndUpdate(next, real)); double wanted;
+        try { walkTo(a, next.relative(up.getOpposite(), 2), Vec3.atBottomCenterOf(next.relative(up, 4)).add(0, .8, 0)); wanted = climb(y, next, up, "real"); } finally { t.run(() -> o.level().setBlockAndUpdate(next, Blocks.AIR.defaultBlockState())); }
+        t.check(wanted > .95, "the tour itself can walk up a real stair, climbed " + wanted); t.near(fake, wanted, .05, "a disguised stair is climbed like a real one");
         Vec3 on = Vec3.atBottomCenterOf(cell).add(Vec3.atLowerCornerOf(up.getNormal()).scale(.25)).add(0, 1, 0); o.place(a, on, beyond); t.ticks(20); t.near(t.get(() -> o.p(a).getY()), cell.getY() + 1, .05, "stands on it");
         o.film(a, o.see(Vec3.atCenterOf(cell).add(0, .4, 0), new Vec3(up.getClockWise().getStepX(), 0, up.getClockWise().getStepZ()), 3.4), Vec3.atCenterOf(cell).add(0, .4, 0), "standing-on-a-stair");
+    }
+
+    private double climb(double y, BlockPos cell, Direction up, String what) throws InterruptedException {
+        t.ticks(10); Vec3 from = t.get(() -> o.p(a).position()); double best = 0; a.op("key", "key.keyboard.w", "down");
+        try { for (int i = 0; i < 40 && best < .95; i++) { t.ticks(1); best = Math.max(best, t.get(() -> o.p(a).getY()) - y); } } finally { a.op("key", "key.keyboard.w", "up"); }
+        Vec3 to = t.get(() -> o.p(a).position()); t.log("CLIMB " + what + ": from " + from + " to " + to + ", stair " + cell + " rising " + up + ", up " + best + ", yaw " + a.state("yaw")); o.shot(a, "climb-" + what); return best;
     }
 
     private Map<BlockPos, BlockState> wall(List<BlockPos> at) { Map<BlockPos, BlockState> old = new LinkedHashMap<>(); t.run(() -> at.forEach(q -> { old.put(q, o.level().getBlockState(q)); o.level().setBlockAndUpdate(q, Blocks.WHITE_CONCRETE.defaultBlockState()); })); return old; }

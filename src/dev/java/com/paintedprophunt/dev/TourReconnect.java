@@ -77,12 +77,13 @@ final class TourReconnect implements Tour.Scenario {
     }
 
     private void host() throws Exception {
-        o.needPhase(Phase.HUNT); RealClient h = o.clients().stream().filter(x -> x.state("host").equals("true")).findFirst().orElse(null); t.check(h != null, "a real client is host"); t.log("host is " + h.name());
-        String label = h == o.a ? "Actor3" : h == o.b ? "Camera2" : "Third2", settings = t.get(() -> Services.game.settings().toString());
-        if (h == o.b) { t.log("the seeker is host, the others stay hidden from this step's pause"); } o.leave(label, h);
-        if (h == o.a) o.a = null; else if (h == o.b) o.b = null; else o.c = null; t.ticks(20);
-        var rest = o.clients(); RealClient now = rest.stream().filter(x -> x.state("host").equals("true")).findFirst().orElse(null); if (now == null) { t.log("a bot was connected longest and is host now"); } else o.shot(now, "new-host");
-        t.check(t.get(() -> Services.game.settings().toString()).equals(settings), "settings kept"); t.check(t.get(() -> Services.game.phase()) == Phase.HUNT, "the match goes on"); o.a = rest.getFirst(); t.ticks(5);
-        if (now != null) { o.tap(now, "h"); t.ticks(6); o.shot(now, "new-host-panel"); if (!now.state("screen").equals("none")) o.tap(now, "escape"); }
+        o.needPhase(Phase.HUNT); RealClient h = o.c; t.check(h != null, "the third client is here"); o.cmd(o.a, "paint host Third"); t.ticks(5); t.check(h.state("host").equals("true"), "Third is host"); String settings = t.get(() -> Services.game.settings().toString());
+        // the bot was here first and would inherit; it goes before, so that a real client does
+        t.run(() -> o.bots.forEach(Bot::disconnect)); t.ticks(5); t.check(t.get(() -> Services.game.phase()) == Phase.HUNT, "the hunt goes on during the bot's grace");
+        o.leave("Third2", h); o.c = null; t.ticks(20);
+        var hosts = o.clients().stream().filter(x -> x.state("host").equals("true")).toList(); t.check(hosts.size() == 1, "exactly one new host, found " + hosts.stream().map(RealClient::name).toList()); RealClient now = hosts.getFirst();
+        t.check(now == o.a, "the one connected longest: " + now.name()); o.shot(now, "new-host");
+        t.check(t.get(() -> Services.game.settings().toString()).equals(settings), "settings kept"); t.check(t.get(() -> Services.game.phase()) == Phase.HUNT, "the match goes on");
+        o.tap(now, "h"); t.ticks(6); t.check(now.op("widgets").contains("Stop"), "the new host can stop the match"); o.shot(now, "new-host-panel"); if (!now.state("screen").equals("none")) o.tap(now, "escape");
     }
 }
