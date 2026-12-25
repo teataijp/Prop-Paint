@@ -6,7 +6,7 @@ source "$(dirname "$0")/env.sh"; cd "$ROOT"
 # Two slots machine-wide; waits for a free one.
 SLOT=; while [ -z "$SLOT" ]; do for i in 1 2; do exec 8>/tmp/pph-server$i.lock; if flock -n 8; then SLOT=$i; break; fi; done; [ -n "$SLOT" ] || sleep 2; done
 mkdir -p run/mods; rm -f run/mods/*; [ -n "$KEEP" ] || rm -rf run/world
-cp ${MODS:-$MC/mods}/*.jar run/mods/; cp out/paintedprophunt-1.0.0.jar out/paintedprophunt-dev.jar run/mods/
+cp ${MODS:-$MC/mods}/*.jar run/mods/; cp out/paintedprophunt-1.1.0.jar out/paintedprophunt-dev.jar run/mods/
 echo eula=true > run/eula.txt
 printf 'online-mode=false\nuse-native-transport=false\nlevel-type=%s\nserver-port=25599\nmax-tick-time=-1\nview-distance=8\nsimulation-distance=8\nmax-players=20\nspawn-protection=0\n' "${LEVEL:-minecraft\\:flat}" > run/server.properties
 sed -i "s/25599/2559$SLOT/" run/server.properties
