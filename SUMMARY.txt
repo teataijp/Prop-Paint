@@ -1,0 +1,78 @@
+commit 65965277299a5c62dde86b0ecd03766e77e40fcd  tour/forms+shaders  level type paintedprophunt:painted_prop_hunt  2026-12-25T06:10:52Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-1.0.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/forms: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/forms: /paint start -> 
+[PPTEST]   tour/forms: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/forms: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/forms: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/forms: STEP OK match 12700 ms
+[PPTEST]   tour/forms: stairs: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-stairs-a brightness=134 varied=99%
+[PPTEST]   tour/forms: shot alone-stairs-b brightness=114 varied=99%
+[PPTEST]   tour/forms: STEP OK form-stairs 16045 ms
+[PPTEST]   tour/forms: shot pair-slab-bottom brightness=109 varied=99%
+[PPTEST]   tour/forms: STEP OK form-slab-bottom 21107 ms
+[PPTEST]   tour/forms: slab-top: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-slab-top-a brightness=136 varied=99%
+[PPTEST]   tour/forms: shot alone-slab-top-b brightness=115 varied=99%
+[PPTEST]   tour/forms: STEP OK form-slab-top 15432 ms
+[PPTEST]   tour/forms: fence: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-fence-a brightness=132 varied=99%
+[PPTEST]   tour/forms: shot alone-fence-b brightness=113 varied=99%
+[PPTEST]   tour/forms: STEP OK form-fence 15761 ms
+[PPTEST]   tour/forms: trapdoor-open: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-trapdoor-open-a brightness=133 varied=99%
+[PPTEST]   tour/forms: shot alone-trapdoor-open-b brightness=114 varied=99%
+[PPTEST]   tour/forms: STEP OK form-trapdoor-open 15375 ms
+[PPTEST]   tour/forms: shot pair-flower brightness=103 varied=99%
+[PPTEST]   tour/forms: STEP OK form-flower 20162 ms
+[PPTEST]   tour/forms: shot pair-potted-plant brightness=112 varied=99%
+[PPTEST]   tour/forms: STEP OK form-potted-plant 19138 ms
+[PPTEST]   tour/forms: lantern-hanging: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-lantern-hanging-a brightness=133 varied=99%
+[PPTEST]   tour/forms: shot alone-lantern-hanging-b brightness=113 varied=99%
+[PPTEST]   tour/forms: STEP OK form-lantern-hanging 15296 ms
+[PPTEST]   tour/forms: shot pair-button-wall brightness=115 varied=99%
+[PPTEST]   tour/forms: STEP OK form-button-wall 18773 ms
+[PPTEST]   tour/forms: shot pair-furnace-lit brightness=120 varied=99%
+[PPTEST]   tour/forms: STEP OK form-furnace-lit 18653 ms
+[PPTEST]   tour/forms: shot pair-tall-plant brightness=103 varied=99%
+[PPTEST]   tour/forms: STEP OK form-tall-plant 18979 ms
+[PPTEST]   tour/forms: shot pair-glass brightness=101 varied=99%
+[PPTEST]   tour/forms: STEP OK form-glass 19050 ms
+[PPTEST]   tour/forms: shot pair-chest brightness=116 varied=99%
+[PPTEST]   tour/forms: STEP OK form-chest 19161 ms
+[PPTEST]   tour/forms: lit blocks are not compared under a shader pack
+[PPTEST]   tour/forms: STEP OK same-light-lit-furnace 7 ms
+[PPTEST]   tour/forms: shot light-bookshelf-south brightness=131 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf south: disguise 187.0, Block{minecraft:snow_block} 185.4
+[PPTEST]   tour/forms: shot light-bookshelf-north brightness=126 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf north: disguise 159.1, Block{minecraft:snow_block} 155.9
+[PPTEST]   tour/forms: shot light-bookshelf-up brightness=130 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf up: disguise 232.0, Block{minecraft:snow_block} 232.8
+[PPTEST]   tour/forms: STEP OK same-light-bookshelf 32004 ms
+[PPTEST]   tour/forms: shot pair-cow-a brightness=109 varied=99%
+[PPTEST]   tour/forms: shot pair-cow-b brightness=114 varied=99%
+[PPTEST]   tour/forms: STEP OK form-cow 22036 ms
+[PPTEST]   tour/forms: shot pair-villager-a brightness=103 varied=99%
+[PPTEST]   tour/forms: shot pair-villager-b brightness=111 varied=99%
+[PPTEST]   tour/forms: STEP OK form-villager 23587 ms
+[PPTEST]   tour/forms: shot humanoid-front brightness=130 varied=99%
+[PPTEST]   tour/forms: shot humanoid-back brightness=105 varied=99%
+[PPTEST]   tour/forms: STEP OK revert 3634 ms
+[PPTEST]   tour/forms: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/forms: STEP OK cleanup 330 ms
+[PPTEST]   tour/forms: Actor glErrors={} heapMb=420
+[PPTEST]   tour/forms: Camera glErrors={} heapMb=623
+[PPTEST]   tour/forms: STEP OK gl-errors 1004 ms
+[PPTEST]   tour/forms: TOUR ok=19 skipped=0 failed=[]
+[PPTEST] PASS tour/forms (432720 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
