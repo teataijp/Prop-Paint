@@ -421,6 +421,12 @@ def history(b):
     # cave under the balcony: two ways in, a crawl through the back
     st = lambda x, y, z: pick('stone', 'stone', 'andesite', 'cobblestone', 'coal_ore', 'iron_ore', 'tuff')
     b.fill(60, G, 34, 66, 7, 37, st); b.fill(61, G, 34, 63, 6, 36, None); b.fill(61, G, 37, 66, G, 37, None); b.fill(64, G, 35, 66, G, 35, None); b.fill(66, G, 35, 66, G, 37, None)
+    for x in range(60, 67):
+        for z in range(34, 38):
+            if R.random() < .45 or (x == 66 and z == 34): b.set(x, 7, z, pick(None, 'moss_carpet', 'stone_slab', 'cobblestone_slab', None))
+        if x in (60, 62, 65): b.set(x, 6 if x != 62 else 7, 33, 'glow_lichen[south=true]')
+    for z in (34, 36): b.set(67, 5, z, 'glow_lichen[west=true]')
+    b.set(65, G, 33, 'mossy_cobblestone'); b.set(66, G, 33, 'cobblestone_slab'); b.set(67, G, 34, 'mossy_cobblestone_slab'); b.set(64, G, 33, 'brown_mushroom')
     put(b, [(61, 6, 36, 'pointed_dripstone[vertical_direction=down]'), (63, 6, 35, 'lantern[hanging=true]'), (61, G, 36, 'amethyst_cluster[facing=up]'), (63, G, 36, 'red_mushroom'), (61, G, 34, 'brown_mushroom')])
     # under the stair
     for x in range(69, 72): b.fill(x, G, 34, x, G + (1 if x == 71 else 2), 37, None)
@@ -709,13 +715,13 @@ def lights(b, want=9):
 
 MAN = {
     'format': 1, 'id': 'paintedprophunt:museum', 'name': 'Do Not Touch', 'description': 'The museum is closed, the pictures are not empty. Sink into a painting, stand on a plinth, be art. Mind the ropes.', 'players': {'min': 4, 'max': 16}, 'preview': 'preview.png',
-    'pieces': [], 'bounds': box(-14, 0, -8, 101, 41, 88), 'time': 10500, 'weather': 'clear', 'safe': spot(44, 4, 28, 180),
+    'pieces': [], 'bounds': box(-14, 0, -8, 101, 41, 88), 'time': 10500, 'weather': 'clear', 'safe': spot(44.5, 4, 27.5, 180),
     'spawns': {'hiders': [], 'seekers': [spot(x + .5, 4, z + .5, 0) for z in (12, 9) for x in (74, 72, 76, 70)], 'conversions': [spot(74.5, 4, 20.5, 0), spot(72.5, 4, 20.5, 0), spot(76.5, 4, 20.5, 0), spot(61.5, 4, 8.5, 90), spot(61.5, 4, 9.5, 90)]},
     'waiting': box(64, 3, 0, 87, 11, 17),
     'doors': [{'id': 'south_shutter', 'region': box(72, 4, 16, 77, 7, 17), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'},
               {'id': 'west_shutter', 'region': box(64, 4, 6, 65, 7, 9), 'motion': {'type': 'slide', 'direction': 'up', 'ticks': 50}, 'sound': 'minecraft:block.iron_door.open'}],
     'play': box(1, 3, 1, 86, 24, 69), 'spectate': box(-4, 3, -4, 91, 34, 74), 'protected': []}
-HSPAWN = [(44, 4, 48, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44, 4, 28, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 9.5, 90), (16.5, 4, 55.5, 90), (66.5, 4, 48.5, -90), (70.5, 4, 28.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 20.5, 90), (62.5, 13, 43.5, -90), (44, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
+HSPAWN = [(44.5, 4, 49.5, 180), (40.5, 4, 48.5, 135), (47.5, 4, 48.5, 225), (44.5, 4, 28.5, 0), (39.5, 4, 25, 0), (48.5, 4, 25, 0), (24.5, 4, 24.5, 90), (14.5, 4, 32.5, 90), (24.5, 4, 9.5, 90), (16.5, 4, 55.5, 90), (66.5, 4, 48.5, -90), (70.5, 4, 28.5, 0), (44, 13, 28.5, 0), (24.5, 13, 48.5, 90), (24.5, 13, 20.5, 90), (62.5, 13, 43.5, -90), (44.5, 4, 63.5, 180), (20.5, 4, 64.5, 180)]
 
 def museum():
     R.seed(11); b = Museum(); shell(b); ground(b); upper(b); roofs(b); windows(b); fronts(b); doors(b); pictures(b)
@@ -726,7 +732,7 @@ def manifest(b):
     m = json.loads(json.dumps(MAN)); m['spawns']['hiders'] = [spot(*s) for s in HSPAWN]; m['dressing'] = {'mobs': b.mobs, 'npcs': b.npcs, 'props': b.props}
     m['scenery'] = b.scenery; m['texts'] = b.texts; m['canvases'] = b.canvases; m['ropes'] = [{'from': r['from'], 'to': r['to']} for r in b.ropes]; return m
 
-VIEWS = {'preview': (32, 16.2, 41.6, 47.5, 14.6, 50.5, 92), 'pv2': (52.5, 15.8, 46.5, 40, 16.2, 42, 95), 'pv3': (36, 6.6, 56, 45.5, 13.5, 43, 95), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
+VIEWS = {'preview': (54.4, 16.1, 47.4, 39.5, 15.4, 42.2, 92), 'bridge': (31, 15.5, 27.5, 57, 13, 30, 85), 'teal4': (26.5, 6.5, 20, 8, 7, 25, 85), 'shop2': (3.5, 6.6, 56.5, 22, 5, 49, 85), 'stairs_up': (40, 6.5, 47, 31, 10, 54, 85), 'whale': (40, 15.5, 41.5, 47, 20, 54, 95), 'fore2': (80, 6.6, 64.5, 20, 7, 62, 80), 'cave': (69, 6.5, 32.5, 61, 5, 36, 85), 't': (44, 7, 45, 44, 10.3, 40, 60), 'overview': (120, 62, 118, 44, 6, 36, 42), 'overview_n': (-30, 60, -30, 44, 6, 34, 42), 'front': (38, 6.6, 79, 45, 14, 58, 80), 'hall': (44, 6.5, 56, 44, 9, 40, 85), 'hall_up': (46, 6.5, 41, 43, 14, 56, 90), 'balcony': (31, 15.5, 41, 50, 13, 52, 85), 'court': (44, 6.5, 36.5, 44, 8, 18, 95), 'court_up': (56, 15.5, 28, 30, 11, 24, 80),
          'teal': (26.5, 6.5, 36, 8, 7, 18, 85), 'teal2': (3.5, 6.5, 25, 20, 7, 27, 85), 'teal3': (26, 6.5, 31, 6, 7, 36, 85), 'oxblood': (26.5, 6.5, 14, 10, 7, 2, 85), 'masters': (27, 6.5, 44, 12, 6, 40, 85), 'shop': (26.5, 6.5, 49, 6, 5.5, 56, 85), 'cafe': (84, 6.5, 56, 64, 6, 41, 85), 'history': (61, 6.5, 19, 84, 8, 34, 85), 'history_up': (61.5, 15.5, 36, 82, 8, 24, 85),
          'workshop': (31, 6.5, 14.5, 40, 6, 3, 85), 'depot': (47.5, 6.6, 9.5, 62, 6, 7, 85), 'dock': (84.5, 6.5, 14.5, 68, 6, 4, 85), 'mustard': (26.5, 15.5, 42, 6, 16, 56, 85), 'mustard2': (4, 15.5, 54, 24, 16, 41, 85), 'modern': (26.5, 15.5, 36, 6, 16, 20, 85), 'modern2': (3.8, 15.5, 25, 20, 16, 19, 85), 'terrace': (61, 15.5, 41, 84, 13, 56, 85), 'forecourt': (4, 6.5, 68, 60, 9, 58, 80)}
 def scene(b, people=True):
@@ -804,5 +810,5 @@ def main():
         return
     os.makedirs(RES, exist_ok=True); write(pieces(b, manifest(b), RES), RES + '/map.json')
     from PIL import Image
-    s = scene(b); s.shoot([(RES + '/preview.png', VIEWS['preview'], None)], (1280, 720), MAN['time']); Image.open(RES + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
+    os.environ['VANILLA_LIGHT'] = '1'; s = scene(b); s.shoot([(RES + '/preview.png', VIEWS['preview'], None)], (1280, 720), MAN['time']); Image.open(RES + '/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
 if __name__ == '__main__': main()
