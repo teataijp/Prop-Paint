@@ -228,14 +228,14 @@ def bakery_fish(b):
     b.fill(7, 5, 4, 13, 9, 4, 'bricks'); b.fill(4, 5, 4, 6, 9, 4, 'mud_bricks')
     for x in (8, 10, 12): b.set(x, 5, 4, 'smoker[facing=south,lit=true]'); b.set(x, 7, 4, 'furnace[facing=south,lit=%s]' % str(x != 10).lower())
     b.fill(7, 5, 9, 12, 5, 9, 'stripped_spruce_log[axis=x]'); b.fill(7, 6, 9, 12, 6, 9, 'spruce_slab')
-    for x, s in ((7, 'cake'), (8, 'cake'), (10, 'cake[bites=2]'), (11, 'hay_block')): b.set(x, 6, 9, 'spruce_planks' if 0 else s) if s != 'hay_block' else b.set(x, 6, 9, 'brown_glazed_terracotta')
+    for x, s in ((7, 'cake'), (10, 'cake[bites=2]')): b.set(x, 6, 9, 'spruce_planks' if 0 else s) if s != 'hay_block' else b.set(x, 6, 9, 'brown_glazed_terracotta')
     b.fill(4, 5, 5, 4, 5, 9, 'spruce_planks'); [b.set(4, 6, z, s) for z, s in ((5, 'hay_block'), (6, 'hay_block'), (7, 'hay_block'), (8, 'cake'), (9, 'cake'))]; b.set(4, 5, 7, 'barrel[facing=east]'); b.set(13, 5, 6, 'crafting_table'); b.set(13, 5, 5, 'barrel[facing=up]'); b.set(13, 6, 5, 'barrel[facing=up]'); b.set(13, 5, 7, 'white_concrete_powder'); b.set(13, 6, 7, 'white_concrete_powder')
     table(b, 7, 6, 9, 6, G, 'spruce_fence', 'spruce_slab[type=top]') if False else None
     for x in (6, 10): coffer(b, x, 10, 7)
     # fish: blue tiles, ice counter
     b.fill(14, 5, 4, 14, 9, 7, 'light_blue_glazed_terracotta'); b.fill(15, 5, 4, 24, 9, 4, lambda x, y, z: 'light_blue_glazed_terracotta' if y in (5, 9) else 'white_concrete' if (x + y) % 2 else 'light_blue_concrete')
     b.fill(16, 5, 8, 22, 5, 8, 'blue_ice'); b.fill(16, 5, 7, 22, 5, 7, 'packed_ice'); b.fill(16, 6, 7, 22, 6, 7, 'snow[layers=4]')
-    for x in (17, 20, 21): b.set(x, 6, 7, 'packed_ice')
+    for x in (16, 21, 22): b.set(x, 6, 7, 'packed_ice')
     b.set(16, 6, 8, 'sea_pickle[pickles=4,waterlogged=false]'); b.set(19, 6, 8, 'sea_pickle[pickles=2,waterlogged=false]'); b.set(22, 6, 8, 'flower_pot')
     b.set(24, 5, 5, 'water_cauldron[level=3]'); b.set(24, 5, 6, 'water_cauldron[level=3]'); b.set(24, 5, 7, 'barrel[facing=up]'); b.set(24, 6, 7, 'barrel[facing=up]'); b.set(24, 5, 9, 'packed_ice'); b.set(24, 5, 10, 'packed_ice'); b.set(24, 6, 10, 'packed_ice'); b.set(23, 5, 10, 'snow_block'); b.set(15, 5, 5, 'barrel[facing=south]')
     for x in (17, 21): coffer(b, x, 10, 7, 'sea_lantern', 'iron_trapdoor')
@@ -364,7 +364,7 @@ def beauty(b):
     for x0 in (29, 37, 56, 64): b.set(x0 + 1, 5, 56, 'birch_stairs[facing=south]')
     for x in (30, 38, 57, 65):
         for z in (47, 53): coffer(b, x, 10, z, 'pearlescent_froglight')
-    for z in (45, 50, 55): lamp(b, 47, 10, z, 'lantern', 1); lamp(b, 48, 10, z, 'lantern', 1)
+    for z in (45, 55): lamp(b, 47, 10, z, 'lantern', 1); lamp(b, 48, 10, z, 'lantern', 1)
 
 # ---- staff wing ----
 SHUT = ['GGGGGGGG', 'WWRRRRWW', 'WWRWWRWW', 'YKYKYKYK']
@@ -476,7 +476,7 @@ def toys(b):
         if R.random() < .6: b.set(x, Y, z, pick('red', 'yellow', 'lime', 'light_blue', 'magenta', 'orange') + '_wool')
     b.set(39, Y, 16, 'birch_slab') ; b.set(42, Y, 13, 'birch_slab')
     # towers and loose bricks
-    for x, z, h in ((30, 11, 4), (31, 11, 2), (30, 12, 1), (34, 9, 1), (34, 10, 3), (45, 9, 2), (44, 9, 1), (57, 8, 3), (58, 8, 2), (58, 9, 1), (60, 12, 2), (61, 12, 4), (61, 13, 1), (28, 18, 2), (29, 18, 1), (59, 19, 1), (37, 19, 1), (47, 19, 1), (36, 12, 1)):
+    for x, z, h in ((30, 11, 4), (31, 11, 2), (30, 12, 1), (34, 9, 1), (34, 10, 3), (45, 9, 2), (44, 9, 1), (57, 8, 3), (58, 8, 2), (57, 9, 1), (59, 19, 2), (60, 19, 1), (28, 18, 2), (29, 18, 1), (37, 19, 1), (47, 19, 1), (36, 12, 1)):
         for y in range(h): b.set(x, Y + y, z, bx(0, 0, 0))
     # train set on a table and along the floor
     b.fill(32, Y, 15, 36, Y, 18, 'birch_slab[type=top]')
@@ -485,7 +485,7 @@ def toys(b):
     for z in (16, 17):
         for x in (32, 36): b.set(x, Y + 1, z, 'rail[shape=north_south]')
     b.set(34, Y + 1, 16, 'moss_block'); b.set(34, Y + 1, 17, 'lantern'); b.set(33, Y + 1, 17, 'potted_oak_sapling'); b.set(35, Y + 1, 16, 'red_concrete')
-    for x, z, s in ((26, 8, 'target'), (26, 9, 'target'), (26, 10, 'note_block'), (26, 14, 'jukebox'), (26, 15, 'note_block'), (62, 9, 'slime_block'), (62, 10, 'slime_block'), (62, 15, 'piston[facing=up]'), (41, 7, 'creeper_head[rotation=0]')): b.set(x, Y, z, s)
+    for x, z, s in ((26, 8, 'target'), (26, 9, 'target'), (26, 10, 'note_block'), (26, 14, 'jukebox'), (26, 15, 'note_block'), (62, 8, 'slime_block'), (61, 8, 'slime_block'), (62, 16, 'piston[facing=up]'), (41, 7, 'creeper_head[rotation=0]')): b.set(x, Y, z, s)
     b.set(26, Y + 1, 8, 'target'); b.set(26, Y + 1, 15, 'creeper_head[rotation=12]')
     for x in range(29, 62, 6):
         for z in (9, 16): coffer(b, x, 17, z, 'pearlescent_froglight')
@@ -775,6 +775,49 @@ MAP = {
     'protected': [],
     'dressing': {'mobs': [], 'npcs': [], 'props': [], 'moving': []}}
 
+# ---- scenery, world heights ----
+M_ = lambda mesh, x, y, z, yaw=0, scale=1, **motion: {'mesh': 'closing_time/' + mesh, 'pos': [x, y, z], **({'yaw': yaw} if yaw else {}), **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {})}
+def T_(text, x, y, z, yaw=0, size=1., color='#ffd46b', outline='#2b2440', style='bold', **k): return {'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': style, 'color': color, 'outline': outline, **k}
+def scenery():
+    s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32), M_('escalator', 48, 5, 32, 180), M_('escalator', 48, 13, 32, -90), M_('escalator', 48, 13, 32, 90),
+         M_('bottle_stand', 48, 5, 50.5, 0, .95), M_('bottle', 48, 5.87, 50.5, 0, .95, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 60, 13, 13.4, 90, .84), M_('carousel_frame', 80, 5, 15), M_('carousel_belt', 80, 5, 15, 0, 1, type='spin', axis='y', degrees_per_second=9)]
+    # people of wax: windows, fashion, one who is lost
+    s += [M_('lady_red', 34.5 - 4, 6, 58.4, 150), M_('gent', 32.4, 6, 57.9, 200), M_('lady_teal', 38.5, 6, 58.6, 170), M_('gent', 57.4, 6, 58.7, 150), M_('lady_teal', 65.3, 6, 58.6, 195), M_('lady_red', 62.2, 13, 30.4, 100, 1.1), M_('lady_teal', 62.2, 13, 33.6, 80, 1.1), M_('gent', 65.2, 13, 26.4, 60, 1.1), M_('lady_red', 60.4, 13, 37.0, 130, 1.1), M_('gent', 13.4, 5, 19.0, 20)]
+    s += [M_('hat', 61.5, 15, 24.5), M_('bag_red', 60.5, 15, 27.5, 20), M_('bag_teal', 60.5, 15, 35.5, -15), M_('bag_teal', 26.5, 7, 44.5, -90), M_('hat', 69.5, 7, 53.5, 60)]
+    # food hall
+    s += [M_('trolley', 23.5, 5, z, 0) for z in (54.6, 55.2, 55.8)] + [M_('trolley', 11.8, 5, 38.9, 35), M_('trolley', 5.4, 5, 26.2, 170), M_('trolley', 15.6, 13, 35.5, 120), M_('trolley', 42.4, 13, 9.6, -60)]
+    s += [M_('till', x + 1.5, 6, 53.5, -90, .95) for x in (6, 10, 14, 18)] + [M_('bread', 9.0, 6.5, 9.5), M_('bread', 11.9, 6.5, 9.4, 180, .8), M_('fishes', 18.6, 6.38, 7.5)]
+    s += [M_('pendant_red', x, 9.5, z) for x, z in ((9, 41), (15, 41), (21, 41), (8.5, 9.5), (11.5, 9.5))] + [M_('pendant_teal', x, 9.5, 8.2) for x in (17.5, 20.5)]
+    s += [M_('forklift', 75.6, 5, 46.4, 60), M_('balloons', 44.2, 5, 43.6, 0, 1, type='swing', axis='z', degrees=3, seconds=5), M_('balloons', 39.6, 13, 19.6, 0, 1, type='swing', axis='x', degrees=3, seconds=6)]
+    # toys: weather and an aeroplane
+    s += [M_('cloud', x, y, z, yaw, c, type='bob', height=.12, seconds=t) for x, y, z, yaw, c, t in ((32, 17.4, 9.5, 10, .9, 7), (43, 17.6, 16.5, -20, .8, 9), (51, 17.5, 8.5, 5, .85, 8))] + [M_('plane', 44, 16.6, 12, 0, .8, type='orbit', axis='y', radius=3.2, degrees_per_second=22)]
+    # screens face each other across the gadget tables
+    k = ['screen_test', 'screen_sea', 'screen_news', 'screen_snow']; i = 0
+    for x0 in (34.8, 54.8):
+        for n in range(3): s += [M_(k[i % 4], x0 + n * 3.2, 22.1, 49.06), M_(k[(i + 2) % 4], x0 + n * 3.2, 22.1, 53.94, 180)]; i += 1
+    s += [M_('screen_news', 26.2, 22.4, 56.5, -90, .8), M_('screen_sea', 59.4, 14.3, 46.95 + 50 - 50, 0, .55)]
+    # baths and the famous display toilets, cafe parasols, car park neon
+    s += [M_('bath', 66.4, 21, 29.0, 90), M_('bath', 66.4, 21, 38.9, 90), M_('bath', 62.6, 21, 32.4)] + [M_('toilet', 60.1, 21, z, -90) for z in (30.6, 32.0, 33.4)]
+    s += [M_('parasol_red', 28.5, 21, 28.5, 0, 1.25), M_('parasol_teal', 34.5, 21, 34.5, 0, 1.25), M_('parasol_red', 28.5, 21, 36.5, 0, 1.25), M_('parasol_teal', 9.5, 13, 41.5, 0, 1.3), M_('pendant_red', 29.5, 25.5, 24.5), M_('pendant_red', 32.5, 25.5, 24.5), M_('arrow', 24.72, 17.6, 21.5, 90, 1.1)]
+    return s
+def texts():
+    rim = [('RUGS', 'BOOKS', 'LUGGAGE', 'BEAUTY'), ('TOYS', 'LAMPS', 'FASHION', 'LIVING'), ('GARDEN', 'CAFE', 'BATHS', 'SCREENS')]; t = []
+    for f, (n, w, e, s) in enumerate(rim): # names on the copper bands round the atrium
+        y = 12 + 8 * f - (f == 2); c = ('#ffd46b', '#ff9ab8', '#8ff0dc')[f]; k = dict(size=1.25, color=c, glow=True)
+        t += [T_(n, 43 if not f else 48, y, 22.12, 0, **k), T_(w, 38.12, y, 37.4 if f < 2 else 32, -90, **k), T_(e, 57.88, y, 26.6 if f < 2 else 32, 90, **k), T_(s, 48 if f != 1 else 43, y, 41.88, 180, **k)]
+    t += [T_('KITCHENS', 53.4, 12, 22.12, 0, 1.25, glow=True), T_("PUMPERNICKEL'S", 24.6, 29.4, 32, 90, 3.0, '#ff5a8a', '#4a1030', depth=.3, glow=True), T_("PUMPERNICKEL'S", 48, 10.1, 59.6, 180, .95, '#e0a62e', '#5a2a1a'),
+          T_('FOOD HALL', 26.15, 9.9, 32.5, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 50, -90, 1.0, '#b6f06a', glow=True), T_('FOOD HALL', 26.15, 9.9, 15, -90, .8, '#b6f06a', glow=True),
+          T_('SALE', 16.5, 9.7, 27.5, 0, 1.5, '#ff4b4b', '#fff3d6', motion=dict(type='spin', axis='y', degrees_per_second=25)), T_('WAS 5, NOW 6', 21.5, 9.1, 46.5, 60, .55, '#ffffff', '#c0342c', style='marker'),
+          T_('10 ITEMS OR FEWER, ROUGHLY', 13.5, 9.9, 49.6, 180, .55, '#ffffff', '#2f7f4a', style='marker'), T_('HALF A CAKE, FULL PRICE', 10.5, 9.0, 5.15, 0, .5, '#fff3d6', '#5a2a1a', style='hand'), T_('FRESH-ISH FISH', 20, 9.0, 5.15, 0, .75, '#ffffff', '#1f5f86', style='marker'),
+          T_('WE ARE CLOSED', 69.85, 10.05, 32, 90, .9, '#fff3d6', '#a3262e'), T_('STAFF ONLY, MOSTLY', 69.85, 9.3, 18, 90, .5, '#2b2440', None, style='marker'), T_('DO NOT USE THE DISPLAY TOILETS', 69.85, 24.8, 31.5, 90, .7, '#d23b3b', '#ffffff', style='marker'),
+          T_('PARKING', 24.7, 19.6, 21.5, 90, 1.1, '#ffe27a', '#4a1030', glow=True)]
+    for n, x, z in (('THE ADMIRAL', 37, 44.85), ('AUNT DELIA', 50, 44.85), ('THE BACHELOR', 63, 44.85), ('THE TWINS', 36.5, 53.85), ('THE BOTANIST', 49.5, 53.85), ('THE COLLECTOR', 62.5, 53.85)): t.append(T_(n, x, 16.55, z, 180, .6, '#fff3d6', '#2b2440', style='hand'))
+    for q in t:
+        if q['outline'] is None: del q['outline']
+        if q.get('glow'): q.setdefault('depth', .14)
+    return t
+MAP['scenery'], MAP['texts'] = scenery(), texts()
+
 VIEWS = {
     'cut': (62, 78, 118, 46, 8, 34, 48, 34), 'atrium': (47.8, 7.4, 53, 48, 11, 32, 80), 'atrium_up': (40, 7.4, 40, 50, 14, 30, 88), 'release': (74, 7.4, 32, 48, 9, 32, 75), 'gallery2': (36, 21.4, 40.5, 52, 13, 27, 85), 'food1': (11.2, 7.4, 38.5, 11, 6.2, 18, 80), 'food2': (22.5, 7.4, 48.5, 8, 6, 38, 80), 'checkout': (4.8, 7.4, 48.2, 20, 5.8, 57, 85),
     'bakery': (12, 7.4, 13.5, 9, 6.2, 5, 85), 'fish': (18.5, 7.4, 14, 20, 6.2, 6, 80), 'rugs': (46.5, 7.4, 18.5, 30, 6, 6, 85), 'kitchens': (50, 7.4, 19.5, 58, 6, 6, 85), 'words': (27.5, 7.4, 33, 34, 6.5, 24, 88), 'luggage': (59.5, 7.4, 35, 68, 6.2, 26, 88), 'beauty': (28, 7.4, 43.5, 44, 6, 54, 85), 'windows': (47.5, 7.4, 52, 34, 7, 59, 80),
@@ -782,14 +825,22 @@ VIEWS = {
     'carpark': (22, 14.4, 57, 10, 13.5, 24, 80), 'carpark2': (8, 14.4, 6, 20, 14, 40, 80), 'garden': (27, 21.4, 12, 60, 20.5, 12, 85), 'garden2': (60, 21.4, 19, 40, 20, 8, 85), 'cafe': (35.5, 21.4, 40, 28, 20, 25, 85), 'baths': (60, 21.4, 31.5, 69, 20, 36, 90), 'screens': (48, 21.4, 45, 36, 20.5, 52, 85), 'screens2': (68, 21.4, 58, 45, 20, 50, 80), 'stairs': (66, 7.4, 19, 65.5, 9, 6, 80)}
 
 VIEWS = {k: (v[0], up(v[1]) if k != 'cut' else v[1], v[2], v[3], up(v[4]), *v[5:]) for k, v in VIEWS.items()}
-def solids(b):
-    """The blocks plus the bodies of the scenery, as a Build stand-in for reach.py."""
-    return b
+class Body:
+    """Blocks plus the bodies of the scenery, cut into cells, for reach.py."""
+    def __init__(self, b):
+        import mapdata; self.b, self.c = b, {}
+        for q in mapdata.solids(MAP):
+            for x in range(math.floor(q[0]), math.ceil(q[3])):
+                for y in range(math.floor(q[1]), math.ceil(q[4])):
+                    for z in range(math.floor(q[2]), math.ceil(q[5])): self.c.setdefault((x, y, z), []).append((max(q[0], x) - x, max(q[1], y) - y, max(q[2], z) - z, min(q[3], x + 1) - x, min(q[4], y + 1) - y, min(q[5], z + 1) - z))
+    def get(self, x, y, z): return 'cell', (x, y, z)
+    def boxes(self, _, at):
+        import build as B; n, p = self.b.get(*at); return ([] if n == 'minecraft:air' else list(B.boxes(n, p))) + self.c.get(at, [])
 def check(b, quiet=False):
     import numpy as np, build as B, reach
-    p = MAP['play']; bx = (p['from'][0], p['from'][2], p['to'][0] + 1, p['to'][2] + 1); out = {}
+    s = Body(b); reach.B = s; p = MAP['play']; bx = (p['from'][0], p['from'][2], p['to'][0] + 1, p['to'][2] + 1); out = {}
     for w, h in ((.45, .9), (.9, .9), (.9, 2.7)):
-        r = reach.reach(solids(b), (47.5, 5, 44.5), w, h, bx); fl = lambda a, c: sum(a <= y < c for _, _, y in r); out[(w, h)] = r
+        r = reach.reach(s, (47.5, 5, 44.5), w, h, bx); fl = lambda a, c: sum(a <= y < c for _, _, y in r); out[(w, h)] = r
         print('body %.2f x %.1f: %d spots (tunnel %d, ground %d, first %d, second %d)' % (w, h, len(r), fl(0, 4), fl(4, 11), fl(11, 19), fl(19, 40)))
     lo, hi = b.bounds(); n = [hi[i] - lo[i] + 3 for i in range(3)]; op = np.zeros(n, bool); L = np.zeros(n, np.int8); fam = {}
     for (x, y, z), (s, q) in b.b.items():
@@ -808,7 +859,7 @@ def check(b, quiet=False):
     f = [(s, c) for s, c in fam.items() if c >= 6]; print('blocks:', len(b.b), ' kinds inside:', len(fam), ' kinds with 6 or more:', len(f)); return out, fam
 
 def scene(b, man):
-    import render; s = render.Scene().add(b); d = man['dressing']
+    import render; s = render.Scene().add(b); d = man['dressing']; s.soup.all(man)
     [s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {})) for k in ('mobs', 'npcs', 'props') for e in d.get(k, [])]
     return s
 def look(b, out, want, size=(960, 540)):
