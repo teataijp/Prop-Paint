@@ -38,6 +38,7 @@ preset `paintedprophunt:painted_prop_hunt` as soon as the jar contains it, other
 | `tour/spectate` | `TourSpectate` | `ci-spectate` | three clients: follow, both directions, orbit, free, infection |
 | `tour/solo` | `TourSolo` | `ci-solo` | one client creates a singleplayer world: integrated server, refused start, `/paint test` |
 | `tour/play` | `TourPlay` | `ci-play` | lock preview, stacking from the floor, support leaves, standing on a disguised stair, seeker outline at cover, time in view |
+| `tour/canvas` | `TourCanvas` | `ci-canvas` | a hider in a picture: white, painted with its texels, difference pictures, from the side, sliding, turning, stepping out; hanging as a painting; ropes |
 | `tour/reconnect` | `TourReconnect` | `ci-reconnect` | client processes are killed and started again: late joiner, back alive, shot while away, only seeker leaves, host leaves |
 | `tour/scenery` | `TourScenery` | `ci-scenery` | custom meshes, letters and pictures of a folder map: light beside real blocks, motion, bodies, bullets, eyedropper, resource reload, cost of 100,000 quads |
 
