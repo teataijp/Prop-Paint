@@ -727,10 +727,18 @@ def report(b):
     miss = [(k, s) for k in ('hiders', 'conversions') for s in [q['pos'] for q in MAP['spawns'][k]] if not any(abs(p[0] - s[0]) < .8 and abs(p[1] - s[2]) < .8 for p in r['cube'])]; print('spawns off the network:', miss)
     return r
 
+GALLERY = {'x_wagon': (52.3, 12.4, 12.3, 41, 11, 8, 92), 'x_plaza': (58.5, 11.4, 23.8, 44, 14, 13, 80), 'x_face': (46.5, 11.4, 16.5, 46.5, 16, 27, 92), 'g01_release': VIEWS['release'], 'g02_midway': (48.6, 11.4, 35.5, 47.2, 14.5, 60, 82), 'g03_carousel': (33.4, 11.4, 45.8, 20, 12.5, 37, 84), 'g04_wheel': VIEWS['ferris'], 'g05_bigtop': (66, 11.6, 41, 84, 13.5, 41.8, 88), 'g06_food': (91, 11.4, 19.5, 66, 11.5, 15.5, 80), 'g07_mirrors': (12, 11.4, 55.5, 26, 10.5, 53.5, 86),
+           'g08_ghost': (72, 11.4, 58.4, 84, 13, 63.5, 86), 'g09_dinner': (71.8, 11.4, 66.8, 78, 9.8, 71, 92), 'g10_arcade': (39, 11.4, 61.9, 54, 10.2, 67, 90), 'g11_station': (39.2, 16.5, 60.8, 53, 15, 66, 84), 'g12_head': VIEWS['head'], 'g13_cellar': (29, 7.4, 73, 15, 5.8, 60, 86), 'g14_lost': (51.5, 7.4, 47.5, 58, 5.4, 36, 84),
+           'g15_yard': (29.8, 11.4, 15.6, 14, 10.4, 24, 82), 'g16_terrace': (87.4, 12.6, 25.8, 66, 13, 22.5, 80), 'g17_prone': (47.6, 9.6, 53, 42, 10.4, 40, 80), 'g18_pier': (30, 11.4, 78.8, 12, 15, 60, 84), 'g19_roofs': (63.6, 16.5, 72.5, 40, 17, 52, 82), 'g20_seaside': (91, 11.4, 58.5, 84, 13, 30, 84)}
+VIEWS.update(GALLERY)
+
 def main():
     b = ride()
     if len(sys.argv) > 1 and sys.argv[1] == 'reach': report(b); return
     if len(sys.argv) > 2 and sys.argv[1] == 'look': look(b, sys.argv[2], sys.argv[3:] or list(VIEWS)); return
     if len(sys.argv) > 1 and sys.argv[1] == 'plans': look(b, '/tmp/ride', ['plan_top', 'plan_low']); annotate('/tmp/ride'); return
     os.makedirs(RES, exist_ok=True); write(pieces(b, MAP, RES), RES + '/map.json')
+    if len(sys.argv) > 1 and sys.argv[1] == 'preview' or not os.path.exists(RES + '/preview.png'):
+        from PIL import Image
+        VIEWS['preview'] = (-9, 24, 101, 44, 14.5, 47, 50); os.environ.update(SIZE='1280x720', TIME='11300'); look(b, '/tmp/ride', ['preview']); Image.open('/tmp/ride/preview.png').resize((640, 360), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.FLOYDSTEINBERG).save(RES + '/preview.png', optimize=True)
 if __name__ == '__main__': main()

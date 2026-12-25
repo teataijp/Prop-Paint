@@ -55,7 +55,7 @@ def wheel():
             a = tau * i / 12; c, s = cos(a), sin(a); m += tube([(1.2 * c, 1.2 * s, z), (RW * c, RW * s, z)], .16, red if i % 2 else white, 4)
             b, d = tau * (i + .5) / 12, .62 * RW; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .07, white, 4); b = tau * (i - .5) / 12; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .07, white, 4)
         sg = 1 if z > 0 else -1; star = [((2.9 if i % 2 == 0 else 1.45) * sin(tau * i / 16), (2.9 if i % 2 == 0 else 1.45) * cos(tau * i / 16)) for i in range(16)]; st = extrude(star, .22, P(GOLD), bevel=.08) + extrude(ell(0, 0, 1.15, 1.15, 5), .34, P(RED), bevel=.1) + dots([(2.25 * sin(tau * i / 8), 2.25 * cos(tau * i / 8), .25) for i in range(8)], .12); m += st.at(0, 0, 1.45) if sg > 0 else st.rot('y', 180).at(0, 0, -1.45)
-        m += dots([((RW + .02) * cos(tau * i / 48), (RW + .02) * sin(tau * i / 48), z + sg * .24) for i in range(48)], .11); m += dots([(r * cos(tau * i / 12), r * sin(tau * i / 12), z + sg * .19) for i in range(12) for r in (4.4, 6, 9.6, 11.2)], .09)
+        m += dots([((RW + .02) * cos(tau * i / 48), (RW + .02) * sin(tau * i / 48), z + sg * .24) for i in range(48)], .11).drop(lambda c, n: n[2] * sg < -.9); m += dots([(r * cos(tau * i / 12), r * sin(tau * i / 12), z + sg * .19) for i in range(12) for r in (4.4, 6, 9.6, 11.2)], .09)
     for i in range(12): a = tau * i / 12; m += cylinder(.09, 2.7, metal(), 6).rot('x', 90).at((RW - .05) * cos(a), (RW - .05) * sin(a), -1.35)
     return m + cylinder(.55, 3.6, iron(), 10, bevel=.08).rot('x', 90).at(0, 0, -1.8)
 def gondola(col):
@@ -100,7 +100,7 @@ def whale():
     for s in (-1, 1): m += ball(-1.25, .72, .24 * s, .26, b, .07, .2, 7, 4) + ball(.62, .1, .47 * s, .06, P(INK), seg=6, rings=4) + ball(.1, -.25, .6 * s, .32, b, .06, .16, 7, 4)
     return m + saddle(GOLD).at(-.05, .38, 0) + tube([(.45, .5, 0), (.45, .75, 0)], .04, P(SKY), 4) + ball(.45, .85, 0, .16, cloud('#dff4ff'), .1, seg=7, rings=4)
 def carousel_ride():
-    kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .72
+    kinds = [snail, hare, duck, fox, whale]; m = Mesh(); LOW[0] = .62
     for i in range(10):
         a = 36 * i; r = 5.55 if i % 2 == 0 else 4.0; h_ = 1.55 + .45 * (i % 3) / 2; an = (kinds[i % 5]() if i < 5 else kinds[(i * 2 + 1) % 5]()).at(0, h_, r) + tube([(0, .02, r), (0, 5.0, r)], .055, brass().stripes(P(CREAM), 3, axis='v'), 6); m += an.rot('y', a)
     LOW[0] = 1.; return m
@@ -117,13 +117,13 @@ def carousel_top():
 
 # ---------------------------------------------------------------- big top roof: two masts at (0, 0, +-5), eaves 13.7 out. Origin on the ground in the middle.
 def tent_roof():
-    n = 32; ez = .5; m = Mesh(); red, cream = fabric('#c9302c', edge=0), fabric('#f3ead6', edge=0); peak = 17.2; eave = 4.75
+    n = 32; ez = .5; m = Mesh(); red, cream = fabric('#c9302c', edge=0, ao=0), fabric('#f3ead6', edge=0, ao=0); peak = 17.2; eave = 4.75
     def at(a, t): # t 0 mast .. 1 eave. Fans round both masts, a sagging saddle of four gores on either side between them
         c, s = cos(a), sin(a); dev = math.degrees(math.asin(max(-1, min(1, s)))); f = max(-1, min(1, dev / 33.75)); pz = 5. * f; w = 1 - abs(f); ix, iz = (.5 * c if w <= 0 else .28 * (1 if c > 0 else -1)), pz + (.5 * s if w <= 0 else 0)
         k = t; h_ = peak + (eave - peak) * (1 - (1 - k) ** 1.75); return (ix + (13.75 * c - ix) * k, h_ - 1.7 * (1 - f * f) * (1 - k) ** 2, iz + (13.75 * s - iz) * k)
     T_ = [0, .12, .28, .5, .75, 1]
     for i in range(n):
-        a0, a1 = tau * i / n, tau * (i + 1) / n; g = [[at(a1, t), at(a0, t)] for t in T_]; mat = red if i % 2 else cream; q = surf(g, mat, 1); q = q if q.f[-1].normal()[1] > 0 else q.flip(); m += q; m += q.at(0, -.05, 0).flip()
+        a0, a1 = tau * i / n, tau * (i + 1) / n; g = [[at(a1, t), at(a0, t)] for t in T_]; mat = red if i % 2 else cream; q = surf(g, mat, 1); q = q if q.f[-1].normal()[1] > 0 else q.flip(); m += q; m += q.map(lambda p: np.column_stack([p[:, 0] * (1 - .1 / np.maximum(.3, np.abs(p[:, 0]))), p[:, 1] - .12, p[:, 2]])).flip()
         c = (a0 + a1) / 2; x0, x1 = np.array(at(a0, 1)), np.array(at(a1, 1)); w = np.linalg.norm(x1 - x0); v = extrude(unary_union([rect(-w / 2, -.1, w / 2, .1), ell(0, -.1, w / 2, .75, 4).intersection(rect(-9, -2, 9, 0))]), .08, P(GOLD) if i % 2 else P(TEAL)); mid = (x0 + x1) / 2; m += v.rot('y', 90 - math.degrees(c)).at(*mid) ; m += dot((x0[0], x0[1] + .05, x0[2]), .13)
     for z in (-5, 5): m += lathe([(0, 1.3), (.3, 1.0), (.62, .3), (.62, -.3)], P(GOLD), 10).at(0, peak - .1, z); m += cylinder(.08, 3.4, P(CREAM), 6).at(0, peak, z) + flag(2.4, 1.3, P(RED if z > 0 else TEAL).stripes(P(CREAM), 5, axis='v')).at(.06, peak + 1.9, z)
     m += cord((0, peak + .3, -5), (0, peak + .3, 5), .8, P(CREAM), .04, 10, 4) + dots(sag((0, peak + .2, -5), (0, peak + .2, 5), .8, 12)[1:-1], .13)
@@ -271,18 +271,18 @@ def wagonwheel(): return (torus(.95, .13, P(RED), 18, 6).rot('x', 90) + sum((box
 def popcorn():
     """Box of popcorn, 3.4 tall, for a roof."""
     m = lathe([(1.15, 2.1), (.85, 0)], P(RED).stripes(P(CREAM), 6), 4, phase=45) + disc(1.1, P(CREAM), 4, y=2.0).rot('y', 45)
-    return m + sum((ball(.72 * sin(i * 2.4) * (1 - .1 * (i // 7)), 2.25 + .32 * (i // 7) + .1 * (i % 3), .72 * cos(i * 2.4) * (1 - .1 * (i // 7)), .38, cloud('#fff0bf'), .32, seg=7, rings=5) for i in range(18)), Mesh())
+    return m + sum((ball(.72 * sin(i * 2.4) * (1 - .1 * (i // 7)), 2.25 + .32 * (i // 7) + .1 * (i % 3), .72 * cos(i * 2.4) * (1 - .1 * (i // 7)), .38, cloud('#ffeeb0', ao=.8), .32, seg=7, rings=5) for i in range(18)), Mesh())
 def title():
     """LAST RIDE in bulbs on a painted board, reads towards +z. Origin at the lower middle."""
     o = outline('LAST RIDE', 'bold', 4.0); x0, y0, x1, y1 = o.bounds; o = affinity.translate(o, -(x0 + x1) / 2, .55 - y0); hh = y1 - y0; w = (x1 - x0) / 2 + .8
     bd = unary_union([rect(-w, 0, w, hh + 1.0), ell(0, hh + .8, w * .42, 1.5)]); m = extrude(bd, .3, P(TEAL), P(GOLD), bevel=.08) + extrude(bd.buffer(-.18).difference(bd.buffer(-.34)), .06, P(GOLD)).at(0, 0, .3) + extrude(o.buffer(.12, quad_segs=1), .16, P(INK)).at(0, 0, .29) + extrude(o, .34, P(RED), P(CREAM), bevel=.06).at(0, 0, .3)
     pts = []
     for g in (o.buffer(-.24).geoms if hasattr(o.buffer(-.24), 'geoms') else [o.buffer(-.24)]):
-        for r in [g.exterior, *g.interiors]: n = max(1, round(r.length / .62)); pts += [r.interpolate(r.length * i / n) for i in range(n)]
+        for r in [g.exterior, *g.interiors]: n = max(1, round(r.length / .8)); pts += [r.interpolate(r.length * i / n) for i in range(n)]
     keep = []
     for q in pts:
-        if all((q.x - k.x) ** 2 + (q.y - k.y) ** 2 > .16 for k in keep): keep.append(q)
-    e = bd.buffer(-.26).exterior; m += dots([(q.x, q.y, .66) for q in keep], .085) + dots([(q.x, q.y, .4) for q in (e.interpolate(d) for d in np.arange(0, e.length, 1.0))], .1, bulb('#fff0c0'))
+        if all((q.x - k.x) ** 2 + (q.y - k.y) ** 2 > .22 for k in keep): keep.append(q)
+    e = bd.buffer(-.26).exterior; m += dots([(q.x, q.y, .66) for q in keep], .085).drop(lambda c, n: n[2] < -.9) + dots([(q.x, q.y, .4) for q in (e.interpolate(d) for d in np.arange(0, e.length, 1.2))], .1, bulb('#fff0c0')).drop(lambda c, n: n[2] < -.9)
     st = [((.95 if i % 2 == 0 else .42) * sin(tau * i / 10), (.95 if i % 2 == 0 else .42) * cos(tau * i / 10)) for i in range(10)]; m += extrude(st, .3, P(GOLD), bevel=.08).at(0, hh + 1.25, .3)
     return m
 def misprint():
@@ -295,7 +295,7 @@ def spare_hare(): return hare().at(0, 1.35, 0) + cylinder(.05, 1.4, brass(), 6) 
 def lighthouse():
     m = lathe([(2.0, 11.0), (2.3, 11.0), (2.3, 10.6), (1.9, 10.4), (3.0, 0)], [P(INK), P(INK), P(INK), P(CREAM).stripes(P(RED), 32, axis='v')], 12) + lathe([(1.2, 13.0), (1.2, 11.0)], bulb('#fff0b0'), 8) + lathe([(0, 14.6), (1.6, 13.0), (1.2, 13.0)], P(RED), 10); m += ball(0, -.6, 0, 7.5, stone('#8a8478'), 2.0, 5.0, 10, 5) + ball(5, -.8, 1, 4, stone('#7c776d'), 1.6, 3.0, 8, 4); return m + box(3, 2.4, 2.4, plaster(), .05).at(4, .6, 0) + extrude([(-1.8, 0), (0, 1.4), (1.8, 0)], 2.8, P(RED)).at(4, 3.0, -1.4)
 def sailboat(col): return rowboat(TEAL).scale(1.6, 1.4, 1.8) + tube([(0, .8, .3), (0, 7.0, .3)], .08, wood(), 5) + sheet(lambda s, t: (.35 * sin(s * pi) * (1 - t * .5), 6.7 - 5.0 * t, .2 - s * 3.0 * (t + .04) - .05), 5, 5, fabric(col)) + sheet(lambda s, t: (.25 * sin(s * pi), 5.9 - 4.2 * t, .45 + s * 2.1 * (t + .05)), 4, 4, fabric(CREAM))
-def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r * .6, 9, 6) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
+def cloudbank(): return sum((ball(x, y, z, r, cloud('#f6c3a0').glow(), r * .5, r * .6, 8, 5) for x, y, z, r in ((0, 0, 0, 7), (8, -.8, 1, 5), (-8, -1, 0, 5.4), (15, -1.6, 0, 3.4), (-15, -1.8, 1, 3.6), (3, 2.4, -1, 4.4))), Mesh())
 
 def horizon():
     """Sunset clouds, stored at a quarter of their size round the middle of the map."""
@@ -361,4 +361,7 @@ def main():
         for g in d['groups']: g['vertices'] = [f(v, (3, 3, 3, 5, 5, 2, 2, 2)[i % 8]) for i, v in enumerate(g['vertices'])]
         json.dump(d, open(p, 'w'), separators=(',', ':'))
     if not want or 'sea' in want: sea()
+    for f in os.listdir(ASSETS + '/textures/scenery/last_ride'):
+        p = ASSETS + '/textures/scenery/last_ride/' + f; im = Image.open(p)
+        if im.mode == 'RGBA' and im.getextrema()[3][0] == 255: im.convert('RGB').quantize(256, dither=Image.Dither.NONE).save(p, optimize=True)
 if __name__ == '__main__': main()
