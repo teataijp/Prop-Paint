@@ -356,7 +356,7 @@ def storm(p):
             p.put(p.poly((22, 36), (48, 40), (44, 49), (26, 46)), BROWN[1]); p.put(p.line((22, 36), (48, 40), w=2), BROWN[4]); p.put(p.line((33, 38), (39, 12), w=2), BROWN[0]); p.ramp(p.poly((40, 14), (38, 36), (54, 34)), .9 - (p.y - 14) / 40, WHITE); p.ramp(p.poly((37, 17), (34, 35), (24, 31)), .6, WHITE); p.put(p.poly((39, 12), (46, 9), (40, 15)), RED[3])
             person(p, 26, 42, top=GOLD, low=BLUE, hat='straw', arm='one')
     p.strokes(9); p.aged(.8)
-@pic('untitled_ox', 5, 3, 'Untitled (After Lunch)', 25)
+@pic('untitled_ox', 3, 4, 'Untitled (After Lunch)', 25)
 def u2(p): blank(p)
 
 # ==== small masters: wax crayon on paper
@@ -619,7 +619,7 @@ def face(p):
     k = dict(b='#2f8c8c', h='#5a2c4c', H='#8c4468', s='#f0b48c', S='#fcd4a8', T='#e09470', t='#c87860', k='#241c34', w='#fff6e4', R='#ec7c74', r='#c83c44', y='#e0a030', Y='#f8cc5c')
     for j, l in enumerate(g):
         for i, c in enumerate(l): p.rect(i * 8, j * 8, i * 8 + 8, j * 8 + 8, C(k[c]) + ((i * 7 + j * 13) % 5 - 2) * 3.5)
-@pic('untitled_modern', 6, 4, 'Untitled No. 7 (No. 1 to 6 Are Better)', 68)
+@pic('untitled_modern', 3, 4, 'Untitled No. 7 (No. 1 to 6 Are Better)', 68)
 def u4(p): blank(p)
 
 # ==== the wall painting of the hall, seen from far below: few, large shapes

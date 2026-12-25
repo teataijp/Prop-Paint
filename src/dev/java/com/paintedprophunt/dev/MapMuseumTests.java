@@ -30,7 +30,7 @@ public final class MapMuseumTests {
                 for (MapService.Spot s : a.hiders()) t.check(free(a, s.pos(), .25, 1) && !a.waiting().contains(s.pos()), "hider fits at " + s.pos());
                 t.check(a.play().getXsize() * a.play().getZsize() >= 4200, "size of the play area");
                 List<MapService.Canvas> art = Services.maps.canvases(a.level()); List<AABB> ropes = Services.maps.ropes(a.level());
-                t.check(art.size() == 30, "30 pictures: " + art.size()); t.check(ropes.size() >= 20, "ropes: " + ropes.size());
+                t.check(art.size() == 32, "32 pictures: " + art.size()); t.check(ropes.size() >= 20, "ropes: " + ropes.size());
                 for (MapService.Canvas c : art) picture(t, a, c, ropes);
                 List<Mob> mobs = a.level().getEntitiesOfClass(Mob.class, a.play()); t.check(mobs.isEmpty(), "nothing walks about: " + mobs.size());
                 int hung = a.level().getEntitiesOfClass(Painting.class, a.play()).size(); t.check(hung == 2, "two ordinary paintings: " + hung);

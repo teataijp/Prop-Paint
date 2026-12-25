@@ -113,11 +113,11 @@ def pictures(b):
     r('east', 2, 18, 38); h('audience', 'east', 2, 22, frame='gold'); r('south', 18, 2, 22); h('harbour', 'south', 18, 3, frame='oak'); h('storm', 'south', 18, 15, frame='oak')
     r('north', 38, 2, 22); h('cows', 'north', 38, 3, frame='oak'); h('mountain', 'north', 38, 15, frame='oak'); r('west', 28, 18, 25); h('cake_lady', 'west', 28, 20, frame='gold'); r('west', 28, 31, 38); h('untitled_teal', 'west', 28, 33, frame='white')
     # oxblood: the market across the whole end
-    r('east', 2, 40, 58); h('market', 'east', 2, 42, frame='gold'); r('south', 40, 2, 22); h('savannah', 'south', 40, 6, frame='oak'); r('north', 58, 2, 28); h('balloons', 'north', 58, 4, frame='oak'); h('melon', 'north', 58, 19, 5, 'gold')
+    r('east', 2, 40, 58); h('market', 'east', 2, 42, frame='gold'); r('south', 40, 2, 22); h('savannah', 'south', 40, 6, frame='oak'); r('north', 58, 2, 28); h('balloons', 'north', 58, 4, frame='oak'); h('melon', 'north', 58, 19, 5, 'gold'); r('west', 28, 51, 58); h('untitled_ox', 'west', 28, 53, frame='white')
     # mustard: town and pattern
     r('east', 2, 2, 16); h('city', 'east', 2, 4, frame='black'); r('south', 2, 2, 28); h('night_train', 'south', 2, 4, 5.5, 'black'); h('birches', 'south', 2, 19, frame='oak'); r('north', 16, 2, 22); h('jigsaw', 'north', 16, 4, frame='oak'); h('quilt', 'north', 16, 15, frame='oak')
     # white: the other end of the axis
-    r('west', 86, 18, 38); h('sneeze', 'west', 86, 21, frame='black'); r('south', 18, 60, 71); h('argument', 'south', 18, 61, frame='black'); r('south', 18, 79, 86); h('sunset_bands', 'south', 18, 80, frame='white'); r('north', 38, 67, 86); h('white', 'north', 38, 69, frame='black'); h('stairs', 'north', 38, 79, frame='white')
+    r('west', 86, 18, 38); h('sneeze', 'west', 86, 21, frame='black'); r('south', 18, 60, 71); h('argument', 'south', 18, 61, frame='black'); r('south', 18, 79, 86); h('sunset_bands', 'south', 18, 80, frame='white'); r('north', 38, 67, 86); h('white', 'north', 38, 69, frame='black'); h('stairs', 'north', 38, 79, frame='white'); r('east', 60, 18, 25); h('untitled_modern', 'east', 60, 20, frame='white')
     # court: straight ahead from the street
     r('south', 18, 36, 52, 'polished_andesite'); h('sea', 'south', 18, 37, frame='white')
     # two founders in the hall

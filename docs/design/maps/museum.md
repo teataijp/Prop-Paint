@@ -27,10 +27,10 @@ Loops: hall, oxblood, teal, court; teal, mustard, depot, court; hall, café, whi
 | Room | Size | What you look at first | What else is there |
 |---|---|---|---|
 | Hall | 28 x 18 x 17 + dome | the paper whale under the dome | a wall painting over the arch, ticket desk, two benches, lockers, a row of pots, two founders on the wall |
-| Oxblood | 26 x 18 x 9 | Market Day, 14 x 7, across the west wall | Savannah, Balloons, Melon, one bench |
+| Oxblood | 26 x 18 x 9 | Market Day, 14 x 7, across the west wall | Savannah, Balloons, Melon, a blank, one bench |
 | Teal | 26 x 20 x 9 | The Audience, 12 x 6, looks back at you | Harbour, Storm, Cows, Mountain, Lady with cake, a blank, one bench |
 | Mustard | 26 x 14 x 9 | City of Other People at the west end | Night Train, Birches, Jigsaw, Quilt |
-| White | 26 x 20 x 9 | Somebody Sneezed, 14 x 7 | Argument, White Cat, Stairs, Sunset, one bench |
+| White | 26 x 20 x 9 | Somebody Sneezed, 14 x 7 | Argument, White Cat, Stairs, Sunset, a blank, one bench |
 | Court | 28 x 20 x 13 | The Sea, 14 x 7, straight ahead | bronze head and four sculptures of equal blocks, all near the walls |
 | Café and shop | 26 x 18 x 7 | the children's three pictures over an open floor | bar, three tables in a row, one wall of books |
 | Depot | 28 x 14 x 7 | the picture half cleaned | one long tidy row of crates, barrels and wool, one wrapped statue |
@@ -45,10 +45,10 @@ Ropes 1.5 deep along every picture wall. Walls behind pictures are two solid blo
 | Measure | 2.0.0 | now |
 |---|---|---|
 | Loose props per 100 m2 | 19.7 | about 3 |
-| Meshes | 284 of 63 kinds | 148 of 49 kinds, 12,125 quads |
+| Meshes | 284 of 63 kinds | 156 of 50 kinds |
 | Kinds of blocks per gallery | 33 to 39 | 7 or 8 |
 | Standing floor | 5.4 x test arena | 4.5 x |
-| Pictures | 39 | 30, four of them repainted larger (Market, Sea, Sneeze 14 x 7; Audience 12 x 6) |
+| Pictures | 39 | 32, three of them blank and each to be seen from the bench of its gallery, four of them repainted larger (Market, Sea, Sneeze 14 x 7; Audience 12 x 6) |
 | Darkest floor | 5 | 9 |
 
 `open.py`: 11 of 11 rooms keep their rules. `fit.py`: nothing overlaps, flickers or floats. `nooks.py`: every place can be hit, nobody gets stuck.
