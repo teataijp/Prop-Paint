@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
@@ -37,6 +38,8 @@ final class Protection {
             e.getPlayer().getInventory().add(e.getEntity().getItem());
             e.getPlayer().inventoryMenu.sendAllDataToRemote();
         });
+        // Nobody drowns, and a breath that never runs down is not broadcast twice a second.
+        bus.addListener((LivingBreatheEvent e) -> { if (on(e.getEntity())) { e.setCanBreathe(true); e.setConsumeAirAmount(0); } });
         bus.addListener((LivingSwapItemsEvent.Hands e) -> stop(e, e.getEntity()));
         bus.addListener((EntityMountEvent e) -> { if (e.isMounting()) stop(e, e.getEntityMounting()); });
         // Last in line, so that a module can still react to a click on something of its own.

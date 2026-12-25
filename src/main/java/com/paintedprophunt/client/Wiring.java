@@ -12,6 +12,7 @@ public final class Wiring {
 
     public static void init() {
         CameraHooks.follow = GameActions::follow;
+        com.paintedprophunt.lobby.client.LobbyHooks.trialTaunt = TauntActions::trial;
         UiActions.Link.actions = new UiActions() {
             @Override public void change(MatchSettings s) { GameActions.change(s); }
             @Override public void start() { GameActions.start(); }

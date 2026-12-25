@@ -51,7 +51,14 @@ static void sample(const Quad *q, float a, float b, float dist, float *o) {
 typedef struct { float t, c[4]; const Quad *q; float n[3]; } Hit;
 // Walks the grid. shadow: returns transmitted light only.
 static float march(const float *o, const float *d, int cut, int shadow, float *out);
+static int vanilla; // VANILLA_LIGHT=1: the plain game's look without shaders, i.e. day light map, fixed shade per side, corner occlusion, no cast shadows
+static void plain(const float *P, const float *n, const Quad *q, float *rgb) {
+  float e[3] = {P[0]+n[0]*.35f, P[1]+n[1]*.35f, P[2]+n[2]*.35f}, bl = lum(BL, e, 0) / 15, sl = lum(SL, e, 15) / 15, ao = occl(P, n), b = bl / (4 - 3 * bl) * 1.5f, k = sl / (4 - 3 * sl) * .97f;
+  float sh = q->flags & 4 ? 1 : n[0] * n[0] * .6f + n[2] * n[2] * .8f + n[1] * n[1] * (n[1] > 0 ? 1 : .5f), bc[3] = {b, b * ((b * .6f + .4f) * .6f + .4f), b * (b * b * .6f + .4f)};
+  for (int i = 0; i < 3; i++) { float c = fminf(1, (bc[i] + k) * .96f + .03f), g = 1 - c; g = 1 - g * g * g * g; rgb[i] = (c + (g - c) * .5f) * sh * ao; }
+}
 static void shade(const float *P, const float *n, const Quad *q, int cut, float *rgb) {
+  if (vanilla) { plain(P, n, q, rgb); return; }
   if (q->flags & 1) { rgb[0] = rgb[1] = rgb[2] = 1.12f; return; }
   float e[3] = {P[0]+n[0]*.35f, P[1]+n[1]*.35f, P[2]+n[2]*.35f}, bl = lum(BL, e, 0) / 15, sl = lum(SL, e, 15) / 15, ao = occl(P, n);
   float nl = n[0]*sun[0]+n[1]*sun[1]+n[2]*sun[2], s = 0; if (q->flags & 4) nl = fmaxf(.45f, fabsf(nl));
@@ -94,7 +101,7 @@ static void *work(void *_) { (void)_; float f[3] = {S.t[0]-S.e[0], S.t[1]-S.e[1]
       memcpy(S.img+(y*S.w+x)*3, a, 12); } }
   return 0; }
 #define RD(p, s, n) if (fread(p, s, n, f) != (size_t)(n)) return 1
-int main(int ac, char **av) { FILE *f = ac > 1 ? fopen(av[1], "rb") : 0; if (!f) return 1; int h[6]; RD(h, 4, 6); NX = h[0]; NY = h[1]; NZ = h[2]; ns = h[3]; nt = h[4]; nex = h[5];
+int main(int ac, char **av) { FILE *f = ac > 1 ? fopen(av[1], "rb") : 0; if (!f) return 1; vanilla = getenv("VANILLA_LIGHT") != 0; int h[6]; RD(h, 4, 6); NX = h[0]; NY = h[1]; NZ = h[2]; ns = h[3]; nt = h[4]; nex = h[5];
   RD(sun, 4, 3); RD(sunC, 4, 3); RD(ambC, 4, 3); RD(skyA, 4, 3); RD(skyB, 4, 3); st = calloc(ns, sizeof(State));
   for (int i = 0; i < ns; i++) { int g[3]; RD(g, 4, 3); st[i].op = g[0]; st[i].em = g[1]; st[i].n = g[2]; st[i].q = malloc(g[2]*sizeof(Quad)+1); RD(st[i].q, sizeof(Quad), g[2]); }
   tex = calloc(nt, sizeof(Tex)); for (int i = 0; i < nt; i++) { RD(&tex[i].w, 4, 2); tex[i].d = malloc(tex[i].w*tex[i].h*4); RD(tex[i].d, 4, tex[i].w*tex[i].h); }

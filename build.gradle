@@ -55,7 +55,7 @@ tasks.register('unitTests') {
         def root = file('src/test/java')
         def names = root.exists() ? fileTree(root).matching { include '**/*Test.java' }.files.collect { root.toPath().relativize(it.toPath()).toString().replace(File.separator, '.') - ~/\.java$/ }.sort() : []
         names.each { n ->
-            project.javaexec { classpath = sourceSets.test.output + sourceSets.main.output + sourceSets.test.compileClasspath; mainClass = n }
+            project.javaexec { classpath = sourceSets.test.output + sourceSets.main.output + sourceSets.test.compileClasspath + sourceSets.test.runtimeClasspath; mainClass = n }
             println "PASS $n"
         }
         println "unit suites: ${names.size()}"
