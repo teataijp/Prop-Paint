@@ -109,8 +109,13 @@ public final class ClientRunner {
         });
     }
 
+    /** The free camera sees the same light every time: no flicker of lamps, no dark corners that follow the light slowly. */
+    private void calm() {
+        mc.gui.vignetteBrightness = 0;
+        try { Field f = net.minecraft.client.renderer.LightTexture.class.getDeclaredField("blockLightRedFlicker"); f.setAccessible(true); f.setFloat(mc.gameRenderer.lightTexture(), 0); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
     private void tick() {
-        clientTicks++;
+        clientTicks++; if (Film.on()) calm();
         if (Boolean.getBoolean("paintedprophunt.solo") && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { creating = true; createWorld(); return; }
         String wait = System.getProperty("paintedprophunt.wait");
         if (wait != null && !creating && mc.screen instanceof TitleScreen && mc.getOverlay() == null) { // a second process of a player, loaded and waiting for its turn
@@ -371,7 +376,7 @@ public final class ClientRunner {
                 tex.close(); int[] i = {0};
                 return () -> { for (int k = 0; k < 60 && i[0] < all.size(); k++) all.get(i[0]++).run(); return i[0] < all.size() ? null : all.size() + " strokes, " + refused[0] + " refused"; };
             }
-            case "keep" -> { long at = frameNo + 3; return () -> { mc.gui.vignetteBrightness = 0; if (frameNo < at) return null; NativeImage old = kept.put(a[0], Screenshot.takeScreenshot(mc.getMainRenderTarget())); if (old != null) old.close(); return "ok"; }; } // name: remembers the screen, without the dark corners that follow the light slowly
+            case "keep" -> { long at = frameNo + 3; return () -> { if (frameNo < at) return null; NativeImage old = kept.put(a[0], Screenshot.takeScreenshot(mc.getMainRenderTarget())); if (old != null) old.close(); return "ok"; }; } // name: remembers the screen
             case "diff" -> { // name | name | world points around the part to compare | picture: largest, mean, share above 3, and near: the largest when the same colour may be found up to two pixels away (parallax of paint before a picture); the picture shows the difference 20 times stronger
                 NativeImage p = kept.get(a[0]), q = kept.get(a[1]); double x0 = 1, y0 = 1, x1 = 0, y1 = 0;
                 for (double[] v : points(a[2])) { double[] w = project(new Vec3(v[0], v[1], v[2])); if (w == null) throw new IllegalStateException("behind the camera"); x0 = Math.min(x0, w[0]); x1 = Math.max(x1, w[0]); y0 = Math.min(y0, w[1]); y1 = Math.max(y1, w[1]); }
