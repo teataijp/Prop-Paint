@@ -10,7 +10,7 @@ nine hundred identical boxes stands one that was not on the delivery note.
 **Palette.** Dominant cream (sandstone, white terracotta, birch, quartz), support teal (waxed oxidised copper, dark prismarine), accents red and gold. Each department adds two colours of its own.
 
 **Landmarks** (seen from afar)
-1. *Gerald*, a balloon giraffe three storeys tall, in the middle of the atrium. His feet are on the ground floor, his head looks into the garden centre.
+1. *Gerald*, a balloon giraffe three storeys tall, in the middle of the atrium. His feet are on the ground floor, his head is level with the second floor and looks at the front doors.
 2. The double helix: four quarter turn escalators wound around Gerald, two starting on each floor.
 3. The perfume bottle clock over the beauty hall, turning slowly, stopped at closing time.
 4. The patchwork rabbit filling the end of the toy department.
@@ -20,7 +20,7 @@ nine hundred identical boxes stands one that was not on the delivery note.
 not to use the display toilets. The show flats each belong to a very specific imaginary customer. All brands are invented.
 
 ## 2. Departments
-Feet levels: ground 5, first 12, second 19. Building 84 x 56 inside (x 4..87, z 4..59, south is the street). Two storeys of rooms above the centre only; the food hall's roof is the car park.
+Feet levels: ground 5, first 13, second 21 (six clear blocks on every floor). Building 84 x 56 inside (x 4..87, z 4..59, south is the street). Two storeys of rooms above the centre only; the food hall's roof is the car park.
 
 | Floor | Department | Purpose in play | Block families (three or more, only here) | Colours |
 |---|---|---|---|---|
@@ -53,7 +53,27 @@ Pictures: `closing_time/plan_ground.png`, `plan_first.png`, `plan_second.png`.
 - **Vertical.** Ground to first: escalators south east and north west, back stairs north east, food hall stairs to the car park. First to second: escalators north east and south west, back stairs, stairs behind LIVING.
 - **Loops.** Ground: ring round the atrium; outer ring food hall, beauty, luggage, stock, kitchens, rugs. First and second: ring of galleries, each department with at least two entrances into the ring and one to its neighbour.
 - **Crawlspaces.** The service tunnel under the floor (stock room, luggage, atrium, books, food hall), with a branch to the loading bay. The air duct behind TOYS. The void behind the fitting rooms. Under every car, lorry and show bed.
-- **Hiders only.** Gaps narrowed by open trapdoors: straight and short, so a rifle at either end covers them.
+- **No safe rooms.** Hiders fit behind cloth, under racks and into the duct, but every such spot can be reached or seen by a hunter (audit: hiders only, in sight).
 - **Sightlines.** Long: beauty to rugs through the atrium, the car park, gallery to gallery across the void. Everything else is broken after 8 to 12 blocks by a display or a corner.
 - **Hider spawns** ring the atrium on the ground floor and the first gallery, all outside the shutter's view.
 - **Rule check.** Footprint 84 x 56 = 4704 m2 (rule: 4200). No room with a single exit except the cold corner by the fish, which ends in the food hall stairs. Clear height 6 on all floors.
+
+## 4. Result
+Measured with `tools/preview/audit.py --map closing_time` (all rules pass) and `tools/server.sh map/closing` (three fixtures pass).
+
+| | Closing Time | Test Arena | Rule |
+|---|---|---|---|
+| Footprint | 4704 m2 | 1368 m2 | 4200 m2 |
+| Floor for standing hunters | 8737 | 1110 | 3 x (audit: 7.1 x) |
+| Floor crawling / hiders | 9398 / 9337 | | |
+| Props, kinds, kinds with 8 or more | 5199, 273, 142 | | |
+| Darkest floor | light 5 | | 5 |
+| Longest walk without props | 2.8 s | | 6 s |
+| Scenery | 92 pieces of 32 kinds, 23,652 quads, at most 10,558 in view | | 150,000 / 40,000 |
+| Ordinary blocks in reach | 95 % | | 85 % |
+| Files | 2.8 MB | | 6 MB |
+
+The escalators are walked by the fixture at scale 1.5 and 0.5, both storeys, up and down. Their body is a ramp of steps of an eighth of a block, so nobody catches on a tread.
+Known soft spots (audit warnings, accepted): the lobby under the back stairs, the corridor between the flats and the bay behind the rug racks each narrow to one passage.
+
+Views (`map_closing_time.py look DIR [names]`): `atrium.jpg`, `helix.jpg`, `release.jpg`, `toys.jpg`, `screens.jpg`, `car_park.jpg`, `beauty.jpg`, `food_hall.jpg`, `checkouts.jpg`, `garden.jpg`, `living.jpg`, `under_the_helix.jpg`.
