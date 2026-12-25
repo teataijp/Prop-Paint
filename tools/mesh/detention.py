@@ -122,13 +122,13 @@ def bus():
     # windscreen, grille, bumpers, door, roof hatch
     m += quad([(-1.2, 3.8, 4.0), (-1.2, 2.72, 4.34), (1.2, 2.72, 4.34), (1.2, 3.8, 4.0)], porcelain('#a9d3dd').on(lambda c: ((c.u + c.v) % 18 < 4), porcelain('#d8eef0'))) + box(1.5, .6, .08, iron().stripes(dk, 1, 2, 'v'), .02).at(0, 1.4, 5.56)
     for z in (5.62, -5.6): m += box(2.8, .24, .22, metal('#8d97a3'), .05).at(0, 1.02, z)
-    m += box(1.5, .14, 1.1, painted('#f2c766'), .04).at(0, 4.15, -2.5) + letters('SCHOOL', .36, .05, painted(INK), steps=1).at(0, 3.86, 0).at(0, 0, 3.87)
+    m += box(1.5, .14, 1.1, painted('#f2c766'), .04).at(0, 4.15, -2.5) + letters('SCHOOL', .36, .05, painted(INK), steps=1).at(0, 3.72, 0).at(0, 0, 4.12)
     for s in (-1, 1): m += letters('PRETTY LATE EXPRESS', .4, .04, painted(INK), steps=1).rot('y', 90 * s).at(s * W, 1.72, -.9)
     m.boxes = [(-1.5, 1.0, -5.55, 1.5, 2.45, 5.55), (-1.5, 2.45, -5.55, 1.5, 4.15, 4.2)] + [(s * 1.45 - .2, 0, z - .6, s * 1.45 + .2, 1.1, z + .6) for s in (-1, 1) for z in (-3.6, 3.9)]
     return m
 def duck():
     """Bath duck, 3.6 high, on duty since 1987."""
-    y = plastic('#f2b92e'); m = sphere(1.35, y, 14, 8, 1.0).scale(1, 1, 1.2, retex=False).at(0, 1.0, 0) + sphere(.85, y, 12, 8, .82).at(0, 2.55, .55)
+    y = plastic('#f6c23a', ao=.9, edge=.4); m = sphere(1.35, y, 14, 8, 1.0).scale(1, 1, 1.2, retex=False).at(0, 1.0, 0) + sphere(.85, y, 12, 8, .82).at(0, 2.55, .55)
     m += tube([(0, 1.4, -1.2), (0, 1.75, -1.75), (0, 2.15, -1.95)], 1, y, 8, radii=[.7, .42, .06])
     for s in (-1, 1): m += sphere(.7, plastic('#e8a622'), 8, 6, .42).scale(.35, 1, 1.15, retex=False).rot('z', s * -12).at(s * 1.25, 1.25, -.2) + sphere(.13, porcelain(), 6, 4).at(s * .42, 2.8, 1.24) + sphere(.09, painted(INK), 6, 4).at(s * .44, 2.8, 1.34)
     m += box(.7, .16, .62, plastic('#e4672c'), .06).at(0, 2.42, 1.5) + box(.6, .1, .5, plastic('#c9531f'), .04).at(0, 2.3, 1.45)

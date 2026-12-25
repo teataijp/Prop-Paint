@@ -193,7 +193,7 @@ def openings(b):
               (30, 52, 32, 52), (46, 52, 49, 52), (6, 29, 8, 29), (6, 33, 8, 33), (8, 52, 10, 52), (20, 52, 22, 52), (33, 6, 33, 8), (76, 15, 78, 15), (87, 24, 89, 24), (87, 28, 89, 28), (86, 47, 88, 47), (37, 56, 37, 58)): g(*a, G)
     # upper floor
     for a in ((27, 21, 27, 23), (27, 30, 27, 32), (27, 37, 27, 39), (27, 47, 27, 49), (27, 57, 27, 59), (68, 20, 68, 22), (68, 36, 68, 38), (68, 49, 68, 51), (68, 56, 68, 58), (68, 8, 68, 10), (31, 19, 32, 19), (64, 19, 66, 19), (29, 52, 31, 52), (62, 52, 64, 52), (24, 29, 26, 29), (12, 29, 14, 29),
-              (8, 33, 10, 33), (8, 43, 10, 43), (8, 53, 10, 53), (33, 6, 33, 8), (78, 24, 81, 24), (78, 28, 81, 28), (86, 47, 88, 47)): g(*a, U)
+              (8, 33, 10, 33), (8, 43, 10, 43), (8, 53, 10, 53), (33, 6, 33, 8), (27, 6, 27, 8), (78, 24, 81, 24), (78, 28, 81, 28), (86, 47, 88, 47)): g(*a, U)
     # to the outside, with a step down
     for x0, z0, x1, z1, dx, dz, h in ((45, 63, 50, 63, 0, 1, 4), (8, 63, 10, 63, 0, 1, 3), (78, 63, 80, 63, 0, 1, 3), (33, 34, 33, 36, 1, 0, 3), (62, 34, 62, 36, -1, 0, 3), (46, 25, 48, 25, 0, 1, 3), (38, 46, 40, 46, 0, -1, 3), (55, 46, 57, 46, 0, -1, 3)):
         g(x0, z0, x1, z1, G, h=h); f = {(1, 0): 'west', (-1, 0): 'east', (0, 1): 'north', (0, -1): 'south'}[(dx, dz)]
@@ -504,7 +504,7 @@ def music(b):
     lamps(b, (73, 79, 85), (8, 12), 13)
 
 def lounge(b):
-    skin(b, 69, 16, 90, 23, G, 'yellow_concrete', 'white_terracotta', 'dark_oak_planks', pil='stripped_oak_log'); floor(b, 70, 17, 89, 22, G, checker('spruce_planks', 'dark_oak_planks', 1))
+    skin(b, 69, 16, 90, 23, G, 'yellow_concrete', 'white_terracotta', 'dark_oak_planks', pil='stripped_oak_log'); floor(b, 70, 17, 89, 22, G, checker('oak_planks', 'birch_planks', 1))
     # tea kitchen on the north side
     for x, s in ((80, 'smooth_quartz'), (81, 'furnace[facing=south]'), (82, 'water_cauldron[level=2]'), (83, 'smooth_quartz'), (84, 'smooth_quartz'), (85, 'barrel[facing=south]'), (86, 'barrel[facing=south]')): b.set(x, 9, 17, s)
     b.set(80, 10, 17, 'cake'); b.set(83, 10, 17, 'brewing_stand'); b.set(84, 10, 17, 'potted_fern'); b.fill(80, 12, 17, 86, 12, 17, 'spruce_slab'); b.set(81, 13, 17, 'flower_pot'); b.set(84, 13, 17, 'candle[candles=3]')
@@ -521,7 +521,7 @@ def lounge(b):
 
 def library(b):
     skin(b, 69, 29, 90, 46, G, 'green_concrete', 'orange_terracotta', 'dark_oak_planks', 'stripped_dark_oak_log[axis=x]', pil='stripped_dark_oak_log'); skin(b, 69, 29, 90, 46, U, 'green_concrete', 'white_terracotta', 'dark_oak_planks', 'stripped_dark_oak_log[axis=x]', pil='stripped_dark_oak_log')
-    floor(b, 70, 30, 89, 45, G, lambda x, y, z: 'dark_oak_planks' if (x + z) % 2 else 'spruce_planks'); b.fill(69, 14, 29, 90, 14, 46, 'spruce_planks'); b.fill(74, 14, 34, 85, 14, 41, None)
+    floor(b, 70, 30, 89, 45, G, lambda x, y, z: 'oak_planks' if (x + z) % 2 else 'spruce_planks'); b.fill(69, 14, 29, 90, 14, 46, lambda x, y, z: 'stripped_dark_oak_log[axis=z]' if x % 5 == 0 else 'birch_planks'); b.fill(74, 14, 34, 85, 14, 41, None)
     for x in range(73, 87):
         for z in (33, 42): b.set(x, 15, z, 'dark_oak_fence')
     for z in range(33, 43):

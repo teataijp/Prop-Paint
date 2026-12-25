@@ -40,6 +40,7 @@ public final class MapDetentionTests {
                 Services.maps.openDoors();
             });
             t.until(200, "the double doors are open", () -> free(a.level(), door(a), .9, 2.7));
+            t.ticks(50); // the wings glide for 34 ticks
             t.run(() -> { ServerLevel l = a.level(); BlockPos d = BlockPos.containing(door(a)); for (int y = 0; y < 4; y++) for (int z = -2; z < 2; z++) t.check(l.getBlockState(d.offset(0, y, z)).isAir(), "doorway clear at " + y + "," + z); Services.maps.discard(); });
             t.until(200, "arena empties", () -> { for (var e : a.level().getAllEntities()) if (!(e instanceof ServerPlayer)) return false; return true; });
         });
