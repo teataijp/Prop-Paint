@@ -52,6 +52,8 @@ public final class Sources {
         Vec3 end = eye.add(d.scale(Math.min(blockReach, len + 0.2) / len));
         BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, self));
         Vec3 stop = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+        var mesh = Services.maps.solidHit(level, eye, stop);
+        if (mesh != null) stop = mesh.point();
         double best = eye.distanceToSqr(stop);
         Entity hit = null;
         for (Entity e : level.getEntities(self, new AABB(eye, end).inflate(1), e -> !e.isSpectator() && !(e instanceof ExperienceOrb) && !(e instanceof Marker))) {
@@ -67,6 +69,7 @@ public final class Sources {
             if (!(hit instanceof Mob m) || !copyable(m)) return new Aimed(null, null, Reason.NOT_PLACED, stop);
             return best > mobReach * mobReach ? new Aimed(null, null, Reason.NOTHING, stop) : new Aimed(null, m, null, stop);
         }
+        if (mesh != null) return new Aimed(null, null, Reason.SCENERY, stop);
         if (block.getType() == HitResult.Type.MISS) return new Aimed(null, null, Reason.NOTHING, end);
         return eligible(level.getBlockState(block.getBlockPos())) ? new Aimed(block.getBlockPos(), null, null, stop) : new Aimed(null, null, Reason.NOT_COPYABLE, stop);
     }

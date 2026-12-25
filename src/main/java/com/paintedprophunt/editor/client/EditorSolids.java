@@ -2,6 +2,7 @@ package com.paintedprophunt.editor.client;
 
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.BodyView;
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.camera.Boom;
 import com.paintedprophunt.client.ClientState;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** What the editor's camera cannot enter: everything a body collides with, invisible limits included, and other locked block disguises. */
+/** What the editor's camera cannot enter: everything a body collides with, invisible limits and scenery meshes included, and other locked block disguises. */
 final class EditorSolids implements Boom.Solids {
     private final List<AABB> locked = new ArrayList<>();
     private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -43,6 +44,7 @@ final class EditorSolids implements Boom.Solids {
             int bx = x, by = y, bz = z;
             s.getCollisionShape(level, at, CollisionContext.empty()).forAllBoxes((a, b, c, d, e, f) -> out.add(bx + a, by + b, bz + c, bx + d, by + e, bz + f));
         }
+        for (AABB b : Services.maps.solids(level, new AABB(x0, y0, z0, x1, y1, z1))) out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
         for (AABB b : locked) if (b.intersects(x0, y0, z0, x1, y1, z1)) out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
     }
 }
