@@ -75,7 +75,8 @@ final class Burst {
                     int sx = x0 + x * patch / n, sy = y0 + y * patch / n;
                     if (sx >= s.w() || sy >= s.h() || !s.opaque(sx, sy)) continue;
                     int col = c == null ? 0 : c.get(sx, sy);
-                    if (col == 0) col = s.base() == null ? WHITE : 0xFF000000 | s.base()[sy * s.w() + sx];
+                    if (col == 0 && world) col = 0xFF000000 | ClientServices.forms.colour(e, v, s, sx, sy);
+                    if (col == 0 || col == -1) col = s.base() == null ? WHITE : 0xFF000000 | s.base()[sy * s.w() + sx];
                     px[y * n + x] = col; solid++;
                 }
                 if (solid == 0) continue;

@@ -47,7 +47,7 @@ final class FormsImpl implements ClientServices.Forms {
     /** What one participant's body looked like last, with its private animated dummy. */
     static final class Body {
         Form form; Appearance appearance; Entity dummy; final Shape.Pose pose = new Shape.Pose(); final Form.Motion motion = new Form.Motion(); final Matrix4f rightArm = new Matrix4f();
-        double x, y, z; float partial = -1; long frame = -1; boolean locked; FormMesh mesh; long lastUse;
+        double x, y, z; float partial = -1; long frame = -1; boolean locked; Hem hem; private Form hemForm; private float hemYaw; private net.minecraft.core.Direction hemSide; FormMesh mesh; long lastUse;
     }
 
     private final Map<Key, Form> forms = new LinkedHashMap<>(64, .75f, true);
@@ -135,7 +135,12 @@ final class FormsImpl implements ClientServices.Forms {
         if (sunk) { m.dummy = null; m.age = 0; m.partial = 1; m.limb = m.stride = m.pitch = 0; }
         m.posing = sunk || RenderHooks.posing.isEmpty() ? null : (model, root, pt) -> { for (RenderHooks.Posing h : RenderHooks.posing) h.pose(e, v, model, root, pt); };
         f.pose(b.pose, m);
-        if (sunk) Pressed.flatten(b.pose, lock.sunk().facing());
+        if (sunk) {
+            var side = lock.sunk().facing(); boolean known = b.hemForm == f && b.hemYaw == m.yaw && b.hemSide == side;
+            float[] normals = known ? null : b.pose.n.clone();
+            Pressed.flatten(b.pose, side);
+            if (!known) { b.hem = Hem.of(f.shape, normals, b.pose, side); b.hemForm = f; b.hemYaw = m.yaw; b.hemSide = side; }
+        } else { b.hem = null; b.hemForm = null; }
         if (f instanceof HumanForm h) b.rightArm.set(h.rightArm);
         return b;
     }
@@ -158,7 +163,7 @@ final class FormsImpl implements ClientServices.Forms {
         Body b = body(e, v, partial, v.appearance().kind() == Appearance.Kind.SEEKER); // the shared model must stand in this pose for the rifle
         Shape s = b.form.shape;
         if (s.faces.isEmpty()) return;
-        PaintTexture t = texture(new World(v.id()), s, ClientServices.paints.get(v.id(), v.appearance().formKey()));
+        PaintTexture t = texture(new World(v.id()), s, ClientServices.paints.get(v.id(), v.appearance().formKey()), b.hem);
         pose.pushPose(); pose.translate(b.x - cam.x, b.y - cam.y, b.z - cam.z);
         if (b.locked && b.form instanceof BlockForm f) {
             pose.pushPose(); pose.translate(-.5, 0, -.5); f.drawAsBlocks(e.level(), b.motion.cell, pose, buffers, t); pose.popPose();
@@ -174,10 +179,17 @@ final class FormsImpl implements ClientServices.Forms {
 
     // ---- drawing
 
-    private PaintTexture texture(Object key, Shape s, Painting p) {
+    @Override public int colour(Entity e, BodyView v, FormMesh.Surface s, int x, int y) {
+        Painting p = ClientServices.paints.get(v.id(), v.appearance().formKey()); var c = p == null ? null : p.get(s.id()); int i = y * s.w() + x, paint = c == null || c.w != s.w() || c.h != s.h() ? 0 : c.px[i];
+        if (paint == 0 && v.sunk()) { Body b = body(e, v, 1, false); int f = b.form.shape.index(s.id()), o = b.hem == null || f < 0 ? -1 : b.hem.colour(b.form.shape, p, f, i); if (o >= 0) return o; }
+        return (paint != 0 ? paint : s.base() != null ? s.base()[i] : -1) & 0xFFFFFF;
+    }
+
+    private PaintTexture texture(Object key, Shape s, Painting p) { return texture(key, s, p, null); }
+    private PaintTexture texture(Object key, Shape s, Painting p, Hem hem) {
         PaintTexture t = textures.get(key);
         if (t == null) textures.put(key, t = new PaintTexture());
-        t.prepare(s, p, clock); return t;
+        t.prepare(s, p, hem, clock); return t;
     }
 
     private static void emit(Shape s, Shape.Pose p, PaintTexture t, PoseStack stack, MultiBufferSource buffers, int light, int firstLayer) {

@@ -11,6 +11,7 @@ public final class PressedTest {
     static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
 
     public static void main(String[] args) {
+        hem();
         Random r = new Random(4);
         for (Direction f : Direction.Plane.HORIZONTAL) for (int round = 0; round < 200; round++) {
             Shape.Pose p = new Shape.Pose(); int n = 1 + r.nextInt(40); p.size(n); float[] before = new float[n * 12];
@@ -51,5 +52,21 @@ public final class PressedTest {
             }
         }
     }
+    /** Unpainted sides carry the front around the edge, painted ones win, and strokes along the edge are followed. */
+    static void hem() {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            PictureForm f = new PictureForm(1, 1); Shape.Pose p = new Shape.Pose(); Form.Motion m = new Form.Motion(); m.yaw = side.toYRot(); f.pose(p, m);
+            float[] n = p.n.clone(); Pressed.flatten(p, side); Hem h = Hem.of(f.shape, n, p, side);
+            var art = new com.paintedprophunt.core.paint.Painting(); int[] px = new int[4096]; for (int i = 0; i < 4096; i++) px[i] = 0xFF000000 | i; px[5 * 64] = 0;
+            art.faces().put(f.shape.faces.getFirst().id, new com.paintedprophunt.core.paint.Canvas(64, 64, px));
+            for (int i = 0; i < 64; i++) for (int d = 0; d < 4; d++) {
+                check(h.colour(f.shape, art, 2, i * 4 + d) == (i == 5 ? -1 : i * 64), "left side, row " + i + ": " + h.colour(f.shape, art, 2, i * 4 + d)); check(h.colour(f.shape, art, 3, i * 4 + d) == i * 64 + 63, "right side");
+                check(h.colour(f.shape, art, 4, d * 64 + i) == i, "top"); check(h.colour(f.shape, art, 5, d * 64 + i) == 63 * 64 + 63 - i, "bottom, seen from below it runs the other way");
+            }
+            check(h.colour(f.shape, art, 0, 70) == -1 && h.colour(f.shape, null, 2, 0) == -1, "a front is only itself, a blank body is white");
+            java.util.BitSet s = new java.util.BitSet(); h.follow(0, new int[]{10, 10, 20, 20}, s); check(s.isEmpty(), "the middle touches no side"); h.follow(0, new int[]{0, 30, 4, 34}, s); check(s.cardinality() == 1 && s.get(2), "the left edge its side");
+        }
+    }
+
     private static double area(double[] q, int n) { double s = 0; for (int i = 0; i < n; i++) { int j = (i + 1) % n * 5; s += q[i * 5] * q[j + 1] - q[j] * q[i * 5 + 1]; } return Math.abs(s) / 2; }
 }

@@ -4,8 +4,6 @@ import com.paintedprophunt.api.BodyView;
 import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.ClientState;
 import com.paintedprophunt.client.FormMesh;
-import com.paintedprophunt.core.paint.Canvas;
-import com.paintedprophunt.core.paint.Painting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -113,9 +111,7 @@ final class Sampler {
                 if (!v.alive() || FormsImpl.INSTANCE.suppressed(v.id()) || e == mc.player && ClientServices.cameras.firstPerson() && !ClientServices.editor.isOpen()) continue;
                 FormMesh.Hit h = FormsImpl.INSTANCE.posed(e, v, partial).trace(from, dir, best);
                 if (h == null) continue;
-                Painting p = ClientServices.paints.get(v.id(), v.appearance().formKey()); Canvas c = p == null ? null : p.get(h.surface().id()); int i = h.y() * h.surface().w() + h.x();
-                int paint = c == null || c.w != h.surface().w() || c.h != h.surface().h() ? 0 : c.px[i];
-                best = h.distance(); colour = (paint != 0 ? paint : h.surface().base() != null ? h.surface().base()[i] : -1) & 0xFFFFFF;
+                best = h.distance(); colour = FormsImpl.INSTANCE.colour(e, v, h.surface(), h.x(), h.y());
             } else if (!e.isInvisible() && box.intersects(e.getBoundingBoxForCulling()) && e.getBoundingBoxForCulling().inflate(1).clip(from, from.add(dir.scale(best))).isPresent()) plain(mc, e, partial);
         }
     }
