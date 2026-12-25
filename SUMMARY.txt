@@ -1,0 +1,155 @@
+[PPTEST] PASS smoke/bots (1207 ms)
+[PPTEST] SKIP harness/places : a real map module is installed
+[PPTEST] FAIL game/rules : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/test-mode : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/two-matches : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/shots : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/modes : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/reconnect : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/sole-seeker : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/last-armed-seeker : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/log : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/host : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/belongings : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/restart : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] FAIL game/wire : java.lang.AssertionError: java.lang.NullPointerException: Cannot invoke "net.minecraft.server.level.ServerLevel.setBlockAndUpdate(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState)" because "this.level" is null
+[PPTEST] PASS map/bundled (1 ms)
+[PPTEST]   map/prepare: slowest server tick while preparing 90 ms, 15 ticks
+[PPTEST] PASS map/prepare (30800 ms)
+[PPTEST] PASS map/doors (6931 ms)
+[PPTEST]   map/isolation: second instance: slowest tick 14 ms, 8 ticks
+[PPTEST] PASS map/isolation (5047 ms)
+[PPTEST] PASS map/rules (2951 ms)
+[PPTEST] PASS map/limits (1389 ms)
+[PPTEST] PASS map/desk (2257 ms)
+[PPTEST] PASS map/sync (2001 ms)
+[PPTEST]   map/external: folder broken: map.json is not valid JSON: java.io.EOFException: End of input at line 1 column 16 path $.format
+[PPTEST]   map/external: folder command: pieces/part_0_0.nbt contains blocks that are not allowed in a map: minecraft:command_block
+[PPTEST]   map/external: folder cut: pieces/part_0_0.nbt cannot be read as a structure file: Loading NBT data
+[PPTEST]   map/external: folder dragon: minecraft:ender_dragon cannot be used as a mob or NPC
+[PPTEST]   map/external: folder empty: map.json is missing
+[PPTEST]   map/external: folder escape: pieces[0].file "../../server.nbt" is not allowed, use a path inside the map folder with lower case letters, digits, _ - . /
+[PPTEST]   map/external: folder garbage: pieces/part_0_0.nbt cannot be read as a structure file: Not in GZIP format
+[PPTEST]   map/external: folder hole: the waiting room is not closed: seekers can leave it at 30, 5, 9 before the doors open
+[PPTEST]   map/external: folder huge: bounds 4001x21x41 is too large, the limit is 256x240x256 and 6000000 blocks in total
+[PPTEST]   map/external: folder inside: hider spawn at 10.5 5 6.5 is inside a block (minecraft:furnace at 10, 5, 6)
+[PPTEST]   map/external: folder link: pieces/part_0_0.nbt cannot be read as a structure file: pieces/part_0_0.nbt is a link that leaves the map folder
+[PPTEST]   map/external: folder missing: missing piece pieces/nowhere.nbt
+[PPTEST]   map/external: folder modded: pieces/part_0_0.nbt uses unknown blocks: othermod:thing
+[PPTEST]   map/external: folder nodoor: doors is empty, the waiting room needs at least one door that opens at release
+[PPTEST]   map/external: folder nopicture: preview is missing
+[PPTEST]   map/external: folder outside: hider spawn at 90 5 6 is outside the play area
+[PPTEST]   map/external: folder picture: preview preview.png is not a PNG picture
+[PPTEST]   map/external: folder tight: conversion spot at 11.5 5 13.5 is inside a block (minecraft:spruce_slab at 11, 6, 13), it needs 2.7 blocks of height
+[PPTEST]   map/external: folder twin: the id someone:yard is already used by folder good
+[PPTEST]   map/external: folder typo: spawnz is not a known field here
+[PPTEST]   map/external: folder version: format 9 is not supported, this version of the mod reads format 1
+[PPTEST]   map/external: folder window: the waiting room has a view into the play area through minecraft:air at 36, 4, 12, close it with full opaque blocks
+[PPTEST] PASS map/external (1738 ms)
+[PPTEST]   scenery/world: sync 1144 bytes in 1 packets
+[PPTEST] PASS scenery/world (11513 ms)
+[PPTEST]   scenery/problems: folder inside: hider spawn at 19.5 4 22.5 is inside the collision of a mesh
+[PPTEST]   scenery/problems: folder inside: safe point at 19.5 4 22.5 is inside the collision of a mesh
+[PPTEST]   scenery/problems: folder many: scenery has 151924 quads in total, the limit is 150000
+[PPTEST]   scenery/problems: folder nomesh: scenery[0] (demo/nothing): the mesh does not exist, it would be assets/paintedprophunt/scenery/demo/nothing.json in the mod
+[PPTEST]   scenery/problems: folder nopic: canvas hills: the picture assets/paintedprophunt/textures/scenery/demo/none.png is missing or not a PNG
+[PPTEST]   scenery/problems: folder size: canvas hills: the picture is 48x48 pixels, 2.0x3.0 blocks need 32x48 (16 per block)
+[PPTEST]   scenery/problems: folder swing: scenery[0] (demo/cube) has collision, so it may only spin or orbit around y without height or pitch. Write "solid": false, or move the still parts into a mesh of their own
+[PPTEST] PASS scenery/problems (182 ms)
+[PPTEST] FAIL form/copy-eligibility : java.lang.AssertionError: java.lang.AssertionError: placed lantern copied, got humanoid
+[PPTEST] PASS form/copy-whole-objects (145 ms)
+[PPTEST] FAIL form/lock-timing-and-turns : java.lang.AssertionError: timed out waiting for: a lock
+[PPTEST] FAIL form/lock-attachments : java.lang.AssertionError: locked FormAda at (160.5, -58.5, 3.0), last refusal NO_SURFACE null from (160.5, -181.06885688100212, 0.5)
+[PPTEST] FAIL form/stack-and-stairs : java.lang.AssertionError: locked FormAda at (201.6, -60.0, 2.5), last refusal NO_SURFACE null from (200.5, -190.55744457255602, 0.5)
+[PPTEST] FAIL form/hop-onto : java.lang.AssertionError: locked FormAda at (240.5, -59.0, 4.4), last refusal NO_SURFACE null from (240.5, -384.60314187753187, 2.5)
+[PPTEST] FAIL form/fit : java.lang.AssertionError: locked FormAda at (280.5, -60.0, 1.6), last refusal NO_SURFACE null from (280.5, -181.06885688100212, 0.5)
+[PPTEST] FAIL form/precise-hits : java.lang.AssertionError: locked FormAda at (320.5, -58.5, 3.0), last refusal NO_SURFACE null from (320.5, -181.06885688100212, 0.5)
+[PPTEST] FAIL form/humanoid-and-mob : java.lang.AssertionError: java.lang.AssertionError: head
+[PPTEST] FAIL form/moving : java.lang.AssertionError: locked FormAda at (402.5, -60.0, 5.5), last refusal NO_SURFACE null from (400.5, -60.0, 5.5)
+[PPTEST] FAIL form/stand-in : java.lang.AssertionError: locked FormAda at (442.5, -60.0, 0.5), last refusal NO_SURFACE null from (440.5, -183.3627612776093, 0.5)
+[PPTEST] FAIL form/unlock-flood : java.lang.AssertionError: the bed holds
+[PPTEST] FAIL canvas/sink : java.lang.AssertionError: not before 40 ticks
+[PPTEST] PASS canvas/slide (7352 ms)
+[PPTEST] PASS canvas/neighbours (9400 ms)
+[PPTEST] PASS canvas/step-out (6049 ms)
+[PPTEST] PASS canvas/forms (7149 ms)
+[PPTEST] PASS canvas/stand-in (3349 ms)
+[PPTEST] PASS canvas/hang (7849 ms)
+[PPTEST] PASS canvas/ropes (5849 ms)
+[PPTEST] PASS canvas/rope-guard (1148 ms)
+[PPTEST] PASS paint/live (1649 ms)
+[PPTEST] PASS paint/refusals (2501 ms)
+[PPTEST] PASS paint/freeze (1098 ms)
+[PPTEST]   paint/sync: 512x512 noise joined in packets of at most 24735 bytes, 766 KiB in all
+[PPTEST] FAIL paint/sync : java.lang.AssertionError: java.lang.NullPointerException: Cannot read field "revision" because the return value of "com.paintedprophunt.dev.PaintTests.server(com.paintedprophunt.dev.PaintTests$Client)" is null
+[PPTEST] PASS paint/collaboration (15598 ms)
+[PPTEST] PASS paint/forms-reset (2146 ms)
+[PPTEST]   paint/overload: 5120 fills of 512x512 at once cost the server 3.579 ms
+[PPTEST] PASS paint/overload (2700 ms)
+[PPTEST]   paint/bandwidth: one painter, 3 samples per tick: up 53.34 B/tick, each viewer down 51.76 B/tick
+[PPTEST]   paint/bandwidth: 16 painters, 7 samples per tick: up 59.195 B/tick each, down 524.005 B/tick each, largest packet 1096, server 219 us/tick
+[PPTEST]   paint/bandwidth: joining 16 painted players: 340 KiB in 21 ticks, largest packet 18154, server 2.133464 ms on its main thread in all
+[PPTEST] PASS paint/bandwidth (19051 ms)
+[PPTEST] PASS seeker/cycle (8604 ms)
+[PPTEST] PASS seeker/early-click (2088 ms)
+[PPTEST] PASS seeker/ammo (398 ms)
+[PPTEST] PASS seeker/cover (398 ms)
+[PPTEST] PASS seeker/corner (198 ms)
+[PPTEST] PASS seeker/at-the-wall (299 ms)
+[PPTEST] PASS seeker/solids (1398 ms)
+[PPTEST] PASS seeker/refusals (1298 ms)
+[PPTEST] PASS seeker/pause (5098 ms)
+[PPTEST] PASS seeker/prone (2498 ms)
+[PPTEST] FAIL seeker/no-interaction : java.lang.AssertionError: java.lang.AssertionError: the test itself works
+[PPTEST] PASS seeker/real-match (1311 ms)
+[PPTEST] PASS camera/body-turn (2447 ms)
+[PPTEST]   lobby/desk: desk ready in 0 ms
+[PPTEST]   lobby/desk: 3 block entities, 4 entities
+[PPTEST] PASS lobby/desk (72 ms)
+[PPTEST]   lobby/walk: body 0.6: 5939 places, highest 8.0 above the desk, darkest 9
+[PPTEST]   lobby/walk: body 0.3: 6034 places, highest 8.0 above the desk, darkest 9
+[PPTEST] PASS lobby/walk (5100 ms)
+[PPTEST] PASS lobby/exhibit (4151 ms)
+[PPTEST] PASS lobby/pages (3950 ms)
+[PPTEST] PASS lobby/match (9000 ms)
+[PPTEST] PASS taunt/schedule (7151 ms)
+[PPTEST]   taunt/clips: taunts/broken.ogg was skipped: it is cut off | taunts/twin.ogg was skipped: it is the same sound as boing.ogg
+[PPTEST] PASS taunt/clips (4952 ms)
+[PPTEST]   remains/bodies: estimate (0.5690496188567948, -0.11880632082880993, 7.787322985351665)
+[PPTEST] FAIL remains/bodies : java.lang.AssertionError: accepted and passed on
+[PPTEST]   remains/tight: slides to (0.29005619468868815, 0.1599999999999966, 3.9693573233216313)
+[PPTEST] PASS remains/tight (4095 ms)
+[PPTEST]   view/example: 62 reports, 77 bytes each
+[PPTEST] PASS view/example (230 ms)
+[PPTEST] FAIL view/lifecycle : java.lang.AssertionError: java.util.NoSuchElementException: No value present
+[PPTEST]   view/invented: an honest claim: 60.0
+[PPTEST]   view/invented: camera beyond any boom: 0.0
+[PPTEST]   view/invented: back turned: 0.0
+[PPTEST]   view/invented: through a wall: 0.0
+[PPTEST]   view/invented: camera put in front of the wall: 0.0
+[PPTEST]   view/invented: over the wall by a camera that is not walled in: 60.0
+[PPTEST] PASS view/invented (118 ms)
+[PPTEST] FAIL view/cost : java.lang.AssertionError: java.util.NoSuchElementException: No value present
+[PPTEST] FAIL scenario/furnace : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/infection : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/away : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/phases : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/practice : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/stacking : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/solo : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/maps : java.lang.AssertionError: closed
+[PPTEST]   scenario/fairness: the seeker received {ClientboundPlayerInfoUpdatePacket=1, ClientboundRemoveEntitiesPacket=28, ClientboundRotateHeadPacket=11, ClientboundSectionBlocksUpdatePacket=3, ClientboundSetEntityDataPacket=56, ClientboundSetEntityMotionPacket=2, ClientboundSoundPacket=17, ClientboundTeleportEntityPacket=3, ClientboundUpdateAttributesPacket=1, Pos=60, Rot=1}
+[PPTEST]   scenario/fairness: and heard [block.grass.fall, block.grass.step, block.gravel.step, entity.player.big_fall, entity.player.splash, entity.player.swim]
+[PPTEST] FAIL scenario/fairness : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/sources : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/restart : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/remains : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/dead : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/taunts : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/pose : java.lang.AssertionError: closed
+[PPTEST] FAIL scenario/config : java.lang.AssertionError: closed
+[PPTEST] FAIL review/first-desk : java.lang.AssertionError: java.lang.AssertionError: paintedprophunt:desk rests until it is needed
+[PPTEST] FAIL review/credits : java.lang.AssertionError: at the desk with empty hands
+[PPTEST] FAIL review/health : java.lang.AssertionError: ordinary health at the desk
+[PPTEST] PASS review/throwing-map (616 ms)
+[PPTEST] SUITE FAIL passed=51 skipped=1 failed=49 [game/rules, game/test-mode, game/two-matches, game/shots, game/modes, game/reconnect, game/sole-seeker, game/last-armed-seeker, game/log, game/host, game/belongings, game/restart, game/wire, form/copy-eligibility, form/lock-timing-and-turns, form/lock-attachments, form/stack-and-stairs, form/hop-onto, form/fit, form/precise-hits, form/humanoid-and-mob, form/moving, form/stand-in, form/unlock-flood, canvas/sink, paint/sync, seeker/no-interaction, remains/bodies, view/lifecycle, view/cost, scenario/furnace, scenario/infection, scenario/away, scenario/phases, scenario/practice, scenario/stacking, scenario/solo, scenario/maps, scenario/fairness, scenario/sources, scenario/restart, scenario/remains, scenario/dead, scenario/taunts, scenario/pose, scenario/config, review/first-desk, review/credits, review/health]
