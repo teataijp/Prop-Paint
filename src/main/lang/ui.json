@@ -110,7 +110,7 @@
  "paintedprophunt.ui.go": "GO FIND THEM!",
  "paintedprophunt.ui.notice.out": "%s is out",
  "paintedprophunt.ui.notice.joins": "%s is out and joins the seekers",
- "paintedprophunt.ui.toast.host": "You are the host. Press %s to set up a match.",
+ "paintedprophunt.ui.toast.host": "You are the host. Press %s for the match panel.",
  "paintedprophunt.ui.taunt": "Taunt in",
  "paintedprophunt.ui.paused": "Paused",
  "paintedprophunt.ui.testing": "Test session",
