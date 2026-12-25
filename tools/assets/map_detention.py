@@ -249,7 +249,7 @@ def scenery():
     m('globe_stand', 9, 11.65, 11.5, 90, 1.4); m('globe_ball', 9, 11.65, 11.5, 90, 1.4, motion=spin(8))
     m('duck', 81.5, 7.01, 11.5, 65); m('solar', 81.5, 18.98, 32, motion=spin(5)); m('board_lines', 11.85, 10.6, 21.02)
     m('hoop', 14, 14.3, 36.03); m('hoop', 14, 14.3, 65.97, 180)
-    m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 7.99, 69.4) for i in range(4)]
+    m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 8.01, 69.4) for i in range(4)]
     for x, z, a in ((48, 68.05, 0), (48, 59.95, 180), (52.05, 64, -90), (43.95, 64, 90)): m('clock_face', x, 32.2, z, a)
     x, z = TREE; m('crown_great', x + 1.5, 19.02, z + 1.5); m('slide', x + 6.09, 8.01, z - 1, -90)
     for i, (x, z, h) in enumerate(OUTER + INNER): m('crown_' + ('orange', 'yellow', 'red')[(i * 7 + i // 3) % 3], x + .5, 7.985 + h, z + .5, 90 * (i % 4), 1.3)
