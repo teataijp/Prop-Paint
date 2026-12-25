@@ -136,9 +136,13 @@ final class TourForms implements Tour.Scenario {
         });
         try {
             if (spawned[0]) t.log(name + " is not part of the arena, spawned one"); t.ticks(5);
-            Vec3 c = t.get(e::position), feet = t.get(() -> { for (int i = 0; i < 16; i++) { BlockPos q = BlockPos.containing(c.x + Math.sin(i * Math.PI / 8) * 2, c.y, c.z + Math.cos(i * Math.PI / 8) * 2); if (o.free(o.level(), q, 2)) return Vec3.atBottomCenterOf(q); } return c.add(2, 0, 0); });
-            o.place(a, feet, c.add(0, .7, 0));
-            String key = o.copyAt(a, t.get(() -> e.getBoundingBox().getCenter()));
+            if (!o.form(a).equals("humanoid")) { t.run(() -> Services.forms.unlock(o.of(a))); o.tap(a, "r"); }
+            String key = ""; // it strolls, so a click can miss
+            for (int n = 0; n < 5 && !key.equals("entity/minecraft:" + name); n++) {
+                Vec3 at = t.get(e::position), feet = t.get(() -> { for (int i = 0; i < 16; i++) { BlockPos q = BlockPos.containing(at.x + Math.sin(i * Math.PI / 8) * 2, at.y, at.z + Math.cos(i * Math.PI / 8) * 2); if (o.free(o.level(), q, 2)) return Vec3.atBottomCenterOf(q); } return at.add(2, 0, 0); });
+                o.place(a, feet, at.add(0, .7, 0)); Vec3 mid = t.get(() -> e.getBoundingBox().getCenter()); a.op("aim", mid.x, mid.y, mid.z); mid = t.get(() -> e.getBoundingBox().getCenter()); key = o.copyAt(a, mid);
+            }
+            Vec3 c = t.get(e::position);
             t.check(key.equals("entity/minecraft:" + name), "copied a " + name + ", wearing " + key);
             t.check(t.get(e::isAlive), "the original lives");
             Vec3 me = t.get(() -> o.p(a).position()), mid = me.add(t.get(e::position)).scale(.5).add(0, t.get(() -> (double) Services.forms.height(BodyView.of(o.p(a)))) / 2, 0), side = me.subtract(c).cross(new Vec3(0, 1, 0)).normalize();
