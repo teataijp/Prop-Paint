@@ -21,6 +21,7 @@ import com.paintedprophunt.paint.PaintNet.Reason;
 import com.paintedprophunt.paint.PaintNet.Relation;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Authoritative paint. An editor opens a numbered session on one painting (own form, or a partner's after they accepted) and sends actions in
@@ -47,7 +49,7 @@ public final class PaintServer implements PaintService, GameListener {
     private PaintServer() {}
 
     /** Work per painter and tick in pixels, with a burst reserve. A 32 pixel brush crossing a face eight times per tick stays below it. */
-    private static final int WORK_PER_TICK = 131_072, WORK_RESERVE = 4 * WORK_PER_TICK;
+    private static final int WORK_PER_TICK = 131_072, WORK_RESERVE = 2 * WORK_PER_TICK;
     /** Queue limits per painter. Honest clients keep at most 400 actions or 200 kB unanswered. */
     private static final int MAX_QUEUE = 2048, MAX_QUEUE_BYTES = 1 << 20;
     /** All forms of one participant together. A full block is 6 * 4096 pixels. */
@@ -55,7 +57,7 @@ public final class PaintServer implements PaintService, GameListener {
     private static final int MAX_FORMS = 256, MAX_BODY_FACES = 160;
     /** All histories of one artist together. */
     private static final long MAX_HISTORY = 16L << 20;
-    private static final int PACKET = 16_000, SCAN_PER_TICK = 64 * 4096, RESYNC_COOLDOWN = 20, REQUEST_TICKS = 600, ASK_AGAIN_TICKS = 200, MAX_REQUESTS = 8;
+    private static final int PACKET = 16_000, COPY_PER_TICK = 64 * 4096, RESYNC_COOLDOWN = 20, REQUEST_TICKS = 600, ASK_AGAIN_TICKS = 200, MAX_REQUESTS = 8;
 
     /** One painting. */
     private static final class Work {
@@ -74,6 +76,11 @@ public final class PaintServer implements PaintService, GameListener {
     }
     /** Something received: an open, a close, or an action with its number. */
     private record Item(int session, int seq, PaintAction action, PaintNet.Open open) {}
+    private static final class Stream {
+        final int handle, revision; final long pixels; final PaintCodec.Tiles tiles;
+        boolean started;
+        Stream(int handle, Painting copy) { this.handle = handle; revision = copy.revision; pixels = copy.pixels(); tiles = new PaintCodec.Tiles(copy); }
+    }
     private static final class Painter {
         final UUID id;
         Session session;
@@ -83,9 +90,10 @@ public final class PaintServer implements PaintService, GameListener {
         // snapshots on their way to this player
         final LinkedHashSet<Integer> wanted = new LinkedHashSet<>();
         final Map<Integer, Long> served = new HashMap<>();
-        int streaming = -1, streamRevision;
-        PaintCodec.Tiles tiles;
-        boolean started, indexed;
+        final Set<Integer> sending = new LinkedHashSet<>();
+        ArrayDeque<Stream> streams = new ArrayDeque<>();
+        CompletableFuture<List<PaintNet.Chunk>> job;
+        boolean indexed;
         Painter(UUID id) { this.id = id; }
     }
 
@@ -94,7 +102,7 @@ public final class PaintServer implements PaintService, GameListener {
     private final Map<UUID, Painter> painters = new LinkedHashMap<>();
     private final Set<UUID> frozen = new HashSet<>();
     private int nextHandle = 1;
-    private long tick;
+    private long tick, nanos;
     // collaboration: owner -> artist
     private final Map<UUID, Map<UUID, Long>> requests = new HashMap<>();
     private final Map<UUID, Map<UUID, String>> grants = new HashMap<>();
@@ -130,7 +138,7 @@ public final class PaintServer implements PaintService, GameListener {
     private void drop(Collection<Work> gone) { if (!gone.isEmpty()) broadcast(new PaintNet.Drop(gone.stream().mapToInt(w -> w.handle).toArray())); }
 
     private void clearAll() {
-        for (Painter a : painters.values()) { end(a, Reason.RESET); a.wanted.clear(); a.served.clear(); a.tiles = null; a.streaming = -1; }
+        for (Painter a : painters.values()) { end(a, Reason.RESET); a.sending.clear(); restart(a); a.wanted.clear(); a.served.clear(); }
         drop(byHandle.values());
         works.clear(); byHandle.clear(); frozen.clear();
         for (var m : List.of(requests, grants)) for (var e : m.entrySet()) { partnersChanged.add(e.getKey()); partnersChanged.addAll(((Map<UUID, ?>) e.getValue()).keySet()); }
@@ -142,6 +150,9 @@ public final class PaintServer implements PaintService, GameListener {
 
     /** Paintings, open editors, queued actions. For tests and diagnostics. */
     public int[] load() { return new int[]{byHandle.size(), (int) painters.values().stream().filter(p -> p.session != null).count(), painters.values().stream().mapToInt(p -> p.queue.size()).sum()}; }
+
+    /** Total time spent on paint since the server started, for performance reports. */
+    public long nanos() { return nanos; }
 
     private Work work(UUID player, String form) { Map<String, Work> m = works.get(player); return m == null ? null : m.get(form); }
     private Painter painter(UUID id) { return painters.computeIfAbsent(id, Painter::new); }
@@ -199,6 +210,11 @@ public final class PaintServer implements PaintService, GameListener {
 
     /** Works off the queue in order while this tick's budget lasts. */
     private void pump(Painter a) {
+        long t = System.nanoTime();
+        work(a);
+        nanos += System.nanoTime() - t;
+    }
+    private void work(Painter a) {
         while (!a.queue.isEmpty() && a.budget > 0) {
             Item i = a.queue.poll();
             a.queueBytes -= bytes(i);
@@ -393,12 +409,14 @@ public final class PaintServer implements PaintService, GameListener {
             a.budget = Math.min(WORK_RESERVE, a.budget + WORK_PER_TICK);
             pump(a);
         }
+        long t = System.nanoTime();
         checkPartners();
         for (Painter a : painters.values()) if (a.session != null) { Reason r = allowed(a.id, a.session); if (r != Reason.NONE) end(a, r); }
         for (Participant p : game().all()) if (p.player() != null) { Painter a = painter(p.id); if (!a.indexed) { a.indexed = true; index(p); } }
         flush();
         for (Painter a : painters.values()) answer(a);
         stream();
+        nanos += System.nanoTime() - t;
     }
 
     private void broadcast(CustomPacketPayload payload) { for (Participant p : game().all()) { ServerPlayer sp = p.player(); if (sp != null) Net.to(sp, payload); } }
@@ -458,52 +476,73 @@ public final class PaintServer implements PaintService, GameListener {
         if (participant(sp) == null || r.handles().length > 256) return;
         Painter a = painter(sp.getUUID());
         List<Integer> unknown = new ArrayList<>();
-        for (int h : r.handles()) if (!byHandle.containsKey(h)) unknown.add(h); else { if (h == a.streaming) { a.streaming = -1; a.tiles = null; } a.wanted.add(h); }
+        for (int h : r.handles()) if (!byHandle.containsKey(h)) unknown.add(h); else { if (a.sending.contains(h)) restart(a); a.wanted.add(h); }
         if (!unknown.isEmpty()) Net.to(sp, new PaintNet.Drop(unknown.stream().mapToInt(i -> i).toArray()));
     }
 
-    /** At most one part per viewer and tick, and a common limit on compressed pixels, so joiners never cost the server a noticeable tick. */
+    /** Compressing runs on the worker pool from private copies; the server thread only copies pixels and sends finished parts, about PACKET bytes per viewer and tick. */
     private void stream() {
-        int scan = SCAN_PER_TICK;
-        List<Painter> order = null;
-        for (Painter a : painters.values()) if (a.tiles != null || !a.wanted.isEmpty()) { if (order == null) order = new ArrayList<>(); order.add(a); }
-        if (order == null) return;
-        java.util.Collections.rotate(order, (int) (tick % order.size()));
-        for (Painter a : order) {
-            if (scan <= 0) return;
+        for (Painter a : painters.values()) {
+            if (a.job == null && a.wanted.isEmpty()) continue;
             Participant p = game().get(a.id);
             ServerPlayer sp = p == null ? null : p.player();
             if (sp == null) continue;
-            FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.buffer(1024));
-            int sent = 0;
-            // several small paintings fit into one tick
-            while (scan > 0 && sent < PACKET) {
-                if (a.tiles == null && !next(a)) break;
-                b.clear();
-                while (!a.tiles.done() && b.readableBytes() < PACKET - sent && scan > 0) scan -= a.tiles.next(b);
-                byte[] d = new byte[b.readableBytes()];
-                b.readBytes(d);
-                sent += d.length + 16;
-                boolean last = a.tiles.done();
-                Net.to(sp, new PaintNet.Chunk(a.streaming, a.streamRevision, !a.started, last, d));
-                a.started = true;
-                if (last) { a.served.put(a.streaming, tick); a.streaming = -1; a.tiles = null; }
+            if (a.job != null) {
+                if (!a.job.isDone()) continue;
+                List<PaintNet.Chunk> done = a.job.isCompletedExceptionally() ? List.of() : a.job.join();
+                if (done.isEmpty()) restart(a);
+                a.job = null;
+                for (PaintNet.Chunk c : done) {
+                    if (byHandle.containsKey(c.handle())) Net.to(sp, c);
+                    if (c.last()) { a.sending.remove(c.handle()); a.served.put(c.handle(), tick); }
+                }
             }
+            collect(a);
+            if (a.streams.isEmpty()) continue;
+            ArrayDeque<Stream> work = a.streams;
+            a.job = CompletableFuture.supplyAsync(() -> compress(work), Util.backgroundExecutor());
         }
     }
 
-    private boolean next(Painter a) {
-        for (Iterator<Integer> it = a.wanted.iterator(); it.hasNext(); ) {
+    /** Copies the next wanted paintings; edits go on while the parts travel. */
+    private void collect(Painter a) {
+        long pixels = 0;
+        for (Stream s : a.streams) pixels += s.pixels;
+        for (Iterator<Integer> it = a.wanted.iterator(); it.hasNext() && pixels < COPY_PER_TICK; ) {
             int h = it.next();
             Work w = byHandle.get(h);
             if (w == null) { it.remove(); continue; } // the drop was already sent
             Long before = a.served.get(h);
             if (before != null && tick - before < RESYNC_COOLDOWN) continue;
             it.remove();
-            Painting copy = w.ledger.painting.copy(); // edits go on while the parts travel
-            a.streaming = h; a.streamRevision = copy.revision; a.tiles = new PaintCodec.Tiles(copy); a.started = false;
-            return true;
+            Stream s = new Stream(h, w.ledger.painting.copy());
+            pixels += s.pixels;
+            a.streams.add(s); a.sending.add(h);
         }
-        return false;
+    }
+
+    /** Throws away what is under way and starts those paintings again. */
+    private static void restart(Painter a) {
+        a.job = null; a.streams = new ArrayDeque<>();
+        a.wanted.addAll(a.sending); a.sending.clear();
+    }
+
+    /** Worker thread. The queue belongs to this job until it is finished. */
+    private static List<PaintNet.Chunk> compress(ArrayDeque<Stream> queue) {
+        List<PaintNet.Chunk> out = new ArrayList<>();
+        ByteBuf b = Unpooled.buffer(1024);
+        int sent = 0;
+        while (sent < PACKET && !queue.isEmpty()) {
+            Stream s = queue.peek();
+            b.clear();
+            while (!s.tiles.done() && b.readableBytes() < PACKET - sent) s.tiles.next(b);
+            byte[] d = new byte[b.readableBytes()];
+            b.readBytes(d);
+            sent += d.length + 16;
+            out.add(new PaintNet.Chunk(s.handle, s.revision, !s.started, s.tiles.done(), d));
+            s.started = true;
+            if (s.tiles.done()) queue.poll();
+        }
+        return out;
     }
 }

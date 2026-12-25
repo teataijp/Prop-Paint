@@ -248,6 +248,8 @@ public final class PaintCoreTest {
             for (int i = 0; i < 2000; i++) { int[] p = new int[14]; for (int k = 0; k < 14; k++) p[k] = r.nextInt(64); l.apply(A, i / 20, stroke(0xFF000000 | i, 8, p)); }
             if (warm == 2) System.out.println("server cost per tick of dragging: " + (System.nanoTime() - t) / 2000 / 1000.0 + " us");
         }
+        PaintLedger big = new PaintLedger();
+        for (int i = 0; i < 40; i++) { long t = System.nanoTime(); big.apply(A, i, new PaintOp.Fill(7, 512, 512, 0xFF000000 | i)); if (i == 39) System.out.println("largest fill 512x512: " + (System.nanoTime() - t) / 1000 + " us"); }
         long t = System.nanoTime(); byte[] z = PaintCodec.encode(l.painting);
         System.out.println("encode one busy 64x64 face: " + (System.nanoTime() - t) / 1000 + " us, " + z.length + " bytes");
     }
