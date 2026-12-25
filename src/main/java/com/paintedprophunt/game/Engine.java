@@ -8,6 +8,7 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -311,8 +312,9 @@ public final class Engine implements GameService, Match.World {
         if (role == Role.HIDER) { p.wasHider = true; billing.add(p.id); if (!finals.containsKey(p.id) || match.testing()) { finals.remove(p.id); p.survivedTicks = -1; } }
         ServerPlayer sp = p.player();
         if (sp != null) {
-            safely("place " + p.name, () -> { Baggage.strip(sp, GameType.ADVENTURE); Baggage.move(sp, arena.level(), at); });
-            p.frozen = paused() ? at.pos() : null;
+            MapService.Spot spot = near(sp, arena.level(), arena.waiting().contains(at.pos()) ? arena.waiting() : arena.play(), at, role == Role.SEEKER ? 1.5f : 0.5f);
+            safely("place " + p.name, () -> { Baggage.strip(sp, GameType.ADVENTURE); Baggage.move(sp, arena.level(), spot); });
+            p.frozen = paused() ? spot.pos() : null;
         } else if (p.standin != null) {
             float k = role == Role.SEEKER ? 1.5f : 0.5f;
             p.standin.setPose(net.minecraft.world.entity.Pose.STANDING);
@@ -478,12 +480,27 @@ public final class Engine implements GameService, Match.World {
         arena = null; tester = null; billing.clear(); finals.clear(); resultBytes = List.of();
     }
 
+    private static MapService.Spot seat(ServerPlayer sp, MapService.Desk d) { return near(sp, d.level(), d.bounds(), d.spawn(), 1); }
+
+    /** The spot itself, or the nearest free place around it on the same floor, so nobody appears inside somebody else. scale: size of the body to come. */
+    private static MapService.Spot near(ServerPlayer sp, ServerLevel l, AABB bounds, MapService.Spot s, float scale) {
+        var size = net.minecraft.world.entity.EntityType.PLAYER.getDimensions().scale(scale);
+        for (int i = 0; i < 80; i++) {
+            double r = 1.1 * Math.max(1, scale) * Math.sqrt(i), a = i * 2.39996; // sunflower spacing
+            Vec3 at = s.pos().add(Math.cos(a) * r, 0, Math.sin(a) * r);
+            AABB box = size.makeBoundingBox(at);
+            if (i > 0 && (!bounds.contains(at) || !l.noCollision(box) || l.noCollision(box.move(0, -.1, 0)))) continue;
+            if (l.players().stream().noneMatch(q -> q != sp && !q.isSpectator() && q.getBoundingBox().inflate(.15, 0, .15).intersects(box))) return new MapService.Spot(at, s.yaw());
+        }
+        return s;
+    }
+
     private void toDesk(Person p) {
         ServerPlayer sp = p.player();
         MapService.Desk d = Services.maps.desk();
         safely("unlock", () -> { Services.forms.unlock(p); Services.seekers.unequip(p); });
         Baggage.strip(sp, GameType.ADVENTURE);
-        if (d != null) Baggage.move(sp, d.level(), d.spawn());
+        if (d != null) Baggage.move(sp, d.level(), seat(sp, d));
         Services.forms.resetForm(p);
     }
 
@@ -588,7 +605,7 @@ public final class Engine implements GameService, Match.World {
         safely("return " + p.name, () -> {
             MapService.Desk d = Services.maps.desk();
             if (match.phase() != Phase.LOBBY && arena != null) Baggage.move(sp, arena.level(), arena.safe());
-            else if (d != null) Baggage.move(sp, d.level(), d.spawn());
+            else if (d != null) Baggage.move(sp, d.level(), seat(sp, d));
         });
         guard(l -> l.sync(p));
     }
