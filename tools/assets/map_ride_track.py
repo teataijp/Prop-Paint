@@ -16,8 +16,15 @@ def path(step=1.25):
     bend = np.cross(np.roll(d, 2, 0), np.roll(d, -2, 0))[:, 1] / 4; bend = sum(np.roll(bend, k) for k in range(-3, 4)) / 7; lean = np.clip(bend * 2.6, -.55, .55); lean = np.where(p[:, 1] < 9.6, 0, lean); u = np.cross(r, d)
     R = r * np.cos(lean)[:, None] + u * np.sin(lean)[:, None]; U = np.cross(R, d); return p, R, U
 def bents(every=6):
-    """(x, z, beam height, right x, right z) of the trestles standing in the water."""
-    p, R, U = path(); out = []
-    for i in range(2, len(p), every):
-        r = np.array([R[i][0], R[i][2]]); r /= np.linalg.norm(r); out.append((float(p[i][0]), float(p[i][2]), float(p[i][1] - .95), float(r[0]), float(r[1])))
+    """(x, z, beam height, right x, right z, foot height) of the trestles. Low enough to clear the spine on slopes and in banked curves; on the sea bed inside the map, at the surface beyond it."""
+    p, R, U = path(); out = []; n = len(p)
+    for i in range(2, n, every):
+        x, y, z = p[i]; d = p[(i + 1) % n] - p[i - 1]; flat = math.hypot(d[0], d[2]); t = abs(d[1]) / flat; r = np.array([-d[2], 0, d[0]]) / flat; lean = abs(float(R[i][1])); top = y - (.64 * math.hypot(1, t) + .19 * t + .8 * lean + .2)
+        if y < 9.7 and 53 < z < 76: continue                                        # beside the quay the pier carries it
+        reach = 1.05 + .07 * (top - 2) + .4; xs = (x - abs(r[0]) * reach, x + abs(r[0]) * reach); zs = (z - abs(r[2]) * reach, z + abs(r[2]) * reach)
+        if 30 < z < 77 and xs[0] < 91.7: continue                                   # room for the piles of the pier
+        if xs[1] < 95.6 and zs[1] < 95.6: foot = 2.01
+        elif xs[0] > 100.4 or zs[0] > 98.8: foot = 3.9
+        else: continue
+        out.append((float(x), float(z), float(top), float(r[0]), float(r[2]), foot))
     return out

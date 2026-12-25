@@ -42,35 +42,41 @@ def face():
     fl = sum((ball(.62 * cos(tau * i / 7), .62 * sin(tau * i / 7), 0, .36, porcelain('#fffaf0'), rz=.16, seg=8, rings=4) for i in range(7)), Mesh()) + ball(0, 0, .1, .36, P(GOLD), rz=.25, seg=8, rings=4)
     m += (hat + tube(curve([(1.2, .6, 1.4), (1.6, 2.2, 1.9), (1.2, 3.3, 2.2)], 3), .1, P(LEAF), 5) + fl.at(1.2, 3.5, 2.25)).rot('z', -9).at(1.1, 14.75, 0)
     o = head.buffer(.02).exterior; at = [o.interpolate(d) for d in np.arange(0, o.length, 1.05)]
-    m += dots([(q.x, q.y, T_ - .25) for q in at if q.y > .6 and math.hypot(q.x, (q.y - 8.3)) > 6.2 and not (abs(q.x) > 6.3 and q.y > 7) and q.y < 14.4], .13)
-    return m.solid((-7, 6.2, -T_, 7, 15.2, T_), (-6, 0, -T_, -3.5, 6.2, T_), (3.5, 0, -T_, 6, 6.2, T_))
+    m += dots([(q.x, q.y, T_ - .25) for q in at if q.y > .6 and grin.distance(q) > .6 and math.hypot(q.x, (q.y - 8.3)) > 6.2 and not (abs(q.x) > 6.3 and q.y > 7) and q.y < 14.4], .13)
+    body = []
+    for k in range(15):
+        band = head.intersection(rect(-9, k, 9, k + 1))
+        for q in band.geoms if hasattr(band, 'geoms') else [band]:
+            if q.area > .1: x0, _, x1, _ = q.bounds; body.append((x0 + .12, k, -T_, x1 - .12, k + 1, T_))
+    m.solid(*body, (-.6, 14.9, -1.6, 2.9, 17.6, 1.6))
+    for s in (-1, 1): m.solid((min(7. * s, 8.7 * s), 7.2, -1.1, max(7. * s, 8.7 * s), 12.6, 1.1))
+    return m
 
 # ---------------------------------------------------------------- ferris wheel. Origin in the hub, axis z.
-RW = 13.
+RW, RZ = 13., 1.68
 def wheel():
     m = Mesh(); white, red = P(CREAM), P(RED)
-    for z in (-1.35, 1.35):
+    for z in (-RZ, RZ):
         A = [(RW * cos(tau * (i + .5) / 24), RW * sin(tau * (i + .5) / 24), z) for i in range(24)]; m += tube(A, .19, white, 4, closed=True); B_ = [(x * .62, y * .62, z) for x, y, _ in A]; m += tube(B_, .12, P(TEAL), 4, closed=True)
         for i in range(12):
             a = tau * i / 12; c, s = cos(a), sin(a); m += tube([(1.2 * c, 1.2 * s, z), (RW * c, RW * s, z)], .16, red if i % 2 else white, 4)
-            b, d = tau * (i + .5) / 12, .62 * RW; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .07, white, 4); b = tau * (i - .5) / 12; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .07, white, 4)
-        sg = 1 if z > 0 else -1; star = [((2.9 if i % 2 == 0 else 1.45) * sin(tau * i / 16), (2.9 if i % 2 == 0 else 1.45) * cos(tau * i / 16)) for i in range(16)]; st = extrude(star, .22, P(GOLD), bevel=.08) + extrude(ell(0, 0, 1.15, 1.15, 5), .34, P(RED), bevel=.1) + dots([(2.25 * sin(tau * i / 8), 2.25 * cos(tau * i / 8), .25) for i in range(8)], .12); m += st.at(0, 0, 1.45) if sg > 0 else st.rot('y', 180).at(0, 0, -1.45)
+            b, d = tau * (i + .5) / 12, .62 * RW; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .085, white, 4); b = tau * (i - .5) / 12; m += tube([(d * c, d * s, z), (RW * cos(b), RW * sin(b), z)], .07, white, 4)
+        sg = 1 if z > 0 else -1; star = [((2.9 if i % 2 == 0 else 1.45) * sin(tau * i / 16), (2.9 if i % 2 == 0 else 1.45) * cos(tau * i / 16)) for i in range(16)]; st = extrude(star, .22, P(GOLD), bevel=.08) + extrude(ell(0, 0, 1.15, 1.15, 5), .3, P(RED), bevel=.1).at(0, 0, .04) + dots([(2.25 * sin(tau * i / 8), 2.25 * cos(tau * i / 8), .25) for i in range(8)], .12); m += st.at(0, 0, RZ + .13) if sg > 0 else st.rot('y', 180).at(0, 0, -RZ - .13)
         m += dots([((RW + .02) * cos(tau * i / 48), (RW + .02) * sin(tau * i / 48), z + sg * .24) for i in range(48)], .11).drop(lambda c, n: n[2] * sg < -.9); m += dots([(r * cos(tau * i / 12), r * sin(tau * i / 12), z + sg * .19) for i in range(12) for r in (4.4, 6, 9.6, 11.2)], .09)
-    for i in range(12): a = tau * i / 12; m += cylinder(.09, 2.7, metal(), 6).rot('x', 90).at((RW - .05) * cos(a), (RW - .05) * sin(a), -1.35)
-    return m + cylinder(.55, 3.6, iron(), 10, bevel=.08).rot('x', 90).at(0, 0, -1.8)
+    return m + cylinder(.55, 5.06, iron(), 10, bevel=.08).rot('x', 90).at(0, 0, -2.53)
 def gondola(col):
     """Hangs from its origin."""
     c = P(col).band(P(CREAM), -1.75, -1.6); tub = lathe([(.98, -1.45), (1.08, -1.6), (.95, -2.1), (.6, -2.4), (0, -2.45)], [P(GOLD), c, P(col), P(GOLD)], 10); ins = lathe([(0, -2.15), (.88, -2.15), (.94, -1.45)], wood('#9a6a3c'), 10).flip()
     roof = lathe([(0, -.05), (.5, -.2), (1.25, -.55), (1.25, -.68)], [P(col), P(col).stripes(P(CREAM), 5), P(GOLD)], 10); under = disc(1.25, P(CREAM), 10, up=False, y=-.68)
-    return tub + ins + roof + under + sum((cylinder(.05, 1.05, brass(), 4).at(.85 * cos(a), -1.6, .85 * sin(a)) for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)), Mesh()) + dots([(1.27 * cos(tau * i / 10), -.62, 1.27 * sin(tau * i / 10)) for i in range(10)], .06) + ball(0, .02, 0, .14, brass(), seg=6, rings=4)
+    return tub + ins + roof + under + sum((cylinder(.05, 1.05, brass(), 4).at(.85 * cos(a), -1.6, .85 * sin(a)) for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)), Mesh()) + dots([(1.27 * cos(tau * i / 10), -.605, 1.27 * sin(tau * i / 10)) for i in range(10)], .06) + cylinder(.08, 2.98, iron(), 6).rot('x', 90).at(0, 0, -1.49)
 HUB = 18.69
 def legs():
-    """Two A frames, feet on the ground at x -9 and 9, z -3 and 3."""
-    m = Mesh(); st = P(TEAL).worn(P('#17605f'), .3); at = lambda x, z, t, s: (x * (1 - t), .3 + (HUB - .3) * t, z + (2.05 * s - z) * t); q = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]
+    """Two A frames, feet on the ground at x -9 and 9, z -3.7 and 3.7."""
+    m = Mesh(); st = P(TEAL).worn(P('#17605f'), .3); at = lambda x, z, t, s: (x * (1 - t), .3 + (HUB - .3) * t, z + (2.92 * s - z) * t); q = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]
     for s in (-1, 1):
-        z = 3. * s
+        z = 3.7 * s
         for x in (-9., 9.): m += sweep(q(.3), [at(x, z, 0, s), at(x, z, 1, s)], st, up=(0, 0, 1)) + box(1.3, .45, 1.3, iron(), .06).at(x, 0, z); m.solid((x - .65, 0, z - .65, x + .65, 3.2, z + .65))
-        m += sweep(q(.14), [at(-9., z, .5, s), at(9., z, .5, s)], st, up=(0, 1, 0)) + extrude(ell(0, 0, .95, .95, 3), .5, iron(), bevel=.1).at(0, HUB, 1.8 if s > 0 else -2.3)
+        m += sweep(q(.14), [at(-9., z, .5, s), at(9., z, .5, s)], st, up=(0, 1, 0)) + extrude(ell(0, 0, .95, .95, 3), .5, iron(), bevel=.1).at(0, HUB, 2.55 if s > 0 else -3.05)
         for x in (-9, 9): m += dots([(p[0], p[1], p[2] + .36 * s) for p in (at(x, z, t, s) for t in np.linspace(.12, .9, 11))], .1)
     return m
 
@@ -126,6 +132,7 @@ def tent_roof():
         a0, a1 = tau * i / n, tau * (i + 1) / n; g = [[at(a1, t), at(a0, t)] for t in T_]; mat = red if i % 2 else cream; q = surf(g, mat, 1); q = q if q.f[-1].normal()[1] > 0 else q.flip(); m += q; m += q.map(lambda p: np.column_stack([p[:, 0] * (1 - .1 / np.maximum(.3, np.abs(p[:, 0]))), p[:, 1] - .12, p[:, 2]])).flip()
         c = (a0 + a1) / 2; x0, x1 = np.array(at(a0, 1)), np.array(at(a1, 1)); w = np.linalg.norm(x1 - x0); v = extrude(unary_union([rect(-w / 2, -.1, w / 2, .1), ell(0, -.1, w / 2, .75, 4).intersection(rect(-9, -2, 9, 0))]), .08, P(GOLD) if i % 2 else P(TEAL)); mid = (x0 + x1) / 2; m += v.rot('y', 90 - math.degrees(c)).at(*mid) ; m += dot((x0[0], x0[1] + .05, x0[2]), .13)
     for z in (-5, 5): m += lathe([(0, 1.3), (.3, 1.0), (.62, .3), (.62, -.3)], P(GOLD), 10).at(0, peak - .1, z); m += cylinder(.08, 3.4, P(CREAM), 6).at(0, peak, z) + flag(2.4, 1.3, P(RED if z > 0 else TEAL).stripes(P(CREAM), 5, axis='v')).at(.06, peak + 1.9, z)
+    for z in (-5, 5): m += cylinder(.3, 2.2, P(GOLD), 8).at(0, 15.01, z)
     m += cord((0, peak + .3, -5), (0, peak + .3, 5), .8, P(CREAM), .04, 10, 4) + dots(sag((0, peak + .2, -5), (0, peak + .2, 5), .8, 12)[1:-1], .13)
     return m
 
@@ -133,23 +140,22 @@ def tent_roof():
 # ---------------------------------------------------------------- coaster
 def coaster_path():
     import importlib.util; s = importlib.util.spec_from_file_location('ride_track', ROOT + '/tools/assets/map_ride_track.py'); t = importlib.util.module_from_spec(s); s.loader.exec_module(t); return t
-def track(pts, right, ups, i0, i1, o):
-    """Pieces between two samples, relative to o."""
-    m = Mesh(); I = list(range(i0, i1 + 1)); n = len(pts); p = lambda k, a, b: tuple(pts[k % n] + right[k % n] * a + ups[k % n] * b - o); rail_ = P('#e4483a'); spine = P(CREAM)
-    for a in (-.6, .6): m += tube([p(k, a, 0) for k in I], .1, rail_, 4, up=(0, 1, 0))
-    m += sweep([(-.17, -.2), (.17, -.2), (.17, .2), (-.17, .2)], [p(k, 0, -.42) for k in I], spine, up=(0, 1, 0))
-    for k in I[:-1]:
-        a, b = np.array(p(k, -.78, -.16)), np.array(p(k, .78, -.16)); m += sweep([(-.09, -.07), (.09, -.07), (.09, .07), (-.09, .07)], [a, b], wood('#8a5a34'), up=tuple(ups[k % n]))
+def track(p, R, U, o):
+    """The whole closed track in one piece, relative to o."""
+    m = Mesh(); I = range(len(p)); q = lambda k, a, b: tuple(p[k] + R[k] * a + U[k] * b - o)
+    for a in (-.6, .6): m += tube([q(k, a, 0) for k in I], .1, P('#e4483a'), 4, closed=True, up=(0, 1, 0))
+    m += sweep([(-.17, -.2), (.17, -.2), (.17, .2), (-.17, .2)], [q(k, 0, -.42) for k in I], P(CREAM), closed=True, up=(0, 1, 0)); w = wood('#8a5a34')
+    for k in I: m += sweep([(-.09, -.07), (.09, -.07), (.09, .07), (-.09, .07)], [np.array(q(k, -.78, -.16)), np.array(q(k, .78, -.16))], w, up=tuple(U[k]))
     return m
 def bents(T_, o_all):
-    """Trestles from the water to the track, two splayed legs with cross braces."""
+    """Trestles from the sea bed to the track, two splayed legs with cross braces."""
     m = Mesh(); w = P(CREAM); q = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]
-    for (x, z, top, rx, rz) in T_:
-        r = np.array([rx, 0, rz]); c = np.array([x, 0, z]); foot = 3.91; n = max(1, round((top - foot) / 5)); sp = 1.05 + .07 * (top - foot); P_ = lambda s, t: c + r * s * (sp + (1.05 - sp) * t) + V(0, foot + (top - foot) * t, 0)
+    for (x, z, top, rx, rz, foot) in T_:
+        r = np.array([rx, 0, rz]); c = np.array([x, 0, z]); n = max(1, round((top - foot) / 5)); sp = 1.05 + .07 * (top - foot); P_ = lambda s, t: c + r * s * (sp + (1.05 - sp) * t) + V(0, foot + (top - foot) * t, 0)
         m += sweep(q(.16), [c - r * 1.4 + V(0, top, 0), c + r * 1.4 + V(0, top, 0)], w, up=(0, 1, 0))
-        for s in (-1, 1): m += sweep(q(.15), [P_(s, 0), P_(s, .995)], w, up=(rz, 0, -rx))
+        for s in (-1, 1): m += tube([P_(s, .02), P_(s, .995)], .19, w, 4) + box(.7, .5, .7, stone('#8a8478'), .05).at(*P_(s, 0))
         for k in range(n):
-            a, b = k / n, (k + 1) / n; m += tube([P_(-1, a), P_(1, b)], .07, w, 4)
+            a, b = k / n, (k + 1) / n; m += tube([P_(-1, a + .05), P_(1, b)], .07, w, 4)
             if k: m += tube([P_(-1, a), P_(1, a)], .08, w, 4)
     return m.at(*[-v for v in o_all])
 def car(col, nose=False):
@@ -164,12 +170,12 @@ def car(col, nose=False):
 def train(): return (car(RED, True).at(3.75, 0, 0) + sum((car(c).at(1.25 - 2.5 * i, 0, 0) for i, c in enumerate((GOLD, TEAL, RED))), Mesh()) + sum((box(.4, .08, .2, iron()).at(2.45 - 2.5 * i, .22, 0) for i in range(3)), Mesh())).solid((-4.8, .1, -.7, 5.6, .75, .7))
 
 # ---------------------------------------------------------------- supporting pieces
-def awning(col):
-    """5 wide, hangs on a wall at y 0, reaches 1.55 out, 1 down."""
+def awning(col, w):
+    """w wide, hangs on a wall at y 0, reaches 1.5 out, 1 down; an iron stay every five blocks."""
     a, b = fabric(col), fabric(CREAM); m = Mesh(); pr = [(0, 0), (.55, -.12), (1.1, -.36), (1.5, -.72)]
-    for i in range(10):
-        x = -2.5 + i * .5; mt = b if i % 2 else a; q = surf([[(x, y, z), (x + .5, y, z)] for z, y in pr], mt, 1); q = q if q.f[0].normal()[1] > 0 else q.flip(); m += q + q.at(0, -.03, 0).flip() + extrude(unary_union([rect(x, -.86, x + .5, -.7), ell(x + .25, -.86, .25, .14, 3).intersection(rect(-9, -2, 9, -.86))]), .05, mt).at(0, 0, 1.47)
-    return m + sum((tube([(x, -.95, .02), (x, -.7, 1.44)], .035, iron(), 4) for x in (-2.45, 2.45)), Mesh())
+    for i in range(w * 2):
+        x = -w / 2 + i * .5; mt = b if i % 2 else a; q = surf([[(x, y, z), (x + .5, y, z)] for z, y in pr], mt, 1); q = q if q.f[0].normal()[1] > 0 else q.flip(); m += q + q.at(0, -.03, 0).flip() + extrude(unary_union([rect(x, -.86, x + .5, -.7), ell(x + .25, -.86, .25, .14, 3).intersection(rect(-99, -2, 99, -.86))]), .05, mt).at(0, 0, 1.47)
+    X = lambda x: min(max(x, .06 - w / 2), w / 2 - .06); return m + sum((tube([(X(x), -.95, .04), (X(x), -.7, 1.44)], .035, iron(), 4) for x in np.arange(-w / 2, w / 2 + .1, 5)), Mesh())
 def parasol(col):
     m = cylinder(.06, 3.6, P(CREAM), 6)
     for i in range(12): m += lathe([(0, 3.9), (.9, 3.62), (1.75, 3.15)], P(col) if i % 2 else P(CREAM), 1, arc=30, phase=30 * i, crease=80) + lathe([(1.75, 3.15), (1.77, 2.95)], P(CREAM) if i % 2 else P(col), 1, arc=30, phase=30 * i)
@@ -177,7 +183,7 @@ def parasol(col):
 def cannon():
     """Clown cannon, aims up along +z. 3.4 long."""
     b = lathe([(.0, 3.1), (.36, 3.1), (.42, 3.3), (.62, 3.3), (.62, 3.0), (.5, 2.9), (.62, .7), (.5, .1), (0, -.05)], [P(INK), P(INK), P(GOLD), P(GOLD), P(GOLD), P(RED).stripes(P(CREAM), 9, axis='v'), P(RED), P(GOLD)], 12).rot('x', 52).at(0, 1.0, -1.0); m = b
-    for s in (-1, 1): m += (torus(.78, .11, P(TEAL), 14, 5).rot('x', 90) + sum((box(.09, 1.5, .09, P(GOLD)).at(0, -.75, 0).rot('z', 45 * i) for i in range(4)), Mesh()) + extrude(ell(0, 0, .2, .2, 3), .2, P(RED)).at(0, 0, -.1)).rot('y', 90).at(.85 * s, .88, -.1)
+    for s in (-1, 1): m += (torus(.78, .11, P(TEAL), 14, 5).rot('x', 90) + sum((box(.09, 1.5, .09 + .014 * i, P(GOLD)).at(0, -.75, 0).rot('z', 45 * i) for i in range(4)), Mesh()) + extrude(ell(0, 0, .2, .2, 3), .2, P(RED)).at(0, 0, -.1)).rot('y', 90).at(.85 * s, .88, -.1)
     m += tube(curve([(0, .4, -1.3), (.2, .25, -1.8), (.1, .5, -2.1)], 3), .05, rope(), 5) + dot((.1, .55, -2.1), .1, neon('#ffa53a')) + box(1.5, .18, .3, wood()).at(0, .8, -.1)
     return m.solid((-.95, 0, -1.4, .95, 1.6, .9), (-.6, 1.3, .3, .6, 2.9, 1.6))
 def rowboat(col):
@@ -213,15 +219,13 @@ def deckchair(col):
     m += box(.8, .06, .06, w).at(0, 1.1, -.48) + box(.72, .06, .06, w).at(0, .58, .28)
     return m + sheet(lambda a, t: ((a - .5) * .64, 1.12 - .56 * t - .34 * sin(t * pi), -.46 + .74 * t), 2, 5, fabric(col).stripes(fabric(CREAM), 2))
 def coaster():
-    """Track in five pieces plus the timber between the posts; each piece knows where it stands."""
-    t = coaster_path(); p, R, U = t.path(); n = len(p); out = {}; k = 5
-    for j in range(k): a, b = n * j // k, n * (j + 1) // k; o = np.round(p[(a + b) // 2]); out['track_%d' % j] = (track(p, R, U, a, b, o), o)
-    spots = [q for q in t.bents() if q[2] > 5.5 and not (91 < q[0] < 93 and 52 < q[1] < 76)]
+    """The track and the trestles in three pieces; each piece knows where it stands."""
+    t = coaster_path(); p, R, U = t.path(); o = np.round(p.mean(0)); out = dict(track=(track(p, R, U, o), o)); spots = t.bents()
     for j in range(3): l = spots[len(spots) * j // 3:len(spots) * (j + 1) // 3]; o = np.round([l[len(l) // 2][0], 9, l[len(l) // 2][1]]); out['timber_%d' % j] = (bents(l, o), o)
     return out
 
 HERO = dict(face=(face, 'face', 3000), wheel=(wheel, 'wheel', 3000), legs=(legs, 'wheel', 1500), gondola_red=(lambda: gondola(RED), 'gondola', 600), gondola_teal=(lambda: gondola(TEAL), 'gondola', 600), gondola_gold=(lambda: gondola(GOLD), 'gondola', 600), carousel_ride=(carousel_ride, 'carousel', 3000), carousel_top=(carousel_top, 'carousel_top', 2000),
-            tent_roof=(tent_roof, 'tent', 2500), train=(train, 'train', 1500), title=(title, 'title', 3000), awning_red=(lambda: awning(RED), 'cloth', 300), parasol_red=(lambda: parasol(RED), 'cloth', 300), parasol_teal=(lambda: parasol(TEAL), 'cloth', 300), deckchair_red=(lambda: deckchair(RED), 'cloth', 200), deckchair_teal=(lambda: deckchair(TEAL), 'cloth', 200),
+            tent_roof=(tent_roof, 'tent', 2500), train=(train, 'train', 1500), title=(title, 'title', 3000), awning=(lambda: awning(RED, 26), 'cloth', 1300), parasol_red=(lambda: parasol(RED), 'cloth', 300), parasol_teal=(lambda: parasol(TEAL), 'cloth', 300), deckchair_red=(lambda: deckchair(RED), 'cloth', 200), deckchair_teal=(lambda: deckchair(TEAL), 'cloth', 200),
             cannon=(cannon, 'props', 700), rowboat_red=(lambda: rowboat(RED), 'props', 400), rowboat_teal=(lambda: rowboat(TEAL), 'props', 400), lighthouse=(lighthouse, 'far', 500), sailboat=(lambda: sailboat(ORANGE), 'far', 500), horizon=(horizon, 'sky', 2000))
 def sea():
     """Open water beyond the blocks to the horizon: a ring of large quads with its own coarse texture. Map coordinates, y 0 is the surface."""
@@ -259,7 +263,7 @@ def main():
     for n, (f, sh, bud) in HERO.items():
         if not want or sh in sheets: k.add(n, f(), PROPS.get(n), sheet=sh, budget=bud, ground=n.startswith(('face', 'legs', 'train', 'cannon', 'rowboat', 'deckchair', 'parasol')))
     if not want or 'track' in want:
-        c = coaster(); [k.add(n, m, sheet='track' if n[1] == 'r' else 'timber', budget=3000, ground=False) for n, (m, o) in c.items()]; json.dump({n: [float(v) for v in o] for n, (m, o) in c.items()}, open(ROOT + '/tools/assets/map_ride_pieces.json', 'w'))
+        c = coaster(); [k.add(n, m, sheet='track' if n[1] == 'r' else 'timber', budget=3400, ground=False) for n, (m, o) in c.items()]; json.dump({n: [float(v) for v in o] for n, (m, o) in c.items()}, open(ROOT + '/tools/assets/map_ride_pieces.json', 'w'))
     k.write()
     for n in k.items: # a thousandth of a block and a hundredth of a texel are enough, and a third less to load
         p = ASSETS + '/scenery/last_ride/%s.json' % n; d = json.load(open(p)); f = lambda v, q: int(v) if float(v).is_integer() else round(v, q)

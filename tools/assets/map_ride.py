@@ -195,14 +195,14 @@ MAP = {
 HUB = [46.5, 27.7, 78.5]
 def M(mesh, x, y, z, yaw=0, scale=1, **motion): return dict(mesh='last_ride/' + mesh, pos=[x, y, z], yaw=yaw, **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {}))
 def scenery():
-    l = [M('face', 46.5, 9.01, 27.5, 180), M('title', 46.5, 15.4, 14.02, 0, .5), M('tent_roof', *(TENT[0] + .5, 9, TENT[1])), M('cannon', 84.5, 10.01, 44.5, 90), M('train', 92.1, 9.25, 65, 90),
-         M('carousel_ride', CAR[0], 9.52, CAR[1], type='spin', axis='y', degrees_per_second=14), M('carousel_top', CAR[0], 9.1, CAR[1], type='spin', axis='y', degrees_per_second=14),
+    l = [M('face', 46.5, 9.01, 27.5, 180), M('title', 46.5, 15.4, 14.02, 0, .5), M('tent_roof', *(TENT[0] + .5, 9, TENT[1])), M('cannon', 84.5, 10.01, 44.5, 90), M('train', 92.1, 9.335, 65, 90),
+         M('carousel_ride', CAR[0], 9.505, CAR[1], type='spin', axis='y', degrees_per_second=14), M('carousel_top', CAR[0], 9.1, CAR[1], type='spin', axis='y', degrees_per_second=14),
          M('legs', HUB[0], 9.01, HUB[2]), M('wheel', *HUB, type='spin', axis='z', degrees_per_second=5), M('sea', 48, 3.86, 48, 0, 4), M('horizon', 48, 0, 48, 0, 4), M('dusk', 48, 0, 48, 0, 4), M('glitter', 48, 3.95, 48, 0, 4)]
     l += [M('gondola_' + ('red', 'gold', 'teal')[i % 3], *HUB, type='orbit', axis='z', degrees_per_second=5, radius=13, phase=round(i / 12, 4)) for i in range(12)]
     l += [M(n, *o) for n, o in json.load(open(HERE + '/map_ride_pieces.json')).items()]
-    l += [M('awning_red', 65.5 + 5 * i + .5, 14.95, 13.02) for i in range(5)]
-    for i, x in enumerate((12.5, 18.5, 24.5)): l += [M('parasol_' + ('red', 'teal', 'red')[i], x, 5.01, 68.5), M('deckchair_' + ('teal', 'red', 'teal')[i], x - .9, 5.01, 70, 20), M('deckchair_' + ('teal', 'red', 'teal')[i], x + .9, 5.01, 70, -20)] if x < 24 else []
-    l += [M('rowboat_' + c, x, 4.96, 75, 90 * 0) for c, x in (('red', 11.5), ('teal', 14.5), ('red', 17.5))]
+    l += [M('awning', 76, 14.95, 13.015)]
+    for i, x in enumerate((12.5, 18.5, 24.5)): l += [M('parasol_' + ('red', 'teal', 'red')[i], x, 5.01, 68.5), M('deckchair_' + ('teal', 'red', 'teal')[i], x - .9, 4.985, 70, 20), M('deckchair_' + ('teal', 'red', 'teal')[i], x + .9, 4.985, 70, -20)] if x < 24 else []
+    l += [M('rowboat_' + c, x, 4.92, 75, 0) for c, x in (('red', 11.5), ('teal', 14.5), ('red', 17.5))]
     l += [M('lighthouse', -46, 4.4, 118, 30), M('sailboat', -34, 3.6, 62, 110, 1.6), M('sailboat', 58, 3.6, 136, 60, 1.6)]
     return l
 def TX(t, x, y, z, yaw=0, size=1., color='#f4ead2', outline='#2b2440', style='bold', **k): return dict(text=t, pos=[x, y, z], yaw=yaw, size=size, style=style, color=color, outline=outline, **k)
