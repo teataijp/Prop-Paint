@@ -1,0 +1,98 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/map-last-ride+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:17:03Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/map-last-ride: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/map-last-ride: /paint set map paintedprophunt:last_ride -> map is now paintedprophunt:last_ride.
+[PPTEST]   tour/map-last-ride: /paint start -> 
+[PPTEST]   tour/map-last-ride: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/map-last-ride: from the desk to the spawns 8837 ms
+[PPTEST]   tour/map-last-ride: STEP OK prepare 8851 ms
+[PPTEST]   tour/map-last-ride: offset (0.0, 80.0, 0.0)
+[PPTEST]   tour/map-last-ride: shot hider-0 brightness=124 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-3 brightness=117 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-6 brightness=136 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-9 brightness=136 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-12 brightness=124 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-15 brightness=137 varied=99%
+[PPTEST]   tour/map-last-ride: STEP OK spawns 17708 ms
+[PPTEST]   tour/map-last-ride: shot court brightness=138 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW court things=46 quads=101880 calls=22 us=27539 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1342.99
+[PPTEST]   tour/map-last-ride: shot huts brightness=123 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW huts things=46 quads=75420 calls=6 us=15066 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1358.00
+[PPTEST]   tour/map-last-ride: shot stalls brightness=130 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW stalls things=46 quads=83148 calls=10 us=16180 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1373.00
+[PPTEST]   tour/map-last-ride: shot plaza brightness=119 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW plaza things=46 quads=100156 calls=22 us=24305 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1392.00
+[PPTEST]   tour/map-last-ride: shot plaza_back brightness=116 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW plaza_back things=46 quads=90592 calls=14 us=12962 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1410.35
+[PPTEST]   tour/map-last-ride: shot carousel brightness=117 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW carousel things=46 quads=80168 calls=7 us=15194 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1427.06
+[PPTEST]   tour/map-last-ride: shot tent_out brightness=108 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW tent_out things=46 quads=87410 calls=15 us=11213 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1442.01
+[PPTEST]   tour/map-last-ride: shot tent brightness=104 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW tent things=46 quads=86262 calls=14 us=20561 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1459.00
+[PPTEST]   tour/map-last-ride: shot tent2 brightness=93 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW tent2 things=46 quads=90387 calls=17 us=18952 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1475.00
+[PPTEST]   tour/map-last-ride: shot avenue brightness=120 varied=97%
+[PPTEST]   tour/map-last-ride: VIEW avenue things=46 quads=86095 calls=13 us=20537 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1492.00
+[PPTEST]   tour/map-last-ride: shot head brightness=119 varied=96%
+[PPTEST]   tour/map-last-ride: VIEW head things=46 quads=101309 calls=21 us=24043 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1511.72
+[PPTEST]   tour/map-last-ride: shot quay brightness=120 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW quay things=46 quads=86262 calls=14 us=17480 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1528.95
+[PPTEST]   tour/map-last-ride: shot quay2 brightness=132 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW quay2 things=46 quads=84756 calls=11 us=16286 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1543.99
+[PPTEST]   tour/map-last-ride: shot beach brightness=136 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW beach things=46 quads=77083 calls=10 us=19796 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1557.00
+[PPTEST]   tour/map-last-ride: shot beach2 brightness=115 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW beach2 things=46 quads=104087 calls=23 us=26135 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1575.00
+[PPTEST]   tour/map-last-ride: shot theatre brightness=52 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW theatre things=46 quads=82548 calls=9 us=11758 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1590.00
+[PPTEST]   tour/map-last-ride: shot theatre_out brightness=97 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW theatre_out things=46 quads=82253 calls=10 us=11903 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1603.73
+[PPTEST]   tour/map-last-ride: shot seaside brightness=135 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW seaside things=46 quads=101880 calls=22 us=34454 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1623.09
+[PPTEST]   tour/map-last-ride: shot prone brightness=109 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW prone things=46 quads=84636 calls=12 us=17173 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1643.01
+[PPTEST]   tour/map-last-ride: shot hider_sea brightness=109 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW hider_sea things=46 quads=84677 calls=10 us=19068 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1659.00
+[PPTEST]   tour/map-last-ride: shot hider_head brightness=107 varied=98%
+[PPTEST]   tour/map-last-ride: VIEW hider_head things=46 quads=80052 calls=11 us=13195 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1672.00
+[PPTEST]   tour/map-last-ride: shot hider_beach brightness=118 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW hider_beach things=46 quads=76547 calls=9 us=16955 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1685.00
+[PPTEST]   tour/map-last-ride: shot edge brightness=112 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW edge things=46 quads=93257 calls=13 us=22928 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1701.00
+[PPTEST]   tour/map-last-ride: shot overview brightness=115 varied=68%
+[PPTEST]   tour/map-last-ride: VIEW overview things=46 quads=105506 calls=24 us=39046 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1724.00
+[PPTEST]   tour/map-last-ride: shot overview2 brightness=116 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW overview2 things=46 quads=105019 calls=23 us=29957 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1747.00
+[PPTEST]   tour/map-last-ride: shot preview brightness=119 varied=99%
+[PPTEST]   tour/map-last-ride: VIEW preview things=46 quads=104453 calls=22 us=24837 waiting=0 baked=55 buffers=24 textures=20 models=58 clock=1769.00
+[PPTEST]   tour/map-last-ride: STEP OK views 22522 ms
+[PPTEST]   tour/map-last-ride: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/map-last-ride: shot seeker-released brightness=119 varied=99%
+[PPTEST]   tour/map-last-ride: shot hider-during-hunt brightness=138 varied=99%
+[PPTEST]   tour/map-last-ride: STEP OK hunt 9217 ms
+[PPTEST]   tour/map-last-ride: PERF court frames=42 avgMs=72.9 p50Ms=71.9 p95Ms=85.5 p99Ms=91.6 maxMs=91.6
+[PPTEST]   tour/map-last-ride: PERF huts frames=75 avgMs=40.3 p50Ms=40.4 p95Ms=50.4 p99Ms=53.9 maxMs=53.9
+[PPTEST]   tour/map-last-ride: PERF stalls frames=71 avgMs=43.2 p50Ms=43.3 p95Ms=50.7 p99Ms=53.5 maxMs=53.5
+[PPTEST]   tour/map-last-ride: PERF plaza frames=50 avgMs=61.1 p50Ms=60.7 p95Ms=72.4 p99Ms=73.3 maxMs=73.3
+[PPTEST]   tour/map-last-ride: PERF plaza_back frames=58 avgMs=52.7 p50Ms=52.2 p95Ms=66.2 p99Ms=72.5 maxMs=72.5
+[PPTEST]   tour/map-last-ride: PERF carousel frames=64 avgMs=47.4 p50Ms=47.2 p95Ms=58.0 p99Ms=60.6 maxMs=60.6
+[PPTEST]   tour/map-last-ride: STEP OK cost 22216 ms
+[PPTEST]   tour/map-last-ride: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/map-last-ride: STEP OK cleanup 305 ms
+[PPTEST]   tour/map-last-ride: AFTER things=30 quads=16566 calls=64 us=6368 waiting=0 baked=56 buffers=49 textures=57 models=26 clock=2493.00
+[PPTEST]   tour/map-last-ride: STEP OK nothing-left 2042 ms
+[PPTEST]   tour/map-last-ride: Actor glErrors={} heapMb=560
+[PPTEST]   tour/map-last-ride: Camera glErrors={} heapMb=880
+[PPTEST]   tour/map-last-ride: STEP OK gl-errors 141 ms
+[PPTEST]   tour/map-last-ride: TOUR ok=6 skipped=0 failed=[]
+[PPTEST] PASS tour/map-last-ride (129599 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
