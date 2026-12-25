@@ -20,7 +20,14 @@ public final class TauntFolder {
     public record Clip(UUID id, String name, byte[] data) {}
     public record Pool(List<Clip> clips, List<String> messages) { public static final Pool EMPTY = new Pool(List.of(), List.of()); }
 
-    public static Pool read(Path dir) {
+    /** What the server's owner allows, at most the limits above. */
+    public record Limits(int clips, int bytes, int total, double seconds) {
+        static final Limits HARD = new Limits(MAX_CLIPS, MAX_BYTES, MAX_TOTAL, MAX_SECONDS);
+        public Limits { clips = Math.min(clips, MAX_CLIPS); bytes = Math.min(bytes, MAX_BYTES); total = Math.min(total, MAX_TOTAL); seconds = Math.min(seconds, MAX_SECONDS); }
+    }
+
+    public static Pool read(Path dir) { return read(dir, Limits.HARD); }
+    public static Pool read(Path dir, Limits max) {
         List<String> notes = new ArrayList<>();
         Map<UUID, Clip> clips = new LinkedHashMap<>();
         if (!Files.isDirectory(dir)) return Pool.EMPTY;
@@ -39,14 +46,14 @@ public final class TauntFolder {
             if (!names.add(low)) { notes.add(say + "was skipped: another file has the same name"); continue; }
             try {
                 byte[] d;
-                try (InputStream in = Files.newInputStream(p)) { d = in.readNBytes(MAX_BYTES + 1); }
-                if (d.length > MAX_BYTES) throw new OggVorbis.Bad("is larger than " + (MAX_BYTES >> 10) + " KB");
+                try (InputStream in = Files.newInputStream(p)) { d = in.readNBytes(max.bytes + 1); }
+                if (d.length > max.bytes) throw new OggVorbis.Bad("is larger than " + (max.bytes >> 10) + " KB");
                 OggVorbis.Info i = OggVorbis.check(d);
-                if (i.seconds() > MAX_SECONDS) throw new OggVorbis.Bad(String.format(Locale.ROOT, "is %.1f seconds long, the limit is %.0f", i.seconds(), MAX_SECONDS));
+                if (i.seconds() > max.seconds) throw new OggVorbis.Bad(String.format(Locale.ROOT, "is %.1f seconds long, the limit is %s", i.seconds(), max.seconds == Math.rint(max.seconds) ? "" + (int) max.seconds : "" + max.seconds));
                 Clip c = new Clip(id(d), clean(file.substring(0, file.length() - 4)), d), twin = clips.get(c.id);
                 if (twin != null) throw new OggVorbis.Bad("is the same sound as " + twin.name + ".ogg");
-                if (clips.size() >= MAX_CLIPS) throw new OggVorbis.Bad("is one too many, the limit is " + MAX_CLIPS + " files");
-                if (total + d.length > MAX_TOTAL) throw new OggVorbis.Bad("does not fit, all files together may have " + (MAX_TOTAL >> 20) + " MB");
+                if (clips.size() >= max.clips) throw new OggVorbis.Bad("is one too many, the limit is " + max.clips + " files");
+                if (total + d.length > max.total) throw new OggVorbis.Bad("does not fit, all files together may have " + (max.total >= 1 << 20 ? (max.total >> 20) + " MB" : (max.total >> 10) + " KB"));
                 total += d.length;
                 clips.put(c.id, c);
             } catch (OggVorbis.Bad e) { notes.add(say + "was skipped: it " + e.getMessage()); }

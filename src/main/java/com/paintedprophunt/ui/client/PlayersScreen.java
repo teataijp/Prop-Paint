@@ -62,4 +62,5 @@ final class PlayersScreen extends PaperScreen {
             Ui.text(g, note, r.x() + 25 + Ui.width(n, Type.BOLD) + 5, r.y() + 8, Type.HAND, Ui.INK_SOFT);
         }
     }
+    @Override UiBox sheet() { return at.panel; }
 }

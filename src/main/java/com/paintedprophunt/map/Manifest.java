@@ -87,7 +87,7 @@ public record Manifest(String id, String name, String description, int minPlayer
         int min = 2, max = 64;
         if (!desk) {
             id = n.text("id", null, 128); if (!id.isEmpty() && (id.indexOf(':') < 1 || ResourceLocation.tryParse(id) == null)) n.bad("id", "must look like author:my_map, lower case letters, digits, _ - . only");
-            name = n.text("name", null, 48); description = n.text("description", "", 400); preview = n.text("preview", "", 200); if (!preview.isEmpty()) path(n, "preview", preview, ".png");
+            name = n.text("name", null, 48); description = n.text("description", "", 400); preview = n.text("preview", null, 200); if (!preview.isEmpty()) path(n, "preview", preview, ".png");
             Node p = n.child("players", true); if (p != null) { p.only("min", "max"); min = p.integer("min", 2, 2, 64); max = p.integer("max", 64, 2, 64); if (min > max) n.bad("players", "min is larger than max"); }
         }
         List<Piece> pieces = n.list("pieces", true, MAX_PIECES, e -> { e.only("file", "origin"); String file = e.text("file", null, 200); path(e, "file", file, ".nbt"); return new Piece(file, BlockPos.containing(e.vec("origin", Vec3.ZERO))); });

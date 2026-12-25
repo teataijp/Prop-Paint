@@ -122,7 +122,7 @@ public final class ResultsScreen extends PaperScreen {
         float yaw = (t * 32 + index * 47) % 360;
         boolean real = mc() != null;
         if (real) { g.flush(); Lighting.setupForEntityInInventory(); }
-        ClientServices.forms.draw(k, s.appearance(), s.player(), s.painting(), p, g.bufferSource(), LightTexture.FULL_BRIGHT, yaw, t * 20);
+        ClientServices.forms.draw(k, s.appearance(), s.player(), s.painting(), p, g.bufferSource(), LightTexture.FULL_BRIGHT, yaw, t * 20, s.pose());
         if (real) { g.flush(); Lighting.setupFor3DItems(); }
         p.popPose();
     }

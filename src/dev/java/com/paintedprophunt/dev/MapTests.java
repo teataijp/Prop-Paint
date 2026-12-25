@@ -208,6 +208,7 @@ public final class MapTests {
         bad(root, "garbage", json, new byte[]{1, 2, 3, 4, 5}, png, o -> {});
         bad(root, "cut", json, java.util.Arrays.copyOf(nbt, nbt.length / 2), png, o -> {});
         bad(root, "picture", json, nbt, new byte[100], o -> {});
+        bad(root, "nopicture", json, nbt, png, o -> o.remove("preview"));
         bad(root, "dragon", json, nbt, png, o -> o.getAsJsonObject("dressing").getAsJsonArray("mobs").get(0).getAsJsonObject().addProperty("type", "minecraft:ender_dragon"));
         Path broken = root.resolve("broken"); Files.createDirectories(broken); Files.writeString(broken.resolve("map.json"), "{ \"format\": 1, ");
         Files.createDirectories(root.resolve("empty"));
@@ -216,7 +217,7 @@ public final class MapTests {
         try {
             List<String> all = t.get(() -> Services.maps.reload()); for (String s : all) t.log(s);
             Map<String, String> want = Map.ofEntries(Map.entry("version", "format 9"), Map.entry("missing", "missing piece"), Map.entry("escape", "not allowed"), Map.entry("inside", "is inside a block"), Map.entry("outside", "outside the play area"), Map.entry("tight", "inside a block"), Map.entry("huge", "too large"), Map.entry("typo", "spawnz is not a known field"),
-                    Map.entry("nodoor", "doors is empty"), Map.entry("hole", "not closed"), Map.entry("window", "view into the play area"), Map.entry("command", "not allowed in a map"), Map.entry("modded", "unknown blocks: othermod:thing"), Map.entry("garbage", "cannot be read"), Map.entry("cut", "cannot be read"), Map.entry("picture", "not a PNG"), Map.entry("dragon", "cannot be used"),
+                    Map.entry("nopicture", "preview is missing"), Map.entry("nodoor", "doors is empty"), Map.entry("hole", "not closed"), Map.entry("window", "view into the play area"), Map.entry("command", "not allowed in a map"), Map.entry("modded", "unknown blocks: othermod:thing"), Map.entry("garbage", "cannot be read"), Map.entry("cut", "cannot be read"), Map.entry("picture", "not a PNG"), Map.entry("dragon", "cannot be used"),
                     Map.entry("broken", "not valid JSON"), Map.entry("empty", "map.json is missing"), Map.entry("twin", "already used"), Map.entry("link", "link that leaves"));
             want.forEach((k, v) -> t.check(all.stream().anyMatch(s -> s.startsWith("folder " + k + ":") && s.contains(v)), k + " is reported with \"" + v + "\""));
             t.check(all.size() == want.size(), "one sentence each, nothing else: " + all.size());

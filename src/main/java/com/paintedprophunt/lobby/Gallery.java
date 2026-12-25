@@ -2,6 +2,7 @@ package com.paintedprophunt.lobby;
 
 import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
+import com.paintedprophunt.api.FinalPose;
 import com.paintedprophunt.api.Snapshot;
 import com.paintedprophunt.core.paint.PaintCodec;
 import com.paintedprophunt.core.paint.Painting;
@@ -27,7 +28,7 @@ public final class Gallery extends SavedData {
     /** The paintings of one exhibition together. Beyond it further works are kept as plain shapes; ordinary ones take a few KB each. */
     public static final int MAX_WORKS = 64, MAX_BYTES = 32 << 20;
     /** paint is PaintCodec.encode; nobody changes the array. */
-    public record Work(UUID player, String name, Appearance look, long survived, double view, boolean survivor, byte[] paint) {}
+    public record Work(UUID player, String name, Appearance look, long survived, double view, boolean survivor, byte[] paint, FinalPose pose) {}
 
     /** Grows with every exhibition, across restarts. 0 = nothing was ever shown. */
     public int serial;
@@ -44,7 +45,7 @@ public final class Gallery extends SavedData {
             if (out.size() == MAX_WORKS) break;
             byte[] paint = PaintCodec.encode(s.painting());
             if ((sum += paint.length) > MAX_BYTES) { PaintedPropHunt.LOG.warn("The painting of {} does not fit into the gallery any more ({} bytes)", s.name(), paint.length); sum -= paint.length; paint = PaintCodec.encode(new Painting()); }
-            out.add(new Work(s.player(), s.name(), s.appearance(), s.survivedTicks(), s.viewTicks(), s.survivor(), paint));
+            out.add(new Work(s.player(), s.name(), s.appearance(), s.survivedTicks(), s.viewTicks(), s.survivor(), paint, s.pose()));
         }
         return List.copyOf(out);
     }
@@ -56,20 +57,22 @@ public final class Gallery extends SavedData {
         for (Work w : works) {
             CompoundTag c = new CompoundTag();
             c.putUUID("player", w.player); c.putString("name", w.name); c.put("look", write(w.look)); c.putLong("survived", w.survived); c.putDouble("view", w.view); c.putBoolean("survivor", w.survivor); c.putByteArray("paint", w.paint);
+            FinalPose p = w.pose;
+            if (!p.equals(FinalPose.NONE)) { c.putFloat("head", p.headTurn()); c.putFloat("pitch", p.pitch()); c.putFloat("limb", p.limb()); c.putFloat("stride", p.stride()); }
             l.add(c);
         }
         t.put("works", l); t.putInt("serial", serial); t.putInt("page", page);
         return t;
     }
 
-    static Gallery read(CompoundTag t, HolderLookup.Provider r) {
+    public static Gallery read(CompoundTag t, HolderLookup.Provider r) {
         Gallery g = new Gallery(); List<Work> l = new ArrayList<>();
         g.serial = t.getInt("serial"); g.page = Math.max(0, t.getInt("page"));
         for (Tag x : t.getList("works", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) x;
             try {
                 byte[] paint = c.getByteArray("paint"); PaintCodec.decode(paint); // a damaged file must not reach the clients
-                l.add(new Work(c.getUUID("player"), c.getString("name"), look(c.getCompound("look")), c.getLong("survived"), c.getDouble("view"), c.getBoolean("survivor"), paint));
+                l.add(new Work(c.getUUID("player"), c.getString("name"), look(c.getCompound("look")), c.getLong("survived"), c.getDouble("view"), c.getBoolean("survivor"), paint, new FinalPose(c.getFloat("head"), c.getFloat("pitch"), c.getFloat("limb"), c.getFloat("stride")))); // zeros in older files
             } catch (RuntimeException e) { PaintedPropHunt.LOG.warn("One work of the gallery cannot be read: {}", e.toString()); }
         }
         g.works = List.copyOf(l);

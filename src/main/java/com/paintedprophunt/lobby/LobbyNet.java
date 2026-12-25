@@ -2,6 +2,7 @@ package com.paintedprophunt.lobby;
 
 import com.paintedprophunt.PaintedPropHunt;
 import com.paintedprophunt.api.Appearance;
+import com.paintedprophunt.api.FinalPose;
 import com.paintedprophunt.api.MapService.Spot;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,11 +36,11 @@ public final class LobbyNet {
         @Override public Type<Show> type() { return TYPE; }
     }
     /** One work without its paint, of which bytes follow in slices. */
-    public record Entry(int serial, int index, UUID player, String name, Appearance look, long survived, double view, boolean survivor, int bytes) implements CustomPacketPayload {
+    public record Entry(int serial, int index, UUID player, String name, Appearance look, long survived, double view, boolean survivor, int bytes, FinalPose pose) implements CustomPacketPayload {
         public static final Type<Entry> TYPE = new Type<>(PaintedPropHunt.id("lobby/work"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> CODEC = StreamCodec.of((b, v) -> {
-            b.writeVarInt(v.serial); b.writeVarInt(v.index); b.writeUUID(v.player); b.writeUtf(v.name, 64); Appearance.CODEC.encode(b, v.look); b.writeVarLong(v.survived); b.writeDouble(v.view); b.writeBoolean(v.survivor); b.writeVarInt(v.bytes);
-        }, b -> new Entry(b.readVarInt(), b.readVarInt(), b.readUUID(), b.readUtf(64), Appearance.CODEC.decode(b), b.readVarLong(), b.readDouble(), b.readBoolean(), b.readVarInt()));
+            b.writeVarInt(v.serial); b.writeVarInt(v.index); b.writeUUID(v.player); b.writeUtf(v.name, 64); Appearance.CODEC.encode(b, v.look); b.writeVarLong(v.survived); b.writeDouble(v.view); b.writeBoolean(v.survivor); b.writeVarInt(v.bytes); FinalPose.CODEC.encode(b, v.pose);
+        }, b -> new Entry(b.readVarInt(), b.readVarInt(), b.readUUID(), b.readUtf(64), Appearance.CODEC.decode(b), b.readVarLong(), b.readDouble(), b.readBoolean(), b.readVarInt(), FinalPose.CODEC.decode(b)));
         @Override public Type<Entry> type() { return TYPE; }
     }
     public record Paint(int serial, int index, int offset, byte[] data) implements CustomPacketPayload {

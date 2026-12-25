@@ -50,6 +50,12 @@ final class MobForm extends Form {
         d.setPos(to);
     }
 
+    /** Puts the cycle exactly there. Vanilla only offers steps, and later takes back the part of the last one that lies ahead of the frame. */
+    private static void walk(net.minecraft.world.entity.WalkAnimationState w, Motion m) {
+        float step = m.limb + m.stride * (1 - m.partial) - w.position();
+        w.setSpeed(m.stride); w.update(step, 1); w.setSpeed(m.stride);
+    }
+
     private static void face(Entity d, float yaw, float headYaw, float pitch) {
         d.setYRot(yaw); d.yRotO = yaw; d.setXRot(pitch); d.xRotO = pitch;
         if (d instanceof LivingEntity l) { l.yBodyRot = l.yBodyRotO = yaw; l.yHeadRot = l.yHeadRotO = headYaw; l.hurtTime = l.deathTime = 0; }
@@ -59,7 +65,10 @@ final class MobForm extends Form {
         out.on.clear();
         Entity d = m.dummy != null ? m.dummy : still;
         if (d == null) return;
-        if (m.dummy == null) d.tickCount = (int) m.age;
+        if (m.dummy == null) {
+            d.tickCount = (int) m.age;
+            if (d instanceof LivingEntity l) walk(l.walkAnimation, m);
+        }
         face(d, m.yaw, m.headYaw, m.pitch); draw(d, out, m.partial, m.yaw);
     }
 

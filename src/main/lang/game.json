@@ -56,5 +56,6 @@
  "paintedprophunt.game.joined_already": "You are already in the session.",
  "paintedprophunt.game.not_in": "You are not in the session.",
  "paintedprophunt.game.left": "You left Painted Prop Hunt. /paint join brings you back.",
- "entity.paintedprophunt.standin": "Disguise"
+ "entity.paintedprophunt.standin": "Disguise",
+ "paintedprophunt.game.invited": "A Painted Prop Hunt session is open. /paint join takes you there."
 }

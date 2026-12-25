@@ -118,7 +118,28 @@ public final class PaintTests {
 
     static Painting server(Client c) { return Services.paint.get(c.me.id, c.me.appearance.formKey()); }
 
+    /** 144 mouse samples per second, seven a tick, in one unbroken drag of 40 ticks over the head of whatever body the bot has. */
+    private static final class Drag implements PerfTests.Painter {
+        private final Map<UUID, int[]> state = new HashMap<>(); // session, sequence, gesture, x, y
+        private int sessions;
+        @Override public void open(Bot b) {
+            Participant p = Services.game.get(b.id()); int[] s = {++sessions, 0, 1, 16, 16}; state.put(b.id(), s);
+            b.send(new PaintNet.Open(s[0], Services.game.matchId(), p.id, p.appearance.formKey()));
+        }
+        @Override public void drag(Bot b, int tick) {
+            int[] s = state.get(b.id()); if (s == null) return;
+            int[] pts = new int[16]; pts[0] = s[3]; pts[1] = s[4];
+            for (int i = 1; i < 8; i++) { double a = (tick * 7 + i) * .13 + b.id().hashCode() % 7; pts[i * 2] = (int) (16 + 13 * Math.cos(a)); pts[i * 2 + 1] = (int) (16 + 13 * Math.sin(a * 1.7)); }
+            s[3] = pts[14]; s[4] = pts[15];
+            List<PaintAction> l = new ArrayList<>(); l.add(new PaintAction.Draw(s[2], new PaintOp.Stroke(HEAD, 32, 32, 0xFF000000 | (tick * 7919 & 0xFFFFFF), 3, pts))); if (tick % 40 == 39) l.add(new PaintAction.End(s[2]++));
+            b.send(new PaintNet.Edit(s[0], Services.game.matchId(), s[1] + 1, l)); s[1] += l.size();
+        }
+        @Override public long accepted(Bot b) { Participant p = Services.game.get(b.id()); Painting g = p == null ? null : Services.paint.get(p.id, p.appearance.formKey()); return g == null ? 0 : g.revision; }
+    }
+    private static final int HEAD = SurfaceId.of("head/0/north");
+
     public static void register() {
+        PerfTests.painter = new Drag();
         DevMod.add("paint/live", PaintTests::live);
         DevMod.add("paint/refusals", PaintTests::refusals);
         DevMod.add("paint/freeze", PaintTests::freeze);

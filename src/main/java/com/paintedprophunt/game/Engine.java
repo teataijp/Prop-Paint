@@ -26,7 +26,6 @@ import java.util.function.Consumer;
  */
 public final class Engine implements GameService, Match.World {
     public static final Engine INSTANCE = new Engine();
-    static final int GRACE = 60 * 20;
 
     private final List<GameListener> listeners = new CopyOnWriteArrayList<>();
     private final RandomSource random = RandomSource.create();
@@ -62,9 +61,11 @@ public final class Engine implements GameService, Match.World {
     // ------------------------------------------------------------------ server life
 
     void started(MinecraftServer s) {
-        server = s; store = Store.of(s);
+        server = s;
+        for (String bad : Config.reload()) PaintedPropHunt.LOG.warn(bad);
+        store = Store.of(s);
         preset = Services.maps.isPresetWorld(s);
-        wantOpen = preset || store.open; openTries = 0;
+        wantOpen = preset && Config.now().autoOpen() || store.open; openTries = 0;
         if (wantOpen) safely("desk", () -> Services.maps.desk()); // nobody is here yet who would notice the pause
     }
 
@@ -85,9 +86,10 @@ public final class Engine implements GameService, Match.World {
         }
         if (Services.maps.desk() == null) return text("no_desk");
         open = true; wantOpen = false;
+        if (!store.open) store.settings = Config.now().lobby();
         store.open = true; store.setDirty();
         if (first != null) { store.out.remove(first.getUUID()); join(first); }
-        for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) if (!store.out.contains(p.getUUID())) join(p);
+        for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) if (arrives(p)) join(p);
         return null;
     }
 
@@ -107,9 +109,13 @@ public final class Engine implements GameService, Match.World {
 
     void login(ServerPlayer p) {
         if (server == null) return;
-        if (open && !store.out.contains(p.getUUID())) join(p);
+        if (open && arrives(p)) join(p);
+        else if (open && !store.out.contains(p.getUUID())) p.sendSystemMessage(text("invited"));
         else if (Baggage.held(p) && !wantOpen) safely("restore " + p.getScoreboardName(), () -> Baggage.restore(p));
     }
+
+    /** Whoever was in the session, by their stored belongings or their seat, always comes back to it. */
+    private boolean arrives(ServerPlayer p) { return !store.out.contains(p.getUUID()) && (Config.now().arriveAtLogin() || preset || Baggage.held(p) || people.containsKey(p.getUUID())); }
 
     /** Enters or re-enters the session. */
     void join(ServerPlayer who) {
@@ -171,7 +177,7 @@ public final class Engine implements GameService, Match.World {
         if (match.phase() == Phase.LOBBY) remove(p);
         else {
             if (p.alive && match.phase().playing()) { p.standin = StandIn.of(sp); sp.serverLevel().addFreshEntity(p.standin); }
-            p.connected = false; p.grace = GRACE; p.frozen = null;
+            p.connected = false; p.grace = Config.now().graceTicks(); p.frozen = null;
             guard(l -> l.left(p));
             safely("close editors", () -> Services.paint.closeEditors(p));
             changed(p);
@@ -282,6 +288,7 @@ public final class Engine implements GameService, Match.World {
             return;
         }
         arena = a;
+        match.resultSeconds = Config.now().resultSeconds();
         match.begin(chosen, tester != null);
     }
 
@@ -367,9 +374,15 @@ public final class Engine implements GameService, Match.World {
         Painting[] art = {null};
         safely("freeze paint", () -> { art[0] = Services.paint.freeze(p); Services.paint.closeEditors(p); });
         Entity b = p.connected ? p.player() : p.standin;
-        Snapshot s = new Snapshot(p.id, p.name, p.appearance, art[0] == null ? new Painting() : art[0], b == null ? 0 : b.getVisualRotationYInDegrees(), survived, Math.clamp(seen[0], 0, survived), survivor);
+        Snapshot s = new Snapshot(p.id, p.name, p.appearance, art[0] == null ? new Painting() : art[0], b == null ? 0 : b.getVisualRotationYInDegrees(), survived, Math.clamp(seen[0], 0, survived), survivor, pose(p, b));
         if (old == null) { finals.put(p.id, s); p.survivedTicks = survived; }
         return s;
+    }
+
+    /** What others saw: a locked body or a block shows neither where its player looks nor how they walked. */
+    private static FinalPose pose(Person p, Entity b) {
+        if (b == null || p.lock.isPresent() || p.appearance.kind() == Appearance.Kind.BLOCK) return FinalPose.NONE;
+        return new FinalPose(b.getYHeadRot() - b.getVisualRotationYInDegrees(), b.getXRot(), p.connected ? p.walk.position() : 0, p.connected ? p.walk.speed() : 0);
     }
 
     @Override public void resolveShot(Participant by, Participant victim, Vec3 hit, Vec3 dir) {
@@ -602,6 +615,7 @@ public final class Engine implements GameService, Match.World {
             if (ticks % 20 == 0) stray(p, sp);
             return;
         }
+        if (p.livingHider() && !paused()) p.stride(sp.position());
         if (p.alive || !match.phase().inMatch()) {
             if (p.frozen != null && paused() && sp.position().distanceToSqr(p.frozen) > 0.0025) { sp.setDeltaMovement(Vec3.ZERO); sp.connection.teleport(p.frozen.x, p.frozen.y, p.frozen.z, sp.getYRot(), sp.getXRot()); }
             return;
