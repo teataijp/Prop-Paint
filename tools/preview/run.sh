@@ -10,6 +10,7 @@ CP="$ROOT/out/classes:$ROOT/src/main/resources:$(cat $MC/compile.cp)"
 [ -n "$SODIUM" ] && CP="$CP:$MC/x/sodium_mod:$MC/x/sodium"
 javac -nowarn -proc:none --enable-preview --release 21 -d "$b/shim" $(find "$b/src" -name '*.java') 2>&1 | grep -v '^Note'
 javac -nowarn -proc:none --enable-preview --source 21 -d "$b/cls" -cp "$b/shim:$CP" "$here"/*.java 2>&1 | grep -vE '^Note|warning|^ .*Unsafe|^ *\^$'
+[ "$1" = pictures ] && set -- pictures "$(realpath -m "$2")"; cd "$b"
 case "$1" in
   mixins) java --enable-preview -cp "$b/cls:$b/shim:$CP" MixinCheck paintedprophunt.render.mixins.json ;;
   *) java --enable-preview -Xmx2500m $OPTS -Djava.awt.headless=true -cp "$b/cls:$b/shim:$CP" Launch "$@" ;;
