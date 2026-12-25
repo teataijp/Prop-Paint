@@ -25,6 +25,8 @@ public final class ClientState {
     /** Ticks until the next forced taunt, -1 when none is scheduled (written by the taunt module). */
     public static int tauntTicks = -1;
     public static MatchSettings settings = MatchSettings.DEFAULT;
+    /** The host pressed Start and the arena is being built; everyone is still in the lobby. */
+    public static boolean loading;
     /** Reasons the match cannot start, shown to the host. */
     public static List<String> startProblems = List.of();
     public static final Map<UUID, BodyView> bodies = new LinkedHashMap<>();
@@ -49,7 +51,7 @@ public final class ClientState {
     public static boolean spectating() { BodyView m = me(); return open && phase.playing() && (m == null || !m.alive()); }
 
     public static void reset() {
-        open = paused = host = operator = testing = practice = false; pauseReason = ""; phase = Phase.LOBBY; matchId = remainingTicks = cooldown = 0; huntTicks = 0;
+        open = paused = host = operator = testing = practice = loading = false; pauseReason = ""; phase = Phase.LOBBY; matchId = remainingTicks = cooldown = 0; huntTicks = 0;
         tauntTicks = ammo = -1; settings = MatchSettings.DEFAULT; startProblems = List.of(); bodies.clear(); results = List.of(); winner = null; maps = List.of();
     }
 }
