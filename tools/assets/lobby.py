@@ -59,7 +59,7 @@ def desk(b):
 
 MAT = (2, 11, 19, 25)
 def practice(b):
-    """Green cutting mat: a wall of materials, a pen with animals, three small groups of cubes and a lot of free floor."""
+    """Green cutting mat: a wall of materials, a pen with animals, two sets of cubes and free floor in the middle."""
     x0, z0, x1, z1 = MAT; y = F
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
@@ -67,15 +67,12 @@ def practice(b):
     # wall of four materials; one cube is missing beside the furnace
     b.fill(4, y, 12, 6, y + 2, 12, 'oak_planks'); b.fill(7, y, 12, 10, y + 2, 12, 'bricks'); b.fill(11, y, 12, 13, y + 1, 12, 'bookshelf'); b.fill(14, y, 12, 17, y + 1, 12, 'stone_bricks')
     b.set(8, y, 12, 'furnace[facing=south,lit=true]'); b.set(9, y, 12, None); b.set(9, y, 11, 'bricks')
-    b.fill(4, y + 3, 12, 6, y + 3, 12, 'oak_slab'); b.set(12, y + 2, 12, 'potted_fern'); b.set(13, y + 2, 12, 'candle[candles=3]'); b.set(16, y + 1, 12, 'chiseled_stone_bricks'); b.set(17, y + 2, 12, 'lantern'); b.set(14, y + 2, 12, 'stone_brick_slab')
-    b.set(5, y + 1, 13, 'oak_trapdoor[facing=south,open=true]'); b.set(15, y + 1, 13, 'stone_button[face=wall,facing=south]')
+    b.fill(4, y + 3, 12, 6, y + 3, 12, 'oak_slab'); b.set(12, y + 2, 12, 'potted_fern'); b.set(17, y + 2, 12, 'lantern')
     # pen
     b.fill(3, TOP, 17, 9, TOP, 23, lambda x, y, z: ramp(h3(x, 1, z), 'grass_block', 'grass_block', 'grass_block', 'moss_block', 'grass_block')); b.walls(3, y, 17, 9, y, 23, 'oak_fence'); b.set(9, y, 20, 'oak_fence_gate[facing=east]'); b.set(4, y, 18, 'hay_block'); b.set(8, y, 22, 'dandelion')
-    # groups: a stall's worth of furniture, steps, colour cubes
+    # two sets: a stall's worth of furniture, colour cubes. The middle of the mat is free
     b.set(17, y, 16, 'barrel[facing=up]'); b.set(18, y, 16, 'crafting_table'); b.set(18, y + 1, 16, 'cake'); b.set(18, y, 17, 'barrel[facing=west]')
-    b.set(12, y, 17, 'oak_stairs[facing=east]'); b.set(13, y, 17, 'oak_planks'); b.set(13, y + 1, 17, 'pumpkin'); b.set(13, y, 18, 'oak_slab')
     b.set(16, y, 21, 'red_concrete'); b.set(17, y, 21, 'yellow_concrete'); b.set(17, y, 20, 'light_blue_concrete'); b.set(17, y + 1, 21, 'white_concrete')
-    b.set(12, TOP, 23, 'grass_block'); b.set(13, TOP, 23, 'grass_block'); b.set(12, y, 23, 'poppy'); b.set(13, y, 23, 'oxeye_daisy')
 MOBS = [('pig', 5, 21, 200), ('sheep', 7, 19, 60), ('chicken', 7, 21, 330)]
 
 GALLERY = 12

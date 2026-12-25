@@ -57,7 +57,7 @@
     "mobs": [
       {"type": "minecraft:cow", "pos": [7.5, 4, 22.5], "yaw": 30, "area": {"from": [6, 4, 20], "to": [9, 5, 24]}},
       {"type": "minecraft:chicken", "pos": [6.5, 4, 16.5], "yaw": -90, "area": {"from": [5, 4, 12], "to": [7, 5, 16]}},
-      {"type": "minecraft:cat", "pos": [12.5, 10, 11.5], "yaw": -90, "behavior": "stand", "nbt": {"variant": "minecraft:calico"}}
+      {"type": "minecraft:cat", "pos": [12.5, 10, 9.5], "yaw": -90, "behavior": "stand", "nbt": {"variant": "minecraft:calico"}}
     ],
     "npcs": [
       {
@@ -71,8 +71,7 @@
     "props": [
       {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 14.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:lantern", "count": 1}}},
       {"type": "minecraft:item", "pos": [26.5, 6, 14.5], "nbt": {"Item": {"id": "minecraft:lantern", "count": 1}}},
-      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 15.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:oak_planks", "count": 1}}},
-      {"type": "minecraft:armor_stand", "pos": [17.5, 5, 9.5], "yaw": -40, "nbt": {"ShowArms": true}}
+      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 15.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:oak_planks", "count": 1}}}
     ],
     "moving": [
       {
