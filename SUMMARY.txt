@@ -1,0 +1,260 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/lobby+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:15:53Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/lobby: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/lobby: shot first-look brightness=100 varied=99%
+[PPTEST]   tour/lobby: SCENERY things=30 quads=16566 calls=66 us=3757 waiting=0 baked=28 buffers=49 textures=57 models=26 clock=663.00
+[PPTEST]   tour/lobby: STEP OK arrive 1119 ms
+[PPTEST]   tour/lobby: shot spawn-empty brightness=131 varied=99%
+[PPTEST]   tour/lobby: shot gallery-empty brightness=133 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-0 brightness=135 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-1 brightness=135 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-2 brightness=152 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-3 brightness=141 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-4 brightness=148 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-5 brightness=153 varied=62%
+[PPTEST]   tour/lobby: shot stand-empty-6 brightness=142 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-7 brightness=145 varied=71%
+[PPTEST]   tour/lobby: shot stand-empty-8 brightness=146 varied=99%
+[PPTEST]   tour/lobby: shot stand-empty-9 brightness=142 varied=71%
+[PPTEST]   tour/lobby: shot stand-empty-10 brightness=152 varied=97%
+[PPTEST]   tour/lobby: shot stand-empty-11 brightness=132 varied=88%
+[PPTEST]   tour/lobby: STEP OK empty-gallery 8015 ms
+[PPTEST]   tour/lobby: shot spawn brightness=131 varied=99%
+[PPTEST]   tour/lobby: INK spawn the name of seekers 140 of 270
+[PPTEST]   tour/lobby: INK spawn the value of seekers 64 of 196
+[PPTEST]   tour/lobby: INK spawn the name of preparation 121 of 270
+[PPTEST]   tour/lobby: INK spawn the value of preparation 87 of 196
+[PPTEST]   tour/lobby: INK spawn the name of hunt 121 of 270
+[PPTEST]   tour/lobby: INK spawn the value of hunt 105 of 196
+[PPTEST]   tour/lobby: INK spawn the name of shots 122 of 270
+[PPTEST]   tour/lobby: INK spawn the value of shots 75 of 196
+[PPTEST]   tour/lobby: INK spawn the name of taunt every 110 of 270
+[PPTEST]   tour/lobby: INK spawn the value of taunt every 104 of 196
+[PPTEST]   tour/lobby: INK spawn the name of found hiders 111 of 270
+[PPTEST]   tour/lobby: INK spawn the value of found hiders 86 of 196
+[PPTEST]   tour/lobby: INK spawn the hint's left end 73 of 189
+[PPTEST]   tour/lobby: INK spawn the hint's right end 59 of 189
+[PPTEST]   tour/lobby: INK spawn the description's left end 92 of 189
+[PPTEST]   tour/lobby: INK spawn the description's right end 70 of 189
+[PPTEST]   tour/lobby: INK spawn the number of players 83 of 222
+[PPTEST]   tour/lobby: shot gallery brightness=133 varied=99%
+[PPTEST]   tour/lobby: shot gallery-front brightness=131 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-0 brightness=140 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-1 brightness=133 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-2 brightness=151 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-3 brightness=146 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-4 brightness=155 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-5 brightness=145 varied=83%
+[PPTEST]   tour/lobby: shot stand-full-6 brightness=143 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-7 brightness=144 varied=79%
+[PPTEST]   tour/lobby: shot stand-full-8 brightness=151 varied=99%
+[PPTEST]   tour/lobby: shot stand-full-9 brightness=142 varied=84%
+[PPTEST]   tour/lobby: shot stand-full-10 brightness=151 varied=96%
+[PPTEST]   tour/lobby: shot stand-full-11 brightness=130 varied=89%
+[PPTEST]   tour/lobby: STEP OK full-gallery 10907 ms
+[PPTEST]   tour/lobby: shot step brightness=137 varied=99%
+[PPTEST]   tour/lobby: INK step the name of seekers 141 of 270
+[PPTEST]   tour/lobby: INK step the value of seekers 61 of 196
+[PPTEST]   tour/lobby: INK step the name of preparation 121 of 270
+[PPTEST]   tour/lobby: INK step the value of preparation 107 of 196
+[PPTEST]   tour/lobby: INK step the name of hunt 129 of 270
+[PPTEST]   tour/lobby: INK step the value of hunt 109 of 196
+[PPTEST]   tour/lobby: INK step the name of shots 142 of 270
+[PPTEST]   tour/lobby: INK step the value of shots 81 of 196
+[PPTEST]   tour/lobby: INK step the name of taunt every 120 of 270
+[PPTEST]   tour/lobby: INK step the value of taunt every 96 of 196
+[PPTEST]   tour/lobby: INK step the name of found hiders 117 of 270
+[PPTEST]   tour/lobby: INK step the value of found hiders 84 of 196
+[PPTEST]   tour/lobby: INK step the hint's left end 73 of 189
+[PPTEST]   tour/lobby: INK step the hint's right end 78 of 189
+[PPTEST]   tour/lobby: INK step the description's left end 77 of 189
+[PPTEST]   tour/lobby: INK step the description's right end 74 of 189
+[PPTEST]   tour/lobby: INK step the number of players 85 of 222
+[PPTEST]   tour/lobby: shot button brightness=156 varied=99%
+[PPTEST]   tour/lobby: INK button the name of seekers 151 of 270
+[PPTEST]   tour/lobby: INK button the value of seekers 65 of 196
+[PPTEST]   tour/lobby: INK button the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK button the value of preparation 106 of 196
+[PPTEST]   tour/lobby: INK button the name of hunt 114 of 270
+[PPTEST]   tour/lobby: INK button the value of hunt 100 of 196
+[PPTEST]   tour/lobby: INK button the name of shots 127 of 270
+[PPTEST]   tour/lobby: INK button the value of shots 84 of 196
+[PPTEST]   tour/lobby: INK button the name of taunt every 117 of 270
+[PPTEST]   tour/lobby: INK button the value of taunt every 108 of 196
+[PPTEST]   tour/lobby: INK button the name of found hiders 117 of 270
+[PPTEST]   tour/lobby: INK button the value of found hiders 80 of 196
+[PPTEST]   tour/lobby: INK button the hint's left end 77 of 189
+[PPTEST]   tour/lobby: INK button the hint's right end 75 of 189
+[PPTEST]   tour/lobby: INK button the description's left end 84 of 189
+[PPTEST]   tour/lobby: INK button the description's right end 75 of 189
+[PPTEST]   tour/lobby: INK button the number of players 80 of 222
+[PPTEST]   tour/lobby: shot pages brightness=169 varied=99%
+[PPTEST]   tour/lobby: INK pages the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK pages the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK pages the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK pages the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK pages the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK pages the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK pages the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK pages the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK pages the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK pages the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK pages the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK pages the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK pages the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK pages the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK pages the description's left end 72 of 189
+[PPTEST]   tour/lobby: INK pages the description's right end 66 of 189
+[PPTEST]   tour/lobby: INK pages the number of players 80 of 222
+[PPTEST]   tour/lobby: shot mat brightness=124 varied=97%
+[PPTEST]   tour/lobby: shot tin brightness=108 varied=99%
+[PPTEST]   tour/lobby: shot bell brightness=155 varied=88%
+[PPTEST]   tour/lobby: shot backstage brightness=119 varied=87%
+[PPTEST]   tour/lobby: shot half brightness=138 varied=99%
+[PPTEST]   tour/lobby: shot half-mat brightness=110 varied=98%
+[PPTEST]   tour/lobby: shot spawn-later brightness=131 varied=99%
+[PPTEST]   tour/lobby: STEP OK places 9797 ms
+[PPTEST]   tour/lobby: shot aim-button brightness=148 varied=99%
+[PPTEST]   tour/lobby: shot panel-by-button brightness=187 varied=99%
+[PPTEST]   tour/lobby: STEP OK button-opens-the-panel 2318 ms
+[PPTEST]   tour/lobby: shot aim-page brightness=206 varied=99%
+[PPTEST]   tour/lobby: shot panel-by-page brightness=197 varied=99%
+[PPTEST]   tour/lobby: STEP OK page-opens-the-panel 2321 ms
+[PPTEST]   tour/lobby: shot bell-rung brightness=129 varied=94%
+[PPTEST]   tour/lobby: STEP OK bell 1245 ms
+[PPTEST]   tour/lobby: shot gallery-page-two brightness=133 varied=99%
+[PPTEST]   tour/lobby: STEP OK turn-the-page 3014 ms
+[PPTEST]   tour/lobby: maps: [Closing Time, Detention, Grandma's House, Last Ride, Do Not Touch, Test Arena]
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:closing_time -> map is now paintedprophunt:closing_time.
+[PPTEST]   tour/lobby: shot map-0 brightness=169 varied=99%
+[PPTEST]   tour/lobby: INK Closing Time the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Closing Time the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Closing Time the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Closing Time the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Closing Time the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Closing Time the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Closing Time the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Closing Time the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Closing Time the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Closing Time the description's left end 65 of 189
+[PPTEST]   tour/lobby: INK Closing Time the description's right end 64 of 189
+[PPTEST]   tour/lobby: INK Closing Time the number of players 80 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:detention -> map is now paintedprophunt:detention.
+[PPTEST]   tour/lobby: shot map-1 brightness=168 varied=99%
+[PPTEST]   tour/lobby: INK Detention the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Detention the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Detention the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Detention the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Detention the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Detention the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Detention the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Detention the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Detention the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Detention the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Detention the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Detention the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Detention the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Detention the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Detention the description's left end 69 of 189
+[PPTEST]   tour/lobby: INK Detention the description's right end 91 of 189
+[PPTEST]   tour/lobby: INK Detention the number of players 74 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:grandmas_house -> map is now paintedprophunt:grandmas_house.
+[PPTEST]   tour/lobby: shot map-2 brightness=170 varied=99%
+[PPTEST]   tour/lobby: INK Grandma's House the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Grandma's House the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Grandma's House the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Grandma's House the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Grandma's House the description's left end 59 of 189
+[PPTEST]   tour/lobby: INK Grandma's House the description's right end 86 of 189
+[PPTEST]   tour/lobby: INK Grandma's House the number of players 70 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:last_ride -> map is now paintedprophunt:last_ride.
+[PPTEST]   tour/lobby: shot map-3 brightness=168 varied=99%
+[PPTEST]   tour/lobby: INK Last Ride the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Last Ride the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Last Ride the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Last Ride the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Last Ride the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Last Ride the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Last Ride the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Last Ride the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Last Ride the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Last Ride the description's left end 65 of 189
+[PPTEST]   tour/lobby: INK Last Ride the description's right end 69 of 189
+[PPTEST]   tour/lobby: INK Last Ride the number of players 83 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:museum -> map is now paintedprophunt:museum.
+[PPTEST]   tour/lobby: shot map-4 brightness=168 varied=99%
+[PPTEST]   tour/lobby: INK Do Not Touch the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Do Not Touch the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Do Not Touch the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Do Not Touch the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Do Not Touch the description's left end 77 of 189
+[PPTEST]   tour/lobby: INK Do Not Touch the description's right end 75 of 189
+[PPTEST]   tour/lobby: INK Do Not Touch the number of players 73 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:test_arena -> map is now paintedprophunt:test_arena.
+[PPTEST]   tour/lobby: shot map-5 brightness=168 varied=99%
+[PPTEST]   tour/lobby: INK Test Arena the name of seekers 150 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of seekers 63 of 196
+[PPTEST]   tour/lobby: INK Test Arena the name of preparation 126 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of preparation 110 of 196
+[PPTEST]   tour/lobby: INK Test Arena the name of hunt 122 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of hunt 110 of 196
+[PPTEST]   tour/lobby: INK Test Arena the name of shots 135 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of shots 79 of 196
+[PPTEST]   tour/lobby: INK Test Arena the name of taunt every 115 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of taunt every 106 of 196
+[PPTEST]   tour/lobby: INK Test Arena the name of found hiders 119 of 270
+[PPTEST]   tour/lobby: INK Test Arena the value of found hiders 79 of 196
+[PPTEST]   tour/lobby: INK Test Arena the hint's left end 79 of 189
+[PPTEST]   tour/lobby: INK Test Arena the hint's right end 76 of 189
+[PPTEST]   tour/lobby: INK Test Arena the description's left end 72 of 189
+[PPTEST]   tour/lobby: INK Test Arena the description's right end 66 of 189
+[PPTEST]   tour/lobby: INK Test Arena the number of players 80 of 222
+[PPTEST]   tour/lobby: /paint set map paintedprophunt:test_arena -> map is now paintedprophunt:test_arena.
+[PPTEST]   tour/lobby: STEP OK every-map-on-the-page 14301 ms
+[PPTEST]   tour/lobby: PERF lobby frames=154 avgMs=32.5 p50Ms=32.2 p95Ms=40.9 p99Ms=46.9 maxMs=50.6 (software rendering) SCENERY things=30 quads=16223 calls=65 us=8261 waiting=0 baked=28 buffers=49 textures=57 models=26 clock=1852.00
+[PPTEST]   tour/lobby: STEP OK cost 5701 ms
+[PPTEST]   tour/lobby: STEP OK cleanup 215 ms
+[PPTEST]   tour/lobby: Actor glErrors={} heapMb=573
+[PPTEST]   tour/lobby: Camera glErrors={} heapMb=600
+[PPTEST]   tour/lobby: STEP OK gl-errors 64 ms
+[PPTEST]   tour/lobby: TOUR ok=10 skipped=0 failed=[]
+[PPTEST] PASS tour/lobby (97512 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
