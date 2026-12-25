@@ -86,7 +86,7 @@
       },
       {
         "id": "hoist",
-        "region": {"from": [21, 4, 36], "to": [21, 4, 36]},
+        "region": {"from": [20, 4, 35], "to": [20, 4, 35]},
         "motion": {"type": "slide", "direction": "up", "distance": 3, "ticks": 60},
         "delay": 400,
         "open_for": 260,

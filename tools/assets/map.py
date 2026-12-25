@@ -267,8 +267,8 @@ def cubes(b):
     for x, z, s in st:
         for i, t in enumerate(s): b.set(x, 4 + i, z, t)
     b.fill(13, 3, 32, 21, 3, 38, lambda x, y, z: pick('smooth_sandstone', 'smooth_sandstone', 'cut_sandstone', 'grass_block'))
-    # hoist frame: the map script lifts the crate
-    b.fill(21, 4, 36, 21, 8, 36, None) ; b.set(21, 3, 36, 'smooth_sandstone')
+    # crane: the map script lifts the crate to the hook
+    b.fill(19, 4, 35, 19, 8, 35, 'spruce_fence'); b.fill(19, 9, 35, 20, 9, 35, 'stripped_spruce_log[axis=x]'); b.set(20, 8, 35, 'chain'); b.set(20, 4, 35, 'barrel[facing=up]'); b.set(20, 3, 35, 'smooth_sandstone')
 
 def garden(b):
     # old oak in the middle of the garden with a bench round it and lanterns below
@@ -351,7 +351,7 @@ ARENA = {
         'npcs': [{'type': 'minecraft:villager', 'name': 'The Critic', 'pos': [23.5, 5, 11.5], 'yaw': 180, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:librarian', 'level': 1}}}],
         'props': [frame('lantern', 'west', 26, 7, 14), {'type': 'minecraft:item', 'pos': [26.5, 6, 14.5], 'nbt': {'Item': {'id': 'minecraft:lantern', 'count': 1}}}, frame('oak_planks', 'west', 26, 7, 15), {'type': 'minecraft:armor_stand', 'pos': [17.5, 5, 9.5], 'yaw': -40, 'nbt': {'ShowArms': True}}],
         'moving': [{'id': 'vents', 'region': box(6, 9, 29, 10, 9, 33), 'motion': {'type': 'toggle', 'property': 'open'}, 'delay': 200, 'open_for': 300, 'closed_for': 300, 'sound': 'minecraft:block.wooden_trapdoor.open'},
-                   {'id': 'hoist', 'region': box(21, 4, 36, 21, 4, 36), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 3, 'ticks': 60}, 'delay': 400, 'open_for': 260, 'closed_for': 340}]}}
+                   {'id': 'hoist', 'region': box(20, 4, 35, 20, 4, 35), 'motion': {'type': 'slide', 'direction': 'up', 'distance': 3, 'ticks': 60}, 'delay': 400, 'open_for': 260, 'closed_for': 340}]}}
 
 def desk():
     """Plain functional desk until the lobby art replaces it: a wooden table top with the marked places."""
