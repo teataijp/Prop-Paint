@@ -16,11 +16,15 @@ public final class Rays {
         Quads quads();
     }
 
+    /** Whatever else may stand in the way of all lines, with the arguments of open(). */
+    public interface Veil { boolean hides(double x, double y, double z, double dx, double dy, double dz, double len); }
+
     private final double[] shift = new double[3];
     private Body[] bodies = new Body[8];
     private double[] sphere = new double[32];
     private int count;
     public Grid grid;
+    public Veil veil;
     /** Lines tested since the last reset by the caller. */
     public int cast;
 
@@ -42,7 +46,7 @@ public final class Rays {
             Quads q = bodies[i].quads();
             if (q.near(ox, oy, oz, dx, dy, dz, len) && q.hit(0, ox, oy, oz, dx, dy, dz, len, -1) >= 0) return false;
         }
-        return world(ox, oy, oz, dx, dy, dz, len);
+        return world(ox, oy, oz, dx, dy, dz, len) && (veil == null || !veil.hides(ox, oy, oz, dx, dy, dz, len));
     }
 
     private boolean world(double ox, double oy, double oz, double dx, double dy, double dz, double len) {

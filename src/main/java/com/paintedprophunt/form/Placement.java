@@ -3,6 +3,8 @@ package com.paintedprophunt.form;
 import com.paintedprophunt.api.Appearance;
 import com.paintedprophunt.api.Appearance.Part;
 import com.paintedprophunt.api.Lock;
+import com.paintedprophunt.api.MapService;
+import com.paintedprophunt.api.Services;
 import com.paintedprophunt.form.Bodies.Body;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -90,6 +92,7 @@ public final class Placement {
             }
         }
         if (hit == null) return Result.no(Reason.NO_SURFACE);
+        if (hit == MESH) return scenery(a, aim, yaw);
         Direction face = hit.getDirection();
         if (a.kind() != Appearance.Kind.BLOCK) {
             Vec3 l = hit.getLocation();
@@ -111,7 +114,17 @@ public final class Placement {
         return first;
     }
 
-    /** First solid surface of the world or of a locked disguise, or null; also null when the line starts inside one. */
+    /** Stands for a scenery mesh in front of everything else: nothing can be locked there. */
+    private static final BlockHitResult MESH = BlockHitResult.miss(Vec3.ZERO, Direction.UP, BlockPos.ZERO);
+    /** No, but shown where the form would have been, so the owner sees the refusal and its reason. */
+    private Result scenery(Appearance a, Vec3 aim, float yaw) {
+        BlockPos cell = BlockPos.containing(aim.add(self.getEyePosition().subtract(aim).normalize().scale(.05)));
+        if (a.kind() != Appearance.Kind.BLOCK) return new Result(new Lock(cell, Direction.DOWN, FormShape.quarter(yaw)), a, new Vec3(cell.getX() + .5, aim.y, cell.getZ() + .5), Reason.SCENERY);
+        int k = FormShape.quarter(yaw - a.baseYaw());
+        return new Result(new Lock(cell, Direction.DOWN, 0), a.withTurn(FormShape.turned(a.parts(), k), a.turns() + k, 0), Vec3.atBottomCenterOf(cell), Reason.SCENERY);
+    }
+
+    /** First solid surface of the world or of a locked disguise, or null; also null when the line starts inside one. MESH when scenery comes first. */
     private BlockHitResult surface(Vec3 from, Vec3 to) {
         BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, self));
         double best = hit.getType() == HitResult.Type.MISS ? Double.MAX_VALUE : hit.isInside() ? 0 : from.distanceToSqr(hit.getLocation());
@@ -123,6 +136,8 @@ public final class Placement {
             double q = h.isInside() ? 0 : from.distanceToSqr(h.getLocation());
             if (q < best) { best = q; hit = h; }
         }
+        MapService.SolidHit mesh = Services.maps.solidHit(level, from, to);
+        if (mesh != null && from.distanceToSqr(mesh.point()) < best) return MESH;
         return best == Double.MAX_VALUE || hit.isInside() ? null : hit;
     }
 
@@ -133,6 +148,7 @@ public final class Placement {
         AABB body = self.getBoundingBox();
         AABB way = body.expandTowards(0, rise, 0).deflate(1e-5);
         for (VoxelShape s : solids(way)) for (AABB b : s.toAabbs()) if (b.intersects(way)) return null;
+        if (!Services.maps.solids(level, way).isEmpty()) return null;
         Vec3 up = eye.add(0, rise, 0), d = aim.subtract(up);
         double len = d.length();
         if (len > reach || len < 1e-4) return null;
@@ -164,6 +180,7 @@ public final class Placement {
         EntityDimensions d = FormShape.of(a).free;
         AABB box = d.makeBoundingBox(pos).deflate(1e-5);
         for (VoxelShape s : solids(box)) if (Shapes.joinIsNotEmpty(s, Shapes.create(box), BooleanOp.AND)) return r.because(Reason.OCCUPIED);
+        if (!Services.maps.solids(level, box).isEmpty()) return r.because(Reason.SCENERY);
         if (bodies) for (Body b : locked) if (!b.lockedBlock() && b.entity().getBoundingBox().intersects(box)) return r.because(Reason.OCCUPIED);
         return r;
     }
@@ -200,6 +217,7 @@ public final class Placement {
             AABB b = new AABB(c);
             all = all == null ? b : all.minmax(b);
         }
+        if (all != null) for (Part p : parts) if (sunk(p.state(), cell.offset(p.offset()))) return Reason.SCENERY;
         if (!bodies || all == null) return null;
         List<VoxelShape> solid = new ArrayList<>();
         for (Part p : parts) { VoxelShape s = FormShape.collision(p.state(), cell.offset(p.offset()), CollisionContext.empty()); if (!s.isEmpty()) solid.add(s); }
@@ -211,6 +229,14 @@ public final class Placement {
             for (VoxelShape s : solid) if (Shapes.joinIsNotEmpty(s, box, BooleanOp.AND)) return Reason.OCCUPIED;
         }
         return null;
+    }
+
+    /** The visible block would stick into a mesh. Slight overlaps, such as a skirting board, are fine. */
+    private boolean sunk(BlockState s, BlockPos c) {
+        List<AABB> near = Services.maps.solids(level, new AABB(c));
+        if (near.isEmpty()) return false;
+        for (AABB b : FormShape.outline(s).toAabbs()) { AABB in = b.move(c).deflate(Math.min(.125, b.getXsize() / 4), Math.min(.125, b.getYsize() / 4), Math.min(.125, b.getZsize() / 4)); for (AABB m : near) if (m.intersects(in)) return true; }
+        return false;
     }
 
     private BlockState carrier(BlockPos p) {
@@ -291,7 +317,9 @@ public final class Placement {
      */
     public Vec3 settle(EntityDimensions d, Vec3 at, double shift) {
         List<AABB> solid = new ArrayList<>();
-        for (VoxelShape s : solids(d.makeBoundingBox(at).inflate(shift, 0, shift))) solid.addAll(s.toAabbs());
+        AABB room = d.makeBoundingBox(at).inflate(shift, 0, shift);
+        for (VoxelShape s : solids(room)) solid.addAll(s.toAabbs());
+        solid.addAll(Services.maps.solids(level, room));
         if (free(solid, d, at)) return at;
         Vec3 best = null;
         double dist = Double.MAX_VALUE;
