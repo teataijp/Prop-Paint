@@ -25,7 +25,9 @@ public record Sway(Type type, Axis axis, float speed, float degrees, float heigh
         double turn = switch (type) { case SPIN, ORBIT -> (time * speed / 360 + phase) % 1 * 360; case SWING -> degrees * wave; default -> 0; };
         if (type == Type.BOB) return m;
         m.translate(px, py, pz).rotate((float) -Math.toRadians(turn), axis == Axis.X ? 1 : 0, axis == Axis.Y ? 1 : 0, axis == Axis.Z ? 1 : 0).translate(-px, -py, -pz);
-        return type == Type.ORBIT ? axis == Axis.Y ? m.translate(0, 0, radius) : m.translate(0, radius, 0) : m;
+        if (type != Type.ORBIT) return m;
+        // round x or z the piece stays upright, like the cabins of a ferris wheel
+        return axis == Axis.Y ? m.translate(0, 0, radius) : m.translate(0, radius, 0).rotate((float) Math.toRadians(turn), axis == Axis.X ? 1 : 0, 0, axis == Axis.Z ? 1 : 0);
     }
 
     void write(FriendlyByteBuf b) {
