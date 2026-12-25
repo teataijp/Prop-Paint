@@ -488,11 +488,7 @@ public final class FormTests {
             t.near(Services.forms.height(s.game.view(a.player)), 0.9, 1e-4, "height");
             q.prone = true; Bodies.refresh(b.player);
             t.near(b.player.getBbHeight(), 0.9, 1e-4, "prone height"); t.near(b.player.getEyeHeight(), 0.6, 1e-4, "prone eyes");
-<<<<<<< HEAD
-            t.check(Services.forms.trace(s.level, s.v(5.5, 5, 0.7), s.v(5.5, 0.35, 0.7), v -> v.livingSeeker()) != null, "head lies forward");
-=======
             t.check(Services.forms.trace(s.level, s.v(5.5, 5, 0.5), s.v(5.5, -0.1, 0.5), v -> v.livingSeeker()) != null, "the head is where the seeker is"); t.check(Services.forms.trace(s.level, s.v(5.5, 5, 1.6), s.v(5.5, -0.1, 1.6), v -> v.livingSeeker()) == null, "nothing of it in front");
->>>>>>> dev/game
             t.check(Services.forms.trace(s.level, s.v(5.5, 1.5, -3), s.v(5.5, 1.5, 3), v -> v.livingSeeker()) == null, "nothing upright");
             q.prone = false; Bodies.refresh(b.player); t.near(b.player.getBbHeight(), 2.7, 1e-4, "stands");
             t.check(!a.player.isPushable() && !b.player.isPushable(), "no pushing");
@@ -501,6 +497,7 @@ public final class FormTests {
         t.ticks(3);
         t.run(() -> { t.check(a.player.getPose() == net.minecraft.world.entity.Pose.STANDING && Math.abs(a.player.getBbHeight() - 0.9) < 1e-4, "no sneaking pose"); a.player.setShiftKeyDown(false); });
         Mob pig = t.get(() -> { Mob m = EntityType.PIG.create(s.level); m.setNoAi(true); m.moveTo(s.v(2, 0, 0.5)); s.level.addFreshEntity(m); return m; });
+        t.until(400, "pig in a loaded chunk", () -> s.level.getEntity(pig.getId()) == pig && s.level.isPositionEntityTicking(pig.blockPosition()));
         t.run(() -> { s.copyMob(a, pig); t.check(p.appearance.kind() == Appearance.Kind.ENTITY, "pig: " + a.last(FormNet.Refused.class) + " from " + a.player.position() + " eye " + a.player.getEyeHeight() + ", pig at " + pig.position() + " " + pig.isAlive() + " " + Sources.copyable(pig) + ", range " + a.player.entityInteractionRange()); pig.discard(); a.player.connection.teleport(s.ox + 0.5, Y, 0.5, 0, 0); s.settle(a); });
         t.ticks(2);
         t.run(() -> t.check(s.shot(s.v(0.9, 0.8, -3), s.v(0.9, 0.8, 3)) != null && s.shot(s.v(0.97, 0.8, -3), s.v(0.97, 0.8, 3)) == null, "mob hitbox"));
