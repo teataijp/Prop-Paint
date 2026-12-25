@@ -251,6 +251,7 @@ public final class MatchTests {
         Map<Role, Vec3> home = Map.of(Role.SEEKER, a.conversions().getFirst().pos(), Role.HIDER, a.hiders().getFirst().pos());
         t.run(() -> t.server.tickRateManager().setTickRate(400)); Random rnd = new Random(7); Map<Pal, Mind> minds = new HashMap<>(); Map<String, Integer> out = new TreeMap<>(), stuck = new TreeMap<>(); int[] n = {0, 0};
         Consumer<ServerTickEvent.Post> think = e -> { for (Pal p : all) {
+            p.log.clear(); p.heard.clear(); // hours of packets
             Mind m = minds.computeIfAbsent(p, k -> new Mind()); ServerPlayer sp = p.sp(); if (p.me() == null || !p.me().alive) continue; n[1]++; List<Vec3> l = floor.get(p.me().role); Vec3 at = sp.position();
             if (m.last != null && at.distanceTo(m.last) > 2.5 && m.age > 3) { out.merge(p.me().role + " near " + at(new Vec3(Math.floor((m.last.x - off.x) / 8) * 8 + 4 + off.x, Math.round(m.last.y), Math.floor((m.last.z - off.z) / 8) * 8 + 4 + off.z)), 1, Integer::sum); m.age = 9999; }
             if (m.base == null || at.distanceTo(m.base) > 2) { m.base = at; m.quiet = 0; } else if (++m.quiet == 500) stuck.merge(p.me().role + " " + at(at) + (path(sp, at.add(0, .01, 0), v -> v.distanceTo(home.get(p.me().role)) < 2) == null ? " NO WAY OUT on foot" : " slow") + " (from " + at(m.start) + ")", 1, Integer::sum);
@@ -259,7 +260,7 @@ public final class MatchTests {
         } };
         t.run(() -> NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerTickEvent.Post.class, think)); long end = System.nanoTime() + Long.getLong("roam.minutes", 4) * 60_000_000_000L + 1;
         while (System.nanoTime() < end) { Thread.sleep(2000); t.run(() -> { if (Services.game.remainingTicks() < 8000) t.server.getCommands().performPrefixedCommand(t.server.createCommandSourceStack(), "paint time set 3600"); }); }
-        t.run(() -> NeoForge.EVENT_BUS.unregister(think)); t.log("ROAM " + map + ": " + n[0] + " starts, " + n[1] / 1200 + " minutes of walking");
+        t.run(() -> NeoForge.EVENT_BUS.unregister(think)); t.log("ROAM " + map + " heap " + heap() + " MB: " + n[0] + " starts, " + n[1] / 1200 + " minutes of walking");
         out.forEach((k, v) -> t.log("ROAM " + map + " PUT BACK " + v + "x " + k)); stuck.forEach((k, v) -> t.log("ROAM " + map + " STUCK " + v + "x " + k));
     }
 }

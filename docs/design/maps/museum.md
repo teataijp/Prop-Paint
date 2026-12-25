@@ -63,7 +63,7 @@ Order after a change of pictures or frames: art, mesh, map.
 | Measure | Value |
 |---|---|
 | Play area | 86 x 69 blocks, 5934 m2 |
-| Reach (`audit.py`) | standing seekers 6648 (5.4 x test arena), crawling 6834, hiders 6821 |
+| Reach (`audit.py`) | standing seekers 6622 (5.4 x test arena; 5879 or 4.8 x without the floor behind ropes), crawling 6823, hiders 6819 |
 | Props | 3003 blocks of 207 kinds, 68 kinds with 8 or more; 96 % of the reachable surface is ordinary blocks |
 | Scenery | 284 meshes of 63 kinds, 39,114 quads in the whole map, about 6,100 in view at most |
 | Pictures | 39, four of them blank; 38 carry a title sign, "Untitled" in the teal gallery has none |

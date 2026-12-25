@@ -69,6 +69,7 @@ the opening starts .3 above it for baroque, .21 classic, .14 white, .17 rustic, 
 Other sizes and colours: `from common import *` in your own script, then `k.add('frame_hall', picture_frame(6, 4, 'baroque'))`, `lamp_dome(2.5, NAVY)`, `bunting(12, 1.2)`, `arrow_sign(4, 1.6, RED, 'EXIT')`, `curtains(5, 6, TEAL)`, `urn(1.8, '#f3e6cf', '#2b5a8c')`, `carton(...)`, `fern(seed, radius)`.
 
 ## Collision
+`'skin'` follows the surface closely with up to `most` boxes (no filling in), for heroes people shoot past; person-sized things always get a body, or players walk through them.
 `collision=[(x0, y0, z0, x1, y1, z1), ...]`, `'fit'` (finds boxes, `res=.25`, `most=16`), or nothing plus `.solid(...)` / `.solid_bounds()` on parts, which move along with them. Decoration above head height or thinner than a hand needs none.
 Boxes are axis aligned; at odd angles the game cuts them into strips of a quarter block, so place big meshes at yaw 0, 90, 180, 270 when you can.
 
@@ -83,6 +84,7 @@ Shots from Python: `render.Scene().add_map('museum').shoot([(path, (ex, ey, ez, 
 ## Checking a map
 `tools/preview/audit.py --map museum --png out/audit.png` measures the rules of Maps-V2: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
 hider spots nobody can see, quads in view through walls and doors, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision. `--map` also takes the folder of a map in another checkout and then uses the meshes from there.
+`tools/preview/nooks.py --map museum` follows hiders who lock themselves onto ledges and let go there, and lists cells no bullet from any seeker's eye reaches, pits nobody walks out of, blocks nobody can see behind or inside meshes, and meshes whose collision differs from what is drawn.
 WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
 
 `tools/mesh/test.py [folder]` checks the kit after a change to it.
