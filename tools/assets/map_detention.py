@@ -164,8 +164,9 @@ def canteen(b):
     for x in (8, 14, 20): # three long tables with benches
         for z in range(57, 63): b.set(x, 9, z, 'birch_planks' if z in (57, 62) else 'birch_slab[type=top]'); b.set(x - 1, 9, z, 'birch_stairs[facing=west]'); b.set(x + 1, 9, z, 'birch_stairs[facing=east]')
 def detention(b):
-    for z in (14, 18, 22):
-        for x in (7, 10, 13, 16): desk(b, x, z, 'south')
+    for z in (19, 22): # eight desks in pairs on both sides of an aisle, the east half and the back of the room stay free
+        for x in (7, 8, 11, 12): desk(b, x, z, 'south')
+    b.fill(11, 9, 6, 16, 9, 6, 'bookshelf')
     b.fill(10, 9, 25, 13, 9, 25, 'spruce_planks'); b.set(10, 10, 25, 'bell[attachment=floor]')
 def theatre(b):
     b.fill(52, 9, 6, 61, 9, 16, 'light[level=9]'); b.fill(51, 10, 6, 62, 10, 16, 'spruce_planks'); b.fill(51, 9, 6, 51, 9, 16, 'spruce_planks'); b.fill(62, 9, 5, 62, 9, 17, 'spruce_planks')
@@ -243,7 +244,7 @@ def scenery():
     def w(text, x, y, z, yaw, size=.6, color='#f6ecd2', outline='#2b2440', style='hand', depth=.06, **k): t.append({'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': style, 'color': color, 'outline': outline, 'depth': depth, **k})
     spin = lambda d: {'type': 'spin', 'axis': 'y', 'degrees_per_second': d}
     m('dino', 47.35, 9.51, 57.5, -90, .9)
-    m('globe_stand', 7.4, 11.65, 8.6, 90, 1.4); m('globe_ball', 7.4, 11.65, 8.6, 90, 1.4, motion=spin(8))
+    m('globe_stand', 7.4, 11.65, 7.82, 90, 1.4); m('globe_ball', 7.4, 11.65, 7.82, 90, 1.4, motion=spin(8))
     m('duck', 85.4, 7.01, 14, 90); m('solar', 81.5, 18.98, 35, motion=spin(5)); m('board_lines', 11.9, 10.6, 25.975, 180)
     m('hoop', 14, 14.3, 29.03); m('hoop', 14, 14.3, 51.97, 180)
     m('bus', 70, 8.01, 74, 90); [m('bike' if i % 2 else 'bike_teal', 57.5 + 2 * i, 8.01, 69.4) for i in range(4)]
@@ -277,7 +278,7 @@ MAN = {
                  'npcs': [npc('butcher', 30.5, 9, 65.5, 180, 'The cook'), npc('librarian', 87.5, 9, 32.5, 90, 'The librarian'), npc('cartographer', 14.8, 9, 24.6, 180, 'Detention', 'savanna'), npc('fletcher', 76.5, 9, 50.5, -60, 'Art', 'desert')], 'props': []}}
 
 VIEWS = {'preview': (26, 32, 114, 50, 17, 56, 45), 'over_sw': (4, 62, 126, 46, 8, 40, 48), 'over_ne': (118, 58, -34, 48, 8, 36, 48), 'gate': (47.5, 10.4, 78.6, 48, 18, 64, 85), 'release': (60.3, 11.4, 58, 46, 12.8, 58, 85),
-         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 32.5, 8, 11.5, 47, 85), 'gym_back': (13.5, 11.4, 51, 14, 11.5, 30, 85), 'canteen': (35.3, 11.4, 56, 14, 10.5, 61.5, 85), 'prizes': (28.8, 11, 20.5, 24.4, 10.4, 15, 80), 'prizes_east': (66.6, 11, 23, 71, 10.4, 28, 80), 'canteen_back': (6.6, 11.4, 64.5, 30, 10.5, 58, 85), 'detention': (22.3, 11.4, 9, 10, 10.6, 22, 85), 'globe': (21.5, 11.4, 24.5, 8, 11.5, 9, 80),
+         'hall': (56, 11.4, 65.5, 44, 13, 54, 85), 'hall_back': (39.5, 11.4, 48.5, 51, 13, 61, 85), 'office': (60.6, 11.4, 63.6, 68, 10.5, 56, 80), 'gym': (22.3, 11.4, 32.5, 8, 11.5, 47, 85), 'gym_back': (13.5, 11.4, 51, 14, 11.5, 30, 85), 'canteen': (35.3, 11.4, 56, 14, 10.5, 61.5, 85), 'prizes': (28.8, 11, 20.5, 24.4, 10.4, 15, 80), 'prizes_east': (66.6, 11, 23, 71, 10.4, 28, 80), 'canteen_back': (6.6, 11.4, 64.5, 30, 10.5, 58, 85), 'detention': (21.5, 11.4, 12.5, 10, 10.4, 22, 80), 'globe': (21.5, 11.4, 24.5, 8, 11.5, 9, 80),
          'theatre': (33.4, 11.4, 11, 60, 13.5, 11.3, 80), 'stage': (54, 13.4, 11, 36, 11, 11, 85), 'pool': (73.4, 11.4, 20.6, 86, 9, 12, 85), 'library': (73.6, 11.4, 31.2, 87, 13, 39, 85), 'library_north': (81, 11.4, 43.4, 81, 12.5, 24, 85), 'art': (74, 11.4, 48.4, 85, 11, 62, 85), 'art_back': (88.6, 11.4, 63.6, 73, 11, 53, 85),
          'cor_n': (26.5, 11.4, 21.8, 64, 11, 21.8, 80), 'cor_w': (28, 11.4, 5.8, 27.6, 11, 45, 80), 'cor_e': (68, 11.4, 46, 67, 11, 20, 80), 'cor_s': (68, 11.4, 49.5, 34, 11.5, 50, 80), 'court': (62, 10.4, 44.5, 41, 13, 32, 85), 'court_n': (47.5, 10.6, 26.4, 47.5, 12, 50, 80), 'treehouse': (38.2, 17.4, 31.4, 50, 14, 38, 85), 'yard': (6, 10.4, 70, 60, 11, 74, 80), 'bus': (52, 10.4, 70, 68, 10, 74, 78), 'understage': (52.6, 9.6, 15.5, 60, 9.5, 8, 90)}
 def scene(b, man, people=()):
