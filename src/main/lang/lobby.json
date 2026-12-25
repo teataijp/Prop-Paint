@@ -3,15 +3,11 @@
  "paintedprophunt.lobby.players_exact": "%s players",
  "paintedprophunt.lobby.settings": "Next match",
  "paintedprophunt.lobby.panel_hint": "The host changes these: press the red button or [%s].",
- "paintedprophunt.lobby.card.practice": "Practice",
- "paintedprophunt.lobby.card.practice.text": "Step on the green mat, copy a block, then paint it.",
- "paintedprophunt.lobby.card.gallery": "Gallery",
- "paintedprophunt.lobby.card.gallery.text": "The disguises of the last match",
- "paintedprophunt.lobby.card.gallery.empty": "Finish a match to fill these pots.",
- "paintedprophunt.lobby.card.taunts": "Taunts",
- "paintedprophunt.lobby.card.taunts.text": "Step on the note or ring the bell.",
  "paintedprophunt.lobby.survived": "Lasted %s",
  "paintedprophunt.lobby.survived_all": "Survived %s",
  "paintedprophunt.lobby.in_view": "In view %s",
- "paintedprophunt.lobby.no_map": "No map chosen"
+ "paintedprophunt.lobby.no_map": "No map chosen",
+ "paintedprophunt.lobby.card.practice": "Copy a block, then paint it.",
+ "paintedprophunt.lobby.card.gallery": "Play a match to fill these stands.",
+ "paintedprophunt.lobby.card.taunts": "Step on the note or ring the bell."
 }

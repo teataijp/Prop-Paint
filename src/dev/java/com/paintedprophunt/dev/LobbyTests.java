@@ -35,20 +35,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class LobbyTests {
-    private static final List<String> MARKS = List.of("spawn", "panel", "panel_from", "panel_to", "panel_left_from", "panel_left_to", "panel_right_from", "panel_right_to", "practice", "practice_from", "practice_to", "trial_taunts", "taunt_from", "taunt_to",
-            "map_display", "settings_board", "card_practice", "card_taunts", "card_gallery", "page_prev", "page_next", "steam", "exhibit_0", "exhibit_11");
+    private static final List<String> MARKS = List.of("spawn", "panel", "panel_from", "panel_to", "bell_from", "bell_to", "practice", "practice_from", "practice_to", "trial_taunts", "taunt_from", "taunt_to",
+            "map_display", "map_display_right", "map_display_top", "settings_board", "settings_board_right", "settings_board_top", "card_practice", "card_taunts", "page_prev", "page_next", "steam", "exhibit_0", "exhibit_11");
 
     public static void register() {
         DevMod.add("lobby/desk", t -> {
-            long t0 = System.nanoTime(); MapService.Desk d = desk(t); t.log("desk ready in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
-            t.until(400, "four calm animals", () -> d.level().getEntitiesOfClass(Mob.class, d.bounds()).size() == 4); // a new chunk lists its entities a little later
+            long t0 = System.nanoTime(); MapService.Desk d = desk(t); long ms = (System.nanoTime() - t0) / 1_000_000; t.log("desk ready in " + ms + " ms"); t.check(ms < 2500, "a small desk is built at once, even on a busy machine");
+            t.until(400, "three calm animals", () -> d.level().getEntitiesOfClass(Mob.class, d.bounds()).size() == 3); // a new chunk lists its entities a little later
             t.run(() -> {
                 for (String m : MARKS) t.check(d.markers().containsKey(m) && d.bounds().contains(d.markers().get(m).pos()), "marker " + m);
                 int entities = 0, blockEntities = 0; ServerLevel l = d.level();
                 for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(d.bounds().minX, d.bounds().minY, d.bounds().minZ), BlockPos.containing(d.bounds().maxX - 1, d.bounds().maxY - 1, d.bounds().maxZ - 1))) if (l.getBlockState(p).hasBlockEntity()) blockEntities++;
                 for (var e : l.getAllEntities()) if (!(e instanceof net.minecraft.world.entity.player.Player)) entities++;
                 t.log(blockEntities + " block entities, " + entities + " entities"); t.check(blockEntities < 12 && entities < 16, "a light build");
-                t.check(l.getEntitiesOfClass(Mob.class, d.bounds()).size() == 4, "four calm animals");
+                t.check(l.getEntitiesOfClass(Mob.class, d.bounds()).size() == 3, "three calm animals");
                 Vec3 p = d.markers().get("practice").pos(); BlockPos from = BlockPos.containing(d.markers().get("practice_from").pos()), to = BlockPos.containing(d.markers().get("practice_to").pos()); boolean furnace = false;
                 for (BlockPos q : BlockPos.betweenClosed(from, to)) if (l.getBlockState(q).is(Blocks.FURNACE)) furnace = Services.maps.copyable(l, q);
                 t.check(furnace, "the furnace on the mat can be copied"); t.check(!Services.maps.copyable(l, BlockPos.containing(d.markers().get("panel").pos()).below()), "the red button cannot"); t.check(p.y == Math.floor(p.y), "mat is level");
@@ -57,8 +57,8 @@ public final class LobbyTests {
         DevMod.add("lobby/walk", t -> {
             MapService.Desk d = desk(t);
             for (double[] size : new double[][]{{.6, 1.8}, {.3, .9}}) t.run(() -> flood(t, d, size[0], size[1]));
-            Bot a = t.bot("Edda"), b = t.bot("Rim"); double y = d.markers().get("trial_taunts").pos().y, z = d.markers().get("exhibit_5").pos().z;
-            t.run(() -> { tp(a, d, new Vec3(d.markers().get("exhibit_5").pos().x + 2.5, y, z + 2)); a.walk = new Vec3(0, 0, .25); tp(b, d, new Vec3(d.markers().get("page_prev").pos().x + 1, y, z + 2)); b.walk = new Vec3(.25, 0, 0); });
+            Bot a = t.bot("Edda"), b = t.bot("Rim"); double y = d.markers().get("trial_taunts").pos().y; Vec3 corner = d.spawn().pos(), east = d.markers().get("page_prev").pos();
+            t.run(() -> { tp(a, d, corner.add(0, 0, 3)); a.walk = new Vec3(0, 0, .25); tp(b, d, new Vec3(east.x - .5, y, east.z - 6)); b.walk = new Vec3(.25, 0, 0); });
             for (int i = 0; i < 30; i++) { t.ticks(3); t.run(() -> { a.player.setDeltaMovement(0, .42, 0); a.player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, 1.2, .3)); b.player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(.3, 1.2, 0)); }); }
             t.run(() -> { t.check(a.player.getY() > y - .1 && b.player.getY() > y - .1, "jumping at the edges for 90 ticks stays on the desk: " + a.player.position() + " " + b.player.position()); a.walk = b.walk = Vec3.ZERO; tp(a, d, new Vec3(d.bounds().maxX - 12, d.bounds().minY + 1, d.bounds().maxZ - 8)); });
             t.ticks(8); t.check(t.get(() -> a.player.position().distanceTo(d.spawn().pos()) < 1.5), "whoever reaches the floor is lifted back");
@@ -171,9 +171,9 @@ public final class LobbyTests {
             }
         }
         t.log("body " + w + ": " + seen.size() + " places, highest " + (high - top) + " above the desk, darkest " + dark);
-        t.check(seen.size() > 4000 && dark >= 7 && high < top + 28, "large, bright and bounded");
-        for (String m : new String[]{"panel", "practice", "trial_taunts", "page_next", "page_prev", "exhibit_0", "exhibit_11"}) {
-            Vec3 p = d.markers().get(m).pos(); double best = 99; for (long k : seen.keySet()) best = Math.min(best, Math.hypot(BlockPos.getX(k) + .5 - p.x, BlockPos.getZ(k) + .5 - p.z)); t.check(best <= 3, "way to " + m + ": " + best);
+        t.check(seen.size() > 1500 && dark >= 7 && high < top + 6, "large, bright and bounded");
+        for (String m : new String[]{"panel", "practice", "trial_taunts", "page_next", "page_prev", "exhibit_0", "exhibit_11", "map_display", "settings_board"}) {
+            Vec3 p = d.markers().get(m).pos(); double best = 99; for (long k : seen.keySet()) best = Math.min(best, Math.hypot(BlockPos.getX(k) + .5 - p.x, BlockPos.getZ(k) + .5 - p.z)); t.check(best <= 4, "way to " + m + ": " + best);
         }
     }
     private static boolean free(ServerLevel l, int x, double y, int z, double w, double h) { return l.noCollision(new AABB(x + .5 - w / 2, y + .001, z + .5 - w / 2, x + .5 + w / 2, y + h, z + .5 + w / 2)); }

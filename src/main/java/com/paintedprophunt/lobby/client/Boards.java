@@ -9,7 +9,7 @@ import java.util.Locale;
 final class Boards {
     private Boards() {}
     /** Points per block: pages, place cards, name plates. */
-    static final float PAGE = 16, CARD = 16, PLATE = 40;
+    static final float PAGE = 21, CARD = 16, PLATE = 40;
     static final float PICTURE_W = 264, PICTURE_H = 148.5f, PICTURE_X = -PICTURE_W / 2, PICTURE_Y = -132;
     /** Names and values of settings are the panel's own, so both always read the same. */
     private static final String K = "paintedprophunt.lobby.", U = "paintedprophunt.ui.";
@@ -60,13 +60,8 @@ final class Boards {
     }
     static String time(long seconds) { return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60; }
 
-    /** Place card, width in blocks. */
-    static void card(Pen p, String title, String text, float blocks, int paint) {
-        float w = blocks * CARD - 14, t = Math.min(w, p.width(title, 15, true) + 18);
-        p.art(Art.BRUSH, -t / 2, -20, t, 22, paint, 0);
-        p.centred(title, 0, -17, 15, w - 6, true, Pen.INK, 1);
-        p.paragraph(text, 0, 5, 6.2f, 9.4f, w, 2, Pen.INK, 1);
-    }
+    /** What to do at a place, on its card. The name floats above in large letters. */
+    static void card(Pen p, String text, float blocks) { p.paragraph(text, 0, -7, 5.6f, 8.6f, blocks * CARD - 7, 2, Pen.INK, 0); }
 
     /** Name plate on a pot: 116 x 74 points. */
     static void plate(Pen p, String name, long survived, double view, boolean survivor, int tape) {
@@ -80,6 +75,8 @@ final class Boards {
         float c = p.shrink(s, 9, 88, false); s = p.cut(s, c, 88, false); float w = p.width(s, c, false) + 17;
         p.art(icon, -w / 2, y - 2, 13, 13, tint, 3); p.text(s, -w / 2 + 17, y + (9 - c) / 2, c, false, Pen.INK, 3);
     }
+    /** On the stands before the first match. */
+    static void empty(Pen p, String text) { p.sheet(-56, -26, 112, 52, Pen.SHEET, 2, 1); p.paragraph(text, 0, -14, 9, 15, 98, 2, Pen.INK, 3); }
     /** Name alone, for the back of a pot. */
     static void back(Pen p, String name) { p.sheet(-50, -16, 100, 32, Pen.SHEET, 2, 1); p.centred(name, 0, -8, 15, 90, true, Pen.INK, 3); }
     /** Arrow on a page button, 40 points wide. */
