@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The artist's desk: a giant's drawing table in the corner of a studio, seen by players the size of a pencil eraser.
   lobby.py                      writes src/main/resources/data/paintedprophunt/desk (structure pieces and desk.json)
-  lobby.py look DIR [view ...]  renders design views into DIR (all without names). --half = half the size, --sun = with cast shadows
+  lobby.py look DIR [view ...]  renders design views into DIR (all without names). --half = half the size, --sun = with cast shadows, --boards=DIR = with the lettering BoardsTest wrote
 x runs east, z south. The desk top is the block layer y = 20, feet stand at y = 21, the room's floor is y = 0. North and west the desk
 touches the studio walls; south and east it ends in the pencil railing. The walk: book stack (spawn) > ribbon > ruler > gallery, panel, practice."""
 import functools, json, math, os, random, shutil, sys
@@ -194,7 +194,7 @@ def gallery(b):
     for i in range(GALLERY):
         x = gallery_x(i); b.fill(x - 1, F, 61, x + 1, F, 63, 'smooth_quartz'); b.fill(x - 1, F + 1, 61, x + 1, F + 1, 63, LIDS[i] + '_concrete')
 
-PAGE = {'page_prev': (97, 'light_blue'), 'page_next': (99, 'lime')}
+PAGE = {'page_next': (97, 'lime'), 'page_prev': (99, 'light_blue')}   # seen from the ruler, looking south
 def turners(b):
     for x, c in PAGE.values(): b.set(x, F, 62, 'smooth_quartz'); b.set(x, F + 1, 62, c + '_concrete')
 
@@ -247,7 +247,7 @@ def tin(b, cx=22, cz=11):
     solid(b, (cx - 9, F, cz - 9), (cx + 9, F + h - 4, cz + 9), lambda x, y, z: d(x, z) <= r - 1.2, 'pink_concrete', True)
     P = lambda x, y, z: 'pink_concrete' if x % 4 != 1 or y > 11 else 'pink_concrete_powder'
     for x in range(cx - 5, cx + 6):   # the run
-        n = [2, 7, 3, 1, 5, 15, 15, 15, 9, 4, 11][x - cx + 5]; z = max(q for q in range(cz, cz + 9) if d(x, q) <= r)
+        n = [2, 6, 3, 1, 4, 11, 15, 15, 8, 2, 6][x - cx + 5]; z = max(q for q in range(cz, cz + 9) if d(x, q) <= r)
         b.set(x, F + h, z, 'pink_carpet'); [b.set(x, F + h - 1 - k, z + (1 if k else 0), P(x, k, z)) for k in range(n)]; b.set(x, F + h - 1, z, P(x, 0, z))
     solid(b, (cx - 9, TOP, cz + 6), (cx + 9, TOP, cz + 15), lambda x, y, z: ((x - cx - 1) / 7.5) ** 2 + ((z - cz - 9) / 4.6) ** 2 < 1 + noise(x / 2, z / 2, 0, 2) * .7 - .35, lambda x, y, z: 'pink_concrete_powder' if noise(x / 2, z / 1.2, 3, 2) > .72 else 'pink_concrete')
     # brush
@@ -342,14 +342,14 @@ def tape(b, cx=42, cz=8):
 def crumple(b, cx, cy, cz, r, s):
     solid(b, (cx - r - 1, cy, cz - r - 1), (cx + r + 1, cy + 2 * r + 1, cz + r + 1), lambda x, y, z: math.dist((x, y, z), (cx, cy + r - .6, cz)) < r - 1 + noise(x / 1.6, y / 1.6, z / 1.6, s) * 1.9, lambda x, y, z: ramp(noise(x / 1.3, y / 1.3, z / 1.3, s + 1), 'light_gray_wool', 'white_wool', 'white_concrete', 'snow_block', 'white_concrete', 'white_wool'))
 
-def bell(b, cx=37, cz=41):
+def bell(b, cx=38, cz=43):
     """Reception bell for the trial taunts, on a yellow sticky note."""
-    for x in range(cx - 6, cx + 7):
-        for z in range(cz - 6, cz + 6): b.set(x, TOP, z, 'yellow_concrete' if not (x > cx + 2 and z > cz + 1 and x + z > cx + cz + 8) else 'yellow_terracotta')
+    for x in range(cx - 5, cx + 6):
+        for z in range(cz - 5, cz + 5): b.set(x, TOP, z, 'yellow_concrete' if not (x > cx + 2 and z > cz + 1 and x + z > cx + cz + 8) else 'yellow_terracotta')
     d = lambda x, z: math.hypot(x - cx, z - cz)
-    solid(b, (cx - 5, F, cz - 5), (cx + 5, F, cz + 5), lambda x, y, z: d(x, z) < 4.6, 'gray_concrete')
-    for y, r in ((F + 1, 4.2), (F + 2, 3.7), (F + 3, 3.2), (F + 4, 2.1)): solid(b, (cx - 5, y, cz - 5), (cx + 5, y, cz + 5), lambda x, y, z: d(x, z) < r, lambda x, y, z: 'bone_block' if (x, z) == (cx - 1, cz + 3) and y in (F + 2, F + 3) else ('yellow_terracotta', 'yellow_concrete', 'yellow_concrete', 'yellow_concrete_powder')[y - F - 1])
-    b.set(cx, F + 5, cz, 'polished_blackstone_wall'); b.set(cx, F + 6, cz, 'polished_blackstone_slab')
+    solid(b, (cx - 5, F, cz - 5), (cx + 5, F, cz + 5), lambda x, y, z: d(x, z) < 4.3, 'gray_concrete')
+    for y, r in ((F + 1, 3.7), (F + 2, 3.2), (F + 3, 2.3)): solid(b, (cx - 5, y, cz - 5), (cx + 5, y, cz + 5), lambda x, y, z: d(x, z) < r, lambda x, y, z: 'bone_block' if (x, z) == (cx - 2, cz - 2) and y == F + 2 else ('yellow_terracotta', 'yellow_concrete', 'yellow_concrete_powder')[y - F - 1])
+    b.set(cx, F + 4, cz, 'polished_blackstone_slab')
 
 # ---------------------------------------------------------------- practice
 def practice(b):
@@ -451,7 +451,7 @@ def far(b):
     solid(b, (bx - 10, 1, bz - 10), (bx + 10, 17, bz + 10), lambda x, y, z: 7.2 + y * .12 - 1.2 < math.hypot(x - bx, z - bz) <= 7.2 + y * .12, lambda x, y, z: 'stripped_birch_log' if (x + z) % 3 and y % 4 else 'birch_planks')
     for x, y, z, r, i in ((86, 11, 82, 5, 1), (82, 13, 79, 4, 2), (90, 14, 84, 4, 3), (102, 1, 78, 4, 4), (74, 1, 92, 3, 5), (110, 1, 90, 5, 6)): crumple(b, x, y, z, r, i)
 
-CARDS = {'practice': (24, 41, 'south', 9, 'lime'), 'gallery': (36, 63, 'west', 7, 'yellow'), 'taunts': (47, 41, 'south', 7, 'orange')}
+CARDS = {'practice': (24, 41, 'south', 9, 'lime'), 'gallery': (36, 63, 'west', 7, 'yellow'), 'taunts': (48, 43, 'south', 7, 'orange')}
 def cards(b):
     """Folded place cards; the client letters them."""
     for x, z, f, w, c in CARDS.values():
@@ -483,9 +483,9 @@ def studio():
 def manifest(b):
     """desk.json. A marker's yaw is the way the thing looks: 0 south, 90 west, 180 north. *_from and *_to are opposite corners of a volume."""
     lo, hi = b.bounds(); spot = lambda x, y, z, yaw=0: {'pos': [x, y, z], 'yaw': yaw}
-    m = {'spawn': spot(22, F + 8, 49.7, -130), 'panel': spot(47.5, F + 2, 29.5), 'practice': spot(24.5, F, 33.5, 180), 'trial_taunts': spot(37.5, F, 45.8, 180),
+    m = {'spawn': spot(22, F + 8, 49.7, -130), 'panel': spot(47.5, F + 2, 29.5), 'practice': spot(24.5, F, 33.5, 180), 'trial_taunts': spot(38.5, F, 47.3, 180),
          'map_display': spot(47.5, 34.5, SZ + 1, 0), 'settings_board': spot(SX, 34, SZ + 11, 90),
-         'practice_from': spot(4, F - .5, 21), 'practice_to': spot(34, F + 7, 40), 'taunt_from': spot(32, F, 36), 'taunt_to': spot(43, F + 7, 46), 'steam': spot(87.5, F + 13.2, 21.5)}
+         'practice_from': spot(4, F - .5, 21), 'practice_to': spot(34, F + 7, 40), 'taunt_from': spot(33, F, 38), 'taunt_to': spot(44, F + 6, 48), 'steam': spot(87.5, F + 13.2, 21.5)}
     for n, lo_, hi_ in (('panel', (42, F, 24), (53, F + 2, 35)), ('panel_left', (SX - 21, F, SZ - 1), (SX + 2, F + 23, SZ + 1)), ('panel_right', (SX, F, SZ), (SX + 2, F + 23, SZ + 22))): m[n + '_from'] = spot(*lo_); m[n + '_to'] = spot(*hi_)
     for n, (x, z, f, w, c) in CARDS.items(): m['card_' + n] = spot(x + .5, F + 1.5, z + 1, 0) if f == 'south' else spot(x, F + 1.5, z + .5, 90)
     for n, (x, c) in PAGE.items(): m[n] = spot(x + .5, F + 2, 62.5, 180)
@@ -567,21 +567,77 @@ EYE = 1.62
 VIEWS = {'spawn': (22, F + 8 + EYE, 49.7, 52, F + 8 + EYE, 24, 70), 'plan': None, 'iso': (150, 105, 135, 52, 22, 34, 38), 'panel': (38.5, F + EYE, 40, 53, 29, 22, 70), 'practice': (31, F + EYE, 41, 14, 24, 22, 70), 'tin': (24, F + EYE, 33, 22, 30, 11, 75), 'gallery': (37, F + 1 + EYE, 56, 70, 23, 62, 70), 'gallery_s': (60, F + 1 + EYE, 54, 60, 23.5, 66, 70),
          'east': (62, F + EYE, 40.5, 90, 27, 22, 70), 'back': (95, F + 1 + EYE, 54, 30, 34, 20, 70), 'corner': (100, F + EYE, 32, 60, 34, 6, 75), 'south': (30, F + 2.6, 50, 60, 24, 100, 75), 'ramp': (31, F + 4.4 + EYE, 54.5, 60, F + 1, 47, 70), 'cupside': (66, F + EYE, 14, 90, 30, 14, 75), 'west': (56, F + EYE, 47, 12, 30, 36, 70), 'walk': (92, F + EYE, 65.5, 40, 23, 63, 70), 'half': (30, F + .81, 38, 12, 23, 24, 75)}
 
-def scene(b):
-    import render; s = render.Scene().add(b); [s.entity(t, x + .5, F, z + .5, w) for t, x, z, w in MOBS]; s.entity('player', 44.5, F, 36.5, 200, scale=1); s.entity('player', 28.5, F, 31.5, 60, scale=.5); s.entity('player', 57.5, F + 1, 56.5, 0, scale=1); return s
-def look(b, folder, names, size=(1100, 620), sun=False):
-    s = scene(b)
+MOCK = ['furnace', 'white_concrete', 'barrel', 'bricks', 'oak_stairs', 'bookshelf', 'oak_slab', 'crafting_table', 'melon', 'jukebox', 'loom', 'hay_block']
+def scene(b, m, boards=None):
+    """The build with animals and three people. boards = folder written by BoardsTest (-Dlobby.out): the client's lettering, and ordinary blocks standing in for painted works."""
+    import render, numpy as np
+    from PIL import Image
+    class Baker(render.Baker):
+        def entity(self, e):
+            if e['type'] == 'work': return self.item(e['nbt']['id'], (e['pos'][0], e['pos'][1] + 1, e['pos'][2]), e['yaw'], 2)   # full blocks are shown at twice their size
+            if e['type'] != 'minecraft:decal' and e['type'] != 'decal': return super().entity(e)
+            g = e['nbt']; k = g['file']
+            if k not in self.tex.id: self.tex.id[k] = len(self.tex.im); self.tex.im.append(Image.open(k).convert('RGBA') if not g.get('over') else over(k, g['over']))
+            a = math.radians(e['yaw']); r = (math.cos(a), math.sin(a)); n = (-math.sin(a), 0, math.cos(a)); x, y, z = e['pos']; w, h = g['w'] / 2, g['h'] / 2
+            P = [(x + r[0] * u + n[0] * .03, y + v, z + r[1] * u + n[2] * .03) for u, v in ((-w, h), (w, h), (-w, -h))]
+            return [render.quad(P, [(0, 0), (1, 0), (0, 1)], self.tex.id[k], 2 | 4, -1, n)]
+    def over(f, pic):
+        im = Image.open(f).convert('RGBA'); q = Image.open(pic).convert('RGBA').resize((1056, 594)); im.paste(q, (80, 80)); return im
+    render.Baker = Baker; s = render.Scene().add(b); [s.entity(t, x + .5, F, z + .5, w) for t, x, z, w in MOBS]
+    s.entity('player', 44.5, F, 36.5, 200, scale=1); s.entity('player', 28.5, F, 31.5, 60, scale=.5); s.entity('player', 57.5, F + 1, 56.5, 0, scale=1)
+    if boards:
+        k = m['markers']; put = lambda n, f, w, h, dy=0, off=0, turn=0, **g: s.entity('decal', *(lambda q, a: (q['pos'][0] - math.sin(a) * off, q['pos'][1] + dy, q['pos'][2] + math.cos(a) * off))(k[n], math.radians(k[n]['yaw'] + turn)), k[n]['yaw'] + turn, file='%s/%s.png' % (boards, f), w=w, h=h, **g)
+        put('map_display', 'map', 19, 19, over=ROOT + '/src/main/resources/data/paintedprophunt/paintedprophunt_maps/test_arena/preview.png'); put('settings_board', 'settings', 19, 19)
+        for n, w in (('practice', 9), ('taunts', 7), ('gallery', 7)): put('card_' + n, 'card_%s.text' % n, w, 3)
+        for i in range(GALLERY): put('exhibit_%d' % i, 'plate_win' if i == 3 else 'plate', 3, 2.25, -1, 1.5); put('exhibit_%d' % i, 'back', 3, 2.25, -1, 1.5, 180)
+        for i in range(GALLERY):
+            x, y, z = k['exhibit_%d' % i]['pos']; s.entity('work', x, y, z, 180 + i * 40, id=MOCK[i])
+        for n in PAGE: put(n, n[5:], 1, 1, -.5, .5)
+    return s
+def look(b, m, folder, names, size=(1100, 620), sun=False, boards=None):
+    s = scene(b, m, boards)
     if not sun: os.environ['VANILLA_LIGHT'] = '1'
     if 'plan' in names or not names: s.plan(folder + '/plan.png', 46, (1300, 1050))
     l = [(folder + '/%s.png' % n, VIEWS[n], None) for n in (names or VIEWS) if VIEWS.get(n)]
     if l: s.shoot(l, size, 5000)
 
+def sheet():
+    """Marks for the lettered boards: textures/lobby/sheet.png. Places are listed in lobby/client/Pen.java."""
+    from PIL import Image, ImageDraw, ImageFilter
+    K = 4; im = Image.new('RGBA', (512 * K, 512 * K), (255, 255, 255, 0)); d = ImageDraw.Draw(im); q = random.Random(5); W = (255, 255, 255, 255)
+    def box(x, y, w, h, fill=W): d.rectangle((x * K, y * K, (x + w) * K - 1, (y + h) * K - 1), fill=fill)
+    box(0, 0, 14, 14)
+    def pencil_line(n, at):   # wobbly, drawn twice like by hand
+        for o in (0, 1.6):
+            y = 4 + o
+            for i in range(n * 2):
+                y += (4 + o - y) * .04 + q.uniform(-.22, .22); r = 1.15 + .45 * math.sin(i / 23 + o) + q.uniform(-.25, .25); X, Y = at(i / 2, y); d.ellipse(((X - r) * K, (Y - r) * K, (X + r) * K, (Y + r) * K), fill=(255, 255, 255, 235))
+    pencil_line(498, lambda u, v: (u + 1, 16 + v)); pencil_line(468, lambda u, v: (500 + v, 33 + u))
+    # tape with torn ends
+    e = lambda x: [(x + q.uniform(-3, 3), 34 + i * 40 / 8) for i in range(9)]
+    d.polygon([(x * K, y * K) for x, y in e(5) + e(155)[::-1]], fill=(255, 255, 255, 215))
+    for i in range(6): d.line((8 * K, (40 + i * 6) * K, 152 * K, (40 + i * 6 + q.uniform(-1, 1)) * K), fill=(255, 255, 255, 235), width=K)
+    # one stroke of a broad brush, dry at the end
+    for i in range(46):
+        y = 86 + i * 52 / 45; x0 = 10 + 9 * abs(i / 45 - .5) + q.uniform(0, 6); x1 = 300 - 14 * abs(i / 45 - .5) + q.uniform(-34, 14); d.line((x0 * K, (y + q.uniform(-1, 1)) * K, x1 * K, (y + 1.5 * math.sin(i)) * K), fill=W, width=int(2.3 * K))
+    P = lambda pts, ox, oy: d.polygon([((ox + x) * K, (oy + y) * K) for x, y in pts], fill=W)
+    P([(8, 34), (50, 32), (48, 8), (91, 49), (49, 89), (51, 64), (7, 62)], 0, 150)
+    ring = lambda x, y, r, w: d.ellipse(((x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K), outline=W, width=int(w * K)); dot = lambda x, y, r: d.ellipse(((x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K), fill=W)
+    ring(124, 174, 20, 5); d.line((124 * K, 174 * K, 124 * K, 161 * K), fill=W, width=5 * K); d.line((124 * K, 174 * K, 134 * K, 179 * K), fill=W, width=5 * K)
+    lid = lambda s: [(24 + 22 * math.cos(math.pi * i / 16) * -1, 24 - s * 14 * math.sin(math.pi * i / 16)) for i in range(17)]
+    d.line([((150 + x) * K, (150 + y) * K) for x, y in lid(1) + lid(-1)[::-1]], fill=W, width=int(4.5 * K), joint='curve'); dot(174, 174, 7.5)
+    P([(24 + (22 if i % 2 == 0 else 9.5) * math.sin(math.pi * i / 5), 25 - (22 if i % 2 == 0 else 9.5) * math.cos(math.pi * i / 5)) for i in range(10)], 200, 150)
+    for x, s in ((264, 1.), (284, 1.)): dot(x, 162, 7.5); d.pieslice(((x - 11) * K, 173 * K, (x + 11) * K, 208 * K), 180, 360, fill=W)
+    im = im.resize((512, 512), Image.LANCZOS); a = im.getchannel('A'); out = Image.new('RGBA', im.size, (255, 255, 255, 0)); out.putalpha(a)
+    f = ROOT + '/src/main/resources/assets/paintedprophunt/textures/lobby/sheet.png'; os.makedirs(os.path.dirname(f), exist_ok=True); out.save(f, optimize=True)
+
 def main():
     a = [v for v in sys.argv[1:] if not v.startswith('--')]; b = studio(); m = manifest(b)
-    if a and a[0] == 'look': look(b, a[1], a[2:], (640, 360) if '--half' in sys.argv else (1100, 620), '--sun' in sys.argv); return
+    if a and a[0] == 'look': look(b, m, a[1], a[2:], (640, 360) if '--half' in sys.argv else (1100, 620), '--sun' in sys.argv, next((v[9:] for v in sys.argv if v.startswith('--boards=')), None)); return
     bad = check(b, m)
     if bad: sys.exit('\n'.join(bad))
     if a and a[0] == 'check': return
+    sheet()
     import map as maps
     os.makedirs(OUT, exist_ok=True); maps.write(maps.pieces(b, m, OUT), OUT + '/desk.json')
     n = {}
