@@ -45,7 +45,7 @@ final class Batch {
     private void allocate() {
         vao = GlStateManager._glGenVertexArrays(); vbo = GlStateManager._glGenBuffers(); live++;
         VertexBuffer.unbind(); GlStateManager._glBindVertexArray(vao); GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, vbo);
-        GlStateManager._glBufferData(GL15.GL_ARRAY_BUFFER, (long) vertices * format.getVertexSize(), GL15.GL_STATIC_DRAW); format.setupBufferState();
+        GlStateManager._glBufferData(GL15.GL_ARRAY_BUFFER, (long) vertices * format.getVertexSize(), GL15.GL_DYNAMIC_DRAW); format.setupBufferState();
         GlStateManager._glBindVertexArray(0);
     }
 
