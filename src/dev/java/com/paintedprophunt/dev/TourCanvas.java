@@ -25,7 +25,7 @@ final class TourCanvas implements Tour.Scenario {
     @Override public void run(Tour o) throws Exception {
         this.o = o; t = o.t; a = o.a; b = o.b; pack = System.getProperty("paintedprophunt.flavour", "").equals("shaders");
         o.step("map", () -> {
-            SceneryTests.install(t, SceneryTests.root(t), "scenery_demo", x -> {}); o.lobby(); t.check(t.get(() -> Services.maps.reload()).isEmpty(), "no problems"); o.cmd(a, "paint set map " + SceneryTests.ID); o.match(b, 1);
+            SceneryTests.install(t, SceneryTests.root(t), "scenery_demo", x -> x.add("scenery", new com.google.gson.JsonArray())); o.lobby(); t.check(t.get(() -> Services.maps.reload()).isEmpty(), "no problems"); o.cmd(a, "paint set map " + SceneryTests.ID); o.match(b, 1);
             art = t.get(() -> Services.maps.canvases(o.level()).getFirst()); t.log("picture " + art);
             t.run(() -> { for (BlockPos p : BlockPos.betweenClosed(38, 84, 29, 41, 89, 37)) if (!o.level().getBlockState(p).isAir()) o.level().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()); }); t.ticks(20);
         });
@@ -71,6 +71,7 @@ final class TourCanvas implements Tour.Scenario {
 
     /** The picture's own texels onto the body, stroke by stroke through the editor's session. */
     private void paint() throws Exception {
+        t.check(sunk() != null, "somebody is in the picture");
         o.editor(a, true); t.ticks(5);
         String said = a.op("fit", t.get(() -> o.p(a).getId()), art.texture().toString().replace("textures/", "").replace(".png", ""), num(art.corner()), "0,1", art.w() + "," + art.h()); t.log("FIT " + said); t.check(said.endsWith(" 0 refused"), said);
         t.ticks(40); o.synced(b, a); o.shot(a, "editor-painted"); o.editor(a, false); t.ticks(4);
@@ -79,7 +80,7 @@ final class TourCanvas implements Tour.Scenario {
 
     /** The painted hider against the empty picture, pixel by pixel on the seeker's screen. */
     private void same(String name) {
-        String all = ""; boolean good = true;
+        t.check(sunk() != null, "somebody is in the picture, otherwise this compares it with itself"); String all = ""; boolean good = true;
         for (String far : new String[]{"near", "far"}) {
             view(far.equals("near") ? 3 : 6); b.op("keep", name + "-" + far); o.shot(b, "painted-" + name + "-" + far);
             String r = b.op("diff", "alone-" + far, name + "-" + far, num(art.corner().add(0, .02, .02)) + ";" + num(art.corner().add(0, art.h() - .02, art.w() - .02)), "difference-" + name + "-" + far);
