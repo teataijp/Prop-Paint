@@ -49,7 +49,7 @@ public final class Director implements ClientServices.Cameras {
     // follow
     static final Spectate SPECTATE = new Spectate();
     static float orbitYaw, orbitPitch;
-    private static UUID shown;
+    private static UUID shown, inside;
     private static Vec3 anchor;
     private static AABB bounds;
     private Director() {}
@@ -124,7 +124,7 @@ public final class Director implements ClientServices.Cameras {
         }
         if (m == Mode.GAMEPLAY) RIG.cut();
         if (m == Mode.FOLLOW) { ORBIT.reset(); shown = null; if (mc.player != null) { orbitYaw = mc.player.getYRot(); orbitPitch = Math.max(10, mc.player.getXRot()); } }
-        if (last == Mode.FOLLOW) SPECTATE.leave();
+        if (last == Mode.FOLLOW) { SPECTATE.leave(); hide(null); }
         last = m;
     }
 
@@ -161,7 +161,16 @@ public final class Director implements ClientServices.Cameras {
         double r = radius();
         ORBIT.step(SOLIDS, BODY, -f.x, -f.y, -f.z, r, dt);
         ORBIT.place(SOLIDS, BODY, -f.x, -f.y, -f.z, r, OUT);
+        hide(e != null && ORBIT.distance() < (inside == null ? 0.4 : 0.6) * Rig.size(BODY.height) ? id : null);
         return new Shot(new Vec3(OUT[0], OUT[1], OUT[2]), orbitYaw, orbitPitch, false);
+    }
+
+    /** A followed body in a tight corner would fill the view from inside. */
+    private static void hide(UUID id) {
+        if (java.util.Objects.equals(id, inside)) return;
+        if (inside != null) ClientServices.forms.suppress(inside, false);
+        if (id != null) ClientServices.forms.suppress(id, true);
+        inside = id;
     }
 
     /** After vanilla and all mods agreed on the field of view of this frame. */
