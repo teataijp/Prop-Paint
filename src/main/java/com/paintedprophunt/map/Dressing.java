@@ -45,7 +45,9 @@ final class Dressing {
     private final List<Actor> actors = new ArrayList<>();
     private final Map<String, Motion> doors = new LinkedHashMap<>();
     private final List<Feature> features = new ArrayList<>();
-    private boolean frozen;
+    /** Mobs hold still while the map is paused, and until it is handed over. */
+    private boolean frozen = true;
+    private int placed;
 
     Dressing(Stage stage) { this.stage = stage; }
 
@@ -60,18 +62,23 @@ final class Dressing {
     private static EntityType<?> type(String id) { ResourceLocation r = ResourceLocation.tryParse(id); return r == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(r).orElse(null); }
     private static boolean living(EntityType<?> t) { return t != EntityType.PLAYER && t != EntityType.ARMOR_STAND && net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(t); }
 
-    /** Null, or what could not be placed. */
-    String place() {
-        Manifest m = stage.map.manifest();
-        for (Manifest.Mob o : m.mobs()) if (!mob(o.type(), o.at().pos(), o.at().yaw(), o.area(), o.behavior(), tag(o.nbt()))) return "the mob " + o.type() + " at " + Manifest.at(o.at().pos()) + " could not be created, check its nbt";
-        for (Manifest.Prop o : m.props()) if (!prop(o.type(), o.at().pos(), o.at().yaw(), tag(o.nbt()))) return "the prop " + o.type() + " at " + Manifest.at(o.at().pos()) + " could not be created, check its nbt";
-        for (Blueprint.Thing o : stage.print.things) {
-            CompoundTag t = o.tag().copy(); String id = t.getString("id"); float yaw = t.getList("Rotation", Tag.TAG_FLOAT).getFloat(0);
-            if (!(PROPS.contains(type(id)) ? prop(id, o.pos(), yaw, t) : mob(id, o.pos(), yaw, null, Behavior.STAND, t))) return "the entity " + id + " at " + Manifest.at(o.pos()) + " could not be created";
+    /** Adds a few per call: null = call again, empty = done, otherwise what could not be placed. */
+    String place(long until) {
+        Manifest m = stage.map.manifest(); int a = m.mobs().size(), b = a + m.props().size(), n = b + stage.print.things.size();
+        while (placed < n) {
+            int i = placed++; boolean ok; String type; Vec3 at;
+            if (i < a) { Manifest.Mob o = m.mobs().get(i); type = o.type(); at = o.at().pos(); ok = mob(type, at, o.at().yaw(), o.area(), o.behavior(), tag(o.nbt())); }
+            else if (i < b) { Manifest.Prop o = m.props().get(i - a); type = o.type(); at = o.at().pos(); ok = prop(type, at, o.at().yaw(), tag(o.nbt())); }
+            else {
+                Blueprint.Thing o = stage.print.things.get(i - b); CompoundTag t = o.tag().copy(); type = t.getString("id"); at = o.pos(); float yaw = t.getList("Rotation", Tag.TAG_FLOAT).getFloat(0);
+                ok = PROPS.contains(type(type)) ? prop(type, at, yaw, t) : mob(type, at, yaw, null, Behavior.STAND, t);
+            }
+            if (!ok) return "the entity " + type + " at " + Manifest.at(at) + " could not be created, check its nbt";
+            if (System.nanoTime() > until) return null;
         }
         for (Manifest.Door d : m.doors()) doors.put(d.id(), new Motion(stage, d.region(), d.motion(), d.sound()));
         for (Manifest.Moving f : m.moving()) features.add(new Feature(new Motion(stage, f.region(), f.motion(), f.sound()), f));
-        return null;
+        return "";
     }
 
     private static CompoundTag tag(JsonObject o) { return o.isEmpty() ? new CompoundTag() : JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, o) instanceof CompoundTag t ? t : new CompoundTag(); }
@@ -100,7 +107,7 @@ final class Dressing {
     }
 
     private boolean mob(String type, Vec3 at, float yaw, Box area, Behavior b, CompoundTag t) {
-        t.putBoolean("PersistenceRequired", true); t.putBoolean("CanPickUpLoot", false); t.putBoolean("NoAI", b == Behavior.STILL);
+        t.putBoolean("PersistenceRequired", true); t.putBoolean("CanPickUpLoot", false); t.putBoolean("NoAI", true);
         if (!(create(type, at, yaw, t) instanceof Mob m)) return false;
         // Only our two goals: nothing that attacks, follows, looks at or runs from a participant, which would give hiders away.
         m.goalSelector.removeAllGoals(g -> true); m.targetSelector.removeAllGoals(g -> true); m.getBrain().removeAllBehaviors();
