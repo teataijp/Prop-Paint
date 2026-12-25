@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "id": "paintedprophunt:test_arena",
+  "name": "Test Arena",
+  "description": "A painter's back yard: studio, kitchen, greenhouse, garage. Small, bright, and full of things that could be you.",
+  "players": {"min": 2, "max": 12},
+  "preview": "preview.png",
+  "pieces": [{"file": "pieces/part_0_0.nbt", "origin": [0, 0, 0]}],
+  "bounds": {"from": [0, 0, 0], "to": [46, 21, 42]},
+  "time": 3200,
+  "weather": "clear",
+  "safe": {"pos": [19.5, 4, 22.5], "yaw": 180},
+  "spawns": {
+    "hiders": [
+      {"pos": [19.5, 4, 22.5], "yaw": 0},
+      {"pos": [17.5, 4, 22.5], "yaw": 45},
+      {"pos": [21.5, 4, 22.5], "yaw": -45},
+      {"pos": [12.5, 4, 22.5], "yaw": 90},
+      {"pos": [19.5, 4, 26.5], "yaw": 0},
+      {"pos": [16.5, 4, 30.5], "yaw": 45},
+      {"pos": [22.5, 4, 30.5], "yaw": -45},
+      {"pos": [27.5, 4, 22.5], "yaw": -90},
+      {"pos": [18.5, 5, 18.5], "yaw": 180},
+      {"pos": [18.5, 5, 11.5], "yaw": 180},
+      {"pos": [28.5, 4, 30.5], "yaw": -90},
+      {"pos": [12.5, 4, 24.5], "yaw": 180}
+    ],
+    "seekers": [
+      {"pos": [36.5, 4, 12.5], "yaw": 0},
+      {"pos": [34.5, 4, 12.5], "yaw": 0},
+      {"pos": [38.5, 4, 12.5], "yaw": 0},
+      {"pos": [36.5, 4, 8.5], "yaw": 0},
+      {"pos": [34.5, 4, 8.5], "yaw": 0},
+      {"pos": [38.5, 4, 8.5], "yaw": 0}
+    ],
+    "conversions": [
+      {"pos": [36.5, 4, 17.5], "yaw": 0},
+      {"pos": [33.5, 4, 17.5], "yaw": 0},
+      {"pos": [39.5, 4, 17.5], "yaw": 0},
+      {"pos": [34.5, 4, 35.5], "yaw": 180},
+      {"pos": [6.5, 4, 15.5], "yaw": 0}
+    ]
+  },
+  "waiting": {"from": [31, 3, 5], "to": [41, 9, 14]},
+  "doors": [
+    {
+      "id": "garage",
+      "region": {"from": [33, 4, 14], "to": [39, 7, 14]},
+      "motion": {"type": "slide", "direction": "up", "ticks": 50},
+      "sound": "minecraft:block.iron_door.open"
+    }
+  ],
+  "play": {"from": [4, 2, 3], "to": [41, 19, 38]},
+  "spectate": {"from": [1, 2, 1], "to": [45, 21, 41]},
+  "protected": [{"name": "garage roof", "region": {"from": [31, 12, 5], "to": [41, 19, 14]}}],
+  "dressing": {
+    "mobs": [
+      {"type": "minecraft:cow", "pos": [7.5, 4, 22.5], "yaw": 30, "area": {"from": [6, 4, 20], "to": [9, 5, 24]}},
+      {"type": "minecraft:chicken", "pos": [6.5, 4, 16.5], "yaw": -90, "area": {"from": [5, 4, 12], "to": [7, 5, 16]}},
+      {"type": "minecraft:cat", "pos": [12.5, 10, 11.5], "yaw": -90, "behavior": "stand", "nbt": {"variant": "minecraft:calico"}}
+    ],
+    "npcs": [
+      {
+        "type": "minecraft:villager",
+        "name": "The Critic",
+        "pos": [23.5, 5, 11.5],
+        "yaw": 180,
+        "nbt": {"VillagerData": {"type": "minecraft:plains", "profession": "minecraft:librarian", "level": 1}}
+      }
+    ],
+    "props": [
+      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 14.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:lantern", "count": 1}}},
+      {"type": "minecraft:item", "pos": [26.5, 6, 14.5], "nbt": {"Item": {"id": "minecraft:lantern", "count": 1}}},
+      {"type": "minecraft:item_frame", "pos": [26.5, 7.5, 15.5], "nbt": {"Facing": 4, "Item": {"id": "minecraft:oak_planks", "count": 1}}},
+      {"type": "minecraft:armor_stand", "pos": [17.5, 5, 9.5], "yaw": -40, "nbt": {"ShowArms": true}}
+    ],
+    "moving": [
+      {
+        "id": "vents",
+        "region": {"from": [6, 9, 29], "to": [10, 9, 33]},
+        "motion": {"type": "toggle", "property": "open"},
+        "delay": 200,
+        "open_for": 300,
+        "closed_for": 300,
+        "sound": "minecraft:block.wooden_trapdoor.open"
+      },
+      {
+        "id": "hoist",
+        "region": {"from": [20, 4, 35], "to": [20, 4, 35]},
+        "motion": {"type": "slide", "direction": "up", "distance": 3, "ticks": 60},
+        "delay": 400,
+        "open_for": 260,
+        "closed_for": 340
+      }
+    ]
+  }
+}

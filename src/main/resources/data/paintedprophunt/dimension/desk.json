@@ -1,0 +1,1 @@
+{ "type": "paintedprophunt:room", "generator": { "type": "minecraft:flat", "settings": { "biome": "paintedprophunt:studio", "features": false, "lakes": false, "layers": [], "structure_overrides": [] } } }

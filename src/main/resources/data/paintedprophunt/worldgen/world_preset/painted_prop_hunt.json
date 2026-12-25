@@ -1,0 +1,4 @@
+{ "dimensions": {
+  "minecraft:overworld": { "type": "minecraft:overworld", "generator": { "type": "minecraft:flat", "settings": { "biome": "paintedprophunt:studio", "features": false, "lakes": false, "layers": [], "structure_overrides": [] } } },
+  "paintedprophunt:desk": { "type": "paintedprophunt:room", "generator": { "type": "minecraft:flat", "settings": { "biome": "paintedprophunt:studio", "features": false, "lakes": false, "layers": [], "structure_overrides": [] } } },
+  "paintedprophunt:arena": { "type": "paintedprophunt:room", "generator": { "type": "minecraft:flat", "settings": { "biome": "paintedprophunt:studio", "features": false, "lakes": false, "layers": [], "structure_overrides": [] } } } } }
