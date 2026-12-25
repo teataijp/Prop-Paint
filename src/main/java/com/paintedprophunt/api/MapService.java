@@ -41,4 +41,19 @@ public interface MapService {
     default void sync(ServerPlayer p) {}
     /** The world was made with the "Painted Prop Hunt" preset: a session opens by itself. */
     default boolean isPresetWorld(net.minecraft.server.MinecraftServer s) { return false; }
+
+    /**
+     * A picture on a wall a hider can sink into. corner: lower left corner of the visible surface as seen by somebody looking at it, on the
+     * picture plane. facing: out of the wall, horizontal. w and h in blocks. texture: 16 texels per block, texel (0,0) is the upper left.
+     */
+    record Canvas(String id, Vec3 corner, net.minecraft.core.Direction facing, double w, double h, net.minecraft.resources.ResourceLocation texture) {
+        /** Unit vector to the right along the picture for a viewer. */
+        public Vec3 right() { var d = facing.getCounterClockWise(); return new Vec3(d.getStepX(), 0, d.getStepZ()); }
+    }
+    /** Pictures of the level this is asked about. Both sides, empty outside of a match. */
+    default List<Canvas> canvases(Level l) { return List.of(); }
+    /** Boxes no seeker's body may enter while hunting (roped off areas). Hiders and spectators walk through. Both sides. */
+    default List<AABB> ropes(Level l) { return List.of(); }
+    /** Collision boxes of scenery meshes that touch the box. They stop bodies, bullets, cameras and sight like a full block. Both sides, cheap to call often. */
+    default List<AABB> solids(Level l, AABB box) { return List.of(); }
 }
