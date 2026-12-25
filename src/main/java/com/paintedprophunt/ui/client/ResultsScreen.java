@@ -53,7 +53,8 @@ public final class ResultsScreen extends PaperScreen {
         UiArt badge = ClientState.winner == Role.HIDER ? UiArt.ROLE_HIDER : ClientState.winner == Role.SEEKER ? UiArt.ROLE_SEEKER : UiArt.ROLE_SPECTATOR;
         Ui.art(g, badge, at.banner.x() + 12, at.banner.y() - 3);
         Ui.centred(g, Ui.fit(heading(), Type.MARKER, at.banner.w() - 56), at.banner.x() + at.banner.w() / 2f + 16, at.banner.y() + 6, Type.MARKER, Ui.INK);
-        Ui.centred(g, Ui.fit(Ui.tr(ClientState.winner == Role.HIDER ? "paintedprophunt.ui.results.hiders.why" : ClientState.winner == Role.SEEKER ? "paintedprophunt.ui.results.seekers.why" : "paintedprophunt.ui.results.none.why"), Type.HAND, at.subtitle.w()), at.subtitle.x() + at.subtitle.w() / 2f, at.subtitle.y(), Type.HAND, Ui.INK_SOFT);
+        if (!worded && !ClientState.results.isEmpty()) legend(g);
+        else Ui.centred(g, Ui.fit(Ui.tr(ClientState.winner == Role.HIDER ? "paintedprophunt.ui.results.hiders.why" : ClientState.winner == Role.SEEKER ? "paintedprophunt.ui.results.seekers.why" : "paintedprophunt.ui.results.none.why"), Type.HAND, at.subtitle.w()), at.subtitle.x() + at.subtitle.w() / 2f, at.subtitle.y(), Type.HAND, Ui.INK_SOFT);
         List<Snapshot> all = ClientState.results;
         int from = page * at.perPage, n = Math.min(at.perPage, all.size() - from);
         for (int i = 0; i < n; i++) cell(g, all.get(from + i), at.cell(i, n), from + i, mx, my);
@@ -84,6 +85,12 @@ public final class ResultsScreen extends PaperScreen {
         y -= 12;
         Ui.centred(g, Ui.fit(s.name(), Type.BOLD, b.w() - 10), b.x() + b.w() / 2f, y + 2, Type.BOLD, Ui.INK);
         model(g, s, new UiBox(b.x() + 5, b.y() + 6, b.w() - 10, y - b.y() - 7), index);
+    }
+    /** What the two little pictures in the cells mean. */
+    private void legend(GuiGraphics g) {
+        String a = Ui.tr("paintedprophunt.ui.results.survived"), b = Ui.tr("paintedprophunt.ui.results.seen.long"); float w = 13 + Ui.width(a, Type.HAND) + 12 + 13 + Ui.width(b, Type.HAND), x = Math.round(at.subtitle.x() + (at.subtitle.w() - w) / 2), y = at.subtitle.y();
+        Ui.art(g, UiArt.S_CLOCK, x, y - 1); Ui.text(g, a, x + 13, y + 1, Type.HAND, Ui.INK); x += 25 + Ui.width(a, Type.HAND);
+        Ui.art(g, UiArt.S_EYE, x, y - 1); Ui.text(g, b, x + 13, y + 1, Type.HAND, Ui.INK);
     }
     private void small(GuiGraphics g, Snapshot s, UiBox b, int index) {
         worded = false;

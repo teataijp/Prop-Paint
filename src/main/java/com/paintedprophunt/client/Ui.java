@@ -382,9 +382,9 @@ public final class Ui {
     private static final class Gl implements Backend {
         static boolean world, first; static int light;
         private record Line(FormattedCharSequence text, float width) {}
-        @SuppressWarnings("unchecked") private final Map<String, Line>[] lines = new Map[]{new HashMap<>(), new HashMap<>(), new HashMap<>()};
+        @SuppressWarnings("unchecked") private final Map<String, Line>[] lines = new Map[]{new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>()};
         private final ResourceLocation[] sheets = new ResourceLocation[UiArt.SCALES.length];
-        private int cachedScale; private Object cachedLanguage;
+        private int guiScale; private Object cachedLanguage;
         Gl() { for (int i = 0; i < sheets.length; i++) sheets[i] = PaintedPropHunt.id("textures/gui/ui_" + UiArt.SCALES[i] + ".png"); }
 
         // A board in the world is seen from any distance: medium detail.
@@ -423,8 +423,9 @@ public final class Ui {
 
         private Line line(String s, Type t) {
             int scale = Math.min(10, scale()); Object lang = net.minecraft.locale.Language.getInstance();
-            if (scale != cachedScale || lang != cachedLanguage) { for (var m : lines) m.clear(); cachedScale = scale; cachedLanguage = lang; }
-            Map<String, Line> m = lines[t.ordinal()];
+            if (!world && scale != guiScale || lang != cachedLanguage) { for (var m : lines) m.clear(); if (!world) guiScale = scale; cachedLanguage = lang; }
+            // Boards in the world have their own scale, and both are drawn in every frame.
+            Map<String, Line> m = lines[t.ordinal() + (world ? 3 : 0)];
             Line l = m.get(s);
             if (l == null) {
                 if (m.size() > 500) m.clear();

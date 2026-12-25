@@ -57,7 +57,7 @@ public final class Previews {
 
     interface Draw { void go(GuiGraphics g, int w, int h); }
     static Draw hud(int ticks) { return (g, w, h) -> { for (int i = 0; i < ticks; i++) { Hud.tick(); screen.now += 50; } Hud.draw(g, w, h, 0, false); }; }
-    static Draw paper(PaperScreen s, double fx, double fy) { return (g, w, h) -> { Hud.tick(); screen.now += 1000; Ui.clearToasts(); open(s, w, h); last = s; int mx = (int) (fx * w), my = (int) (fy * h); s.render(g, mx, my, 0); show(g, s, mx, my); }; }
+    static Draw paper(PaperScreen s, double fx, double fy) { return (g, w, h) -> { Hud.tick(); screen.now += 1000; Ui.clearToasts(); open(s, w, h); last = s; int mx = (int) (fx * w), my = (int) (fy * h); if (s instanceof ResultsScreen) s.render(Headless.graphics(), mx, my, 0); s.render(g, mx, my, 0); show(g, s, mx, my); }; }
     static void show(GuiGraphics g, PaperScreen s, int mx, int my) {}
     static void open(PaperScreen s, int w, int h) { s.width = w; s.height = h; s.init(); try { var f = PaperScreen.class.getDeclaredField("opened"); f.setAccessible(true); f.setFloat(s, Ui.time() - 5); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); } }
 

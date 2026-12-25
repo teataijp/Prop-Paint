@@ -76,6 +76,8 @@ abstract class PaperScreen extends Screen {
     @Override public boolean mouseReleased(double mx, double my, int button) { scroll.release(); for (Controls.Base w : controls) w.onRelease(mx, my); return super.mouseReleased(mx, my, button); }
     @Override public boolean mouseScrolled(double mx, double my, double sx, double sy) { return scroll.wheel(sy) || super.mouseScrolled(mx, my, sx, sy); }
     @Override public boolean keyPressed(int key, int scan, int mods) {
+        // Escape gives up a number being typed before it closes the sheet.
+        if (getFocused() instanceof Controls.Number n && n.typing() && n.keyPressed(key, scan, mods)) return true;
         if (super.keyPressed(key, scan, mods)) { reveal(); return true; }
         if (UiClient.isPanelKey(key, scan) && !(getFocused() instanceof net.minecraft.client.gui.components.EditBox)) { onClose(); return true; }
         return false;

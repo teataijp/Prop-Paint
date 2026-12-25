@@ -87,6 +87,7 @@ final class Controls {
             commit(); part = p; repeats = 0; next = Ui.millis.getAsLong() + 380; step(p == 1 ? -1 : 1);
         }
         @Override public void onRelease(double mx, double my) { part = 0; }
+        boolean typing() { return typed != null; }
         private void commit() { if (typed != null) { int v = SettingsEdit.parse(typed); typed = null; if (v >= 0) set.accept(v); } }
         @Override public boolean charTyped(char c, int mods) {
             if (!active || !(c >= '0' && c <= '9' || c == ':' && SettingsEdit.seconds(row))) return false;
