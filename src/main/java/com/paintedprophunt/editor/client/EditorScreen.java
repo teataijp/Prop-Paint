@@ -90,7 +90,9 @@ public final class EditorScreen extends Screen {
         for (Hint h : l) w = Math.max(w, (int) Ui.width(Chrome.hint(h), Ui.Type.HAND));
         S.hints = l; S.hintWidth = w;
     }
-    private void used(Hint h) { if (USED.add(h)) hints(); }
+    /** The note of hints is for the first look only: it goes with the first thing done here and stays away until the question mark is pressed. */
+    private void used(Hint h) { acted(); }
+    private void acted() { if (help || USED.size() < Hint.values().length) { help = false; USED.addAll(EnumSet.allOf(Hint.class)); hints(); } }
 
     private void partners() {
         List<EditorState.Partner> l = new ArrayList<>(); ids.clear();
@@ -159,7 +161,7 @@ public final class EditorScreen extends Screen {
                     @Override public void line(int[] points) { if (stroke != null && !PaintActions.stroke(s.id(), s.w(), s.h(), tool, S.colour, S.size, points)) refused(); }
                     @Override public void lift() { PaintActions.liftBrush(); }
                 });
-                stroke.start(x, y);
+                stroke.start(x, y); acted();
             }
             case FILL -> { if (!PaintActions.fill(s.id(), s.w(), s.h(), S.colour)) say(tr("note.other")); }
             case SELECT -> { selFace = s.id(); ax = bx = h.x(); ay = by = h.y(); drag = Drag.SELECT; }
@@ -375,10 +377,10 @@ public final class EditorScreen extends Screen {
 
     // ---- screen ----
     @Override public boolean isPauseScreen() { return false; }
-    @Override public void removed() { finish(); EditorClient.closed(this); }
+    @Override public void removed() { finish(); acted(); EditorClient.closed(this); }
     /** Name to {x, y, width, height} in GUI pixels of everything that can be clicked now; for the tours, see docs/TESTING.md. */
     public Map<String, int[]> controls() { return layout == null || easel.truth() ? Map.of() : layout.boxes(); }
-    static void forget() { clip = null; S.partners = List.of(); S.recent = List.of(); }
+    static void forget() { clip = null; USED.clear(); help = false; S.partners = List.of(); S.recent = List.of(); }
     /** For the offline pictures. */
     void mouse(double x, double y) { mx = x; my = y; }
     void select(int face, int x0, int y0, int x1, int y1) { selFace = face; ax = x0; ay = y0; bx = x1; by = y1; }

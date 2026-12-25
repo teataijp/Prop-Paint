@@ -85,7 +85,9 @@ public final class EditorLayout {
         } else if (!s.painting.isEmpty()) { note = new UiBox(nx, ny, room, 40); put("own", nx + 5, ny + 18, room - 10, 17); }
         else if (!s.hints.isEmpty()) {
             int k = Math.min(s.hints.size(), Math.max(1, (h / 2 - ny) / HINT_LINE));
-            help = new UiBox(nx, ny, Math.min(s.hintWidth + 14, (s.folded ? w - 34 : px) - nx - 6), k * HINT_LINE + 9);
+            int hw = Math.min(s.hintWidth + 14, (s.folded ? w - 34 : px) - nx - 6);
+            if (nx + hw > w / 2 - 42) ny = Math.max(ny, 44); // never over the clock
+            help = new UiBox(nx, ny, hw, k * HINT_LINE + 9);
         }
         mates = list; painting = note; hints = help; mateRows = rows;
     }

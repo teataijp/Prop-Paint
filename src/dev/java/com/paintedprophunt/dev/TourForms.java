@@ -36,9 +36,12 @@ final class TourForms implements Tour.Scenario {
         kinds.put("lantern-hanging", s -> s.getBlock() instanceof LanternBlock && s.getValue(LanternBlock.HANGING));
         kinds.put("button-wall", s -> s.getBlock() instanceof ButtonBlock && s.getValue(ButtonBlock.FACE) == AttachFace.WALL);
         kinds.put("furnace-lit", s -> s.getBlock() instanceof AbstractFurnaceBlock && s.getValue(AbstractFurnaceBlock.LIT));
-        kinds.put("bed-or-door", s -> s.getBlock() instanceof BedBlock || s.getBlock() instanceof DoorBlock);
+        kinds.put("tall-plant", s -> s.getBlock() instanceof DoublePlantBlock);
+        kinds.put("glass", s -> s.getBlock() instanceof TransparentBlock || s.getBlock() instanceof StainedGlassPaneBlock || s.is(Blocks.GLASS_PANE));
         kinds.put("chest", s -> s.getBlock() instanceof ChestBlock);
         kinds.forEach((name, want) -> { try { o.step("form-" + name, () -> block(name, want)); } catch (InterruptedException e) { throw new RuntimeException(e); } });
+        o.step("same-light-lit-furnace", () -> light("furnace", s -> s.getBlock() instanceof AbstractFurnaceBlock && s.getValue(AbstractFurnaceBlock.LIT)));
+        o.step("same-light-bookshelf", () -> light("bookshelf", s -> s.is(Blocks.BOOKSHELF)));
         o.step("form-cow", () -> creature("cow", EntityType.COW));
         o.step("form-villager", () -> creature("villager", EntityType.VILLAGER));
         o.step("revert", () -> { ready(); o.tap(a, "r"); t.check(o.form(a).equals("humanoid"), "R returns to the humanoid"); o.track(b, t.get(() -> o.p(a)), 2.5, .8, 30); t.ticks(5); o.shot(b, "humanoid-front"); o.track(b, t.get(() -> o.p(a)), 2.5, .8, 210); t.ticks(5); o.shot(b, "humanoid-back"); });
@@ -55,28 +58,66 @@ final class TourForms implements Tour.Scenario {
 
     private void block(String name, Predicate<BlockState> want) throws Exception {
         ready();
-        Tour.View v = o.find(name, (l, p) -> want.test(l.getBlockState(p)));
+        java.util.List<Tour.View> all = o.find(name, (l, p) -> want.test(l.getBlockState(p)), null);
+        for (int i = 0; i < Math.min(6, all.size()); i++) try { block(name, want, all.get(i)); return; } catch (Unreachable e) { t.log(name + " at " + all.get(i).target() + ": " + e.getMessage()); o.shot(a, "not-copied-" + name + "-" + i); }
+        throw new AssertionError("none of " + all.size() + " could be copied");
+    }
+    private static final class Unreachable extends Exception { Unreachable(String s) { super(s); } }
+
+    private void block(String name, Predicate<BlockState> want, Tour.View v) throws Exception {
         BlockPos src = t.get(() -> BlockPos.betweenClosedStream(BlockPos.containing(v.target()).offset(-1, -1, -1), BlockPos.containing(v.target()).offset(1, 1, 1)).map(BlockPos::immutable).filter(p -> want.test(o.level().getBlockState(p))).min(java.util.Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceTo(v.target()))).orElseThrow());
         BlockState state = t.get(() -> o.level().getBlockState(src));
         String key = o.copy(a, v);
-        t.check(key.equals("block/" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock())), "copied " + state + ", wearing " + key);
+        if (!key.equals("block/" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()))) throw new Unreachable("clicked " + state + ", wearing " + key);
         t.check(t.get(() -> o.level().getBlockState(src)).equals(state), "the original is untouched");
         Direction sup = support(state);
         BlockPos cell = t.get(() -> { // free neighbour with the same kind of support
-            for (Direction d : Direction.values()) if (d.getAxis() != sup.getAxis()) { BlockPos q = src.relative(d); if (o.level().getBlockState(q).isAir() && state.canSurvive(o.level(), q) && o.level().getBlockState(q.relative(sup)).isFaceSturdy(o.level(), q.relative(sup), sup.getOpposite())) return q; }
+            for (Direction d : Direction.values()) if (d.getAxis() != sup.getAxis()) { BlockPos q = src.relative(d); if (o.level().getBlockState(q).isAir() && state.canSurvive(o.level(), q) && o.level().getBlockState(q.relative(sup)).isFaceSturdy(o.level(), q.relative(sup), sup.getOpposite())
+                    && o.stand(o.level(), q.relative(sup), Vec3.atCenterOf(q).relative(sup, .5), sup.getOpposite(), o.p(a).getEyeHeight()) != null) return q; }
             return null;
         });
         String problem = null;
         if (cell == null) t.log(name + ": no free cell beside the original, photographed where the copy was made");
         else {
             Vec3 at = Vec3.atCenterOf(cell).relative(sup, .5);
-            o.place(a, v.feet(), at); o.aim(a, at);
+            Tour.View w = t.get(() -> o.stand(o.level(), cell.relative(sup), at, sup.getOpposite(), o.p(a).getEyeHeight()));
+            o.place(a, w == null ? v.feet() : w.feet(), at); o.aim(a, at);
             try { o.lock(a, name + " locks beside its original"); BlockPos got = t.get(() -> o.of(a).lock.orElseThrow().cell()); if (!got.equals(cell)) problem = "locked in " + got + " instead of " + cell; } catch (AssertionError e) { problem = e.getMessage(); }
         }
-        Vec3 me = t.get(() -> o.p(a).position()), mid = Vec3.atCenterOf(src).add(cell != null && problem == null ? Vec3.atCenterOf(cell) : me.add(0, .5, 0)).scale(.5);
-        Vec3 out = v.feet().add(0, .9, 0).subtract(mid), eye = mid.add(out.normalize().scale(Math.min(2.6, Math.max(1.6, out.length()))));
-        o.film(b, eye, mid, "pair-" + name);
+        if (cell == null) { // alone, from two sides
+            Vec3 f = Vec3.atBottomCenterOf(o.open(4, 4).offset(2, 0, 2)); o.place(a, f, f.add(0, .8, 3)); Vec3 m = f.add(0, .5, 0);
+            o.film(b, o.see(m, new Vec3(1, 0, 1), 2.2), m, "alone-" + name + "-a"); o.film(b, o.see(m, new Vec3(-1, 0, -.6), 2.2), m, "alone-" + name + "-b");
+        } else {
+            Vec3 mid = Vec3.atCenterOf(src).add(Vec3.atCenterOf(cell)).scale(.5);
+            o.film(b, o.see(mid, v.feet().add(0, .9, 0).subtract(mid), 2.4), mid, "pair-" + name);
+        }
         t.check(problem == null, problem);
+    }
+
+    /** A white locked cube beside real snow: every side must be shaded alike. Snow's own colour is divided out. */
+    private void light(String kind, Predicate<BlockState> what) throws Exception {
+        ready(); t.check(o.copy(a, o.find(kind, (l, p) -> what.test(l.getBlockState(p)))).contains(kind), "copied a " + kind);
+        BlockPos c = o.open(6, 6).offset(2, 0, 2); Vec3 at = Vec3.atBottomCenterOf(c); o.place(a, Vec3.atBottomCenterOf(c.offset(0, 0, 2)), at); o.aim(a, at); o.lock(a, "lock on open floor");
+        t.check(t.get(() -> o.of(a).lock.orElseThrow().cell()).equals(c), "in the cell aimed at");
+        Map<BlockPos, net.minecraft.world.level.block.Block> real = Map.of(c.east(), Blocks.SNOW_BLOCK, c.west(), Blocks.WHITE_CONCRETE);
+        Map<BlockPos, Double> own = new LinkedHashMap<>(); real.forEach((q, k) -> own.put(q, java.util.Arrays.stream(o.texels(b, k == Blocks.SNOW_BLOCK ? "minecraft:block/snow" : "minecraft:block/white_concrete")).skip(2).mapToDouble(Tour::luma).average().orElseThrow() / 255));
+        t.run(() -> real.forEach((q, k) -> o.level().setBlockAndUpdate(q, k.defaultBlockState())));
+        try {
+            double worst = 0;
+            for (Direction d : new Direction[]{Direction.SOUTH, Direction.NORTH, Direction.UP}) {
+                Vec3 n = Vec3.atLowerCornerOf(d.getNormal()), mid = Vec3.atCenterOf(c);
+                o.film(b, o.see(mid, d == Direction.UP ? new Vec3(0, 0, 1) : n, 2.6), mid, "light-" + kind + "-" + d.getName());
+                double mine = shade(c, d, 1);
+                for (BlockPos q : real.keySet()) { double r = shade(q, d, own.get(q)); t.log(String.format("LIGHT " + kind + " %s: disguise %.1f, %s %.1f", d, mine, real.get(q), r)); worst = Math.max(worst, Math.abs(mine - r)); }
+            }
+            t.check(worst < 5, "a disguise is lit like a block, largest difference " + worst + " of 255");
+        } finally { t.run(() -> real.keySet().forEach(q -> o.level().setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()))); }
+    }
+    /** Mean brightness of the middle of one side on Camera's screen, with the block's own colour divided out. */
+    private double shade(BlockPos c, Direction d, double own) {
+        java.util.List<Vec3> at = new java.util.ArrayList<>();
+        for (double u = -.25; u < .3; u += .1) for (double w = -.25; w < .3; w += .1) at.add(Vec3.atCenterOf(c).add(d == Direction.UP ? new Vec3(u, .5, w) : new Vec3(u, w, d.getStepZ() * .5)));
+        return java.util.Arrays.stream(o.pixels(b, at)).filter(v -> v >= 0).mapToDouble(Tour::luma).average().orElse(0) / own;
     }
 
     private void creature(String name, EntityType<?> type) throws Exception {
@@ -96,7 +137,7 @@ final class TourForms implements Tour.Scenario {
             t.check(key.equals("entity/minecraft:" + name), "copied a " + name + ", wearing " + key);
             t.check(t.get(e::isAlive), "the original lives");
             Vec3 me = t.get(() -> o.p(a).position()), mid = me.add(t.get(e::position)).scale(.5).add(0, t.get(() -> (double) Services.forms.height(BodyView.of(o.p(a)))) / 2, 0), side = me.subtract(c).cross(new Vec3(0, 1, 0)).normalize();
-            o.film(b, mid.add(side.scale(3.4)).add(0, .8, 0), mid, "pair-" + name + "-a"); o.film(b, mid.add(side.scale(-3.4)).add(0, .8, 0), mid, "pair-" + name + "-b");
+            o.film(b, o.see(mid, side, 3.4), mid, "pair-" + name + "-a"); o.film(b, o.see(mid, side.scale(-1), 3.4), mid, "pair-" + name + "-b");
             o.track(b, t.get(() -> o.p(a)), 3, .8, 60); a.op("key", "key.keyboard.w", "down");
             try { b.op("burst", "walk-" + name, "4,8,12,16"); } finally { a.op("key", "key.keyboard.w", "up"); }
         } finally { if (spawned[0]) t.run(e::discard); }
