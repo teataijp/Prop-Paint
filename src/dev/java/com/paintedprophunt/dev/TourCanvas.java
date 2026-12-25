@@ -37,7 +37,7 @@ final class TourCanvas implements Tour.Scenario {
         o.step("editor", () -> { o.editor(a, true); t.ticks(12); o.shot(a, "editor-straight-on"); a.op("mouse", 1, "down"); a.op("swing", 900, 60, 12); a.op("mouse", 1, "up"); t.ticks(8); o.shot(a, "editor-at-the-side"); o.editor(a, false); });
         o.step("figure-painted", () -> { paint(); same("figure"); side("painted-figure-side"); });
         o.step("block-painted", () -> {
-            out(); t.check(o.copy(a, o.find("bookshelf", (l, p) -> l.getBlockState(p).is(Blocks.BOOKSHELF))).contains("bookshelf"), "a bookshelf"); sink(); view(3); o.shot(b, "white-block"); paint(); same("block"); side("painted-block-side");
+            out(); t.check(o.copy(a, o.find("bookshelf", (l, p) -> l.getBlockState(p).is(Blocks.BOOKSHELF))).contains("bookshelf"), "a bookshelf"); sink(); view(3); o.shot(b, "white-block"); paint(); side("painted-block-side"); same("block");
         });
         o.step("slide", () -> {
             Lock.Sunk k = sunk(); a.op("key", "key.keyboard.d", "hold", 1); t.ticks(6); t.check(sunk().u() == k.u() + 1 && sunk().v() == k.v(), "a tap is one pixel: " + k + sunk()); view(3); o.shot(b, "slid-by-one-pixel");
@@ -85,8 +85,8 @@ final class TourCanvas implements Tour.Scenario {
             view(far.equals("near") ? 3 : 6); b.op("keep", name + "-" + far); o.shot(b, "painted-" + name + "-" + far);
             String r = b.op("diff", "alone-" + far, name + "-" + far, num(art.corner().add(0, .02, .02)) + ";" + num(art.corner().add(0, art.h() - .02, art.w() - .02)), "difference-" + name + "-" + far);
             t.log("DIFF " + name + " " + far + " " + r); all += far + " " + r + "; ";
-            // Faces of blocks have whole texels. Limbs of a figure do not, there single rows along the borders of texels may differ.
-            double max = Double.parseDouble(r.split("[= ]")[1]), over = Double.parseDouble(r.split("[= ]")[5]); good &= name.equals("block") ? max <= 3 : over < .02;
+            // Paint up to 0.9 pixels before the picture is seen a screen pixel beside it, so rows along the borders of texels differ and nothing else may. A block's texels fit the picture's, those of limbs do not quite.
+            String[] f = r.split("[= ]"); double over = Double.parseDouble(f[5]); int near = Integer.parseInt(f[7]); good &= over < .01 && (!name.equals("block") || near <= 3);
         }
         t.check(good || pack, "a painted hider is the picture: " + all);
     }
