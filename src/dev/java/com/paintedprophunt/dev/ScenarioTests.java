@@ -172,7 +172,7 @@ public final class ScenarioTests {
         });
     }
     /** The first name is operator and host. */
-    private static List<Pal> open(Play g, MatchSettings s, String... names) throws Exception {
+    static List<Pal> open(Play g, MatchSettings s, String... names) throws Exception {
         List<Pal> l = new ArrayList<>(); for (String n : names) l.add(g.join(n));
         g.t.run(() -> g.t.server.getPlayerList().op(l.getFirst().sp().getGameProfile()));
         g.cmd(l.getFirst(), "paint lobby"); g.t.until(1500, "the desk is open", () -> Services.game.open()); g.t.ticks(3); g.set(l.getFirst(), s); g.t.ticks(25);

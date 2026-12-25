@@ -32,6 +32,9 @@ public final class Bot {
     /** Horizontal velocity in blocks per tick while walking. */
     public Vec3 walk = Vec3.ZERO;
     public boolean physics = true;
+    /** Moves like a real player instead: forward along the view with vanilla's own walking, jumping, swimming and climbing. */
+    public boolean real, jump;
+    public float forward;
     /** Set while network use is measured. */
     PacketMeter meter;
     private double fall;
@@ -58,7 +61,8 @@ public final class Bot {
         if (gone) return;
         player = player.connection.player;
         drain();
-        if (physics && player.isAlive() && !player.isSpectator()) {
+        if (real) { player.zza = forward; player.setJumping(jump); }
+        else if (physics && player.isAlive() && !player.isSpectator()) {
             fall = player.onGround() ? -0.08 : Math.max(-3, (fall - 0.08) * 0.98);
             player.move(MoverType.SELF, new Vec3(walk.x, fall, walk.z));
         }
