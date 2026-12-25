@@ -31,7 +31,7 @@ def gerald():
     for x in (-1, 1):
         o += balloon((x * .3, 17.1, 2.3), (x * 1.75, 17.45, 1.95), .34, m, 8) + balloon((x * .28, 17.2, 2.7), (x * .5, 18.35, 2.5), .19, m, 8) + sphere(.27, tie, 8, 6).at(x * .52, 18.2, 2.48)
         o += sphere(.2, plastic(INK, edge=0), 8, 6).at(x * .6, 16.75, 3.35) + sphere(.07, bulb('#ffffff'), 6, 4).at(x * .72, 16.95, 3.47) + sphere(.07, plastic(INK), 6, 4).at(x * .2, 16.38, 4.98)
-    o += balloon((0, 6.6, -2.6), (0, 4.6, -3.35), .2, m, 8) + sphere(.32, tie, 8, 6).at(0, 4.2, -3.4)
+    o += balloon((0, 6.45, -1.6), (0, 4.6, -3.35), .2, m, 8) + sphere(.32, tie, 8, 6).at(0, 4.2, -3.4)
     # bow round the neck, price tag
     for x in (-1, 1): o += cone(.55, 1.05, tie, 8).rot('z', 90 * x).at(x * .95, 8.6, 3.25)
     o += sphere(.32, tie, 8, 6).at(0, 8.3, 3.4)

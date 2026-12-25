@@ -157,9 +157,13 @@ def toys(b):
     for x, z in line(29, 4, 33, 7): # a castle of cubes in the corner
         if x == 33 or z == 7: b.fill(x, 14, z, x, 15, z, con(('red', 'yellow', 'blue')[(x + z) // 2 % 3]))
     for x, z, c in ((33, 7, 'yellow'), (33, 4, 'red'), (29, 7, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
-    for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
+    for c, x, y, z in (('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
     b.fill(30, 14, 7, 31, 15, 7, None) # its gate
     b.fill(66, 14, 6, 66, 17, 8, 'red_shulker_box[facing=up]') # twelve equal boxes
+    for i, x in enumerate(range(36, 44)): # one shelf of toys, two places sold out in each row
+        b.set(x, 15, 4, SLAB)
+        if i not in (2, 6): b.set(x, 14, 4, 'note_block')
+        if i not in (1, 4): b.set(x, 16, 4, 'red_shulker_box[facing=up]')
 def fashion(b):
     b.fill(38, 13, 56, 57, 13, 59, 'red_wool')
     for x in [*range(38, 45), *range(51, 58)]: b.set(x, 14, 46, 'birch_stairs[facing=north]') # the audience, its back to the atrium

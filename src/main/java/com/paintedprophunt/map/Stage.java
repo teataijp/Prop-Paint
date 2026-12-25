@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 final class Stage {
     static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("paintedprophunt", Comparator.comparingLong(ChunkPos::toLong));
-    private static final long BUDGET = 9_000_000L;
+    private static final long BUDGET = 16_000_000L;
     private static final int LOAD_TICKS = 1200;
     enum Step { LOADING, WIPING, PLACING, SHELL, LIGHT, VERIFY, DRESSING, READY, CLEARING, GONE }
 

@@ -185,7 +185,7 @@ def theatre(b):
 def pool(b):
     x0, x1, z0, z1 = 77, 87, 9, 18; b.fill(x0, 6, z0, x1, 6, z1, 'light_blue_concrete'); b.fill(x0, 7, z0, x1, 8, z1, None); b.walls(x0 - 1, 7, z0 - 1, x1 + 1, 7, z1 + 1, 'light_blue_concrete')
     b.fill(x0, 7, z0, x0, 7, z1, 'smooth_quartz_stairs[facing=west]'); b.fill(x0 - 1, 8, z0, x0 - 1, 8, z1, 'smooth_quartz_stairs[facing=west]')
-    row(b, [(89, z) for z in range(10, 18)], 9, 'birch_stairs[facing=east]'); b.fill(84, 9, 21, 87, 10, 21, 'white_wool')
+    row(b, [(89, z) for z in range(10, 18)], 9, 'birch_stairs[facing=east]'); b.fill(84, 9, 21, 87, 10, 21, 'white_wool'); row(b, [(x, 6) for x in range(83, 88)], 9, 'birch_stairs[facing=north]') # a second bench
 def library(b):
     for z in (25, 44): b.fill(75, 9, z, 77, 15, z, 'bookshelf'); b.fill(84, 9, z, 88, 15, z, 'bookshelf')
     b.fill(73, 9, 26, 73, 15, 28, 'bookshelf'); b.fill(73, 9, 36, 73, 15, 43, 'bookshelf')
