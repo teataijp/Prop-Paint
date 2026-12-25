@@ -1,1 +1,14 @@
-{}
+{
+  "key.categories.paintedprophunt": "Painted Prop Hunt",
+  "key.paintedprophunt.paint": "Paint (open or close)",
+  "key.paintedprophunt.revert": "Return to humanoid",
+  "key.paintedprophunt.taunt": "Taunt",
+  "key.paintedprophunt.panel": "Host panel",
+  "key.paintedprophunt.hud": "Full or minimal HUD",
+  "key.paintedprophunt.cap.wheel": "Wheel",
+  "key.paintedprophunt.cap.unbound": "Unbound",
+  "key.paintedprophunt.cap.mouse0": "LMB",
+  "key.paintedprophunt.cap.mouse1": "RMB",
+  "key.paintedprophunt.cap.mouse2": "MMB",
+  "key.paintedprophunt.cap.shift": "Shift"
+}
