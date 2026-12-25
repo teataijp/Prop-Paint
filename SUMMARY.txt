@@ -1,0 +1,8 @@
+[PPTEST]   perf/painting-16: PERF conditions: 4 processors, max heap 3072 MB, Java 21.0.13.1, 16 bots, view distance 8
+[PPTEST]   perf/painting-16: PERF connected: tick avg 3.75 ms, p95 5.71, p99 7.67, max 7.88; inbound handling avg 0.00 ms, max 0.00; allocated 1254 KB per tick; heap 242 -> 239 MB; 200 ticks
+[PPTEST]   perf/painting-16: PERF connected: to one client 0.1 KB/s plain, 0.1 KB/s on the wire, ours 0.0 KB/s; to all 1.5 KB/s
+[PPTEST]   perf/painting-16: PERF connected:   minecraft:move_entity_pos 60 packets, 0.06 KB/s
+[PPTEST]   perf/painting-16: PERF connected:   neoforge:custom_time_packet 10 packets, 0.04 KB/s
+[PPTEST]   perf/painting-16: PERF connected:   minecraft:player_info_update 1 packets, 0.03 KB/s
+[PPTEST] SKIP perf/painting-16 : game module is still the inert default, only the connection cost was measured
+[PPTEST] SUITE SKIP passed=0 skipped=1 failed=0 []
