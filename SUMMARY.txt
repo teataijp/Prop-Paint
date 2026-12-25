@@ -1,0 +1,83 @@
+commit 8ca304d188897a67d430b96828707f09fd6d7c07  tour/map-grandmas-house+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-25T23:16:50Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.1.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/map-grandmas-house: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/map-grandmas-house: /paint set map paintedprophunt:grandmas_house -> map is now paintedprophunt:grandmas_house.
+[PPTEST]   tour/map-grandmas-house: /paint start -> 
+[PPTEST]   tour/map-grandmas-house: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/map-grandmas-house: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/map-grandmas-house: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/map-grandmas-house: from the desk to the spawns 7280 ms
+[PPTEST]   tour/map-grandmas-house: STEP OK prepare 7314 ms
+[PPTEST]   tour/map-grandmas-house: offset (0.0, 75.0, 0.0)
+[PPTEST]   tour/map-grandmas-house: shot hider-0 brightness=96 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-3 brightness=114 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-6 brightness=113 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-9 brightness=105 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-12 brightness=109 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-15 brightness=117 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-18 brightness=116 varied=99%
+[PPTEST]   tour/map-grandmas-house: STEP OK spawns 13085 ms
+[PPTEST]   tour/map-grandmas-house: shot living brightness=118 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW living things=31 quads=3982 calls=6 us=1277 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1214.79
+[PPTEST]   tour/map-grandmas-house: shot kitchen brightness=108 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW kitchen things=31 quads=1873 calls=3 us=524 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1230.96
+[PPTEST]   tour/map-grandmas-house: shot hall brightness=97 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW hall things=31 quads=6705 calls=6 us=1564 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1251.00
+[PPTEST]   tour/map-grandmas-house: shot bedroom brightness=110 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW bedroom things=31 quads=2059 calls=6 us=3538 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1268.00
+[PPTEST]   tour/map-grandmas-house: shot bathroom brightness=123 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW bathroom things=31 quads=839 calls=1 us=253 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1284.00
+[PPTEST]   tour/map-grandmas-house: shot sewing brightness=129 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW sewing things=31 quads=406 calls=1 us=146 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1300.00
+[PPTEST]   tour/map-grandmas-house: shot living2 brightness=113 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW living2 things=31 quads=2837 calls=5 us=1046 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1316.00
+[PPTEST]   tour/map-grandmas-house: shot living_fire brightness=109 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW living_fire things=31 quads=7932 calls=8 us=1435 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1332.00
+[PPTEST]   tour/map-grandmas-house: shot kitchen2 brightness=122 varied=98%
+[PPTEST]   tour/map-grandmas-house: VIEW kitchen2 things=31 quads=3515 calls=5 us=7211 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1349.00
+[PPTEST]   tour/map-grandmas-house: shot tabletop brightness=134 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW tabletop things=31 quads=8727 calls=9 us=4866 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1367.00
+[PPTEST]   tour/map-grandmas-house: shot hall2 brightness=88 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW hall2 things=31 quads=2988 calls=6 us=765 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1384.00
+[PPTEST]   tour/map-grandmas-house: shot through brightness=94 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW through things=31 quads=9902 calls=10 us=9533 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1401.00
+[PPTEST]   tour/map-grandmas-house: shot bed_under brightness=69 varied=96%
+[PPTEST]   tour/map-grandmas-house: VIEW bed_under things=31 quads=969 calls=3 us=419 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1416.00
+[PPTEST]   tour/map-grandmas-house: shot tub brightness=155 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW tub things=31 quads=433 calls=1 us=147 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1429.00
+[PPTEST]   tour/map-grandmas-house: shot cat brightness=91 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW cat things=31 quads=1232 calls=2 us=513 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1441.00
+[PPTEST]   tour/map-grandmas-house: shot preview brightness=123 varied=99%
+[PPTEST]   tour/map-grandmas-house: VIEW preview things=31 quads=2577 calls=4 us=949 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1454.00
+[PPTEST]   tour/map-grandmas-house: shot top brightness=46 varied=98%
+[PPTEST]   tour/map-grandmas-house: VIEW top things=31 quads=11714 calls=5 us=2825 waiting=0 baked=70 buffers=4 textures=2 models=47 clock=1476.00
+[PPTEST]   tour/map-grandmas-house: STEP OK views 13935 ms
+[PPTEST]   tour/map-grandmas-house: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/map-grandmas-house: shot seeker-released brightness=84 varied=99%
+[PPTEST]   tour/map-grandmas-house: shot hider-during-hunt brightness=117 varied=99%
+[PPTEST]   tour/map-grandmas-house: STEP OK hunt 9185 ms
+[PPTEST]   tour/map-grandmas-house: PERF living frames=61 avgMs=50.2 p50Ms=48.5 p95Ms=64.6 p99Ms=80.1 maxMs=80.1
+[PPTEST]   tour/map-grandmas-house: PERF kitchen frames=71 avgMs=43.2 p50Ms=43.3 p95Ms=50.0 p99Ms=67.2 maxMs=67.2
+[PPTEST]   tour/map-grandmas-house: PERF hall frames=53 avgMs=58.1 p50Ms=57.3 p95Ms=66.4 p99Ms=68.2 maxMs=68.2
+[PPTEST]   tour/map-grandmas-house: PERF bedroom frames=64 avgMs=47.7 p50Ms=46.6 p95Ms=56.3 p99Ms=62.2 maxMs=62.2
+[PPTEST]   tour/map-grandmas-house: PERF bathroom frames=67 avgMs=45.4 p50Ms=45.0 p95Ms=53.1 p99Ms=57.0 maxMs=57.0
+[PPTEST]   tour/map-grandmas-house: PERF sewing frames=66 avgMs=46.2 p50Ms=45.9 p95Ms=57.7 p99Ms=60.6 maxMs=60.6
+[PPTEST]   tour/map-grandmas-house: STEP OK cost 21901 ms
+[PPTEST]   tour/map-grandmas-house: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/map-grandmas-house: STEP OK cleanup 297 ms
+[PPTEST]   tour/map-grandmas-house: AFTER things=30 quads=16566 calls=64 us=6925 waiting=0 baked=65 buffers=49 textures=57 models=26 clock=2210.67
+[PPTEST]   tour/map-grandmas-house: STEP OK nothing-left 2041 ms
+[PPTEST]   tour/map-grandmas-house: Actor glErrors={} heapMb=678
+[PPTEST]   tour/map-grandmas-house: Camera glErrors={} heapMb=474
+[PPTEST]   tour/map-grandmas-house: STEP OK gl-errors 116 ms
+[PPTEST]   tour/map-grandmas-house: TOUR ok=6 skipped=0 failed=[]
+[PPTEST] PASS tour/map-grandmas-house (115390 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+--- errors in client-Camera
