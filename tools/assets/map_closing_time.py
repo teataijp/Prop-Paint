@@ -45,8 +45,8 @@ def tree(b, x, y, z, h, r, log, leaf, w=1, seed=1):
 def paint(x, z, f):
     """Wall colour of the room on storey f that this wall cell belongs to."""
     if x > 67: return ('bricks' if f == 0 else WHITE)
-    if f == 0: return 'cherry_planks' if z > 44 else 'stripped_birch_log' if z < 19 else BRICK
-    return 'red_terracotta' if z > 44 else 'light_blue_concrete' if z < 19 else BRICK
+    if f == 0: return 'cherry_planks' if z > 45 else 'stripped_birch_log' if z < 18 else BRICK
+    return 'red_terracotta' if z > 45 else 'light_blue_concrete' if z < 18 else BRICK
 def shell(b):
     b.fill(3, 2, 3, 88, 3, 60, 'stone'); b.fill(4, 4, 4, 67, 4, 59, PALE); b.fill(68, 4, 4, 87, 4, 59, 'smooth_stone')
     skin = lambda x, y, z: COP if y in (4, 13, 22) else PALE if y in (5, 14) else paint(x, z, y > 13)
@@ -61,7 +61,7 @@ def shell(b):
     ceiling(4, 4, 27, 59, 12, 3, 4); ceiling(28, 4, 67, 18, 12, 3, 3); ceiling(28, 45, 67, 59, 12, 3, 3); ceiling(28, 19, 34, 44, 12, 3, 3, 9); ceiling(61, 19, 67, 44, 12, 2, 3, 9); ceiling(68, 4, 87, 59, 12, 3, 3)
     ceiling(29, 4, 66, 18, 22, 2, 3); ceiling(29, 45, 66, 59, 22, 2, 3); ceiling(29, 19, 34, 44, 22, 2, 3, 9); ceiling(61, 19, 66, 44, 22, 1, 3, 9); ceiling(68, 32, 87, 59, 22, 2, 3)
     b.fill(29, 13, 4, 66, 13, 59, BIRCH); b.fill(68, 13, 32, 87, 13, 59, BIRCH); b.fill(68, 13, 4, 87, 13, 31, 'smooth_sandstone'); b.fill(3, 13, 3, 26, 13, 60, 'gray_concrete'); b.fill(27, 13, 3, 27, 13, 60, COP)
-    b.fill(29, 23, 4, 66, 23, 59, 'smooth_sandstone'); b.fill(68, 23, 32, 87, 23, 59, 'smooth_sandstone'); b.walls(28, 23, 3, 67, 24, 60, COP)
+    b.fill(29, 23, 4, 66, 23, 59, WHITE); b.fill(68, 23, 32, 87, 23, 59, WHITE); b.walls(28, 23, 3, 67, 24, 60, COP)
     # atrium: void, copper edge, lantern of glass, four pillars
     b.fill(35, 12, 19, 60, 13, 44, None); b.fill(35, 22, 19, 60, 23, 44, None); b.fill(35, 9, 19, 60, 9, 44, None)
     for y in (12, 13, 22, 23): b.walls(34, y, 18, 61, y, 45, COP)
@@ -79,7 +79,7 @@ def openings(b):
     gate(27, 28, 8, 14, 5, 5); gate(27, 28, 46, 52, 5, 5); gate(67, 68, 7, 13, 5, 5); gate(67, 68, 46, 52, 5, 5)
     gate(27, 28, 20, 25, 14, 4); gate(27, 28, 38, 43, 14, 4); gate(67, 67, 21, 27, 14, 5); gate(67, 67, 37, 43, 14, 5)
 def windows(b):
-    for x0, x1 in ((31, 42), (53, 64)): b.fill(x0, 6, 60, x1, 10, 60, 'glass'); b.fill(x0, 5, 58, x1, 5, 59, 'cherry_planks') # show windows with a low stage
+    for x0, x1 in ((31, 42), (53, 64)): b.fill(x0, 6, 60, x1, 10, 60, 'glass'); b.fill(x0, 5, 59, x1, 5, 59, 'cherry_planks') # show windows with a low stage
     b.fill(45, 5, 60, 50, 9, 60, 'glass'); b.fill(47, 5, 60, 48, 9, 60, 'glass_pane')
     for x0, x1 in ((31, 38), (43, 52), (57, 64)): b.fill(x0, 15, 60, x1, 20, 60, 'glass')
     for x0, x1 in ((30, 38), (57, 65)): b.fill(x0, 16, 3, x1, 20, 3, 'glass')
@@ -100,40 +100,38 @@ def tunnel(b):
 
 # ---- ground floor ----
 def atrium(b):
-    for x0, z0 in ((36, 20), (57, 20), (36, 41), (57, 41)): # four equal planters
+    for x0, z0 in ((29, 21), (29, 40), (64, 21), (64, 40)): # four equal planters against the walls, the middle belongs to Gerald
         b.fill(x0, 5, z0, x0 + 2, 5, z0 + 2, 'moss_block'); tree(b, x0 + 1, 6, z0 + 1, 3, 2, 'birch_log', 'flowering_azalea_leaves', 1, x0 + z0)
-    for z0 in (22, 38): # benches along the west wall
+    for z0 in (30,): # one bench under the sign
         for z in range(z0, z0 + 4): b.set(29, 5, z, 'birch_stairs[facing=west]')
 def perfume(b):
-    for x0 in (33, 55): # two long low counters
-        b.fill(x0, 5, 49, x0 + 7, 5, 50, 'amethyst_block')
-        for x in range(x0, x0 + 8): b.set(x, 6, 49 + x % 2, candle('pink', 1 + x % 4))
-    for x in (29, 66): shelf(b, line(x, 47, x, 56) if x > 60 else line(x, 53, x, 57), 5, [['amethyst_block'], [con('pink')], ['amethyst_block']])
+    for x0 in (41, 50): # one long low counter, the bottle clock is its middle
+        b.fill(x0, 5, 52, x0 + 4, 5, 52, 'amethyst_block'); b.fill(x0, 6, 52, x0 + 4, 6, 52, candle('pink'))
+    shelf(b, line(66, 53, 66, 58), 5, [['amethyst_block'], [con('pink')], ['amethyst_block']])
     # east window: a pyramid of parcels. West window: one lady and her suitcase
     for y, x0, x1 in ((6, 57, 61), (7, 58, 60), (8, 59, 59)): b.fill(x0, y, 59, x1, y, 59, con('pink'))
     b.set(39, 6, 59, 'barrel[facing=north]')
-RAIN = ['red', 'orange', 'yellow', 'lime', 'green', 'cyan', 'light_blue', 'blue', 'purple']
+RAIN = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
 def cloth(b):
     for x in range(30, 66): # the rainbow wall
-        c = RAIN[(x - 30) // 4] + '_wool'
+        c = RAIN[(x - 30) // 6] + '_wool'
         for y in (5, 7, 9): R.random() > .07 and b.set(x, y, 4, c)
         for y in (6, 8): b.set(x, y, 4, 'birch_slab[type=top]')
-    for x0, c in ((36, 'red'), (55, 'blue')): b.fill(x0, 5, 10, x0 + 3, 5, 12, c + '_wool'); b.fill(x0, 6, 10, x0 + 3, 6, 11, c + '_wool')
-    for z in range(14, 18): b.set(29, 5, z + 0, 'loom[facing=east]')
+    for x0, c in ((29, 'red'), (64, 'blue')): b.fill(x0, 5, 15, x0 + 2, 6, 17, c + '_wool') # two piles in the corners
 def food_hall(b):
     # bakery along the north wall
-    b.fill(9, 5, 4, 26, 11, 4, 'bricks')
+    b.fill(9, 5, 4, 26, 11, 4, lambda x, y, z: PALE if y == 5 else 'yellow_terracotta')
     for x in range(11, 25, 2):
         for y in (5, 7): b.set(x, y, 4, 'smoker[facing=south,lit=%s]' % str((x + y) % 4 == 0).lower())
-    b.fill(12, 5, 8, 22, 5, 8, BIRCH)
-    for x in (12, 13, 21, 22): b.set(x, 6, 8, 'cake')
+    b.fill(13, 5, 7, 21, 5, 7, BIRCH)
+    for x in (13, 14, 20, 21): b.set(x, 6, 7, 'cake')
     # tall shelves on the walls only
     for cells in (line(4, 20, 4, 55), line(26, 19, 26, 42)): shelf(b, cells, 5, [['barrel[facing=up]', 'hay_block', 'pumpkin'], ['pumpkin', 'barrel[facing=up]', 'melon'], ['hay_block', 'melon', 'barrel[facing=up]']], 6)
-    # two low rows and the pyramid between them
-    b.fill(14, 5, 16, 15, 5, 22, 'hay_block'); b.fill(14, 5, 34, 15, 5, 40, 'pumpkin')
-    for i in range(4):
-        for x, z in line(12 + i, 25 + i, 18 - i, 31 - i): b.set(x, 5 + i, z, 'melon')
-    for x in (9, 15, 21): b.fill(x, 5, 49, x, 5, 53, PALE); b.fill(x - 1, 5, 49, x - 1, 5, 53, PALE)
+    # one low row and the pyramid
+    b.fill(14, 5, 35, 15, 5, 39, 'pumpkin')
+    for i in range(3):
+        for x, z in line(13 + i, 26 + i, 17 - i, 30 - i): b.set(x, 5 + i, z, 'melon')
+    for x in (11, 19): b.fill(x - 1, 5, 50, x, 5, 53, PALE) # two checkouts
 # ---- staff wing ----
 def security(b):
     """The hunters wait here. Full blocks on every side, two shutters."""
@@ -157,15 +155,15 @@ def stock(b):
 # ---- first floor ----
 def toys(b):
     cube = lambda c, x, y, z: b.fill(x, y, z, x + 1, y + 1, z + 1, con(c))
-    for x, z in line(33, 7, 39, 12): # a castle of cubes, open to the south
-        if x in (33, 39) or z == 7: b.fill(x, 14, z, x, 15, z, con(('red', 'yellow', 'blue')[(x + z) // 2 % 3]))
-    for x, z, c in ((33, 7, 'yellow'), (39, 7, 'yellow'), (33, 12, 'red'), (39, 12, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
-    for c, x, y, z in (('red', 57, 14, 9), ('blue', 59, 14, 9), ('yellow', 61, 14, 9), ('yellow', 58, 16, 9), ('red', 60, 16, 9), ('blue', 59, 18, 9)): cube(c, x, y, z) # big building blocks
-    for x in (29, 66): shelf(b, line(x, 5, x, 16), 14, [['note_block', con('blue'), con('red')], [con('yellow'), 'note_block', con('blue')]], 4)
+    for x, z in line(29, 5, 34, 9): # a castle of cubes in the corner
+        if x == 34 or z == 9: b.fill(x, 14, z, x, 15, z, con(('red', 'yellow', 'blue')[(x + z) // 2 % 3]))
+    for x, z, c in ((34, 9, 'yellow'), (34, 5, 'red'), (29, 9, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
+    for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
+    b.fill(31, 14, 9, 32, 15, 9, None) # its gate
+    shelf(b, line(66, 8, 66, 15), 14, [['note_block'], [con('red'), con('blue')], ['note_block']])
 def fashion(b):
     b.fill(38, 13, 50, 57, 13, 53, 'red_wool')
-    for x0 in (39, 50): # two rows of chairs on each side of the runway
-        for x in range(x0, x0 + 7): b.set(x, 14, 47, 'birch_stairs[facing=north]')
+    for x in range(40, 56): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
     w = [['red_wool', 'white_wool'], ['white_wool', 'black_wool'], ['black_wool', 'red_wool']]
     for x in (29, 66): shelf(b, line(x, 47, x, 57), 14, w, 4)
 def garden(b):
@@ -180,11 +178,10 @@ def garden(b):
     b.fill(67, 14, 21, 67, 18, 27, None); b.fill(67, 19, 21, 67, 19, 27, COP)
     for x, z in line(72, 13, 81, 22): # the round bed with the old tree
         d = math.hypot(x + .5 - 77, z + .5 - 18)
-        if d < 3.1: b.set(x, 14, z, 'moss_block'); 2 < d and R.random() < .55 and b.set(x, 15, z, pick('azalea', 'flowering_azalea'))
+        if d < 2.6: b.set(x, 14, z, 'moss_block')
     tree(b, 76, 15, 17, 5, 4, 'oak_log', 'oak_leaves', 2, 5)
-    for x in range(70, 82): b.set(x, 14, 4, 'spruce_planks'); b.set(x, 15, 4, 'potted_red_tulip' if (x // 4) % 2 else 'potted_white_tulip') # flower tables
-    for z in range(19, 29): b.set(87, 14, z, 'spruce_planks'); b.set(87, 15, z, 'potted_red_tulip' if (z // 4) % 2 else 'potted_white_tulip')
-    for z in range(6, 17): b.set(69, 14, z, 'azalea_leaves[persistent=true]')
+    for x in range(70, 82): b.set(x, 14, 4, 'spruce_planks'); b.set(x, 15, 4, 'potted_red_tulip') # flower tables
+    for z in range(6, 17): b.set(69, 14, z, 'oak_leaves[persistent=true]')
     for x, z in ((71, 9), (71, 26), (83, 26), (82, 18)): b.set(x, 18, z, 'light[level=14]')
 def living(b):
     def stage(z0, z1, c):
@@ -196,11 +193,7 @@ def living(b):
     for z in range(43, 50): b.set(86, 14, z, 'furnace[facing=west,lit=%s]' % str(z == 46).lower() if z % 2 == 0 else 'barrel[facing=up]') # the kitchen
     for z in range(52, 59): b.fill(86, 14, z, 86, 16, z, 'bookshelf') # the study
     b.set(83, 14, 55, 'birch_stairs[facing=west]')
-    for x in (74, 75): # the long table, laid for eight
-        for z in range(50, 55): b.set(x, 14, z, 'birch_slab[type=top]')
-    for z in (50, 51, 53, 54): b.set(73, 14, z, 'birch_stairs[facing=west]'); b.set(76, 14, z, 'birch_stairs[facing=east]')
-    for z0, z1, c in ((36, 38, 'light_blue'), (45, 47, 'orange'), (54, 56, 'lime')):
-        for x, z in line(82, z0, 84, z1): (x, 14, z) not in b.b and b.set(x, 14, z, c + '_carpet')
+    for z in range(47, 55): b.set(69, 14, z, 'birch_stairs[facing=west]')
 def car_park(b):
     for x0, z0, x1, z1 in ((3, 3, 26, 3), (3, 60, 26, 60), (3, 3, 3, 60)): b.fill(x0, 14, z0, x1, 14, z1, PALE); b.fill(x0, 15, z0, x1, 15, z1, 'iron_bars')
     for z in range(23, 57, 5): b.fill(4, 13, z, 8, 13, z, con('white')) # bays
@@ -247,9 +240,9 @@ def build():
 def M_(mesh, x, y, z, yaw=0, scale=1, **motion): return {'mesh': 'closing_time/' + mesh, 'pos': [x, y, z], **({'yaw': yaw} if yaw else {}), **({'scale': scale} if scale != 1 else {}), **({'motion': motion} if motion else {})}
 def T_(text, x, y, z, yaw=0, size=1.1, color='#f2c14e', outline='#5a3a1a', **k): return {'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': 'bold', 'color': color, 'outline': outline, 'glow': True, **k}
 def scenery():
-    s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32), M_('escalator', 48, 5, 32, 180), M_('bottle_stand', 48, 5, 52), M_('bottle', 48, 5.94, 52, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 48, 14, 7.6)]
-    s += [M_('lady_teal', 41.5, 14, 51.9, 180), M_('gent', 48, 14, 51.9, 180), M_('lady_red', 54.5, 14, 51.9, 180), M_('lady_red', 36.5, 6, 59, 0)]
-    s += [M_('till', x, 6, 51.5, 90) for x in (9, 15, 21)] + [M_('bread', 15.5, 6, 8.5), M_('bread', 18.6, 6, 8.5)]
+    s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32), M_('escalator', 48, 5, 32, 180), M_('bottle_stand', 48, 5, 52.5), M_('bottle', 48, 5.94, 52.5, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 48, 14, 6.4)]
+    s += [M_('lady_teal', 41.5, 14, 51.9, 180), M_('gent', 48, 14, 51.9, 180), M_('lady_red', 54.5, 14, 51.9, 180), M_('lady_red', 36.5, 6, 59.48, 0)]
+    s += [M_('till', x, 6, 51.5, 90) for x in (11, 19)] + [M_('bread', 16.1, 6, 7.5), M_('bread', 18.4, 6, 7.5)]
     s += [M_('forklift', 73.5, 5, 18.6, 180), M_('car_red', 6.4, 14, 30.9, -90), M_('car_teal', 6.4, 14, 45.9, -90), M_('car_red', 22, 14, 53, 180)]
     return s
 def texts():
@@ -271,9 +264,11 @@ MAP = {
     'play': box(4, 3, 4, 87, 29, 59), 'spectate': box(-4, 3, -4, 95, 33, 72), 'protected': [],
     'dressing': {
         'mobs': [{'type': 'minecraft:sheep', 'name': 'the supplier', 'pos': [47.5, 5, 8.5], 'yaw': 90, 'area': box(42, 5, 7, 53, 5, 9), 'nbt': {'Color': 6}}, {'type': 'minecraft:cat', 'pos': [20.5, 5, 28.5], 'yaw': 90, 'area': box(20, 5, 24, 23, 5, 34), 'nbt': {'variant': 'minecraft:red'}}],
-        'npcs': [{'type': 'minecraft:villager', 'name': 'baker', 'pos': [17.5, 5, 6.5], 'yaw': 0, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:butcher', 'level': 1}}}, {'type': 'minecraft:villager', 'name': 'gardener', 'pos': [72.5, 14, 17.5], 'yaw': -90, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:farmer', 'level': 1}}}],
+        'npcs': [{'type': 'minecraft:villager', 'name': 'baker', 'pos': [17.5, 5, 5.9], 'yaw': 0, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:butcher', 'level': 1}}}, {'type': 'minecraft:villager', 'name': 'gardener', 'pos': [72.5, 14, 17.5], 'yaw': -90, 'nbt': {'VillagerData': {'type': 'minecraft:plains', 'profession': 'minecraft:farmer', 'level': 1}}}],
         'props': [], 'moving': []},
-    'scenery': scenery(), 'texts': texts()}
+    'scenery': scenery(), 'texts': texts(),
+    '_rooms': {n: {'box': list(q), 'kind': k} for n, q, k in (('food hall', (4, 5, 4, 26, 11, 59), 'main'), ('cloth', (29, 5, 4, 66, 11, 18), 'main'), ('atrium', (29, 5, 19, 66, 11, 44), 'main'), ('perfume', (29, 5, 45, 66, 11, 59), 'main'), ('stock', (69, 5, 4, 87, 11, 25), 'side'), ('security', (69, 5, 27, 80, 9, 36), 'side'), ('staff corridor', (82, 5, 26, 87, 11, 37), 'corridor'), ('loading bay', (69, 5, 38, 87, 11, 59), 'side'),
+        ('toys', (29, 14, 4, 66, 21, 17), 'main'), ('fashion', (29, 14, 46, 66, 21, 59), 'main'), ('west gallery', (29, 14, 18, 34, 21, 45), 'corridor'), ('east gallery', (61, 14, 18, 66, 21, 45), 'corridor'), ('garden', (68, 14, 4, 87, 24, 30), 'main'), ('living', (69, 14, 32, 87, 21, 59), 'main'), ('car park', (4, 14, 4, 26, 24, 59), 'outdoor'))}}
 
 # eye of a hunter: 2.4 above the floor
 VIEWS = {

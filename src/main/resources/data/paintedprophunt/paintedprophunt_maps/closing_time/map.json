@@ -95,7 +95,7 @@
       {
         "type": "minecraft:villager",
         "name": "baker",
-        "pos": [17.5, 5, 6.5],
+        "pos": [17.5, 5, 5.9],
         "yaw": 0,
         "nbt": {"VillagerData": {"type": "minecraft:plains", "profession": "minecraft:butcher", "level": 1}}
       },
@@ -114,18 +114,17 @@
     {"mesh": "closing_time/gerald", "pos": [48, 5, 31.6]},
     {"mesh": "closing_time/escalator", "pos": [48, 5, 32]},
     {"mesh": "closing_time/escalator", "pos": [48, 5, 32], "yaw": 180},
-    {"mesh": "closing_time/bottle_stand", "pos": [48, 5, 52]},
-    {"mesh": "closing_time/bottle", "pos": [48, 5.94, 52], "motion": {"type": "spin", "axis": "y", "degrees_per_second": 12}},
-    {"mesh": "closing_time/rabbit", "pos": [48, 14, 7.6]},
+    {"mesh": "closing_time/bottle_stand", "pos": [48, 5, 52.5]},
+    {"mesh": "closing_time/bottle", "pos": [48, 5.94, 52.5], "motion": {"type": "spin", "axis": "y", "degrees_per_second": 12}},
+    {"mesh": "closing_time/rabbit", "pos": [48, 14, 6.4]},
     {"mesh": "closing_time/lady_teal", "pos": [41.5, 14, 51.9], "yaw": 180},
     {"mesh": "closing_time/gent", "pos": [48, 14, 51.9], "yaw": 180},
     {"mesh": "closing_time/lady_red", "pos": [54.5, 14, 51.9], "yaw": 180},
-    {"mesh": "closing_time/lady_red", "pos": [36.5, 6, 59]},
-    {"mesh": "closing_time/till", "pos": [9, 6, 51.5], "yaw": 90},
-    {"mesh": "closing_time/till", "pos": [15, 6, 51.5], "yaw": 90},
-    {"mesh": "closing_time/till", "pos": [21, 6, 51.5], "yaw": 90},
-    {"mesh": "closing_time/bread", "pos": [15.5, 6, 8.5]},
-    {"mesh": "closing_time/bread", "pos": [18.6, 6, 8.5]},
+    {"mesh": "closing_time/lady_red", "pos": [36.5, 6, 59.48]},
+    {"mesh": "closing_time/till", "pos": [11, 6, 51.5], "yaw": 90},
+    {"mesh": "closing_time/till", "pos": [19, 6, 51.5], "yaw": 90},
+    {"mesh": "closing_time/bread", "pos": [16.1, 6, 7.5]},
+    {"mesh": "closing_time/bread", "pos": [18.4, 6, 7.5]},
     {"mesh": "closing_time/forklift", "pos": [73.5, 5, 18.6], "yaw": 180},
     {"mesh": "closing_time/car_red", "pos": [6.4, 14, 30.9], "yaw": -90},
     {"mesh": "closing_time/car_teal", "pos": [6.4, 14, 45.9], "yaw": -90},
@@ -160,5 +159,22 @@
       "glow": true,
       "depth": 0.2
     }
-  ]
+  ],
+  "_rooms": {
+    "food hall": {"box": [4, 5, 4, 26, 11, 59], "kind": "main"},
+    "cloth": {"box": [29, 5, 4, 66, 11, 18], "kind": "main"},
+    "atrium": {"box": [29, 5, 19, 66, 11, 44], "kind": "main"},
+    "perfume": {"box": [29, 5, 45, 66, 11, 59], "kind": "main"},
+    "stock": {"box": [69, 5, 4, 87, 11, 25], "kind": "side"},
+    "security": {"box": [69, 5, 27, 80, 9, 36], "kind": "side"},
+    "staff corridor": {"box": [82, 5, 26, 87, 11, 37], "kind": "corridor"},
+    "loading bay": {"box": [69, 5, 38, 87, 11, 59], "kind": "side"},
+    "toys": {"box": [29, 14, 4, 66, 21, 17], "kind": "main"},
+    "fashion": {"box": [29, 14, 46, 66, 21, 59], "kind": "main"},
+    "west gallery": {"box": [29, 14, 18, 34, 21, 45], "kind": "corridor"},
+    "east gallery": {"box": [61, 14, 18, 66, 21, 45], "kind": "corridor"},
+    "garden": {"box": [68, 14, 4, 87, 24, 30], "kind": "main"},
+    "living": {"box": [69, 14, 32, 87, 21, 59], "kind": "main"},
+    "car park": {"box": [4, 14, 4, 26, 24, 59], "kind": "outdoor"}
+  }
 }
