@@ -34,14 +34,14 @@ final class TourLobby implements Tour.Scenario {
         if (desk == null) return;
         o.step("empty-gallery", () -> {
             t.run(() -> { Gallery g = Lobby.INSTANCE.gallery(); g.works = List.of(); g.page = 0; g.serial++; for (RealClient x : o.clients()) Lobby.INSTANCE.sync(o.p(x)); }); t.ticks(20);
-            o.place(a, v(14.5, 0, 20.5), mark("panel")); // nobody stands in front of the camera
+            o.place(a, v(14.5, 0, 20.5), mark("panel")); o.place(b, v(12.5, 0, 14.5), mark("panel")); // nobody stands in front of the camera
             film("spawn-empty", 6.8, 1.62, 29.6, 27.5, 4.2, 13.1); film("gallery-empty", 30, 1.62, 26, 31, 2.6, 34); stands("empty");
         });
         o.step("full-gallery", () -> {
             Block[] some = {Blocks.OAK_PLANKS, Blocks.BARREL, Blocks.MELON, Blocks.BOOKSHELF, Blocks.OAK_STAIRS, Blocks.LANTERN}; List<Snapshot> l = new ArrayList<>();
             for (int i = 0; i < 14; i++) l.add(LobbyTests.snap(i == 3 ? "WWWWWWWWWWWWWWWW" : i == 5 ? "Ada" : "Player" + i, i % 4 == 0 ? LobbyTests.furnace() : i % 4 == 1 ? new Appearance(Appearance.Kind.ENTITY, List.of(), Optional.of(EntityType.COW), new CompoundTag()) : new Appearance(Appearance.Kind.BLOCK, List.of(new Appearance.Part(BlockPos.ZERO, some[i % some.length].defaultBlockState(), new CompoundTag())), Optional.empty(), new CompoundTag()), LobbyTests.art(i, 64)));
             int s = t.get(() -> Lobby.INSTANCE.gallery().serial); t.run(() -> Services.lobby.exhibit(l)); t.until(200, "fourteen works", () -> Lobby.INSTANCE.gallery().serial == s + 1); t.ticks(60);
-            film("spawn", 6.8, 1.62, 29.6, 27.5, 4.2, 13.1); film("gallery", 13, 1.62, 27.6, 34, 2.4, 34); film("gallery-front", 30, 1.62, 26, 31, 2.6, 34); stands("full");
+            film("spawn", 6.8, 1.62, 29.6, 27.5, 4.2, 13.1); written("spawn"); film("gallery", 13, 1.62, 27.6, 34, 2.4, 34); film("gallery-front", 30, 1.62, 26, 31, 2.6, 34); stands("full");
         });
         o.step("places", () -> {
             film("step", 15, 1.62, 28.6, 33, 5.2, 14); written("step"); film("button", 25, 1.62, 27.4, 35.4, 7.2, 13.8); written("button"); film("pages", 26.8, 1.62, 24.6, 36.8, 8.3, 13.6); written("pages"); film("mat", 15, 1.62, 30, 11, 2, 14); film("tin", 15.5, 1.62, 18.5, 11.5, 4.4, 5);
