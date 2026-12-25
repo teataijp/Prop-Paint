@@ -146,10 +146,15 @@ def crown(col, dark, seed):
     q = np.random.RandomState(seed); hole = lambda c: (h(c.u // 2, c.v // 2, seed) > .2) + .008; m = lump(1.25, dark, hole, q).at(0, 1.35, 0) + cylinder(.3, .5, wood('#6b5a48'), 6).at(0, 0, 0)
     for i in range(5): t = tau * i / 5 + q.rand() * .5; m += lump(.85 + .25 * q.rand(), col, hole, q).at(cos(t) * .95, 1.2 + .5 * q.rand(), sin(t) * .95)
     m += lump(1.05, col, hole, q).at(.1, 2.15, 0); return m.at(0, .02 - min(0, m.bounds()[0][1]), 0)
+def sunlit(m):
+    """Foliage shading: normals lean to the sky, so a crown glows also on its shady side."""
+    for f in m.f:
+        if f.mat.mode == 'cutout': n = unit(f.normal() + V(0, .93, 0)); f.n = np.repeat(n[None], len(f.p), 0)
+    return m
 def crown_great():
     """The old maple: forked branches under one wide dome of leaves, 15 wide, 9 high, stands on a trunk three blocks wide."""
-    q = np.random.RandomState(7); hole = lambda c: (h(c.u // 2, c.v // 2, 7) > .13) + .008; bark = Block('oak_log'); m = cylinder(1.35, 1.6, bark, 8, .8); C = ('#ec8f34', '#e2762c', '#f0b045', '#d85c2e')
-    def l(r, col, ry): return sphere(r, leaf(col, mode='cutout', alpha=hole, rough=.9, ao=.6, edge=.5), 9, 6, r * ry).jitter(.32, int(r * 100)).rot('y', q.rand() * 50)
+    q = np.random.RandomState(7); hole = lambda c: (h(c.u // 2, c.v // 2, 7) > .24) + .008; bark = Block('oak_log'); m = cylinder(1.35, 1.6, bark, 8, .8); C = ('#f79a34', '#f0832a', '#ffbf4e', '#ea6a2c')
+    def l(r, col, ry): return sphere(r, leaf(col, mode='cutout', alpha=hole, rough=.9, ao=.3, edge=0), 9, 6, r * ry).jitter(.32, int(r * 100)).rot('y', q.rand() * 50)
     n = len(curve([(0, 0, 0), (1, 1, 1), (2, 2, 2)], 3))
     for i in range(5):
         a = tau * i / 5 + .3; m += tube(curve([(0, .5, 0), (cos(a) * 1.6, 1.8, sin(a) * 1.6), (cos(a) * 3.6, 3.4, sin(a) * 3.6)], 3), 1, bark, 6, radii=[float(v) for v in np.linspace(.6, .25, n)])
@@ -169,7 +174,7 @@ if __name__ == '__main__':
     A('dino', dino(), 'skin', res=.25, most=160, dist=.45, hidden=False); A('globe_ball', globe_ball(), sheet='globe', ground=False); A('globe_stand', globe_stand().solid((-.9, -1.88, -.9, .9, 1.1, .9)), ground=False)
     A('clock_face', clock_face(), ground=False); A('board_lines', board_lines(), sheet='boards', ground=False); A('hoop', hoop(), ground=False); A('solar', solar(), ground=False)
     A('bus', bus(), sheet='yard'); A('duck', duck(), sheet='yard'); A('slide', slide(), sheet='yard'); A('bike', flat(bike()), sheet='yard'); A('bike_teal', flat(bike(TEAL)), sheet='yard')
-    for n, c, d, e in (('crown_orange', '#dd7a28', '#a8502a', 3), ('crown_yellow', '#e8b23c', '#c07a2c', 8), ('crown_red', '#c4452f', '#8a3030', 14)): A(n, crown(c, d, e), sheet='leaves', ground=False, hidden=False)
-    A('crown_great', crown_great().solid((-1.2, 0, -1.2, 1.2, 1.4, 1.2)), sheet='leaves', ground=False, hidden=False)
+    for n, c, d, e in (('crown_orange', '#dd7a28', '#a8502a', 3), ('crown_yellow', '#e8b23c', '#c07a2c', 8), ('crown_red', '#c4452f', '#8a3030', 14)): A(n, sunlit(crown(c, d, e)), sheet='leaves', ground=False, hidden=False)
+    A('crown_great', sunlit(crown_great().solid((-1.2, 0, -1.2, 1.2, 1.4, 1.2))), sheet='leaves', ground=False, hidden=False)
     A('beam', beam(4.6, 4, 3.8, 4.9), sheet='light', ground=False, hidden=False); A('beam_gym', beam(3.6, 6, 8, 9.9), sheet='light', ground=False, hidden=False)
     k.write()
