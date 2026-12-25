@@ -28,17 +28,18 @@ class Report:
     def rule(self, ok, name, text, soft=False): self.line('PASS' if ok else 'WARN' if soft else 'FAIL', name, text)
 def analyse(name):
     d = mapdata.load(name); m = d.m; W = level.World(d, mapdata.solids(m), [q['region'] for q in m.get('doors', [])]); p = m['play']; lo = np.minimum(p['from'], p['to']); hi = np.maximum(p['from'], p['to']) + 1; ban = [[*q['region']['from'], *[v + 1 for v in q['region']['to']]] for q in m.get('protected', [])]
-    s = [q['pos'] for q in m['spawns']['hiders']][:1]; R = {n: W.reach(s, w, h, 1.2, [*lo, *hi], ban) for n, w, h in BODIES}; return d, m, W, lo, hi, R
-def key(a): return {tuple(q) for q in np.round(a * (1, 4, 1)).astype(int).tolist()}
+    go = lambda s, w, h: W.reach([s], w, h, 1.2, [*lo, *hi], ban); s = max((q['pos'] for q in m['spawns']['hiders'][:6]), key=lambda s: len(go(s, .9, 2.7)[0])); return d, m, W, lo, hi, {n: go(s, w, h) for n, w, h in BODIES}
+def key(a): return {(int(x // 1), int(round(y * 4)), int(z // 1)) for x, y, z in a.tolist()}
+def names_at(d, q): n = [d.at(*(int(math.floor(v)) + (k if i == 1 else 0) for i, v in enumerate(q)))[0].split(':')[1] for k in (0, 1, 2)]; n = [v for v in n if v != 'air']; return 'stands in ' + n[0] if n else 'no way there'
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--map', required=True); a.add_argument('--png'); a.add_argument('--strict', action='store_true'); o = a.parse_args(); r = Report()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--map', required=True); a.add_argument('--png'); a.add_argument('--strict', action='store_true'); o = a.parse_args(); r = Report(); _, _, _, lo0, hi0, R0 = analyse('test_arena') # first: loading a map also picks its mesh folder
     d, m, W, lo, hi, R = analyse(o.map); hid, crawl, stand = (R[n][0] for n, _, _ in BODIES); print('== %s  %s' % (m.get('id', o.map), 'x'.join(str(v) for v in hi - lo)))
     # size
-    _, m0, _, lo0, hi0, R0 = analyse('test_arena'); fp, n0 = int((hi - lo)[0] * (hi - lo)[2]), len(R0['stand'][0]); r.rule(fp >= 4200, 'footprint', '%d m2 (rule: 4200)' % fp); r.rule(len(stand) >= 3 * n0, 'floor', '%d m2 for standing seekers, %.1f x the test arena (rule: 3); crawling %d, hiders %d' % (len(stand), len(stand) / n0, len(crawl), len(hid)))
+    fp, n0 = int((hi - lo)[0] * (hi - lo)[2]), len(R0['stand'][0]); r.rule(fp >= 4200, 'footprint', '%d m2 (rule: 4200)' % fp); r.rule(len(stand) >= 3 * n0, 'floor', '%d m2 for standing seekers, %.1f x the test arena (rule: 3); crawling %d, hiders %d' % (len(stand), len(stand) / n0, len(crawl), len(hid)))
     # everybody gets everywhere
     kh, kc, ks = key(hid), key(crawl), key(stand); miss = [q['pos'] for g in ('hiders', 'conversions', 'seekers') for q in m['spawns'].get(g, []) if not any((x, z) == (math.floor(q['pos'][0]), math.floor(q['pos'][2])) and abs(y - q['pos'][1]) < 1.3 for x, y, z in ((math.floor(a_), b_, math.floor(c_)) for a_, b_, c_ in (stand if g != 'hiders' else hid)))]
-    r.rule(not miss, 'spawns', 'all connected with open doors' if not miss else 'cut off from the first hider spawn: ' + '; '.join(at(q) for q in miss[:6]))
-    near = {(x + i, z + j, y) for x, y4, z in kc for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; only = np.array([q for q in hid if (int(round(q[0])), int(round(q[2])), int(round(q[1] * 4)) // 4) not in near] or np.zeros((0, 3))); ns = {(x + i, z + j, y) for x, y4, z in ks for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; low = np.array([q for q in crawl if (int(round(q[0])), int(round(q[2])), int(round(q[1] * 4)) // 4) not in ns] or np.zeros((0, 3)))
+    r.rule(not miss, 'spawns', 'all connected with open doors' if not miss else 'not on reachable floor: ' + '; '.join('%s (%s)' % (at(q), names_at(d, q)) for q in miss[:6]))
+    near = {(x + i, z + j, y) for x, y4, z in kc for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; only = np.array([q for q in hid if (int(q[0] // 1), int(q[2] // 1), int(round(q[1] * 4)) // 4) not in near] or np.zeros((0, 3))); ns = {(x + i, z + j, y) for x, y4, z in ks for y in ((y4 // 4) - 1, y4 // 4, y4 // 4 + 1) for i in (-1, 0, 1) for j in (-1, 0, 1)}; low = np.array([q for q in crawl if (int(q[0] // 1), int(q[2] // 1), int(round(q[1] * 4)) // 4) not in ns] or np.zeros((0, 3)))
     g = groups(only); r.rule(not g or g[0][0] < 12, 'hiders only', 'no place out of seekers\' reach' if not g else '%d spots no seeker comes near: %s' % (len(only), spots(g)), True); g = groups(low); r.line('INFO', 'crawlspaces', '%d spots only on hands and knees: %s' % (len(low), spots(g)) if g else 'none, add some')
     # light
     bl, sl = W.light(); t = m.get('time', 6000); day = 0 if t < 12000 or t > 23500 else min(11, (t - 12000) // 150) if t < 13700 else 11; sky = np.maximum(0, sl.astype(int) - day - (3 if m.get('weather') == 'rain' else 5 if m.get('weather') == 'thunder' else 0) * (day == 0)); L = np.maximum(bl, sky); ix = np.floor(hid + (0, .3, 0) - W.lo).astype(int); top = np.array(W.g.shape)[[2, 0, 1]] - 1; ix = np.clip(ix, 0, top); lv = L[ix[:, 1], ix[:, 2], ix[:, 0]]; dark = hid[lv < 5]; h_ = np.bincount(lv, minlength=16)
@@ -83,11 +84,13 @@ def main():
     # meshes
     sc = m.get('scenery', []); Q = {s['mesh']: sum(len(g['vertices']) // 32 for g in mapdata.mesh(s['mesh'])['groups']) for s in sc}; tot = sum(Q[s['mesh']] for s in sc)
     if sc:
-        pos = np.array([s['pos'] for s in sc], float); wq = np.array([Q[s['mesh']] for s in sc]); best = (0, None)
-        for e_ in stand[::max(1, len(stand) // 150)]:
-            v = pos - (e_ + (0, 2.4, 0)); n = np.linalg.norm(v[:, [0, 2]], axis=1)
-            for k in range(8): an = k * math.tau / 8; ok = (n < 5) | ((v[:, 0] * math.cos(an) + v[:, 2] * math.sin(an)) > .57 * n) & (n < 96); q_ = int(wq[ok].sum()); best = max(best, (q_, at(e_)), key=lambda x: x[0])
-        big = [(k, v) for k, v in Q.items() if v > 3000]; r.rule(tot <= 150000 and best[0] <= 40000 and not big, 'quads', '%d in %d meshes of %d kinds (rule: 150000), up to %d in view at %s (rule: 40000, walls not counted)%s' % (tot, len(sc), len(Q), *best, '; over 3000: ' + ', '.join('%s %d' % b for b in big) if big else ''))
+        pos = np.array([s['pos'] for s in sc], float); wq = np.array([Q[s['mesh']] for s in sc]); best = (0, None); BB = []
+        for s in sc: v = np.concatenate([np.array(g['vertices'], float).reshape(-1, 8)[:, :3] for g in mapdata.mesh(s['mesh'])['groups']]); a_, b_ = v.min(0), v.max(0); f_ = np.array([(i, j, k) for i in (.1, .9) for j in (.1, .9) for k in (.1, .9)] + [(.5, .5, .5)]); BB.append(mapdata.turned(a_ + (b_ - a_) * f_, s.get('yaw', 0), s.get('pitch', 0), s.get('scale', 1), s['pos']))
+        BB = np.array(BB); W2 = level.World(d, (), [q_['region'] for q_ in m.get('doors', [])])
+        for e_ in stand[::max(1, len(stand) // 120)]:
+            v = pos - (e_ + (0, 2.4, 0)); n = np.linalg.norm(v[:, [0, 2]], axis=1); ok = (W2.sight(BB.reshape(-1, 3) - (0, .4, 0), np.array([e_ + (0, 2.43, 0)]), 100, 1).reshape(len(sc), -1) > 0).any(1) | (n < 4)
+            for k in range(8): an = k * math.tau / 8; q_ = int(wq[ok & ((n < 5) | ((v[:, 0] * math.cos(an) + v[:, 2] * math.sin(an)) > .57 * n))].sum()); best = max(best, (q_, at(e_)), key=lambda x: x[0])
+        big = [(k, v) for k, v in Q.items() if v > 3000]; r.rule(tot <= 150000 and best[0] <= 40000 and not big, 'quads', '%d in %d meshes of %d kinds (rule: 150000), up to %d in view at %s (rule: 40000)%s' % (tot, len(sc), len(Q), *best, '; over 3000: ' + ', '.join('%s %d' % b for b in big) if big else ''))
         # touchable surface: block faces against mesh faces within reach of a standing player
         reach_ = np.zeros_like(near2)
         for dx in (-1, 0, 1):
