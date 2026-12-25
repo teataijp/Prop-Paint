@@ -69,6 +69,7 @@ final class Baggage {
         p.setDeltaMovement(Vec3.ZERO); p.resetFallDistance(); p.stopFallFlying();
         p.setCamera(p);
         if (p.gameMode.getGameModeForPlayer() != mode) p.setGameMode(mode);
+        p.noPhysics = p.isSpectator(); // vanilla notices a tick later: a former spectator would sink into the floor and fall through
         if (mode == GameType.ADVENTURE && (p.getAbilities().flying || p.getAbilities().mayfly)) { mode.updatePlayerAbilities(p.getAbilities()); p.onUpdateAbilities(); }
     }
 

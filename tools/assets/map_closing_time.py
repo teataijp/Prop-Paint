@@ -253,7 +253,7 @@ def texts():
 spot = lambda x, y, z, yaw=0: {'pos': [x, y, z], 'yaw': yaw}
 box = lambda *a: {'from': list(a[:3]), 'to': list(a[3:])}
 MAP = {
-    'format': 1, 'id': 'paintedprophunt:closing_time', 'name': 'Closing Time', 'description': "Pumpernickel's, the grandest store in town, a few minutes after closing. Two bright floors, seven departments, one balloon giraffe. Everything has its place on the shelf. One thing too many does not.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
+    'format': 1, 'id': 'paintedprophunt:closing_time', 'name': 'Closing Time', 'description': "The shop is closed. One thing too many is on the shelf.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(*LO, *HI), 'time': 11700, 'weather': 'clear', 'safe': spot(43.5, 5, 46.5, 180),
     'spawns': {
         'hiders': [spot(43.5, 5, 46.5, 180), spot(52.5, 5, 46.5, 180), spot(39.5, 5, 27.5, -90), spot(56.5, 5, 36.5, 90), spot(44.5, 5, 16.5, 180), spot(51.5, 5, 16.5, 180), spot(31.5, 5, 19.5, 90), spot(31.5, 5, 44.5, 90),

@@ -219,7 +219,8 @@ class Fit:
                 if not len(V_): continue
                 V_ = V_[V_[:, 1] < V_[:, 1].min() + .03]; k = {tuple(np.floor(v[[0, 2]] / .3).astype(int)): v for v in V_[np.argsort(-V_[:, 1], kind='stable')]}; F = np.array(list(k.values())); c = (p.lo + p.hi) / 2; F = F + np.clip(c - F, -.04, .04) * (1, 0, 1) - (0, .02, 0); e = .001; T = d64(np.concatenate([F, F + (e, 0, 0), F + (0, 0, e)], 1)); ok = np.zeros(len(F), bool); ok[self.touch(T, .012, True)[0][:, 0]] = True; r = np.zeros(10)
                 for j in self.near[i]:
-                    for a in np.nonzero(~ok)[0]: L.pair(1, p_(d64(T[a:a + 1])), len(P[j].rest), p_(P[j].rest), D_(.015), D_(0), D_(TOL), 0, p_(r)); ok[a] |= r[4] <= .012
+                    for a in np.nonzero(~ok)[0]:
+                        for up in (0, .01, .02): L.pair(1, p_(d64(T[a:a + 1] + np.tile((0, up, 0), 3))), len(P[j].rest), p_(P[j].rest), D_(.015), D_(0), D_(TOL), 0, p_(r)); ok[a] |= r[4] <= .012 # from .02 below the foot up to the foot: the surface of the mesh below may touch it
                 if ok.any() and not ok.all(): self.add(p, 'FEET', '%d of %d lowest points hang in the air' % ((~ok).sum(), len(ok)), F[np.argmin(ok)], .02 * (~ok).mean())
     def pictures(self):
         C = []; full = {}
