@@ -48,8 +48,8 @@ class Museum(Build):
         for i in range(n):
             for k in range(w):
                 x, z = (x0 + dx * i, z0 + k) if dx else (x0 + k, z0 + dz * i); s.set(x, y + i, z, stair(m, f)); s.fill(x, y + i + 1, z, x, y + i + 4, z, None)
-                if i: s.set(x, y + i - 1, z, stair(m, OPP[f], True))
-                if under and i > 1: s.fill(x, y, z, x, y + i - 2, z, under)
+                if i and not under: s.set(x, y + i - 1, z, stair(m, OPP[f], True))
+                if under and i: s.fill(x, y, z, x, y + i - 1, z, under)
 
 
 def facade(x, y, z): return 'cut_sandstone' if y in (4, 12, 13, 20) else 'smooth_sandstone'
@@ -61,7 +61,7 @@ def shell(b):
 def rooms(b):
     O = 'birch_planks'; S = 'smooth_stone'
     b.room(2, 18, 27, 37, 12, O, 'cyan_concrete', sky=5); b.room(2, 40, 27, 57, 12, O, 'red_terracotta', sky=5); b.room(2, 2, 27, 15, 12, O, 'yellow_terracotta', sky=4); b.room(60, 18, 85, 37, 12, O, 'white_concrete', sky=5)
-    b.room(30, 40, 57, 57, 20, S, WHITE, 'polished_andesite'); b.room(30, 18, 57, 37, 15, S, WHITE, 'polished_andesite'); b.room(60, 40, 85, 57, 10, S, 'light_blue_terracotta'); b.room(30, 2, 57, 15, 10, S, 'white_concrete', 'light_gray_concrete')
+    b.room(30, 40, 57, 57, 20, S, WHITE, 'polished_andesite'); b.room(30, 18, 57, 37, 15, S, WHITE, 'polished_andesite'); b.room(60, 40, 85, 57, 10, S, 'pink_terracotta'); b.room(30, 2, 57, 15, 10, S, 'white_concrete', 'light_gray_concrete')
     b.room(60, 2, 85, 15, 10, S, 'white_concrete', 'yellow_concrete')
     # outer skins again, then the passages
     for a in ((28, 47, 29, 50), (58, 47, 59, 50), (28, 26, 29, 29), (58, 26, 59, 29), (28, 7, 29, 10)): b.portal(*a)
@@ -245,8 +245,10 @@ def sign(*l, colour='black'):
 
 def names(b):
     T = lambda s, x, y, z, yaw, size=.6: b.text(s, x, y, z, yaw, size, 'bold', '#3a3448', None, depth=.12)
-    T('BIG DAYS', 30.1, 10.2, 49, -90); T('CAFE', 57.9, 10.2, 49, 90); T('FACES & FIELDS', 30.1, 10.2, 28, -90); T('MODERN', 57.9, 10.2, 28, 90); T('TOWN & PATTERN', 25, 10.2, 18.1, 0, .5)
-    b.text('CAFE', 63, 10.2, 60.1, 0, .7, 'bold', '#e8b83a', '#3a2a20', depth=.12); b.text('NIGHT SHIFT', 75, 10.4, 14.9, 180, .5, 'marker', '#c8402f', None, depth=.1)
+    # on the lintels of the portals
+    T('BIG DAYS', 31.08, 9.5, 49, -90, .5); T('CAFE', 56.92, 9.5, 49, 90); T('FACES & FIELDS', 31.08, 9.5, 28, -90, .4); T('MODERN', 56.92, 9.5, 28, 90, .55); T('TOWN & PATTERN', 25, 9.5, 19.08, 0, .36)
+    b.text('CAFE', 63, 9.5, 61.08, 0, .6, 'bold', '#3a3448', None, depth=.12); b.text('NIGHT SHIFT', 75, 9.5, 14.92, 180, .55, 'marker', '#c8402f', None, depth=.12)
+
 def lights(b, want=9):
     """Unseen fill light: every floor a player can stand on gets at least this much."""
     import build as B, numpy as np
@@ -269,8 +271,8 @@ def lights(b, want=9):
             if (m == L).all(): return L
             L = m
     for x0, z0, x1, z1, y in ((2, 18, 27, 37, 12), (2, 40, 27, 57, 12), (2, 2, 27, 15, 12), (60, 18, 85, 37, 12), (30, 2, 57, 15, 9), (60, 2, 85, 15, 9), (60, 40, 85, 57, 9), (30, 18, 57, 37, 13), (30, 40, 57, 57, 13)): # evenly lit, day and night
-        for x in range(x0 + 2, x1, 5):
-            for z in range(z0 + 2, z1, 5):
+        for x in range(x0 + 2, x1, 3):
+            for z in range(z0 + 2, z1, 3):
                 if (x, y, z) not in b.b: b.set(x, y, z, 'light[level=15]'); L[x - lo[0], y - lo[1], z - lo[2]] = 15
     for name, f, plane, at, y, w, h, fr in b.frames: # and every picture gets its own light, two blocks in front
         o = {'south': 1, 'north': -2, 'east': 1, 'west': -2}[f]
@@ -320,7 +322,7 @@ def manifest(b):
 
 VIEWS = {'preview': (26.4, 6.6, 48.9, 2, 8.6, 48.9, 78), 'hall': (44, 6.5, 57, 44, 9.5, 40, 85), 'hall_back': (44, 6.5, 41, 44, 11, 58, 90), 'axis': (84.5, 6.6, 28, 40, 6.6, 28, 60), 'teal': (26.5, 6.6, 28, 2, 7, 28, 80), 'teal_back': (4, 6.6, 22, 27, 6.6, 34, 85), 'teal_side': (24, 6.6, 34, 8, 6.8, 18, 80),
          'oxblood': (26.5, 6.6, 49, 2, 7.6, 49, 80), 'oxblood_back': (4, 6.6, 44, 26, 6.6, 55, 85), 'mustard': (26.5, 6.6, 9, 2, 7, 9, 80), 'mustard_back': (4.2, 6.6, 12, 24, 6.8, 4, 85), 'white': (61.5, 6.6, 28, 86, 7.4, 28, 80), 'white_back': (83.5, 6.6, 22, 64, 6.6, 36, 85), 'court': (44, 6.6, 37, 44, 8, 18, 85), 'court_back': (36, 6.6, 20.5, 52, 6.6, 37, 85),
-         'cafe': (61.5, 6.6, 48.5, 84, 6.4, 46, 85), 'cafe_back': (84, 6.6, 42.5, 62, 6, 56, 85), 'depot': (31, 6.6, 8.5, 57, 6.2, 10, 85), 'depot_back': (56, 6.6, 6, 31, 6.4, 9, 85), 'dock': (62, 6.6, 5, 80, 5.6, 12, 85), 'terrace': (62, 15.6, 56, 82, 14, 42, 85), 'forecourt': (4, 6.6, 62.5, 60, 7.5, 63, 80), 'front': (44, 6.6, 82, 44, 12, 58, 80), 'overview': (120, 62, 118, 44, 6, 36, 42)}
+         'cafe': (61.5, 6.6, 48.5, 84, 6.4, 46, 85), 'cafe_back': (84, 6.6, 42.5, 62, 6, 56, 85), 'depot': (31, 6.6, 8.5, 57, 6.2, 10, 85), 'depot_back': (56, 6.6, 6, 31, 6.4, 9, 85), 'dock': (62, 6.6, 5, 80, 5.6, 12, 85), 'terrace': (83.5, 15.6, 52, 62, 14, 44, 85), 'forecourt': (4, 6.6, 62.5, 60, 7.5, 63, 80), 'front': (44, 6.6, 82, 44, 12, 58, 80), 'overview': (120, 62, 118, 44, 6, 36, 42)}
 def scene(b, people=True):
     import render; s = render.Scene().add(b)
     for e in b.props + b.mobs + b.npcs: s.entity(e['type'], *e['pos'], e.get('yaw', 0), **e.get('nbt', {}))
