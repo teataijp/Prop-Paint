@@ -488,7 +488,7 @@ public final class FormTests {
             t.near(Services.forms.height(s.game.view(a.player)), 0.9, 1e-4, "height");
             q.prone = true; Bodies.refresh(b.player);
             t.near(b.player.getBbHeight(), 0.9, 1e-4, "prone height"); t.near(b.player.getEyeHeight(), 0.6, 1e-4, "prone eyes");
-            t.check(Services.forms.trace(s.level, s.v(5.5, 5, 1.6), s.v(5.5, -0.1, 1.6), v -> v.livingSeeker()) != null, "head lies forward");
+            t.check(Services.forms.trace(s.level, s.v(5.5, 5, 0.7), s.v(5.5, 0.35, 0.7), v -> v.livingSeeker()) != null, "head lies forward");
             t.check(Services.forms.trace(s.level, s.v(5.5, 1.5, -3), s.v(5.5, 1.5, 3), v -> v.livingSeeker()) == null, "nothing upright");
             q.prone = false; Bodies.refresh(b.player); t.near(b.player.getBbHeight(), 2.7, 1e-4, "stands");
             t.check(!a.player.isPushable() && !b.player.isPushable(), "no pushing");
