@@ -1,7 +1,7 @@
-"""The coaster of Last Ride as numbers: a closed spline, its frames and its trestle posts. Used by the block generator and by the mesh script, in map coordinates."""
+"""The coaster of Last Ride as numbers: a closed spline beside and beyond the pier, in map coordinates. Used by the mesh script."""
 import math
 import numpy as np
-KNOTS = [(41, 14.5, 64.5), (48, 14.5, 64.5), (54, 14.75, 64.5), (61, 19.7, 64.6), (71, 23.6, 65.4), (80, 27.2, 66), (87.5, 28.2, 63.5), (92.5, 26.8, 57), (94, 19.5, 48), (94, 15.4, 38), (92.8, 18.4, 28), (87.5, 22.2, 20.5), (79, 23.4, 17), (70.5, 19.6, 17.6), (63.5, 16.6, 22.5), (57, 16.6, 28.6), (49, 18.6, 31), (41, 19.4, 31.6), (34.8, 18.2, 34.4), (33, 16.6, 41), (33.2, 18.4, 49), (32.4, 19.2, 55.5), (33.2, 18.3, 61), (36.8, 15.6, 64)]
+KNOTS = [(92.1, 9.2, 56), (92.1, 9.2, 64), (92.1, 9.2, 72), (92.3, 10.6, 80), (94, 16.5, 89.5), (100, 24.5, 97.5), (109.5, 29, 98.5), (118, 26.5, 91.5), (121, 17, 80), (117.5, 10.6, 68), (114.5, 11.6, 56), (117, 20, 44.5), (113.5, 25.5, 33.5), (105, 21.5, 28.5), (97.6, 13.6, 35), (93.6, 9.9, 46)]
 def path(step=1.25):
     """Points, unit right and up vectors at even distances along the closed track. Curves lean inwards."""
     K = np.array(KNOTS, float); n = len(K); fine = []
@@ -13,11 +13,11 @@ def path(step=1.25):
             B = [(t[k + 2] - u) / (t[k + 2] - t[k]) * A[k] + (u - t[k]) / (t[k + 2] - t[k]) * A[k + 1] for k in (0, 1)]; fine.append((t[2] - u) / (t[2] - t[1]) * B[0] + (u - t[1]) / (t[2] - t[1]) * B[1])
     F = np.array(fine); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(F, -1, 0) - F, axis=1))]); m = round(L[-1] / step); F = np.vstack([F, F[:1]]); s = np.linspace(0, L[-1], m, endpoint=False)
     p = np.column_stack([np.interp(s, L, F[:, k]) for k in range(3)]); d = np.roll(p, -1, 0) - np.roll(p, 1, 0); d /= np.linalg.norm(d, axis=1)[:, None]; r = np.cross(d, [0, 1, 0]); r /= np.linalg.norm(r, axis=1)[:, None]
-    bend = np.cross(np.roll(d, 2, 0), np.roll(d, -2, 0))[:, 1] / 4; bend = sum(np.roll(bend, k) for k in range(-3, 4)) / 7; lean = np.clip(bend * 2.6, -.55, .55); u = np.cross(r, d)
+    bend = np.cross(np.roll(d, 2, 0), np.roll(d, -2, 0))[:, 1] / 4; bend = sum(np.roll(bend, k) for k in range(-3, 4)) / 7; lean = np.clip(bend * 2.6, -.55, .55); lean = np.where(p[:, 1] < 9.6, 0, lean); u = np.cross(r, d)
     R = r * np.cos(lean)[:, None] + u * np.sin(lean)[:, None]; U = np.cross(R, d); return p, R, U
-def bents(every=5):
-    """(x, z, beam height, right x, right z) for the trestles."""
+def bents(every=6):
+    """(x, z, beam height, right x, right z) of the trestles standing in the water."""
     p, R, U = path(); out = []
-    for i in range(0, len(p), every):
-        r = np.array([R[i][0], R[i][2]]); r /= np.linalg.norm(r); out.append((float(p[i][0]), float(p[i][2]), float(p[i][1] - .85), float(r[0]), float(r[1])))
+    for i in range(2, len(p), every):
+        r = np.array([R[i][0], R[i][2]]); r /= np.linalg.norm(r); out.append((float(p[i][0]), float(p[i][2]), float(p[i][1] - .95), float(r[0]), float(r[1])))
     return out
