@@ -154,15 +154,15 @@ def stock(b):
 # ---- first floor ----
 def toys(b):
     cube = lambda c, x, y, z: b.fill(x, y, z, x + 1, y + 1, z + 1, con(c))
-    for x, z in line(29, 5, 34, 9): # a castle of cubes in the corner
-        if x == 34 or z == 9: b.fill(x, 14, z, x, 15, z, con(('red', 'yellow', 'blue')[(x + z) // 2 % 3]))
-    for x, z, c in ((34, 9, 'yellow'), (34, 5, 'red'), (29, 9, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
+    for x, z in line(29, 4, 33, 7): # a castle of cubes in the corner
+        if x == 33 or z == 7: b.fill(x, 14, z, x, 15, z, con(('red', 'yellow', 'blue')[(x + z) // 2 % 3]))
+    for x, z, c in ((33, 7, 'yellow'), (33, 4, 'red'), (29, 7, 'red')): b.fill(x, 14, z, x, 17, z, con(c))
     for c, x, y, z in (('red', 61, 14, 4), ('blue', 63, 14, 4), ('yellow', 65, 14, 4), ('yellow', 63, 16, 4), ('red', 65, 16, 4), ('blue', 65, 18, 4)): cube(c, x, y, z) # big building blocks
-    b.fill(31, 14, 9, 32, 15, 9, None) # its gate
-    b.fill(66, 14, 8, 66, 16, 13, 'red_shulker_box[facing=up]') # eighteen equal boxes
+    b.fill(30, 14, 7, 31, 15, 7, None) # its gate
+    b.fill(66, 14, 6, 66, 16, 11, 'red_shulker_box[facing=up]') # eighteen equal boxes
 def fashion(b):
-    b.fill(38, 13, 50, 57, 13, 53, 'red_wool')
-    for x in range(40, 56): b.set(x, 14, 59, 'birch_stairs[facing=south]') # the audience sits below the windows
+    b.fill(38, 13, 56, 57, 13, 59, 'red_wool')
+    for x in [*range(38, 45), *range(51, 58)]: b.set(x, 14, 46, 'birch_stairs[facing=north]') # the audience, its back to the atrium
     b.fill(66, 14, 48, 66, 15, 55, 'chest[facing=west]') # suitcases, two high
     w = [['red_wool', 'white_wool'], ['white_wool', 'black_wool'], ['black_wool', 'red_wool']]
     shelf(b, line(29, 47, 29, 57), 14, w, 4)
@@ -239,7 +239,7 @@ def M_(mesh, x, y, z, yaw=0, scale=1, **motion): return {'mesh': 'closing_time/'
 def T_(text, x, y, z, yaw=0, size=1.1, color='#f2c14e', outline='#5a3a1a', **k): return {'text': text, 'pos': [x, y, z], 'yaw': yaw, 'size': size, 'style': 'bold', 'color': color, 'outline': outline, 'glow': True, **k}
 def scenery():
     s = [M_('gerald', 48, 5, 31.6), M_('escalator', 48, 5, 32, -90), M_('escalator', 48, 5, 32, 90), M_('bottle_stand', 48, 5, 52.5), M_('bottle', 48, 5.94, 52.5, type='spin', axis='y', degrees_per_second=12), M_('rabbit', 48, 14, 6.4)]
-    s += [M_('lady_teal', 41.5, 14, 51.9, 180), M_('gent', 48, 14, 51.9, 180), M_('lady_red', 54.5, 14, 51.9, 180), M_('lady_red', 36.5, 6, 59.48, 0)]
+    s += [M_('lady_teal', 41.5, 14, 57.9, 180), M_('gent', 48, 14, 57.9, 180), M_('lady_red', 54.5, 14, 57.9, 180), M_('lady_red', 36.5, 6, 59.48, 0)]
     s += [M_('till', x, 6, 51.5, 90) for x in (11, 19)] + [M_('bread', 16.1, 6, 7.5), M_('bread', 18.4, 6, 7.5)]
     s += [M_('forklift', 73.5, 5, 18.6, 180), M_('car_red', 6.4, 14, 30.9, -90), M_('car_teal', 6.4, 14, 45.9, -90), M_('car_red', 22, 14, 53, 180)]
     return s
@@ -252,8 +252,8 @@ MAP = {
     'format': 1, 'id': 'paintedprophunt:closing_time', 'name': 'Closing Time', 'description': "Pumpernickel's, the grandest store in town, a few minutes after closing. Two bright floors, seven departments, one balloon giraffe. Everything has its place on the shelf. One thing too many does not.", 'players': {'min': 6, 'max': 16}, 'preview': 'preview.png',
     'pieces': [], 'bounds': box(*LO, *HI), 'time': 11700, 'weather': 'clear', 'safe': spot(43.5, 5, 46.5, 180),
     'spawns': {
-        'hiders': [spot(43.5, 5, 46.5, 180), spot(52.5, 5, 46.5, 180), spot(40.5, 5, 32.5, -90), spot(55.5, 5, 31.5, 90), spot(44.5, 5, 16.5, 180), spot(51.5, 5, 16.5, 180), spot(31.5, 5, 19.5, 90), spot(31.5, 5, 44.5, 90),
-                   spot(40.5, 14, 47.5 - 1, 0), spot(47.5, 14, 48.9, 0), spot(55.5, 14, 46.5, 0), spot(40.5, 14, 16.5, 180), spot(48.5, 14, 16.5, 180), spot(55.5, 14, 16.5, 180), spot(31.5, 14, 28.5, 90), spot(64.5, 14, 36.5, -90)],
+        'hiders': [spot(43.5, 5, 46.5, 180), spot(52.5, 5, 46.5, 180), spot(39.5, 5, 27.5, -90), spot(56.5, 5, 36.5, 90), spot(44.5, 5, 16.5, 180), spot(51.5, 5, 16.5, 180), spot(31.5, 5, 19.5, 90), spot(31.5, 5, 44.5, 90),
+                   spot(40.5, 14, 48.5, 0), spot(47.5, 14, 48.5, 0), spot(55.5, 14, 48.5, 0), spot(40.5, 14, 16.5, 180), spot(48.5, 14, 16.5, 180), spot(55.5, 14, 16.5, 180), spot(31.5, 14, 28.5, 90), spot(64.5, 14, 36.5, -90)],
         'seekers': [spot(x + .5, 5, z + .5, 90) for x in (71, 73, 75) for z in (30, 32, 34)],
         'conversions': [spot(73.5, 5, 32.5, 90), spot(76.5, 5, 32.5, 90), spot(84.5, 5, 32.5, 0), spot(74.5, 5, 41.5, 90), spot(14.5, 14, 36.5, 180)]},
     'waiting': box(67, 4, 26, 81, 11, 37),
@@ -273,7 +273,7 @@ VIEWS = {
     'preview': (58.6, 16.6, 47.4, 46, 12.8, 26, 88), 'entrance': (52.2, 7.4, 57.4, 47.4, 9.4, 36, 85), 'release': (66, 7.4, 33.5, 48, 11, 32, 90), 'gallery': (33, 16.4, 43, 52, 13, 27, 88), 'landing': (48.3, 16.4, 46.4, 48, 17.5, 32, 88), 'gallery_north': (43, 16.4, 16.5, 49, 14, 40, 88), 'gallery_east': (64.5, 16.4, 33, 40, 15, 31, 88), 'ground_west': (31.5, 7.4, 36, 52, 11, 30, 88),
     'perfume': (31, 7.4, 45.5, 52, 6.4, 54, 85), 'windows': (45, 7.4, 53.5, 36, 7, 60, 80), 'cloth': (48, 7.4, 20, 47, 7, 4, 90), 'food_hall': (25.6, 7.4, 48.5, 10, 6.4, 24, 85), 'food_hall_north': (15.5, 7.4, 44, 15.5, 6.8, 5, 80), 'bakery': (22, 7.4, 14.5, 16, 6.4, 4, 85), 'checkouts': (24, 7.4, 57.5, 9, 6, 46, 85),
     'stock': (70, 7.4, 23, 79, 6.6, 5, 88), 'loading': (71, 7.4, 40, 82, 6.8, 54, 88), 'security': (70, 7.4, 35.6, 79, 6.6, 28, 90),
-    'toys': (55, 16.4, 20 - 2.6, 45, 16, 6, 90), 'toys_west': (62, 16.4, 16, 38, 15.4, 8, 85), 'fashion': (33, 16.4, 46.6, 52, 15, 54, 85), 'garden': (69, 16.4, 27, 80, 17.5, 12, 90), 'living': (69.5, 16.4, 41, 84, 15, 47, 95), 'living_south': (70, 16.4, 57.6, 85, 15, 45, 90), 'car_park': (10, 16.4, 57, 21, 17.5, 28, 85), 'car_park_north': (12, 16.4, 8.5, 20, 17, 40, 85)}
+    'toys': (55, 16.4, 20 - 2.6, 45, 16, 6, 90), 'toys_west': (62, 16.4, 16, 38, 15.4, 8, 85), 'fashion': (33.5, 16.4, 48, 52, 15.2, 57, 88), 'garden': (69, 16.4, 27, 80, 17.5, 12, 90), 'living': (69.5, 16.4, 41, 84, 15, 47, 95), 'living_south': (70, 16.4, 57.6, 85, 15, 45, 90), 'car_park': (10, 16.4, 57, 21, 17.5, 28, 85), 'car_park_north': (12, 16.4, 8.5, 20, 17, 40, 85)}
 
 def check():
     """Everything the design documents ask for, on the written package."""
