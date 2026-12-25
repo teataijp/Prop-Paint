@@ -82,7 +82,7 @@ Shots from Python: `render.Scene().add_map('museum').shoot([(path, (ex, ey, ez, 
 
 ## Checking a map
 `tools/preview/audit.py --map museum --png out/audit.png` measures the rules of Maps-V2: footprint and floor against the test arena, connected spawns, light, crawlspaces, dead ends, empty walks, props and block families per area,
-hider spots nobody can see, quads, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision.
+hider spots nobody can see, quads in view through walls and doors, share of ordinary blocks, file size. The pictures mark the places. `tools/preview/reach.py --map museum` lists where the three bodies get to. Both open the doors and respect mesh collision. `--map` also takes the folder of a map in another checkout and then uses the meshes from there.
 WARN is a hint for your eyes, FAIL breaks a rule. `dead ends` names a spot and how much floor lies behind it: a doorway that is the only way into a room.
 
 `tools/mesh/test.py [folder]` checks the kit after a change to it.
