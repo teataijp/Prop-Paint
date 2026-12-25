@@ -44,11 +44,11 @@ Alone? `/paint test` gives you the whole round without victory checks. On the de
 
 | Map | Where you are | Players |
 |---|---|---|
-| **Do Not Touch** | An art museum: galleries, a whale over the great hall, sculpture court, café, shop and depot. Hiders can climb into the pictures | 4 to 16 |
-| **Grandma's House** | You are as tall as a teacup. Crawl under the sofa, over the dining table and through the attic | 4 to 16 |
-| **Closing Time** | A department store after hours, three floors round a balloon giraffe, with an escalator | 6 to 16 |
-| **Detention** | An old school on four levels with classrooms, gym, library, theatre and a courtyard | 4 to 16 |
-| **Last Ride** | A fairground on a pier at sunset, with a big wheel, a coaster and a tent | 6 to 16 |
+| **Do Not Touch** | A calm art museum: four large galleries under skylights, a great hall with a whale, a sculpture court. Hiders can climb into the pictures | 4 to 16 |
+| **Grandma's House** | You are as tall as a teacup. Six huge, quiet rooms: crawl under the bed, climb the armchair, mind the cat | 4 to 16 |
+| **Closing Time** | A bright department store after hours, two floors round a balloon giraffe, with escalators | 6 to 16 |
+| **Detention** | An airy old school on one floor round a lawn, with a dinosaur in the hall | 4 to 16 |
+| **Last Ride** | A wide seaside promenade at sunset, with a big wheel, a coaster and a tent | 6 to 16 |
 | **Test Arena** | The small painter's yard for quick rounds | 2 to 12 |
 
 **Inside the pictures.** Stand before a picture in the museum and hold **Shift**: you sink into it until less than one pixel is left outside. **W A S D** move you pixel by
