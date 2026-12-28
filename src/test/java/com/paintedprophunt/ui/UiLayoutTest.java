@@ -24,7 +24,7 @@ public final class UiLayoutTest {
 
     static void hud(int w, int h) {
         UiBox all = new UiBox(0, 0, w, h);
-        for (boolean tall : new boolean[]{true, false}) for (int rows = 0; rows <= 8; rows++) for (int name : new int[]{0, 60, 260}) for (int keys : new int[]{90, 190}) for (int mode = 0; mode < 4; mode++) {
+        for (boolean tall : new boolean[]{true, false}) for (int rows = 0; rows <= 7; rows++) for (int name : new int[]{0, 60, 260}) for (int keys : new int[]{90, 190}) for (int mode = 0; mode < 4; mode++) {
             boolean hider = mode == 0 || mode == 3, away = mode >= 2, seeker = mode == 1;
             HudLayout l = new HudLayout(new HudLayout.In(w, h, 78, tall, 100, 100, hider ? name : 0, away ? 0 : keys, away ? 0 : seeker ? Math.min(2, rows) : rows, hider ? 105 : 0, seeker ? 70 : 0, away ? 230 : 0, 300, HudLayout.reasonText(w) + 32, 2, 80));
             UiBox cross = new UiBox(l.cx - 16, l.cy - 16, 32, 32), bar = new UiBox(l.cx - 60, h - 24, 120, 24);

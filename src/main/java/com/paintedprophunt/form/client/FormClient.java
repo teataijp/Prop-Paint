@@ -85,7 +85,8 @@ public final class FormClient implements InputContext {
             default -> {}
         }
         switch (a) {
-            case USE -> { return copy(p); }
+            // In a round a click never costs a locked hider the place: it watches the others, or does nothing in Infection.
+            case USE -> { return locked && ClientState.phase.playing() || copy(p); }
             case REVERT -> { send(FormNet.Op.REVERT, p); return true; }
             case SHIFT -> { sentAim = null; if (!locked) { FormActions.locking = true; reach(p); } return true; }
             case LEFT, RIGHT, TURN_LEFT, TURN_RIGHT -> { if (locked) send(a == Action.LEFT || a == Action.TURN_LEFT ? FormNet.Op.LEFT : FormNet.Op.RIGHT, p); return locked; }

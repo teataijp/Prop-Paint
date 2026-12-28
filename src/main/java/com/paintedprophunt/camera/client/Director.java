@@ -177,8 +177,7 @@ public final class Director implements ClientServices.Cameras {
     }
 
     private static Shot roam(LocalPlayer p, float partial, double dt) {
-        SOLIDS.own = p.getUUID();
-        return new Shot(ROAM.step(SOLIDS, bounds, p.getEyePosition(partial), radius(), dt), ROAM.yaw, ROAM.pitch, true);
+        return new Shot(ROAM.step(SOLIDS, p.getUUID(), bounds, p.getEyePosition(partial), radius(), dt), ROAM.yaw, ROAM.pitch, true);
     }
 
     /** A followed body in a tight corner would fill the view from inside. */

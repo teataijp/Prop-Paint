@@ -9,25 +9,30 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.UUID;
+
 /** A living hider looks around while a key is held: the camera flies, the body stays, and neither blocks nor scenery let the camera through. */
 final class Roam implements InputContext {
     /** Without an arena (practice in the lobby) the camera stays this near. */
     private static final double LEASH = 24;
     private final Drift drift = new Drift();
-    private boolean on;
+    private boolean on, outside;
     float yaw, pitch;
 
     private static boolean may() { return ClientState.hiding() && !ClientServices.editor.isOpen(); }
     boolean on() { return on && may(); }
 
-    void start(Vec3 at, float yaw, float pitch) { drift.start(at.x, at.y, at.z); this.yaw = yaw; this.pitch = Mth.clamp(pitch, -90, 90); }
+    void start(Vec3 at, float yaw, float pitch) { drift.start(at.x, at.y, at.z); outside = false; this.yaw = yaw; this.pitch = Mth.clamp(pitch, -90, 90); }
 
-    Vec3 step(WorldSolids solids, AABB bounds, Vec3 home, double r, double dt) {
+    /** own: the hider. Its own disguise is as solid as everything else once the camera has left it; a first person view starts inside. */
+    Vec3 step(WorldSolids solids, UUID own, AABB bounds, Vec3 home, double r, double dt) {
+        solids.own = null;
+        if (!outside) { outside = !drift.buried(solids); if (!outside) solids.own = own; }
         Vec3 f = Vec3.directionFromRotation(pitch, yaw), side = Vec3.directionFromRotation(0, yaw + 90);
         double ahead = held(Action.FORWARD, Action.BACK), right = held(Action.RIGHT, Action.LEFT), up = held(Action.JUMP, Action.SHIFT);
         Vec3 w = f.scale(ahead).add(side.scale(right)).add(0, up, 0);
         if (w.lengthSqr() > 1) w = w.normalize();
-        if (!drift.step(solids, w.x, w.y, w.z, r, dt)) drift.start(home.x, home.y, home.z);
+        if (!drift.step(solids, w.x, w.y, w.z, r, dt)) start(home, yaw, pitch);
         double[] p = drift.at;
         AABB b = bounds != null ? bounds : new AABB(home, home).inflate(LEASH);
         p[0] = Mth.clamp(p[0], b.minX, b.maxX); p[1] = Mth.clamp(p[1], b.minY, b.maxY); p[2] = Mth.clamp(p[2], b.minZ, b.maxZ);

@@ -52,7 +52,7 @@ Alone? `/paint test` gives you the whole round without victory checks. On the de
 | **Test Arena** | The small painter's yard for quick rounds | 2 to 12 |
 
 **Inside the pictures.** Stand before a picture in the museum and hold **Shift**: you sink into it until less than one pixel is left outside. **W A S D** move you pixel by
-pixel, a left click turns you, **F** paints you in front of the picture, **Space** steps out. When the preparation ends, ropes keep seekers at least one block away
+pixel, **Q** and **E** turn you, **F** paints you in front of the picture, **Space** steps out. When the preparation ends, ropes keep seekers at least one block away
 from every picture, so nobody can look along the wall. They can still shoot. Minecraft's own paintings can be copied like a block and make an empty canvas of their size.
 
 ## Controls
@@ -62,7 +62,9 @@ from every picture, so nobody can look along the wall. They can still shoot. Min
 | Hider | Right-click | copy a placed block or mob |
 | Hider | R / G | back to the white figure / taunt |
 | Hider | hold Shift 2 s, then A / D | attach, then turn by a quarter |
-| Hider in a picture | W A S D / left-click / Space | move by a pixel / turn / step out |
+| Attached hider | left / right click | watch the previous / next player; **Shift** or letting go leads back to your own view. Not in Infection |
+| Hider | hold Left Alt | free camera: W A S D, Space and Shift fly, the body stays. It cannot pass through blocks |
+| Hider in a picture | W A S D / Q, E / Space | move by a pixel / turn / step out |
 | Everyone in a round | F | open or close the paint editor |
 | Hider | mouse wheel | zoom, all the way in is first person (seekers are always in first person, except while painting) |
 | Seeker | left-click / hold Shift | fire / crawl |

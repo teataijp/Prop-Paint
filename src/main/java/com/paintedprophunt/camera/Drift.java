@@ -8,9 +8,11 @@ public final class Drift {
 
     public void start(double x, double y, double z) { at[0] = x; at[1] = y; at[2] = z; v[0] = v[1] = v[2] = 0; }
 
+    public boolean buried(Boom.Solids s) { return boom.buried(s, at[0], at[1], at[2]); }
+
     /** wish is the wanted direction, at most of length 1. False when something solid now stands where the camera is. */
     public boolean step(Boom.Solids s, double wx, double wy, double wz, double r, double dt) {
-        if (boom.buried(s, at[0], at[1], at[2])) return false;
+        if (buried(s)) return false;
         double k = 1 - Math.exp(-14 * dt);
         v[0] += (wx * SPEED - v[0]) * k; v[1] += (wy * SPEED - v[1]) * k; v[2] += (wz * SPEED - v[2]) * k;
         for (int a = 0; a < 3; a++) {

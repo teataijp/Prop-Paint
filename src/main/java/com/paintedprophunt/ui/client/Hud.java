@@ -95,7 +95,7 @@ final class Hud {
             l.add(key("key.free_camera", Action.FREE_CAMERA));
             l.add(key("key.paint", Action.PAINT));
             if (p != Phase.PREPARE && p != Phase.RELEASE) l.add(key("key.taunt", Action.TAUNT));
-            if (p != Phase.LOBBY) l.add(key("key.less", Action.HUD));
+            if (p != Phase.LOBBY && l.size() < 7) l.add(key("key.less", Action.HUD));
         } else if (seeker && p == Phase.PREPARE) { l.add(key("key.paint", Action.PAINT)); l.add(key("key.prone", Action.SHIFT)); }
         return l;
     }
