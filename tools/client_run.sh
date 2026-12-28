@@ -72,7 +72,7 @@ soundCategory_music:0.0
 realmsNotifications:false
 O
   Xvfb ":$2" -screen 0 2560x1440x24 +extension GLX +render -noreset > /dev/null 2>&1 & PIDS+=($!); sleep 2
-  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=$([ "${1%%[0-9]*}" = Camera ] && echo $DRIVER || echo null) GAME_JVM="-Xmx${HEAP:-1500m} -Dpaintedprophunt.dev=true ${SOLO:-} ${WAIT:-}" \
+  DISPLAY=":$2" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=$([ "${1%%[0-9]*}" = Camera ] && echo $DRIVER || echo null) GAME_JVM="-Xmx${HEAP:-1500m} -Dpaintedprophunt.dev=true -Dorg.lwjgl.system.SharedLibraryExtractPath=$R/lwjgl-$1 ${SOLO:-} ${WAIT:-}" \
     "$ROOT/build/launch/client.sh" --username "${1%%[0-9]*}" --width "$W" --height "$H" "${@:3}" > "$OUT/client-$1.log" 2>&1 &
   PID[$1]=$!; PIDS+=($!); LOGS+=("client-$1"); cd "$ROOT" || exit 1
 }
