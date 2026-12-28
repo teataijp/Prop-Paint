@@ -18,7 +18,7 @@ public final class CameraClient {
         modBus.addListener(Keys::register);
         ClientServices.cameras = Director.INSTANCE;
         Aim.source = Director::ray;
-        Inputs.register(Director.SPECTATE);
+        Inputs.register(Director.SPECTATE); Inputs.register(Director.ROAM);
         IEventBus bus = NeoForge.EVENT_BUS;
         Controls.listen(bus);
         bus.addListener((ClientTickEvent.Pre e) -> { Minecraft mc = Minecraft.getInstance(); Controls.tick(mc); Director.tick(mc); });

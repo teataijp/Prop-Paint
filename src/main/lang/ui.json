@@ -133,5 +133,9 @@
  "paintedprophunt.ui.key.less": "Fewer hints",
  "paintedprophunt.ui.key.previous": "Previous",
  "paintedprophunt.ui.key.next": "Next",
- "paintedprophunt.ui.key.fly": "Fly"
+ "paintedprophunt.ui.key.fly": "Fly",
+ "paintedprophunt.ui.key.rise": "Up / down",
+ "paintedprophunt.ui.key.back": "My view",
+ "paintedprophunt.ui.key.watch": "Watch the others",
+ "paintedprophunt.ui.key.free_camera": "Hold: free camera"
 }

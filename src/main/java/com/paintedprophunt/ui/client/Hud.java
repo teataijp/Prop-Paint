@@ -28,8 +28,8 @@ final class Hud {
     static boolean minimal;
 
     private static String clock = "", clockLabel = "", count = "", countLabel = "", roleName = "", name = "", taunt = "", ammo = "", watching = "", watched = "", pause = "", test = "";
-    private static UiArt roleArt = UiArt.ROLE_SPECTATOR; private static boolean locked, seeker, hider, spectator, urgent, free, editor, tall; private static List<String> reason = List.of();
-    private static List<Key> keys = List.of(); private static int capsW, sinceShot = 99;
+    private static UiArt roleArt = UiArt.ROLE_SPECTATOR; private static boolean locked, seeker, hider, spectator, urgent, free, editor, tall, away; private static List<String> reason = List.of();
+    private static List<Key> keys = List.of(), watchLine = List.of(); private static int capsW, sinceShot = 99;
     private static int windowW = 640; private static HudLayout at; private static Object shape;
 
     static void clear() { keys = List.of(); at = null; shape = null; Ui.clearToasts(); }
@@ -60,14 +60,19 @@ final class Hud {
         test = match && ClientState.testing && full ? tr("testing") : "";
         String why = editor ? null : hider ? own.locking() ? own.lockProblem() : own.reason() : seeker ? own.reason() : null;
         reason = why == null || why.isEmpty() ? List.of() : Ui.wrap(why, Type.HAND, HudLayout.reasonText(windowW), 2);
+        if (hider && (ClientServices.cameras.roaming() || ClientServices.cameras.watched() != null)) reason = List.of();
         sinceShot = ClientState.cooldown > 0 ? 0 : Math.min(99, sinceShot + 1);
         free = spectator && ClientState.settings.elimination() == ElimMode.FREE;
         watching = watched = "";
-        if (spectator) {
-            UUID id = free ? null : ClientServices.cameras.followed(); BodyView v = id == null ? null : ClientState.body(id);
-            watching = free ? tr("watch.free") : v == null ? tr("watch.nobody") : tr("watch"); watched = v == null ? "" : v.name();
+        boolean roam = hider && ClientServices.cameras.roaming(); UUID peek = hider ? ClientServices.cameras.watched() : null;
+        away = roam || peek != null; watchLine = List.of();
+        if (spectator || away) {
+            UUID id = free || roam ? null : peek != null ? peek : ClientServices.cameras.followed(); BodyView v = id == null ? null : ClientState.body(id);
+            watching = free || roam ? tr("watch.free") : v == null ? tr("watch.nobody") : tr("watch"); watched = v == null ? "" : v.name();
+            watchLine = roam ? List.of(key("key.fly", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT), key("key.rise", Action.JUMP, Action.SHIFT)) : free ? List.of(key("key.fly", Action.FORWARD))
+                    : peek != null ? List.of(key("key.previous", Action.ATTACK), key("key.next", Action.USE), key("key.back", Action.SHIFT)) : List.of(key("key.previous", Action.ATTACK), key("key.next", Action.USE));
         }
-        keys = editor ? List.of() : hints(me, p, own);
+        keys = editor || away ? List.of() : hints(me, p, own);
         capsW = 0; for (Key k : keys) { int w = -2; for (String c : k.caps) w += Ui.keyWidth(c) + 2; capsW = Math.max(capsW, w); }
         Moments.tick(me);
     }
@@ -79,13 +84,15 @@ final class Hud {
         if (p == Phase.RESULTS) { l.add(key("key.results", Action.PANEL)); return l; }
         if (hider && !minimal) {
             String target = own.target();
-            if (me != null && me.sunk()) { l.add(key("key.slide", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT)); l.add(key("key.turn", Action.ATTACK, Action.USE)); l.add(key("key.step_out", Action.JUMP)); }
+            if (me != null && me.sunk()) { l.add(key("key.slide", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT)); l.add(key("key.turn", Action.TURN_LEFT, Action.TURN_RIGHT)); l.add(key("key.step_out", Action.JUMP)); }
             else if (locked) { l.add(key("key.turn", Action.LEFT, Action.RIGHT)); l.add(key("key.release", Action.FORWARD, Action.JUMP)); }
             else {
                 if (target != null) l.add(new Key(caps(Action.USE), tr("key.copy", target)));
                 l.add(key("key.lock", Action.SHIFT));
                 if (me != null && me.appearance().kind() != com.paintedprophunt.api.Appearance.Kind.HUMANOID) l.add(key("key.revert", Action.REVERT));
             }
+            if (locked && p.playing() && ClientState.settings.elimination() != ElimMode.INFECTION) l.add(key("key.watch", Action.ATTACK, Action.USE));
+            l.add(key("key.free_camera", Action.FREE_CAMERA));
             l.add(key("key.paint", Action.PAINT));
             if (p != Phase.PREPARE && p != Phase.RELEASE) l.add(key("key.taunt", Action.TAUNT));
             if (p != Phase.LOBBY) l.add(key("key.less", Action.HUD));
@@ -108,7 +115,7 @@ final class Hud {
         if (!s.equals(shape)) { shape = s; at = new HudLayout(new HudLayout.In(w, h, s.clockW, tall, s.countW, s.roleW, s.nameW, s.keysW, s.rows, s.tauntW, s.ammoW, s.watchW, s.pauseW, s.reasonW, s.reasonLines, s.testW)); }
         return at;
     }
-    private static int watchKeys() { String a = Inputs.keyName.apply(Action.ATTACK), b = Inputs.keyName.apply(Action.USE); return free ? Ui.keyWidth(Inputs.keyName.apply(Action.FORWARD)) + (int) Ui.width(tr("key.fly"), Type.HAND) + 6 : Ui.keyWidth(a) + Ui.keyWidth(b) + (int) (Ui.width(tr("key.previous"), Type.HAND) + Ui.width(tr("key.next"), Type.HAND)) + 18; }
+    private static int watchKeys() { int n = -10; for (Key k : watchLine) { for (String c : k.caps) n += Ui.keyWidth(c) + 2; n += (int) Ui.width(k.label, Type.HAND) + 12; } return n; }
 
     static void draw(GuiGraphics g, int w, int h, float partial, boolean chat) {
         windowW = w;
@@ -170,11 +177,9 @@ final class Hud {
     private static void watch(GuiGraphics g, UiBox b) {
         Ui.tag(g, b, Ui.CREAM);
         String who = Ui.fit(watched, Type.BOLD, b.w() - 34 - Ui.width(watching, Type.HAND)); float tw = 20 + Ui.width(watching, Type.HAND) + (who.isEmpty() ? 0 : 4 + Ui.width(who, Type.BOLD)), x = Math.round(b.x() + (b.w() - tw) / 2);
-        Ui.art(g, free ? UiArt.I_FLY : UiArt.I_SPECTATOR, x, b.y() + 4); Ui.text(g, watching, x + 20, b.y() + 9, Type.HAND, Ui.INK); Ui.text(g, who, x + 24 + Ui.width(watching, Type.HAND), b.y() + 9, Type.BOLD, Ui.INK);
+        Ui.art(g, free || away && watched.isEmpty() ? UiArt.I_FLY : UiArt.I_SPECTATOR, x, b.y() + 4); Ui.text(g, watching, x + 20, b.y() + 9, Type.HAND, Ui.INK); Ui.text(g, who, x + 24 + Ui.width(watching, Type.HAND), b.y() + 9, Type.BOLD, Ui.INK);
         int kx = b.x() + (b.w() - watchKeys()) / 2, y = b.y() + 23;
-        if (free) { kx += Ui.key(g, Inputs.keyName.apply(Action.FORWARD), kx, y) + 4; Ui.text(g, tr("key.fly"), kx, y + 4, Type.HAND, Ui.INK); return; }
-        kx += Ui.key(g, Inputs.keyName.apply(Action.ATTACK), kx, y) + 4; Ui.text(g, tr("key.previous"), kx, y + 4, Type.HAND, Ui.INK); kx += (int) Ui.width(tr("key.previous"), Type.HAND) + 10;
-        kx += Ui.key(g, Inputs.keyName.apply(Action.USE), kx, y) + 4; Ui.text(g, tr("key.next"), kx, y + 4, Type.HAND, Ui.INK);
+        for (Key k : watchLine) { for (String c : k.caps) kx += Ui.key(g, c, kx, y) + 2; kx += 2; Ui.text(g, k.label, kx, y + 4, Type.HAND, Ui.INK); kx += (int) Ui.width(k.label, Type.HAND) + 10; }
     }
     /** The countdown to the forced taunt over a sheet of the mod, which hides the HUD's own. */
     static void warning(GuiGraphics g, int w, int h, float partial, UiBox sheet) {
@@ -192,7 +197,7 @@ final class Hud {
 
     /** The same mark whatever is behind it. Around it: the lock filling up, or the rifle getting ready. */
     private static void crosshair(GuiGraphics g, HudLayout l, float partial) {
-        if (!hider && !seeker) return;
+        if (!hider && !seeker || away) return;
         UiActions.Hider own = UiActions.Link.hider;
         float cx = l.w / 2f, cy = l.h / 2f; int x = l.cx - 8, y = l.cy - 8;
         if (seeker) {

@@ -28,7 +28,8 @@ import java.util.UUID;
 
 /** Decides who owns the view in this frame and where it is. Client thread only. */
 public final class Director implements ClientServices.Cameras {
-    public enum Mode { OFF, GAMEPLAY, FOLLOW, FREE, OVERRIDE }
+    /** PEEK: a locked hider watches somebody else. ROAM: a hider holds the free camera key. In both the own body stays where it is. */
+    public enum Mode { OFF, GAMEPLAY, FOLLOW, FREE, OVERRIDE, PEEK, ROAM }
     /** Result for one frame; pos is null for vanilla's own position. */
     public record Shot(Vec3 pos, float yaw, float pitch, boolean showSelf) {}
     private record Life(int matchId, Role role, boolean practice) {}
@@ -48,10 +49,14 @@ public final class Director implements ClientServices.Cameras {
     private static float kickYaw, kickPitch;
     // follow
     static final Spectate SPECTATE = new Spectate();
+    static final Roam ROAM = new Roam();
     static float orbitYaw, orbitPitch;
     private static UUID shown, inside;
     private static Vec3 anchor;
     private static AABB bounds;
+    /** View of the last frame, where a free camera starts. */
+    private static Vec3 eye;
+    private static float eyeYaw, eyePitch;
     private Director() {}
 
     public static Mode mode() {
@@ -59,7 +64,7 @@ public final class Director implements ClientServices.Cameras {
         if (override != null) return Mode.OVERRIDE;
         if (!ClientState.phase.inMatch()) return ClientState.practice ? Mode.GAMEPLAY : Mode.OFF;
         BodyView me = ClientState.me();
-        if (me != null && me.alive() && me.role() != Role.SPECTATOR) return Mode.GAMEPLAY;
+        if (me != null && me.alive() && me.role() != Role.SPECTATOR) return ROAM.on() ? Mode.ROAM : SPECTATE.peek() != null ? Mode.PEEK : Mode.GAMEPLAY;
         return ClientState.settings.elimination() == ElimMode.FREE ? Mode.FREE : Mode.FOLLOW;
     }
     /** Recoil may roll the view a little; spectators and the editor get a level horizon. */
@@ -67,7 +72,7 @@ public final class Director implements ClientServices.Cameras {
     public static boolean active() { return mode() != Mode.OFF; }
 
     static void zoom(int notchesOut) {
-        switch (mode()) { case GAMEPLAY -> RIG.zoom(notchesOut); case FOLLOW -> ORBIT.zoom(notchesOut); default -> {} }
+        switch (mode()) { case GAMEPLAY -> RIG.zoom(notchesOut); case FOLLOW, PEEK -> ORBIT.zoom(notchesOut); default -> {} }
     }
     static void bounds(AABB b) { bounds = b.getSize() < 1 ? null : b; }
 
@@ -99,12 +104,15 @@ public final class Director implements ClientServices.Cameras {
         enter(m);
         Shot s = switch (m) {
             case GAMEPLAY -> gameplay(camera, p, partial, dt);
-            case FOLLOW -> follow(mc, p, partial, dt);
+            case FOLLOW -> follow(mc, p, SPECTATE.current(), false, partial, dt);
+            case PEEK -> follow(mc, p, SPECTATE.peek(), true, partial, dt);
+            case ROAM -> roam(p, partial, dt);
             case OVERRIDE -> new Shot(override.position(partial), override.yaw(partial), override.pitch(partial), true);
             default -> new Shot(null, camera.getYRot(), camera.getXRot(), false);
         };
         CameraType type = m == Mode.FREE || m == Mode.GAMEPLAY && RIG.firstPerson() ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
         if (mc.options.getCameraType() != type) { mc.options.setCameraType(type); mc.levelRenderer.needsUpdate(); }
+        eye = s.pos() == null ? camera.getPosition() : s.pos(); eyeYaw = s.yaw(); eyePitch = s.pitch();
         return s;
     }
 
@@ -123,8 +131,10 @@ public final class Director implements ClientServices.Cameras {
             KeyMapping.resetToggleKeys();
         }
         if (m == Mode.GAMEPLAY) RIG.cut();
-        if (m == Mode.FOLLOW) { ORBIT.reset(); shown = null; if (mc.player != null) { orbitYaw = mc.player.getYRot(); orbitPitch = Math.max(10, mc.player.getXRot()); } }
-        if (last == Mode.FOLLOW) { SPECTATE.leave(); hide(null); }
+        if (m == Mode.ROAM && mc.player != null) ROAM.start(eye == null ? mc.player.getEyePosition() : eye, eyeYaw, eyePitch);
+        if (m == Mode.FOLLOW || m == Mode.PEEK && last != Mode.ROAM) { ORBIT.reset(); shown = null; if (mc.player != null) { orbitYaw = mc.player.getYRot(); orbitPitch = Math.max(10, mc.player.getXRot()); } }
+        if (last == Mode.FOLLOW) SPECTATE.leave();
+        if (last == Mode.FOLLOW || last == Mode.PEEK) hide(null);
         last = m;
     }
 
@@ -148,8 +158,7 @@ public final class Director implements ClientServices.Cameras {
         return new Shot(new Vec3(OUT[0], OUT[1], OUT[2]), yaw, pitch, !RIG.firstPerson());
     }
 
-    private static Shot follow(Minecraft mc, LocalPlayer p, float partial, double dt) {
-        UUID id = SPECTATE.current();
+    private static Shot follow(Minecraft mc, LocalPlayer p, UUID id, boolean self, float partial, double dt) {
         BodyView v = id == null ? null : ClientState.body(id);
         Entity e = v == null ? null : mc.level.getEntity(v.entityId());
         if (e != null) { body(e, v, partial); anchor = new Vec3(BODY.x, BODY.y, BODY.z); if (!id.equals(shown)) { shown = id; ORBIT.cut(); } }
@@ -164,7 +173,12 @@ public final class Director implements ClientServices.Cameras {
         ORBIT.step(SOLIDS, BODY, -f.x, -f.y, -f.z, r, dt);
         ORBIT.place(SOLIDS, BODY, -f.x, -f.y, -f.z, r, OUT);
         hide(e != null && ORBIT.distance() < (inside == null ? 0.4 : 0.6) * Rig.size(BODY.height) ? id : null);
-        return new Shot(new Vec3(OUT[0], OUT[1], OUT[2]), orbitYaw, orbitPitch, false);
+        return new Shot(new Vec3(OUT[0], OUT[1], OUT[2]), orbitYaw, orbitPitch, self);
+    }
+
+    private static Shot roam(LocalPlayer p, float partial, double dt) {
+        SOLIDS.own = p.getUUID();
+        return new Shot(ROAM.step(SOLIDS, bounds, p.getEyePosition(partial), radius(), dt), ROAM.yaw, ROAM.pitch, true);
     }
 
     /** A followed body in a tight corner would fill the view from inside. */
@@ -188,7 +202,8 @@ public final class Director implements ClientServices.Cameras {
         Mode m = mode();
         if (m == Mode.OFF) return Controls.blocksLook();
         if (m == Mode.OVERRIDE || Controls.blocksLook()) return true;
-        if (m != Mode.FOLLOW) return false;
+        if (m == Mode.ROAM) { ROAM.yaw += (float) (dx * 0.15); ROAM.pitch = Mth.clamp(ROAM.pitch + (float) (dy * 0.15), -90, 90); return true; }
+        if (m != Mode.FOLLOW && m != Mode.PEEK) return false;
         orbitYaw += (float) (dx * 0.15); orbitPitch = Mth.clamp(orbitPitch + (float) (dy * 0.15), -89, 89);
         return true;
     }
@@ -196,6 +211,7 @@ public final class Director implements ClientServices.Cameras {
     // ---- tick ----
 
     static void tick(Minecraft mc) {
+        SPECTATE.keep();
         Mode m = mode();
         if (m == Mode.OFF) { enter(m); SOLIDS.level = null; return; }
         SOLIDS.refresh(mc.level);
@@ -210,7 +226,7 @@ public final class Director implements ClientServices.Cameras {
     }
 
     /** Session or world left. */
-    static void leave() { override = null; enter(Mode.OFF); bounds = null; anchor = null; shown = null; SOLIDS.level = null; }
+    static void leave() { override = null; SPECTATE.home(); eye = null; enter(Mode.OFF); bounds = null; anchor = null; shown = null; SOLIDS.level = null; }
 
     // ---- aim ----
 
@@ -247,4 +263,6 @@ public final class Director implements ClientServices.Cameras {
     }
     @Override public void override(ClientServices.CameraOverride o) { override = o; }
     @Override public UUID followed() { return mode() == Mode.FOLLOW ? SPECTATE.current() : null; }
+    @Override public UUID watched() { return mode() == Mode.PEEK ? SPECTATE.peek() : null; }
+    @Override public boolean roaming() { return mode() == Mode.ROAM; }
 }

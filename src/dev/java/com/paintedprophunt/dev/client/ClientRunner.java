@@ -521,7 +521,7 @@ public final class ClientRunner {
             s.put(f.getName(), v instanceof Collection<?> c ? c.size() : v instanceof Map<?, ?> m ? m.size() : v);
         }
         s.put("problems", String.join("; ", ClientState.startProblems));
-        s.put("editor", ClientServices.editor.isOpen()); s.put("firstPerson", ClientServices.cameras.firstPerson()); s.put("followed", ClientServices.cameras.followed());
+        s.put("editor", ClientServices.editor.isOpen()); s.put("firstPerson", ClientServices.cameras.firstPerson()); s.put("followed", ClientServices.cameras.followed()); s.put("watched", ClientServices.cameras.watched()); s.put("roaming", ClientServices.cameras.roaming());
         s.put("contexts", Inputs.contexts().stream().filter(InputContext::active).map(c -> c.getClass().getName()).toList());
         s.put("screen", mc.screen == null ? "none" : mc.screen.getClass().getName()); s.put("title", mc.screen == null ? "" : mc.screen.getTitle().getString());
         s.put("dimension", mc.level.dimension().location()); s.put("eyeHeight", mc.player.getEyeHeight()); s.put("camera", eye); s.put("cameraDistance", eye.distanceTo(mc.player.getEyePosition()));

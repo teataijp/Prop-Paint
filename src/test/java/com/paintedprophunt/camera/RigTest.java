@@ -29,6 +29,29 @@ public final class RigTest {
     static void run(Rig r, World w, Rig.Body b, double[] back, double seconds) { for (double t = 0; t < seconds; t += 1 / 60.0) r.step(w, b, back[0], back[1], back[2], R, 1 / 60.0); }
     static double[] dir(double yaw, double pitch) { double c = Math.cos(pitch); return new double[]{Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c}; }
 
+    /** The free camera: nothing lets it through at any frame rate, it slides along walls, and it says so when something closes around it. */
+    static void drift() {
+        World room = new World(); room.fill(-6, -1, -6, 6, -1, 6); room.fill(-6, 5, -6, 6, 5, 6);
+        for (int i = -6; i <= 6; i++) { room.fill(i, 0, -6, i, 4, -6); room.fill(i, 0, 6, i, 4, 6); room.fill(-6, 0, i, -6, 4, i); room.fill(6, 0, i, 6, 4, i); }
+        room.fill(2, 0, 2, 2, 4, 2); room.extra.add(-3, 0, -4, -2.95, 5, 4); room.extra.add(-5, 2, -5, 5, 2.02, -3);
+        Drift d = new Drift(); Random rnd = new Random(7); double far = 0;
+        for (double dt : new double[]{1 / 240.0, 1 / 60.0, 1 / 12.0, 0.1}) {
+            d.start(0, 1.5, 0); double[] w = {0, 0, 0};
+            for (int i = 0; i < 6000; i++) {
+                if (i % 25 == 0) { double[] n = dir(rnd.nextDouble() * 6.3, rnd.nextDouble() * 3 - 1.5); w = n; }
+                double[] was = d.at.clone(); check(d.step(room, w[0], w[1], w[2], R, dt), "never buried by its own flight");
+                check(room.gap(d.at[0], d.at[1], d.at[2]) > R - 0.03, "near plane clear of walls: " + room.gap(d.at[0], d.at[1], d.at[2]));
+                check(Math.abs(d.at[0]) < 6 && Math.abs(d.at[2]) < 6 && d.at[1] > 0 && d.at[1] < 5, "stays in the room"); check(!(was[0] < -3 && d.at[0] > -2.95 || was[0] > -2.95 && d.at[0] < -3) || Math.abs(was[2]) > 4, "thin wall holds");
+                far = Math.max(far, Math.abs(d.at[0] - was[0]));
+            }
+        }
+        check(far > 0.5, "it does move fast");
+        d.start(0, 1.5, 0); for (int i = 0; i < 120; i++) d.step(room, .7071, 0, .7071, R, 1 / 60.0);
+        check(d.at[0] > 4 || d.at[2] > 4, "slides along what is in the way"); d.start(.5, 1.5, .5); for (int i = 0; i < 30; i++) d.step(room, 0, 1, 0, R, 1 / 60.0); double y = d.at[1]; check(y > 3, "rises");
+        for (int i = 0; i < 60; i++) d.step(room, 0, 0, 0, R, 1 / 60.0); check(Math.abs(d.v[1]) < 1e-3, "comes to rest");
+        room.fill((int) Math.floor(d.at[0]), (int) Math.floor(d.at[1]), (int) Math.floor(d.at[2]), (int) Math.floor(d.at[0]), (int) Math.floor(d.at[1]), (int) Math.floor(d.at[2])); check(!d.step(room, 1, 0, 0, R, 1 / 60.0), "a block placed over the camera is noticed");
+    }
+
     public static void main(String[] a) {
         double[] back = {0, 0, 1}, p = new double[3];
         World floor = new World(); floor.fill(-20, -1, -20, 20, -1, 20);
@@ -52,6 +75,8 @@ public final class RigTest {
         r.step(wall, man, 0, 0, 1, R, 1 / 60.0); check(r.distance() < 2.5, "pushed in within one frame");
         r.place(wall, man, 0, 0, 1, R, p); check(wall.gap(p[0], p[1], p[2]) >= R - 0.02, "near plane outside the wall");
         run(r, floor, man, back, 0.05); check(r.distance() < 2.5, "no pop on recovery"); run(r, floor, man, back, 2); near(r.distance(), 4, 0.01, "zoom restored"); check(r.notch() == Rig.DEFAULT, "chosen zoom unchanged");
+
+        drift();
 
         // Back against the wall: first person while squeezed, third person again afterwards.
         World close = new World(); close.fill(-20, -1, -20, 20, -1, 20); close.fill(-5, 0, 1, 5, 6, 1);

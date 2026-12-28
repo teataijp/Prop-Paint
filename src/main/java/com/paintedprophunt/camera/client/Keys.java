@@ -23,6 +23,7 @@ public final class Keys {
     static {
         own(Action.PAINT, "paint", GLFW.GLFW_KEY_F); own(Action.REVERT, "revert", GLFW.GLFW_KEY_R); own(Action.TAUNT, "taunt", GLFW.GLFW_KEY_G);
         own(Action.PANEL, "panel", GLFW.GLFW_KEY_H); own(Action.HUD, "hud", GLFW.GLFW_KEY_J);
+        own(Action.TURN_LEFT, "turn_left", GLFW.GLFW_KEY_Q); own(Action.TURN_RIGHT, "turn_right", GLFW.GLFW_KEY_E); own(Action.FREE_CAMERA, "free_camera", GLFW.GLFW_KEY_LEFT_ALT);
     }
     private Keys() {}
 
@@ -65,6 +66,7 @@ public final class Keys {
         int v = k.getKey().getValue();
         if (k.getKey().getType() == InputConstants.Type.MOUSE && v < 3) return Component.translatable("key.paintedprophunt.cap.mouse" + v).getString();
         if (k.getKey().getType() == InputConstants.Type.KEYSYM && k.getKeyModifier() == KeyModifier.NONE && v == GLFW.GLFW_KEY_LEFT_SHIFT) return Component.translatable("key.paintedprophunt.cap.shift").getString();
+        if (k.getKey().getType() == InputConstants.Type.KEYSYM && k.getKeyModifier() == KeyModifier.NONE && v == GLFW.GLFW_KEY_LEFT_ALT) return Component.translatable("key.paintedprophunt.cap.alt").getString();
         String s = k.getTranslatedKeyMessage().getString();
         return s.length() == 1 ? s.toUpperCase(java.util.Locale.ROOT) : s;
     }

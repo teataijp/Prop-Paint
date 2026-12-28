@@ -30,8 +30,8 @@ public final class Previews {
         net.minecraft.SharedConstants.tryDetectVersion();
         screen = new Headless(); forms = new Scene.Forms(screen); ClientServices.forms = forms;
         UiActions.Link.hider = own; UiActions.Link.actions = new UiActions() { @Override public boolean loading() { return loading; } };
-        Map<InputContext.Action, String> keys = Map.of(InputContext.Action.PAINT, "F", InputContext.Action.USE, "RMB", InputContext.Action.ATTACK, "LMB", InputContext.Action.SHIFT, "Shift", InputContext.Action.REVERT, "R", InputContext.Action.TAUNT, "G", InputContext.Action.PANEL, "H", InputContext.Action.HUD, "J", InputContext.Action.FORWARD, "W", InputContext.Action.JUMP, "Space");
-        Inputs.keyName = a -> keys.getOrDefault(a, a == InputContext.Action.LEFT ? "A" : a == InputContext.Action.RIGHT ? "D" : a.name());
+        Map<InputContext.Action, String> keys = Map.of(InputContext.Action.PAINT, "F", InputContext.Action.USE, "RMB", InputContext.Action.ATTACK, "LMB", InputContext.Action.SHIFT, "Shift", InputContext.Action.REVERT, "R", InputContext.Action.TAUNT, "G", InputContext.Action.PANEL, "H", InputContext.Action.HUD, "J", InputContext.Action.FORWARD, "W", InputContext.Action.JUMP, "Space"); keys = new HashMap<>(keys); keys.put(InputContext.Action.BACK, "S"); keys.put(InputContext.Action.TURN_LEFT, "Q"); keys.put(InputContext.Action.TURN_RIGHT, "E"); keys.put(InputContext.Action.FREE_CAMERA, "Alt"); Map<InputContext.Action, String> all = keys;
+        Inputs.keyName = a -> all.getOrDefault(a, a == InputContext.Action.LEFT ? "A" : a == InputContext.Action.RIGHT ? "D" : a.name());
         BodyView.CLIENT = e -> null;
     }
     static BodyView view(int i, Role r, boolean alive, boolean lock) { return new BodyView(id(i), NAMES[i % NAMES.length], i, r, alive, Appearance.HUMANOID, lock ? Optional.of(new Lock(BlockPos.ZERO, Direction.DOWN, 0)) : Optional.empty(), false, i != 5); }
@@ -74,6 +74,7 @@ public final class Previews {
         put(m, "hud-seeker-limited", () -> { match(Phase.HUNT, Role.SEEKER, false); ClientState.ammo = 5; ClientState.remainingTicks = 150; }, hud(140));
         put(m, "hud-seeker-prepare", () -> match(Phase.PREPARE, Role.SEEKER, false), hud(20));
         put(m, "hud-spectator", () -> { match(Phase.HUNT, Role.HIDER, false); ClientState.bodies.put(id(0), view(0, Role.SPECTATOR, false, false)); ClientServices.cameras = new ClientServices.Cameras() { @Override public UUID followed() { return id(2); } }; }, hud(150));
+        for (boolean roam : new boolean[]{false, true}) put(m, roam ? "hud-hider-free-camera" : "hud-hider-watching", () -> { match(Phase.HUNT, Role.HIDER, true); ClientState.tauntTicks = 88; ClientServices.cameras = new ClientServices.Cameras() { @Override public UUID watched() { return roam ? null : id(2); } @Override public boolean roaming() { return roam; } }; }, hud(140));
         put(m, "hud-found", () -> match(Phase.HUNT, Role.HIDER, false), (g, w, h) -> { hud(140).go(Headless.graphics(), w, h); ClientState.bodies.put(id(0), view(0, Role.HIDER, false, false)); hud(12).go(clear(g, w, h), w, h); });
         put(m, "hud-paused", () -> { match(Phase.HUNT, Role.HIDER, false); ClientState.paused = true; ClientState.pauseReason = "The seeker lost connection, waiting 42 s"; }, hud(140));
         for (int n = 3; n >= 1; n--) { int k = n; put(m, "countdown-" + n, () -> { match(Phase.RELEASE, Role.HIDER, false); ClientState.remainingTicks = k * 20 - 9; }, hud(140)); }

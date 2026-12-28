@@ -77,7 +77,8 @@ public final class FormClient implements InputContext {
         LocalPlayer p = Minecraft.getInstance().player;
         boolean locked = FormActions.locked();
         if (FormActions.sunk()) switch (a) {
-            case ATTACK, USE -> { send(a == Action.ATTACK ? FormNet.Op.RIGHT : FormNet.Op.LEFT, p); return true; }
+            // The mouse buttons belong to watching the others; where that is not allowed they do nothing.
+            case ATTACK, USE -> { return true; }
             case FORWARD, BACK, LEFT, RIGHT -> { Slider.go(p, a, 0); return true; }
             // Consumed: who steps out of a picture does not jump at the same time.
             case JUMP -> { unlock(p); return true; }
@@ -87,7 +88,7 @@ public final class FormClient implements InputContext {
             case USE -> { return copy(p); }
             case REVERT -> { send(FormNet.Op.REVERT, p); return true; }
             case SHIFT -> { sentAim = null; if (!locked) { FormActions.locking = true; reach(p); } return true; }
-            case LEFT, RIGHT -> { if (locked) send(a == Action.LEFT ? FormNet.Op.LEFT : FormNet.Op.RIGHT, p); return locked; }
+            case LEFT, RIGHT, TURN_LEFT, TURN_RIGHT -> { if (locked) send(a == Action.LEFT || a == Action.TURN_LEFT ? FormNet.Op.LEFT : FormNet.Op.RIGHT, p); return locked; }
             // Not consumed: the same press that lets go also moves.
             case FORWARD, BACK, JUMP -> { if (locked) unlock(p); return false; }
             default -> { return false; }

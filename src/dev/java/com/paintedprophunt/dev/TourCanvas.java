@@ -44,11 +44,16 @@ final class TourCanvas implements Tour.Scenario {
             a.op("key", "key.keyboard.a", "hold", 60); t.ticks(8); t.check(sunk().u() == 8, "held to the edge and not over it: " + sunk()); a.op("key", "key.keyboard.w", "hold", 60); t.ticks(8); t.check(sunk().v() == 32, "up to the upper edge: " + sunk()); o.shot(b, "in-the-corner"); o.shot(a, "own-view-in-the-corner");
             var move = b.go("burst", "slide", "0,3,6,9,12,15"); a.op("key", "key.keyboard.d", "hold", 16); move.done(); t.ticks(6); String at = b.op("faces", t.get(() -> o.p(a).getId())); t.check(!at.isEmpty(), "drawn on the other client");
         });
-        o.step("turn", () -> { int n = t.get(() -> o.of(a).appearance.turns()); a.op("mouse", 0, "hold", 2); t.ticks(6); t.check(t.get(() -> o.of(a).appearance.turns()) == (n + 1 & 3), "left click turns"); a.op("mouse", 1, "hold", 2); t.ticks(6); t.check(t.get(() -> o.of(a).appearance.turns()) == n, "right click turns back"); });
+        o.step("turn", () -> { int n = t.get(() -> o.of(a).appearance.turns()); o.tap(a, "e"); t.check(t.get(() -> o.of(a).appearance.turns()) == (n + 1 & 3), "E turns"); o.tap(a, "q"); t.ticks(6); t.check(t.get(() -> o.of(a).appearance.turns()) == n, "Q turns back"); });
+        o.step("watch-from-the-picture", () -> {
+            Lock.Sunk k = sunk(); a.op("mouse", 1, "hold", 1); t.ticks(6); t.check(!a.state("watched").equals("null"), "right click watches somebody"); t.ticks(10); o.shot(a, "watching-from-the-picture");
+            for (String key : new String[]{"a", "d", "w", "s", "q", "e"}) o.tap(a, key); t.check(sunk().equals(k), "nothing slides or turns unseen: " + k + sunk()); o.tap(a, "left.shift"); t.check(a.state("watched").equals("null") && sunk().equals(k), "Shift: own view, still in the picture"); o.shot(a, "own-view-again");
+            a.op("mouse", 0, "hold", 1); t.ticks(6); t.check(!a.state("watched").equals("null"), "left click too"); o.tap(a, "space"); t.ticks(6); t.check(sunk() == null && a.state("watched").equals("null"), "Space steps out and the own camera is back"); sink();
+        });
         o.step("cow", () -> {
             out(); Mob cow = t.get(() -> { Mob m = EntityType.COW.create(o.level()); m.setNoAi(true); m.moveTo(v(38.5, 4, 32.2)); o.level().addFreshEntity(m); return m; });
             try { t.ticks(6); o.place(a, v(38.5, 4, 34.4), v(38.5, 4.8, 32.2)); t.check(o.copyAt(a, v(38.5, 4.9, 32.6)).contains("cow"), "a cow: " + o.form(a)); } finally { t.run(cow::discard); }
-            sink(); view(3); o.shot(b, "white-cow"); a.op("mouse", 0, "hold", 2); t.ticks(6); o.shot(b, "white-cow-profile"); t.check(sunk().boxes().size() > 4, "its own shape: " + sunk().boxes().size() + " boxes"); paint(); same("cow"); side("painted-cow-side");
+            sink(); view(3); o.shot(b, "white-cow"); o.tap(a, "e"); t.ticks(6); o.shot(b, "white-cow-profile"); t.check(sunk().boxes().size() > 4, "its own shape: " + sunk().boxes().size() + " boxes"); paint(); same("cow"); side("painted-cow-side");
         });
         o.step("step-out", () -> { o.tap(a, "space"); t.ticks(6); t.check(!o.locked(a) && t.get(() -> o.p(a).getX()) < 41.9, "Space steps into the room"); o.track(b, t.get(() -> o.p(a)), 3, 1, 60); t.ticks(4); o.shot(b, "stepped-out"); });
         o.step("own-painting", this::hang);

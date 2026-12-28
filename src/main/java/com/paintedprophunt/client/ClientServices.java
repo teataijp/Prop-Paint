@@ -50,6 +50,10 @@ public final class ClientServices {
         default void override(CameraOverride o) {}
         /** Followed participant while spectating, or null. */
         default UUID followed() { return null; }
+        /** Participant whom a living, locked hider is looking at, or null for the own view. The own body has not moved. */
+        default UUID watched() { return null; }
+        /** A living hider holds the key of the free camera. */
+        default boolean roaming() { return false; }
     }
     public interface CameraOverride { Vec3 position(float partial); float yaw(float partial); float pitch(float partial); }
 

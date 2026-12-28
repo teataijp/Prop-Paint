@@ -30,7 +30,7 @@ public final class HudLayout {
         test = box(M, M + 28, Math.min(i.testW, side), 17);
         toastY = M + 34; toastW = Math.min(210, w / 2 - 20);
         pause = box(cx - Math.min(i.pauseW, w - 2 * M) / 2, 44, Math.min(i.pauseW, w - 2 * M), 26);
-        taunt = box(cx - i.tauntW / 2, h - 24 - 24, i.tauntW, 24);
+        taunt = box(cx - i.tauntW / 2, taunt(i, h), i.tauntW, 24);
         // The middle column is as wide as its widest member; the corners take what is left.
         int mid = Math.max(Math.max(i.tauntW, 124), i.spectateW), corner = (w - mid) / 2 - M - 2;
         name = box(M, h - M - 24, Math.min(i.nameW, corner), 24);
@@ -59,7 +59,8 @@ public final class HudLayout {
     }
     /** Greatest text width of a refusal. */
     public static int reasonText(int w) { return Math.min(220, w * 44 / 100); }
-    private static int taunt(In i, int h) { return h - 48; }
+    /** A hider who watches others has both: the warning stands on the note. */
+    private static int taunt(In i, int h) { return i.spectateW > 0 ? h - M - 42 - 27 : h - 48; }
     private static int corner(In i) { return i.ammoW > 0 ? Math.min(i.ammoW, i.w / 3) + M : 0; }
     private static UiBox box(int x, int y, int w, int h) { return w <= 0 || h <= 0 ? UiBox.NONE : new UiBox(x, y, w, h); }
     private static UiBox right(int y, int w, int h, int sw) { return box(sw - M - w, y, w, h); }

@@ -73,6 +73,15 @@ public final class Boom {
         return t0 < t1 ? t0 : Double.MAX_VALUE;
     }
 
+    /** The point itself is inside something solid. */
+    public boolean buried(Solids s, double x, double y, double z) {
+        boxes.clear();
+        s.collect(x - 0.01, y - 0.01, z - 0.01, x + 0.01, y + 0.01, z + 0.01, boxes);
+        double[] v = boxes.v;
+        for (int j = 0; j < boxes.n; j++) { int i = j * 6; if (x > v[i] + EPS && x < v[i + 3] - EPS && y > v[i + 1] + EPS && y < v[i + 4] - EPS && z > v[i + 2] + EPS && z < v[i + 5] - EPS) return true; }
+        return false;
+    }
+
     /** Moves a point (in place) until it keeps r away from everything, or as far as a narrow gap allows. Never passes through anything. */
     public void clear(Solids s, double[] p, double r) {
         double x = p[0], y = p[1], z = p[2], bx = x, by = y, bz = z, best = -1;
