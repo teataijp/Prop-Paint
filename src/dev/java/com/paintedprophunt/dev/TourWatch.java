@@ -1,7 +1,6 @@
 package com.paintedprophunt.dev;
 
 import com.paintedprophunt.api.Lock;
-import com.paintedprophunt.core.ElimMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -10,41 +9,58 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A hider who is locked in place watches the others with the mouse buttons, and flies around while the free camera key is held. The body never moves. */
+/** A hider watches the other hiders with Tab, attached or not, and any movement key leads back; the free camera flies while its key is held. The body never moves meanwhile. */
 final class TourWatch implements Tour.Scenario {
-    private static final String ALT = "key.keyboard.left.alt";
+    private static final String ALT = "key.keyboard.left.alt", TAB = "key.keyboard.tab";
     private Tour o; private TestCtx t; private RealClient a, b;
     private Vec3 body; private Lock lock;
 
     @Override public void run(Tour tour) throws Exception {
         o = tour; t = o.t; a = o.a; b = o.b;
-        o.step("match", () -> { o.lobby(); o.cmd(a, "paint set elimination follow"); o.match(b, 1); });
-        o.step("not-before-the-lock", () -> { click(1); t.check(who().equals("null"), "a hider who walks about watches nobody"); });
-        o.step("locked", () -> { attach(); o.shot(a, "locked-with-hints"); });
-        o.step("cycle", () -> {
-            List<String> seen = new ArrayList<>(); for (int i = 0; i < 3; i++) { click(1); seen.add(who()); a.op("settle", 6000); o.shot(a, "watching-" + (i + 1)); }
-            t.log("watched: " + seen); String bot = o.bots.getFirst().id().toString(), cam = b.player.getUUID().toString();
-            t.check(seen.equals(List.of(bot, cam, "null")), "right click: Bot0, Camera, own view"); click(0); t.check(who().equals(cam), "left click goes the other way"); same("while watching");
-            double far = Tour.vec(clean(a.state("camera"))).distanceTo(t.get(() -> o.p(b).position())); t.check(far < 12, "the camera is with the other player: " + far);
+        for (String mode : new String[]{"infection", "follow"}) {
+            o.step("match-" + mode, () -> { if (mode.equals("follow")) o.end(); o.lobby(); o.cmd(a, "paint set elimination " + mode); o.match(b, 2); t.check(t.get(() -> com.paintedprophunt.api.Services.game.settings().elimination().name().toLowerCase()).equals(mode), mode); });
+            o.step("walking-" + mode, () -> {
+                o.shot(a, mode + "-hints"); body = t.get(() -> o.p(a).position()); String[] h = hiders(); List<String> seen = new ArrayList<>();
+                for (int i = 0; i < 4; i++) { tab(); seen.add(who()); if (i < 2) { a.op("settle", 6000); o.shot(a, mode + "-watching-" + (i + 1)); } }
+                t.check(seen.equals(List.of(h[0], h[1], h[0], h[1])), "Tab goes round the other hiders and never to the seeker: " + seen);
+                double far = Tour.vec(clean(a.state("camera"))).distanceTo(t.get(() -> o.bots.get(1).player.position())); t.check(far < 12, "the camera is with the other hider: " + far);
+                t.check(t.get(() -> o.p(a).position()).distanceTo(body) < 1e-3, "the body stands still");
+            });
+            for (String k : new String[]{"w", "a", "s", "d", "space", "left.shift"}) o.step("back-with-" + k + "-" + mode, () -> {
+                if (who().equals("null")) tab(); t.check(!who().equals("null"), "watching"); Vec3 was = t.get(() -> o.p(a).position());
+                a.op("key", "key.keyboard." + k, "down"); t.ticks(6); t.check(who().equals("null"), k + " leads back"); near("own camera"); double moved = t.get(() -> o.p(a).position()).distanceTo(was);
+                a.op("key", "key.keyboard." + k, "up"); t.ticks(12); if (!k.equals("left.shift")) t.check(moved > .05, "and moves at once: " + moved);
+            });
+            o.step("attached-" + mode, () -> {
+                attach(); o.shot(a, mode + "-attached-hints"); tab(); t.check(who().equals(hiders()[0]), "Tab works while attached"); a.op("settle", 6000); o.shot(a, mode + "-attached-watching"); same("while watching");
+                for (String k : new String[]{"q", "e", "r"}) o.tap(a, k); click(0); click(1); same("after Q, E, R and clicks while watching"); t.check(who().equals(hiders()[0]), "clicks do not switch");
+                for (String k : new String[]{"w", "a", "s", "d", "space", "left.shift"}) { if (who().equals("null")) tab(); o.tap(a, k); t.check(who().equals("null"), k + " leads back"); same("after " + k); near("own camera"); }
+                int n = turns(); o.tap(a, "d"); t.check(turns() == (n + 1 & 3), "the next press turns again"); o.tap(a, "a"); click(0); click(1); same("after clicks in the own view"); t.check(who().equals("null"), "clicks watch nobody");
+                o.tap(a, "w"); t.ticks(6); t.check(!o.locked(a), "and W lets go");
+            });
+        }
+        o.step("no-player-list", () -> {
+            a.op("key", TAB, "down"); t.ticks(2); for (int i = 0; i < 5; i++) { a.op("key", TAB, "repeat"); t.ticks(1); t.check(a.state("playerList").equals("false"), "a long Tab does not bring up the player list"); }
+            t.check(who().equals(hiders()[0]), "and counts once"); a.op("key", TAB, "up"); o.tap(a, "w");
         });
-        o.step("orbit", () -> { String cam = a.state("camera"), yaw = a.state("yaw"); a.op("swing", 400, 60, 8); t.ticks(6); t.check(!a.state("camera").equals(cam) && a.state("yaw").equals(yaw), "the mouse goes round the other player, the own head stays"); o.shot(a, "orbit"); });
-        o.step("no-blind-turning", () -> { for (String k : new String[]{"a", "d", "q", "e", "r"}) o.tap(a, k); same("after A, D, Q, E and R while watching"); t.check(!who().equals("null"), "still watching"); });
-        o.step("shift-goes-home", () -> { o.tap(a, "left.shift"); t.check(who().equals("null"), "own view"); same("after Shift"); near("back at the own body"); int n = turns(); o.tap(a, "e"); t.check(turns() == (n + 1 & 3), "E turns again"); o.tap(a, "q"); t.check(turns() == n, "Q turns back"); o.shot(a, "home"); });
-        o.step("letting-go-goes-home", () -> { click(1); t.check(!who().equals("null"), "watching"); o.tap(a, "w"); t.ticks(6); t.check(!o.locked(a), "W lets go"); t.check(who().equals("null"), "and the own camera is back"); near("at the own body"); o.shot(a, "let-go"); click(1); t.check(who().equals("null"), "no watching without a lock"); });
-        o.step("editor-goes-home", () -> { attach(); click(1); o.editor(a, true); o.shot(a, "editor"); o.editor(a, false); t.ticks(4); t.check(who().equals("null"), "the editor ends it"); });
-        o.step("target-disappears", () -> { click(1); String bot = o.bots.getFirst().id().toString(); t.check(who().equals(bot), "watching Bot0"); o.cmd(a, "paint role Bot0 spectator"); t.ticks(10); t.check(who().equals(b.player.getUUID().toString()), "on to whoever is left: " + who()); o.tap(a, "left.shift"); });
-        o.step("hunt", () -> { o.cmd(a, "paint role Bot0 hider"); t.ticks(10); o.hunt(); t.check(o.locked(a), "still locked"); click(0); t.check(who().equals(b.player.getUUID().toString()), "watching the seeker"); a.op("settle", 6000); o.shot(a, "watching-the-seeker"); o.tap(a, "left.shift"); });
+        o.step("held-keys-stop", () -> {
+            a.op("key", "key.keyboard.s", "down"); t.ticks(8); tab(); t.ticks(12); Vec3 was = t.get(() -> o.p(a).position()); t.ticks(12); t.check(t.get(() -> o.p(a).position()).distanceTo(was) < .02, "nobody walks on blindly");
+            a.op("key", "key.keyboard.s", "up"); o.tap(a, "w");
+        });
+        o.step("orbit", () -> { tab(); String cam = a.state("camera"), yaw = a.state("yaw"); a.op("swing", 400, 60, 8); t.ticks(6); t.check(!a.state("camera").equals(cam) && a.state("yaw").equals(yaw), "the mouse goes round the other hider, the own head stays"); });
+        o.step("editor-goes-home", () -> { o.editor(a, true); o.editor(a, false); t.ticks(4); t.check(who().equals("null"), "the editor ends it"); });
+        o.step("target-disappears", () -> { tab(); String[] h = hiders(); t.check(who().equals(h[0]), "watching Bot0"); o.cmd(a, "paint role Bot0 spectator"); t.ticks(10); t.check(who().equals(h[1]), "on to whoever is left: " + who()); });
+        o.step("nobody-left", () -> { o.cmd(a, "paint role Bot1 seeker"); t.ticks(10); t.check(who().equals("null"), "the last other hider is gone, back home: " + who()); tab(); t.check(who().equals("null") && a.state("playerList").equals("false"), "nobody to watch"); o.shot(a, "nobody-else"); o.cmd(a, "paint role Bot0 hider"); o.cmd(a, "paint role Bot1 hider"); t.ticks(10); });
+        o.step("seekers-keep-tab", () -> { b.op("key", TAB, "hold", 6); t.ticks(3); t.check(b.state("watched").equals("null") && b.state("playerList").equals("true"), "a seeker sees the player list as ever"); t.ticks(8); });
+        o.step("hunt", () -> { o.hunt(); tab(); t.check(!who().equals("null"), "also during the hunt"); o.tap(a, "w"); attach(); });
         o.step("free-camera-locked", () -> fly("locked"));
-        o.step("free-camera-from-another-player", () -> { click(1); String w = who(); a.op("key", ALT, "down"); t.ticks(4); t.check(a.state("roaming").equals("true") && who().equals("null"), "free camera"); a.op("key", ALT, "up"); t.ticks(4); t.check(who().equals(w), "back to the watched player"); o.tap(a, "left.shift"); });
-        o.step("free-camera-walking", () -> { o.tap(a, "w"); t.ticks(20); t.check(!o.locked(a), "unlocked"); fly("walking"); Vec3 was = t.get(() -> o.p(a).position()); a.op("key", "key.keyboard.s", "hold", 10); t.ticks(4); t.check(t.get(() -> o.p(a).position()).distanceTo(was) > .3, "the keys are the body's again"); });
-        o.step("infection", () -> {
-            o.end(); o.lobby(); o.cmd(a, "paint set elimination infection"); t.check(t.get(() -> com.paintedprophunt.api.Services.game.settings().elimination()) == ElimMode.INFECTION, "infection");
-            o.match(b, 1); attach(); for (int i = 0; i < 3; i++) { click(i % 2); t.check(who().equals("null"), "nobody is watched in Infection"); } same("after clicking"); o.shot(a, "infection-hints");
-            a.op("key", ALT, "down"); t.ticks(4); t.check(a.state("roaming").equals("true"), "the free camera stays"); a.op("key", ALT, "up"); t.ticks(4);
-        });
-        o.step("cleanup", () -> { o.end(); o.cmd(a, "paint set elimination follow"); });
+        o.step("free-camera-from-another-player", () -> { tab(); String w = who(); a.op("key", ALT, "down"); t.ticks(4); t.check(a.state("roaming").equals("true") && who().equals("null"), "free camera"); a.op("key", ALT, "up"); t.ticks(4); t.check(who().equals(w), "back to the watched player"); o.tap(a, "w"); same("still attached"); });
+        o.step("free-camera-walking", () -> { o.tap(a, "w"); t.ticks(20); t.check(!o.locked(a), "unlocked"); fly("walking"); });
+        o.step("cleanup", o::end);
     }
 
+    private String[] hiders() { return new String[]{o.bots.get(0).id().toString(), o.bots.get(1).id().toString()}; }
+    private void tab() throws InterruptedException { a.op("key", TAB, "hold", 2); t.ticks(6); }
     private String who() { return a.state("watched"); }
     private void click(int button) throws InterruptedException { a.op("mouse", button, "hold", 1); t.ticks(6); }
     private int turns() { return t.get(() -> o.of(a).appearance.turns()); }

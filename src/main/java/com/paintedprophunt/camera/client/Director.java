@@ -28,7 +28,7 @@ import java.util.UUID;
 
 /** Decides who owns the view in this frame and where it is. Client thread only. */
 public final class Director implements ClientServices.Cameras {
-    /** PEEK: a locked hider watches somebody else. ROAM: a hider holds the free camera key. In both the own body stays where it is. */
+    /** PEEK: a hider watches another hider. ROAM: a hider holds the free camera key. In both the own body stays where it is. */
     public enum Mode { OFF, GAMEPLAY, FOLLOW, FREE, OVERRIDE, PEEK, ROAM }
     /** Result for one frame; pos is null for vanilla's own position. */
     public record Shot(Vec3 pos, float yaw, float pitch, boolean showSelf) {}

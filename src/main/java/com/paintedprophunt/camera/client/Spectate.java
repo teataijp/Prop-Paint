@@ -7,17 +7,16 @@ import com.paintedprophunt.client.ClientServices;
 import com.paintedprophunt.client.ClientState;
 import com.paintedprophunt.client.FormActions;
 import com.paintedprophunt.client.InputContext;
-import com.paintedprophunt.core.ElimMode;
 import com.paintedprophunt.core.Role;
+import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
 /**
- * Left and right click walk backward and forward through the living, in name order: for the eliminated, and for a hider who is locked in place.
- * The hider's own view is one stop of that round. Only the picture changes for a hider; the server is not told and the body stays.
+ * Whom the camera follows. The eliminated walk backward and forward through all the living, in name order, with left and right click.
+ * A living hider goes through the other hiders with one key. Only the picture changes for a hider; the server is not told and the body stays.
  */
 final class Spectate implements InputContext {
     private UUID current, told, peek;
@@ -42,47 +41,51 @@ final class Spectate implements InputContext {
 
     void leave() { if (told != null) CameraHooks.follow.accept(null); current = told = null; index = since = 0; }
 
-    // ---- a locked hider ----
+    // ---- a living hider ----
 
-    /** Not in Infection: a hider who joins the seekers later must not have seen where the others are. */
-    private static boolean mayPeek() {
-        BodyView me = ClientState.me();
-        return ClientState.phase.playing() && me != null && me.livingHider() && me.lock().isPresent() && ClientState.settings.elimination() != ElimMode.INFECTION && !ClientServices.editor.isOpen();
-    }
-    /** Whom a locked hider is watching, or null for the own view. */
+    private static boolean mayPeek() { return ClientState.phase.playing() && ClientState.me() != null && ClientState.me().livingHider() && !ClientServices.editor.isOpen(); }
+    /** Whom a living hider is watching, or null for the own view. */
     UUID peek() { return peek != null && mayPeek() ? peek : null; }
     void home() { peek = null; peekIndex = 0; }
 
-    private static List<UUID> others() { BodyView me = ClientState.me(); return living().stream().filter(id -> me == null || !id.equals(me.id())).toList(); }
-
-    private void look(int step) {
-        List<UUID> stops = new ArrayList<>(); stops.add(null); stops.addAll(others());
-        int i = Math.max(0, stops.indexOf(peek));
-        peek = stops.get(Math.floorMod(i + step, stops.size())); peekIndex = others().indexOf(peek);
+    /** The other hiders. Seekers are not among them. */
+    private static List<UUID> hiders() {
+        BodyView me = ClientState.me();
+        return living().stream().filter(id -> { BodyView v = ClientState.body(id); return v != null && v.livingHider() && (me == null || !id.equals(me.id())); }).toList();
     }
-    /** Let go, moved by the server or opened the editor: back home for good. Someone who is gone makes room for the next. */
+
+    private void next() {
+        List<UUID> l = hiders();
+        if (l.isEmpty()) { home(); FormActions.reason = Component.translatable("paintedprophunt.ui.watch.alone"); FormActions.reasonAge = 0; return; }
+        // Whatever was held for the body, such as attaching or sliding, ends here. The body stands still until its player is back.
+        if (peek == null) Controls.ROUTER.releaseAll();
+        peek = l.get((l.indexOf(peek) + 1) % l.size()); peekIndex = l.indexOf(peek);
+    }
+    /** Found, or in the editor: back home for good. Someone who is gone makes room for the next. */
     void keep() {
         if (peek == null) return;
         if (!mayPeek()) { home(); return; }
-        List<UUID> l = others();
+        List<UUID> l = hiders();
         if (!l.contains(peek)) peek = ViewMath.cycle(l, peek, Math.max(0, peekIndex), 0);
         peekIndex = l.indexOf(peek);
     }
 
     @Override public int priority() { return 700; }
     @Override public boolean active() { return Director.mode() == Director.Mode.FOLLOW || mayPeek(); }
-    @Override public boolean blocksMovement() { return Director.mode() == Director.Mode.FOLLOW; }
+    @Override public boolean blocksMovement() { return Director.mode() == Director.Mode.FOLLOW || peek() != null; }
     @Override public boolean press(Action a) {
-        boolean click = a == Action.ATTACK || a == Action.USE;
-        int step = a == Action.ATTACK ? -1 : 1;
-        if (!mayPeek()) { if (click) go(step); return click; }
-        if (click) { look(step); return true; }
+        if (!mayPeek()) switch (a) {
+            case ATTACK -> { go(-1); return true; }
+            case USE, WATCH -> { go(1); return true; }
+            default -> { return false; }
+        }
+        if (a == Action.WATCH) { next(); return true; }
         if (peek() == null) return false;
         return switch (a) {
-            case SHIFT -> { home(); yield true; }
-            // Nobody turns or slides a body that is not in view. Letting go still works, and leads back.
-            case LEFT, RIGHT, TURN_LEFT, TURN_RIGHT, REVERT -> true;
-            case FORWARD, BACK -> FormActions.sunk();
+            // Any movement key leads back. An attached body only gets its player back; the next press lets go, slides or turns.
+            case FORWARD, BACK, LEFT, RIGHT, JUMP, SHIFT -> { home(); yield FormActions.locked(); }
+            // Nothing happens to a body that is not in view.
+            case ATTACK, USE, TURN_LEFT, TURN_RIGHT, REVERT -> true;
             default -> false;
         };
     }

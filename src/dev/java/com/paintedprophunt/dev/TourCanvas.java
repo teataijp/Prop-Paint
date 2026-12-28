@@ -46,9 +46,10 @@ final class TourCanvas implements Tour.Scenario {
         });
         o.step("turn", () -> { int n = t.get(() -> o.of(a).appearance.turns()); o.tap(a, "e"); t.check(t.get(() -> o.of(a).appearance.turns()) == (n + 1 & 3), "E turns"); o.tap(a, "q"); t.ticks(6); t.check(t.get(() -> o.of(a).appearance.turns()) == n, "Q turns back"); });
         o.step("watch-from-the-picture", () -> {
-            Lock.Sunk k = sunk(); a.op("mouse", 1, "hold", 1); t.ticks(6); t.check(!a.state("watched").equals("null"), "right click watches somebody"); t.ticks(10); o.shot(a, "watching-from-the-picture");
-            for (String key : new String[]{"a", "d", "w", "s", "q", "e"}) o.tap(a, key); t.check(sunk().equals(k), "nothing slides or turns unseen: " + k + sunk()); o.tap(a, "left.shift"); t.check(a.state("watched").equals("null") && sunk().equals(k), "Shift: own view, still in the picture"); o.shot(a, "own-view-again");
-            a.op("mouse", 0, "hold", 1); t.ticks(6); t.check(!a.state("watched").equals("null"), "left click too"); o.tap(a, "space"); t.ticks(6); t.check(sunk() == null && a.state("watched").equals("null"), "Space steps out and the own camera is back"); sink();
+            Lock.Sunk k = sunk();
+            a.op("key", "key.keyboard.tab", "hold", 2); t.ticks(6); t.check(!a.state("watched").equals("null"), "Tab watches somebody"); t.ticks(10); o.shot(a, "watching-from-the-picture");
+            for (String key : new String[]{"q", "e", "d"}) o.tap(a, key); t.check(sunk().equals(k) && a.state("watched").equals("null"), "nothing slides or turns unseen, D leads back: " + k + sunk()); o.shot(a, "own-view-again");
+            a.op("key", "key.keyboard.tab", "hold", 2); t.ticks(6); o.tap(a, "space"); t.check(sunk() != null && a.state("watched").equals("null"), "Space leads back first"); o.tap(a, "space"); t.ticks(6); t.check(sunk() == null, "and then steps out"); sink();
         });
         o.step("cow", () -> {
             out(); Mob cow = t.get(() -> { Mob m = EntityType.COW.create(o.level()); m.setNoAi(true); m.moveTo(v(38.5, 4, 32.2)); o.level().addFreshEntity(m); return m; });

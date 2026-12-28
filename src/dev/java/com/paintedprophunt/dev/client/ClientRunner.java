@@ -277,6 +277,7 @@ public final class ClientRunner {
         switch (name) {
             case "key" -> { // key name | down, up or hold | ticks
                 int code = InputConstants.getKey(a[0]).getValue();
+                if (a[1].equals("repeat")) { mc.keyboardHandler.keyPress(window(), code, 0, GLFW.GLFW_REPEAT, 0); return done("ok"); } // what the system sends while it is held
                 key(code, !a[1].equals("up"));
                 return a[1].equals("hold") ? afterTicks(n(a[2]), () -> key(code, false)) : done("ok");
             }
@@ -521,7 +522,7 @@ public final class ClientRunner {
             s.put(f.getName(), v instanceof Collection<?> c ? c.size() : v instanceof Map<?, ?> m ? m.size() : v);
         }
         s.put("problems", String.join("; ", ClientState.startProblems));
-        s.put("editor", ClientServices.editor.isOpen()); s.put("firstPerson", ClientServices.cameras.firstPerson()); s.put("followed", ClientServices.cameras.followed()); s.put("watched", ClientServices.cameras.watched()); s.put("roaming", ClientServices.cameras.roaming());
+        s.put("editor", ClientServices.editor.isOpen()); s.put("firstPerson", ClientServices.cameras.firstPerson()); s.put("followed", ClientServices.cameras.followed()); s.put("watched", ClientServices.cameras.watched()); s.put("roaming", ClientServices.cameras.roaming()); s.put("playerList", mc.options.keyPlayerList.isDown());
         s.put("contexts", Inputs.contexts().stream().filter(InputContext::active).map(c -> c.getClass().getName()).toList());
         s.put("screen", mc.screen == null ? "none" : mc.screen.getClass().getName()); s.put("title", mc.screen == null ? "" : mc.screen.getTitle().getString());
         s.put("dimension", mc.level.dimension().location()); s.put("eyeHeight", mc.player.getEyeHeight()); s.put("camera", eye); s.put("cameraDistance", eye.distanceTo(mc.player.getEyePosition()));

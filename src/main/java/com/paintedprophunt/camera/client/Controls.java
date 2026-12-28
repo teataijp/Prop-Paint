@@ -46,7 +46,7 @@ public final class Controls {
     private static boolean vanillaHandsOff() { return controlled() && ClientState.phase.inMatch(); }
 
     private static void key(InputEvent.Key e) {
-        if (e.getAction() == GLFW.GLFW_REPEAT) return;
+        if (e.getAction() == GLFW.GLFW_REPEAT) { repeat(e); return; }
         boolean press = e.getAction() == GLFW.GLFW_PRESS;
         Minecraft mc = Minecraft.getInstance();
         if (press && (!inGame() || mc.screen != null || mc.getOverlay() != null || InputConstants.isKeyDown(mc.getWindow().getWindow(), GLFW.GLFW_KEY_F3))) return;
@@ -58,6 +58,13 @@ public final class Controls {
         }
         // Vanilla's swap hands or another mod's shortcut on the same key has already counted this press.
         if (used) for (KeyMapping k : mc.options.keyMappings) if (!Keys.isOurs(k) && !routed(k) && k.matches(e.getKey(), e.getScanCode())) silence(k);
+    }
+
+    /** Vanilla counts a repeated key as pressed again: a long Tab would bring up the player list after all. */
+    private static void repeat(InputEvent.Key e) {
+        boolean used = false;
+        for (Action a : ACTIONS) { KeyMapping k = Keys.of(a); used |= k != null && ROUTER.owned(a) && k.matches(e.getKey(), e.getScanCode()); }
+        if (used) for (KeyMapping k : Minecraft.getInstance().options.keyMappings) if (!Keys.isOurs(k) && !routed(k) && k.matches(e.getKey(), e.getScanCode())) silence(k);
     }
 
     private static boolean routed(KeyMapping k) { for (Action a : ACTIONS) if (Keys.of(a) == k) return true; return false; }

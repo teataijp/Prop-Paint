@@ -23,7 +23,7 @@ public final class Keys {
     static {
         own(Action.PAINT, "paint", GLFW.GLFW_KEY_F); own(Action.REVERT, "revert", GLFW.GLFW_KEY_R); own(Action.TAUNT, "taunt", GLFW.GLFW_KEY_G);
         own(Action.PANEL, "panel", GLFW.GLFW_KEY_H); own(Action.HUD, "hud", GLFW.GLFW_KEY_J);
-        own(Action.TURN_LEFT, "turn_left", GLFW.GLFW_KEY_Q); own(Action.TURN_RIGHT, "turn_right", GLFW.GLFW_KEY_E); own(Action.FREE_CAMERA, "free_camera", GLFW.GLFW_KEY_LEFT_ALT);
+        own(Action.TURN_LEFT, "turn_left", GLFW.GLFW_KEY_Q); own(Action.TURN_RIGHT, "turn_right", GLFW.GLFW_KEY_E); own(Action.FREE_CAMERA, "free_camera", GLFW.GLFW_KEY_LEFT_ALT); own(Action.WATCH, "watch", GLFW.GLFW_KEY_TAB);
     }
     private Keys() {}
 

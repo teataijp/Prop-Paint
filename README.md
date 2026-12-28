@@ -62,7 +62,7 @@ from every picture, so nobody can look along the wall. They can still shoot. Min
 | Hider | Right-click | copy a placed block or mob |
 | Hider | R / G | back to the white figure / taunt |
 | Hider | hold Shift 2 s, then A / D | attach, then turn by a quarter |
-| Attached hider | left / right click | watch the previous / next player; **Shift** or letting go leads back to your own view. Not in Infection |
+| Hider | Tab | watch the next hider, attached or not; any movement key leads back to your own view |
 | Hider | hold Left Alt | free camera: W A S D, Space and Shift fly, the body stays. It cannot pass through blocks |
 | Hider in a picture | W A S D / Q, E / Space | move by a pixel / turn / step out |
 | Everyone in a round | F | open or close the paint editor |

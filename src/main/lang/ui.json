@@ -136,6 +136,7 @@
  "paintedprophunt.ui.key.fly": "Fly",
  "paintedprophunt.ui.key.rise": "Up / down",
  "paintedprophunt.ui.key.back": "My view",
- "paintedprophunt.ui.key.watch": "Watch the others",
+ "paintedprophunt.ui.key.watch": "Watch other hiders",
+ "paintedprophunt.ui.watch.alone": "Nobody else is hiding",
  "paintedprophunt.ui.key.free_camera": "Hold: free camera"
 }

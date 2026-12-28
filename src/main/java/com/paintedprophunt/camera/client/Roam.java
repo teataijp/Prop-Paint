@@ -51,7 +51,7 @@ final class Roam implements InputContext {
             return on = true;
         }
         if (!on) return false;
-        return switch (a) { case ATTACK, USE, SHIFT, FORWARD, BACK, LEFT, RIGHT, JUMP, REVERT, TURN_LEFT, TURN_RIGHT, SCROLL_IN, SCROLL_OUT -> true; default -> false; };
+        return switch (a) { case ATTACK, USE, SHIFT, FORWARD, BACK, LEFT, RIGHT, JUMP, REVERT, TURN_LEFT, TURN_RIGHT, WATCH, SCROLL_IN, SCROLL_OUT -> true; default -> false; };
     }
     @Override public void release(Action a, int ticks) { if (a == Action.FREE_CAMERA) on = false; }
 }

@@ -1,4 +1,4 @@
-# Verification report, version 2.2.0
+# Verification report, version 2.3.0
 
 What was run, on what, and what came out. Details per acceptance item: table at the end of [TESTING.md](TESTING.md). Requirement by requirement: [COMPLIANCE.md](COMPLIANCE.md).
 
@@ -40,9 +40,9 @@ hiding depends on the painting more than on cover. Bullets pass through some thi
 
 ## Watching and the free camera
 
-`tour/watch` (also with Sodium and Iris): a locked hider goes through the living players and back to the own view with both mouse buttons; Shift, letting go and the paint editor lead back; the body
-does not move or turn meanwhile; in Infection a click does nothing. The free camera flew 85 sampled places per run, locked and walking: none lay in a block and no line between two of them crossed one.
-`RigTest` flies 24,000 frames at 10 to 240 frames a second against walls, a thin wall and a shelf. `tour/canvas` does the same from inside a picture.
+`tour/watch` (also with Sodium and Iris), in Infection and in the default mode, walking and attached: Tab goes round the other living hiders and never to a seeker; W, A, S, D, Space and Shift each lead
+back to the own view; the body stands still meanwhile and an attached body stays attached. Holding Tab does not bring up the player list; seekers keep it. The free camera flew 85 sampled places per
+run, locked and walking: none lay in a block and no line between two of them crossed one. `RigTest` flies 24,000 frames at 10 to 240 frames a second against walls, a thin wall and a shelf.
 
 ## Acceptance checklist
 

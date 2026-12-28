@@ -70,7 +70,7 @@ final class Hud {
             UUID id = free || roam ? null : peek != null ? peek : ClientServices.cameras.followed(); BodyView v = id == null ? null : ClientState.body(id);
             watching = free || roam ? tr("watch.free") : v == null ? tr("watch.nobody") : tr("watch"); watched = v == null ? "" : v.name();
             watchLine = roam ? List.of(key("key.fly", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT), key("key.rise", Action.JUMP, Action.SHIFT)) : free ? List.of(key("key.fly", Action.FORWARD))
-                    : peek != null ? List.of(key("key.previous", Action.ATTACK), key("key.next", Action.USE), key("key.back", Action.SHIFT)) : List.of(key("key.previous", Action.ATTACK), key("key.next", Action.USE));
+                    : peek != null ? List.of(key("key.next", Action.WATCH), key("key.back", Action.FORWARD, Action.LEFT, Action.BACK, Action.RIGHT)) : List.of(key("key.previous", Action.ATTACK), key("key.next", Action.USE));
         }
         keys = editor || away ? List.of() : hints(me, p, own);
         capsW = 0; for (Key k : keys) { int w = -2; for (String c : k.caps) w += Ui.keyWidth(c) + 2; capsW = Math.max(capsW, w); }
@@ -91,7 +91,7 @@ final class Hud {
                 l.add(key("key.lock", Action.SHIFT));
                 if (me != null && me.appearance().kind() != com.paintedprophunt.api.Appearance.Kind.HUMANOID) l.add(key("key.revert", Action.REVERT));
             }
-            if (locked && p.playing() && ClientState.settings.elimination() != ElimMode.INFECTION) l.add(key("key.watch", Action.ATTACK, Action.USE));
+            if (p.playing()) l.add(key("key.watch", Action.WATCH));
             l.add(key("key.free_camera", Action.FREE_CAMERA));
             l.add(key("key.paint", Action.PAINT));
             if (p != Phase.PREPARE && p != Phase.RELEASE) l.add(key("key.taunt", Action.TAUNT));
