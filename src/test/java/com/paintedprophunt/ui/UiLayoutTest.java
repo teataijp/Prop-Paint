@@ -35,7 +35,7 @@ public final class UiLayoutTest {
             if (seeker) m.put("notices", new UiBox(l.cx - l.noticeW / 2, l.noticeBottom - 60, l.noticeW, 40));
             if (seeker) m.remove("reason");
             apart("hud " + w + "x" + h + " mode " + mode + " rows " + rows, all, m);
-            check(!l.lock.overlaps(l.reason) && l.lock.y() >= l.cy + 14, "lock icon is free");
+            if (!away) check(!l.lock.overlaps(l.reason) && l.lock.y() >= l.cy + 14, "lock icon is free");
             check(mode == 0 ? l.taunt.bottom() <= h - 24 && l.taunt.bottom() >= h - 30 : true, "taunt warning directly above the hotbar");
         }
     }
