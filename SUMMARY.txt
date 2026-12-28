@@ -1,0 +1,53 @@
+commit 3c25674968d673c9939918fcdc5af7bb1bf58680  tour/seeker  level type paintedprophunt:painted_prop_hunt  2026-12-28T20:19:27Z
+mod paintedprophunt-neoforge-1.21.1-2.3.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/seeker: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/seeker: /paint start -> 
+[PPTEST]   tour/seeker: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/seeker: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/seeker: STEP OK match 9294 ms
+[PPTEST]   tour/seeker: shot first-person brightness=93 varied=99%
+[PPTEST]   tour/seeker: shot seeker-paints-third-person brightness=102 varied=99%
+[PPTEST]   tour/seeker: shot back-to-first-person brightness=98 varied=99%
+[PPTEST]   tour/seeker: STEP OK always-first-person 4814 ms
+[PPTEST]   tour/seeker: shot right-button-held brightness=98 varied=99%
+[PPTEST]   tour/seeker: STEP OK right-click-nothing 531 ms
+[PPTEST]   tour/seeker: shot rifle-20 brightness=86 varied=99%
+[PPTEST]   tour/seeker: shot rifle-90 brightness=99 varied=99%
+[PPTEST]   tour/seeker: shot rifle-200 brightness=93 varied=99%
+[PPTEST]   tour/seeker: STEP OK rifle-views 3847 ms
+[PPTEST]   tour/seeker: STEP OK firing-cycle 19218 ms
+[PPTEST]   tour/seeker: STEP OK two-second-cycle 7595 ms
+[PPTEST]   tour/seeker: shot prone-own-view brightness=92 varied=99%
+[PPTEST]   tour/seeker: speed standing 0.21198952090838255 prone 0.08549851490608251
+[PPTEST]   tour/seeker: shot prone-under-planks brightness=87 varied=99%
+[PPTEST]   tour/seeker: shot prone-under-planks-own brightness=70 varied=99%
+[PPTEST]   tour/seeker: STEP OK prone 16565 ms
+[PPTEST]   tour/seeker: shot on-stairs brightness=80 varied=99%
+[PPTEST]   tour/seeker: STEP OK stairs 1671 ms
+[PPTEST]   tour/seeker: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/seeker: shot teammate-cyan brightness=92 varied=99%
+[PPTEST]   tour/seeker: shot teammate-cyan-back brightness=108 varied=99%
+[PPTEST]   tour/seeker: GLOW cyan points 168 of 7560
+[PPTEST]   tour/seeker: STEP OK teammate-is-cyan 7383 ms
+[PPTEST]   tour/seeker: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/seeker: STEP OK cleanup 289 ms
+[PPTEST]   tour/seeker: Actor glErrors={} heapMb=413
+[PPTEST]   tour/seeker: Camera glErrors={} heapMb=529
+[PPTEST]   tour/seeker: STEP OK gl-errors 195 ms
+[PPTEST]   tour/seeker: TOUR ok=9 skipped=0 failed=[]
+[PPTEST] PASS tour/seeker (122853 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Actor
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Camera
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Camera
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
