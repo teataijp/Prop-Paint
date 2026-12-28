@@ -1,4 +1,4 @@
-# Verification report, version 2.1.0
+# Verification report, version 2.2.0
 
 What was run, on what, and what came out. Details per acceptance item: table at the end of [TESTING.md](TESTING.md). Requirement by requirement: [COMPLIANCE.md](COMPLIANCE.md).
 
@@ -37,6 +37,12 @@ Known: seen from 3 to 6 blocks, texel borders of a perfectly painted hider lie u
 
 Below the design goal: open floor in the Test Arena (50 %, goal 55), in Detention's classroom (60 %, goal 70) and hall (68 %). From a good spot a seeker overlooks most of a room, so
 hiding depends on the painting more than on cover. Bullets pass through some thin decoration.
+
+## Watching and the free camera
+
+`tour/watch` (also with Sodium and Iris): a locked hider goes through the living players and back to the own view with both mouse buttons; Shift, letting go and the paint editor lead back; the body
+does not move or turn meanwhile; in Infection a click does nothing. The free camera flew 85 sampled places per run, locked and walking: none lay in a block and no line between two of them crossed one.
+`RigTest` flies 24,000 frames at 10 to 240 frames a second against walls, a thin wall and a shelf. `tour/canvas` does the same from inside a picture.
 
 ## Acceptance checklist
 
