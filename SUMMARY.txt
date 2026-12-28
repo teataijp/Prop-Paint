@@ -1,0 +1,96 @@
+commit 3c25674968d673c9939918fcdc5af7bb1bf58680  tour/forms  level type paintedprophunt:painted_prop_hunt  2026-12-28T20:20:24Z
+mod paintedprophunt-neoforge-1.21.1-2.3.0-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.0.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/forms: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/forms: /paint start -> 
+[PPTEST]   tour/forms: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/forms: STEP OK match 7062 ms
+[PPTEST]   tour/forms: stairs: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-stairs-a brightness=71 varied=99%
+[PPTEST]   tour/forms: shot alone-stairs-b brightness=62 varied=99%
+[PPTEST]   tour/forms: STEP OK form-stairs 4099 ms
+[PPTEST]   tour/forms: slab-bottom: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-slab-bottom-a brightness=71 varied=99%
+[PPTEST]   tour/forms: shot alone-slab-bottom-b brightness=60 varied=99%
+[PPTEST]   tour/forms: STEP OK form-slab-bottom 5972 ms
+[PPTEST]   tour/forms: slab-top: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-slab-top-a brightness=71 varied=99%
+[PPTEST]   tour/forms: shot alone-slab-top-b brightness=60 varied=99%
+[PPTEST]   tour/forms: STEP OK form-slab-top 4074 ms
+[PPTEST]   tour/forms: fence: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-fence-a brightness=67 varied=99%
+[PPTEST]   tour/forms: shot alone-fence-b brightness=57 varied=99%
+[PPTEST]   tour/forms: STEP OK form-fence 4876 ms
+[PPTEST]   tour/forms: trapdoor-open: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-trapdoor-open-a brightness=69 varied=99%
+[PPTEST]   tour/forms: shot alone-trapdoor-open-b brightness=60 varied=99%
+[PPTEST]   tour/forms: STEP OK form-trapdoor-open 4418 ms
+[PPTEST]   tour/forms: shot pair-flower brightness=66 varied=99%
+[PPTEST]   tour/forms: STEP OK form-flower 6091 ms
+[PPTEST]   tour/forms: potted-plant: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-potted-plant-a brightness=67 varied=99%
+[PPTEST]   tour/forms: shot alone-potted-plant-b brightness=57 varied=99%
+[PPTEST]   tour/forms: STEP OK form-potted-plant 3955 ms
+[PPTEST]   tour/forms: lantern-hanging: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-lantern-hanging-a brightness=67 varied=99%
+[PPTEST]   tour/forms: shot alone-lantern-hanging-b brightness=58 varied=99%
+[PPTEST]   tour/forms: STEP OK form-lantern-hanging 4714 ms
+[PPTEST]   tour/forms: shot pair-button-wall brightness=88 varied=99%
+[PPTEST]   tour/forms: STEP OK form-button-wall 7901 ms
+[PPTEST]   tour/forms: shot pair-furnace-lit brightness=65 varied=99%
+[PPTEST]   tour/forms: STEP OK form-furnace-lit 5947 ms
+[PPTEST]   tour/forms: tall-plant: no free cell beside the original, photographed where the copy was made
+[PPTEST]   tour/forms: shot alone-tall-plant-a brightness=75 varied=99%
+[PPTEST]   tour/forms: shot alone-tall-plant-b brightness=65 varied=99%
+[PPTEST]   tour/forms: STEP OK form-tall-plant 3569 ms
+[PPTEST]   tour/forms: shot pair-glass brightness=83 varied=99%
+[PPTEST]   tour/forms: STEP OK form-glass 7422 ms
+[PPTEST]   tour/forms: shot pair-chest brightness=65 varied=99%
+[PPTEST]   tour/forms: STEP OK form-chest 6033 ms
+[PPTEST]   tour/forms: shot light-furnace-south brightness=103 varied=99%
+[PPTEST]   tour/forms: LIGHT furnace south: disguise 202.0, Block{minecraft:glowstone} 201.7
+[PPTEST]   tour/forms: shot light-furnace-north brightness=98 varied=99%
+[PPTEST]   tour/forms: LIGHT furnace north: disguise 202.0, Block{minecraft:glowstone} 201.7
+[PPTEST]   tour/forms: shot light-furnace-up brightness=103 varied=99%
+[PPTEST]   tour/forms: LIGHT furnace up: disguise 252.0, Block{minecraft:glowstone} 251.9
+[PPTEST]   tour/forms: STEP OK same-light-lit-furnace 8429 ms
+[PPTEST]   tour/forms: shot light-bookshelf-south brightness=102 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf south: disguise 152.4, Block{minecraft:snow_block} 152.2
+[PPTEST]   tour/forms: LIGHT bookshelf south: disguise 152.4, Block{minecraft:white_concrete} 152.5
+[PPTEST]   tour/forms: shot light-bookshelf-north brightness=97 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf north: disguise 153.7, Block{minecraft:snow_block} 152.6
+[PPTEST]   tour/forms: LIGHT bookshelf north: disguise 153.7, Block{minecraft:white_concrete} 154.2
+[PPTEST]   tour/forms: shot light-bookshelf-up brightness=102 varied=99%
+[PPTEST]   tour/forms: LIGHT bookshelf up: disguise 240.3, Block{minecraft:snow_block} 238.8
+[PPTEST]   tour/forms: LIGHT bookshelf up: disguise 240.3, Block{minecraft:white_concrete} 240.8
+[PPTEST]   tour/forms: STEP OK same-light-bookshelf 8962 ms
+[PPTEST]   tour/forms: shot pair-cow-a brightness=78 varied=99%
+[PPTEST]   tour/forms: shot pair-cow-b brightness=79 varied=99%
+[PPTEST]   tour/forms: STEP OK form-cow 5627 ms
+[PPTEST]   tour/forms: shot pair-villager-a brightness=71 varied=99%
+[PPTEST]   tour/forms: shot pair-villager-b brightness=67 varied=99%
+[PPTEST]   tour/forms: STEP OK form-villager 5557 ms
+[PPTEST]   tour/forms: shot humanoid-front brightness=63 varied=99%
+[PPTEST]   tour/forms: shot humanoid-back brightness=67 varied=99%
+[PPTEST]   tour/forms: STEP OK revert 1314 ms
+[PPTEST]   tour/forms: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/forms: STEP OK cleanup 393 ms
+[PPTEST]   tour/forms: Actor glErrors={} heapMb=453
+[PPTEST]   tour/forms: Camera glErrors={} heapMb=628
+[PPTEST]   tour/forms: STEP OK gl-errors 164 ms
+[PPTEST]   tour/forms: TOUR ok=19 skipped=0 failed=[]
+[PPTEST] PASS tour/forms (171623 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Actor
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Camera
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Camera
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
