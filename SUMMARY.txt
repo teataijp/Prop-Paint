@@ -1,0 +1,75 @@
+commit 23aa9f91b6c5255ae393e1f45fa8f013901caa1b  tour/spectate  level type paintedprophunt:painted_prop_hunt  2026-12-29T02:35:43Z
+mod paintedprophunt-neoforge-1.21.1-2.3.1-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.1.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/spectate: 3 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/spectate: /paint role Third hider -> Third is now a hider.
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: STEP OK match 14397 ms
+[PPTEST]   tour/spectate: shot spectating brightness=91 varied=99%
+[PPTEST]   tour/spectate: STEP OK eliminate 15993 ms
+[PPTEST]   tour/spectate: shot follow-forward-1 brightness=84 varied=99%
+[PPTEST]   tour/spectate: shot follow-forward-2 brightness=68 varied=99%
+[PPTEST]   tour/spectate: shot follow-forward-3 brightness=89 varied=99%
+[PPTEST]   tour/spectate: followed: [ee2337bd-ef1b-3585-94ad-53fcd1977dd2, a0649c04-1b3b-37ee-9972-ff17a6e1af19, 95eedeaa-1230-3662-a6d6-25839a3dbedc, ee2337bd-ef1b-3585-94ad-53fcd1977dd2]
+[PPTEST]   tour/spectate: STEP OK cycle 3375 ms
+[PPTEST]   tour/spectate: shot orbit brightness=65 varied=99%
+[PPTEST]   tour/spectate: STEP OK orbit 1954 ms
+[PPTEST]   tour/spectate: shot where-the-spectator-is brightness=85 varied=99%
+[PPTEST]   tour/spectate: STEP OK no-actions 2041 ms
+[PPTEST]   tour/spectate: /paint role Bot0 spectator -> Bot0 is now a spectator.
+[PPTEST]   tour/spectate: shot target-gone brightness=79 varied=99%
+[PPTEST]   tour/spectate: STEP OK target-disappears 1639 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: STEP OK cleanup 570 ms
+[PPTEST]   tour/spectate: /paint set elimination free -> elimination is now free.
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/spectate: /paint role Third hider -> Third is now a hider.
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: shot free-flying brightness=167 varied=99%
+[PPTEST]   tour/spectate: shot free-at-the-limit brightness=79 varied=99%
+[PPTEST]   tour/spectate: STEP OK free 35982 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: /paint set elimination infection -> elimination is now infection.
+[PPTEST]   tour/spectate: /paint set ammo 3 -> ammo is now 3.
+[PPTEST]   tour/spectate: /paint start -> 
+[PPTEST]   tour/spectate: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/spectate: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/spectate: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/spectate: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/spectate: shot infected brightness=98 varied=99%
+[PPTEST]   tour/spectate: shot infected-outside brightness=78 varied=99%
+[PPTEST]   tour/spectate: STEP OK infection 16275 ms
+[PPTEST]   tour/spectate: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/spectate: /paint set elimination follow -> elimination is now follow.
+[PPTEST]   tour/spectate: /paint set ammo 0 -> ammo is now 0.
+[PPTEST]   tour/spectate: STEP OK cleanup 463 ms
+[PPTEST]   tour/spectate: Actor glErrors={} heapMb=431
+[PPTEST]   tour/spectate: Camera glErrors={} heapMb=400
+[PPTEST]   tour/spectate: Third glErrors={} heapMb=614
+[PPTEST]   tour/spectate: STEP OK gl-errors 495 ms
+[PPTEST]   tour/spectate: TOUR ok=8 skipped=0 failed=[]
+[PPTEST] PASS tour/spectate (195174 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Actor
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Camera
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Camera
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Third
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Third
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
