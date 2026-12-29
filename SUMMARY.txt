@@ -1,0 +1,87 @@
+commit 23aa9f91b6c5255ae393e1f45fa8f013901caa1b  tour/watch+sodium  level type paintedprophunt:painted_prop_hunt  2026-12-29T02:35:05Z
+mod iris-neoforge-1.8.14.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.1-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.1.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod sodium-neoforge-0.8.15.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/watch: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/watch: /paint set elimination infection -> elimination is now infection.
+[PPTEST]   tour/watch: /paint start -> 
+[PPTEST]   tour/watch: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/watch: /paint role Bot1 hider -> Bot1 is now a hider.
+[PPTEST]   tour/watch: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/watch: shot infection-hints brightness=113 varied=99%
+[PPTEST]   tour/watch: shot infection-attached-hints brightness=103 varied=99%
+[PPTEST]   tour/watch: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/watch: shot infection-hunt brightness=106 varied=99%
+[PPTEST]   tour/watch: STEP OK infection 22571 ms
+[PPTEST]   tour/watch: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/watch: /paint set elimination follow -> elimination is now follow.
+[PPTEST]   tour/watch: /paint start -> 
+[PPTEST]   tour/watch: /paint role Camera seeker -> Camera is now a seeker.
+[PPTEST]   tour/watch: /paint role Actor hider -> Actor is now a hider.
+[PPTEST]   tour/watch: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/watch: STEP OK match-follow 4113 ms
+[PPTEST]   tour/watch: shot follow-hints brightness=107 varied=99%
+[PPTEST]   tour/watch: shot follow-watching-1 brightness=87 varied=99%
+[PPTEST]   tour/watch: shot follow-watching-2 brightness=76 varied=99%
+[PPTEST]   tour/watch: STEP OK walking-follow 4122 ms
+[PPTEST]   tour/watch: STEP OK back-with-w-follow 1460 ms
+[PPTEST]   tour/watch: STEP OK back-with-a-follow 1761 ms
+[PPTEST]   tour/watch: STEP OK back-with-s-follow 1850 ms
+[PPTEST]   tour/watch: STEP OK back-with-d-follow 1637 ms
+[PPTEST]   tour/watch: STEP OK back-with-space-follow 1777 ms
+[PPTEST]   tour/watch: STEP OK back-with-left.shift-follow 1846 ms
+[PPTEST]   tour/watch: shot follow-attached-hints brightness=104 varied=99%
+[PPTEST]   tour/watch: shot follow-attached-watching brightness=106 varied=99%
+[PPTEST]   tour/watch: STEP OK attached-follow 16682 ms
+[PPTEST]   tour/watch: STEP OK no-player-list 1723 ms
+[PPTEST]   tour/watch: STEP OK held-keys-stop 2497 ms
+[PPTEST]   tour/watch: STEP OK orbit 1625 ms
+[PPTEST]   tour/watch: STEP OK editor-goes-home 1545 ms
+[PPTEST]   tour/watch: /paint role Bot0 spectator -> Bot0 is now a spectator.
+[PPTEST]   tour/watch: STEP OK target-disappears 1101 ms
+[PPTEST]   tour/watch: /paint role Bot1 seeker -> Bot1 is now a seeker.
+[PPTEST]   tour/watch: shot nobody-else brightness=104 varied=99%
+[PPTEST]   tour/watch: /paint role Bot0 hider -> Bot0 is now a hider.
+[PPTEST]   tour/watch: /paint role Bot1 hider -> Bot1 is now a hider.
+[PPTEST]   tour/watch: STEP OK nobody-left 1982 ms
+[PPTEST]   tour/watch: shot seeker-player-list brightness=55 varied=99%
+[PPTEST]   tour/watch: STEP OK seekers-keep-tab 582 ms
+[PPTEST]   tour/watch: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/watch: STEP OK hunt 10242 ms
+[PPTEST]   tour/watch: shot free-camera-locked-1 brightness=138 varied=99%
+[PPTEST]   tour/watch: shot free-camera-locked-4 brightness=118 varied=99%
+[PPTEST]   tour/watch: shot free-camera-locked-7 brightness=77 varied=99%
+[PPTEST]   tour/watch: shot free-camera-locked-10 brightness=50 varied=98%
+[PPTEST]   tour/watch: FLIGHT locked: 85 places, farthest 14.0, lines across a corner 0
+[PPTEST]   tour/watch: shot after-free-camera-locked brightness=107 varied=99%
+[PPTEST]   tour/watch: STEP OK free-camera-locked 18919 ms
+[PPTEST]   tour/watch: STEP OK free-camera-from-another-player 1510 ms
+[PPTEST]   tour/watch: shot free-camera-walking-1 brightness=145 varied=59%
+[PPTEST]   tour/watch: shot free-camera-walking-4 brightness=120 varied=85%
+[PPTEST]   tour/watch: shot free-camera-walking-7 brightness=70 varied=99%
+[PPTEST]   tour/watch: shot free-camera-walking-10 brightness=123 varied=99%
+[PPTEST]   tour/watch: FLIGHT walking: 85 places, farthest 20.1, lines across a corner 0
+[PPTEST]   tour/watch: shot after-free-camera-walking brightness=108 varied=99%
+[PPTEST]   tour/watch: STEP OK free-camera-walking 18813 ms
+[PPTEST]   tour/watch: /paint stop -> Match stopped, everyone is back at the desk.
+[PPTEST]   tour/watch: STEP OK cleanup 234 ms
+[PPTEST]   tour/watch: Actor glErrors={} heapMb=460
+[PPTEST]   tour/watch: Camera glErrors={} heapMb=801
+[PPTEST]   tour/watch: STEP OK gl-errors 101 ms
+[PPTEST]   tour/watch: TOUR ok=21 skipped=0 failed=[]
+[PPTEST] PASS tour/watch (171724 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+67:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Actor
+68:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+69:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+70:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Camera
+67:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Camera
+68:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+69:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+70:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
