@@ -47,6 +47,8 @@ public final class ClientState {
     public static boolean hiding() { BodyView m = me(); return m != null && (live() && m.livingHider() || practice); }
     public static boolean seeking() { BodyView m = me(); return m != null && live() && m.livingSeeker(); }
     /** Has a painted body under own control right now. */
+    /** Whether living hiders may watch each other. Not in Infection: whoever is found becomes a seeker and would know where the others hide. */
+    public static boolean mayWatchHiders() { return phase.playing() && settings.elimination() != com.paintedprophunt.core.ElimMode.INFECTION; }
     public static boolean playing() { return hiding() || seeking(); }
     public static boolean spectating() { BodyView m = me(); return open && phase.playing() && (m == null || !m.alive()); }
 

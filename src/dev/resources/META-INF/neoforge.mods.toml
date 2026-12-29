@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="paintedprophunt_dev"
-version="2.3.0"
+version="2.3.1"
 displayName="Painted Prop Hunt - developer fixtures"
 description='''Isolated test harness. Never install this in a live game.'''
 

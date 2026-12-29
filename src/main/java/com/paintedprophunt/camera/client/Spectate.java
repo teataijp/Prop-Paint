@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Whom the camera follows. The eliminated walk backward and forward through all the living, in name order, with left and right click.
- * A living hider goes through the other hiders with one key. Only the picture changes for a hider; the server is not told and the body stays.
+ * A living hider goes through the other hiders with one key, except in Infection. Only the picture changes for a hider; the server is not told and the body stays.
  */
 final class Spectate implements InputContext {
     private UUID current, told, peek;
@@ -43,7 +43,7 @@ final class Spectate implements InputContext {
 
     // ---- a living hider ----
 
-    private static boolean mayPeek() { return ClientState.phase.playing() && ClientState.me() != null && ClientState.me().livingHider() && !ClientServices.editor.isOpen(); }
+    private static boolean mayPeek() { return ClientState.mayWatchHiders() && ClientState.me() != null && ClientState.me().livingHider() && !ClientServices.editor.isOpen(); }
     /** Whom a living hider is watching, or null for the own view. */
     UUID peek() { return peek != null && mayPeek() ? peek : null; }
     void home() { peek = null; peekIndex = 0; }

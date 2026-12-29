@@ -17,7 +17,11 @@ final class TourWatch implements Tour.Scenario {
 
     @Override public void run(Tour tour) throws Exception {
         o = tour; t = o.t; a = o.a; b = o.b;
-        for (String mode : new String[]{"infection", "follow"}) {
+        o.step("infection", () -> {
+            o.lobby(); o.cmd(a, "paint set elimination infection"); o.match(b, 2); t.check(t.get(() -> com.paintedprophunt.api.Services.game.settings().elimination()) == com.paintedprophunt.core.ElimMode.INFECTION, "Infection");
+            o.shot(a, "infection-hints"); nobody("walking"); attach(); o.shot(a, "infection-attached-hints"); nobody("attached"); same("after Tab in Infection"); o.hunt(); nobody("during the hunt"); same("still"); o.shot(a, "infection-hunt");
+        });
+        for (String mode : new String[]{"follow"}) {
             o.step("match-" + mode, () -> { if (mode.equals("follow")) o.end(); o.lobby(); o.cmd(a, "paint set elimination " + mode); o.match(b, 2); t.check(t.get(() -> com.paintedprophunt.api.Services.game.settings().elimination().name().toLowerCase()).equals(mode), mode); });
             o.step("walking-" + mode, () -> {
                 o.shot(a, mode + "-hints"); body = t.get(() -> o.p(a).position()); String[] h = hiders(); List<String> seen = new ArrayList<>();
@@ -61,6 +65,11 @@ final class TourWatch implements Tour.Scenario {
 
     private String[] hiders() { return new String[]{o.bots.get(0).id().toString(), o.bots.get(1).id().toString()}; }
     private void tab() throws InterruptedException { a.op("key", TAB, "hold", 2); t.ticks(6); }
+    /** Infection: Tab is the ordinary player list and the camera stays with its own hider. */
+    private void nobody(String when) throws Exception {
+        for (int i = 0; i < 3; i++) { tab(); t.check(who().equals("null"), "Infection, " + when + ": Tab watches nobody"); near("own camera, " + when); }
+        a.op("key", TAB, "down"); t.ticks(3); t.check(who().equals("null") && a.state("playerList").equals("true"), "the player list, " + when); a.op("key", TAB, "up"); t.ticks(3); t.check(a.state("playerList").equals("false"), "and closed");
+    }
     private String who() { return a.state("watched"); }
     private void click(int button) throws InterruptedException { a.op("mouse", button, "hold", 1); t.ticks(6); }
     private int turns() { return t.get(() -> o.of(a).appearance.turns()); }

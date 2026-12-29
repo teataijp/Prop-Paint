@@ -91,7 +91,7 @@ final class Hud {
                 l.add(key("key.lock", Action.SHIFT));
                 if (me != null && me.appearance().kind() != com.paintedprophunt.api.Appearance.Kind.HUMANOID) l.add(key("key.revert", Action.REVERT));
             }
-            if (p.playing()) l.add(key("key.watch", Action.WATCH));
+            if (ClientState.mayWatchHiders()) l.add(key("key.watch", Action.WATCH));
             l.add(key("key.free_camera", Action.FREE_CAMERA));
             l.add(key("key.paint", Action.PAINT));
             if (p != Phase.PREPARE && p != Phase.RELEASE) l.add(key("key.taunt", Action.TAUNT));
