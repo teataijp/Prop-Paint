@@ -1,0 +1,77 @@
+commit 23aa9f91b6c5255ae393e1f45fa8f013901caa1b  tour/core  level type paintedprophunt:painted_prop_hunt  2026-12-29T02:34:36Z
+mod paintedprophunt-neoforge-1.21.1-2.3.1-dev.jar
+mod paintedprophunt-neoforge-1.21.1-2.3.1.jar
+mod ragdollified-neoforge-1.21.1-1.2.2.jar
+mod zarith-neoforge-1.21.1-0.4.0.jar
+[PPTEST]   tour/core: 2 clients joined, renderer llvmpipe (LLVM 20.1.2, 256 bits), dedicated server
+[PPTEST]   tour/core: /paint start -> 
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot prepare-hider brightness=109 varied=99%
+[PPTEST]   tour/core: shot prepare-seeker brightness=69 varied=99%
+[PPTEST]   tour/core: STEP OK match 4931 ms
+[PPTEST]   tour/core: shot copied-own-view brightness=87 varied=99%
+[PPTEST]   tour/core: shot copied-second-client brightness=101 varied=99%
+[PPTEST]   tour/core: STEP OK copy-furnace 3008 ms
+[PPTEST]   tour/core: shot editor-open brightness=119 varied=99%
+[PPTEST]   tour/core: shot live-0-white brightness=103 varied=99%
+[PPTEST]   tour/core: shot live-1-mid-stroke brightness=103 varied=99%
+[PPTEST]   tour/core: shot editor-first-stroke brightness=119 varied=99%
+[PPTEST]   tour/core: minecraft:block/furnace_front painted with 149 drags in 13 colours, wrong pixels 0
+[PPTEST]   tour/core: shot editor-painted brightness=113 varied=99%
+[PPTEST]   tour/core: shot live-3-done brightness=98 varied=99%
+[PPTEST]   tour/core: shot painted-own-view brightness=111 varied=99%
+[PPTEST]   tour/core: STEP OK paint-front 31007 ms
+[PPTEST]   tour/core: shot walk-0-front brightness=92 varied=99%
+[PPTEST]   tour/core: shot walk-1-45 brightness=93 varied=99%
+[PPTEST]   tour/core: shot walk-2-90 brightness=95 varied=99%
+[PPTEST]   tour/core: shot walk-3-135 brightness=101 varied=99%
+[PPTEST]   tour/core: shot walk-4-white-back brightness=101 varied=99%
+[PPTEST]   tour/core: STEP OK white-back 2288 ms
+[PPTEST]   tour/core: shot lock-progress brightness=84 varied=99%
+[PPTEST]   tour/core: shot locked-own-view brightness=78 varied=99%
+[PPTEST]   tour/core: shot locked-beside-a-real-furnace brightness=59 varied=99%
+[PPTEST]   tour/core: shot locked-beside-a-real-furnace-angled brightness=42 varied=93%
+[PPTEST]   tour/core: shot locked-front brightness=65 varied=99%
+[PPTEST]   tour/core: shot locked-white-side brightness=63 varied=99%
+[PPTEST]   tour/core: STEP OK lock-flush 6302 ms
+[PPTEST]   tour/core: /paint skip -> Skipped to: Release.
+[PPTEST]   tour/core: STEP OK release 4320 ms
+[PPTEST]   tour/core: /paint time set 600 -> 600 seconds left.
+[PPTEST]   tour/core: shot seeker-aims brightness=66 varied=99%
+[PPTEST]   tour/core: STEP OK shot-blocked-by-wall 6095 ms
+[PPTEST]   tour/core: STEP OK hit 10729 ms
+[PPTEST]   tour/core: body lies (20.259313583374023, 85.19036865234375, 14.662203788757324), 2.5 blocks from the shooter
+[PPTEST]   tour/core: shot body-5s brightness=52 varied=99%
+[PPTEST]   tour/core: shot eliminated-view brightness=96 varied=99%
+[PPTEST]   tour/core: shot body-seen-by-its-owner brightness=66 varied=92%
+[PPTEST]   tour/core: shot body-20s brightness=52 varied=99%
+[PPTEST]   tour/core: STEP OK body-stays 21841 ms
+[PPTEST]   tour/core: /paint skip -> Skipped to: Results.
+[PPTEST]   tour/core: Actor results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 232 | 196.6875
+[PPTEST]   tour/core: Camera results: block/minecraft:furnace | 63080950:64x64:4096:2f90e701 | 232 | 196.6875
+[PPTEST]   tour/core: shot results-a brightness=210 varied=99%
+[PPTEST]   tour/core: shot results-b brightness=211 varied=99%
+[PPTEST]   tour/core: shot results-turned brightness=206 varied=99%
+[PPTEST]   tour/core: STEP OK results 3361 ms
+[PPTEST]   tour/core: shot gallery brightness=128 varied=99%
+[PPTEST]   tour/core: shot gallery-row brightness=119 varied=99%
+[PPTEST]   tour/core: shot back-in-lobby brightness=117 varied=99%
+[PPTEST]   tour/core: STEP OK gallery 4117 ms
+[PPTEST]   tour/core: STEP OK cleanup 241 ms
+[PPTEST]   tour/core: Actor glErrors={} heapMb=367
+[PPTEST]   tour/core: Camera glErrors={} heapMb=479
+[PPTEST]   tour/core: STEP OK gl-errors 153 ms
+[PPTEST]   tour/core: TOUR ok=11 skipped=0 failed=[]
+[PPTEST] PASS tour/core (144253 ms)
+[PPTEST] SUITE PASS passed=1 skipped=0 failed=0 []
+--- errors in server
+--- errors in client-Actor
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Actor
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+--- errors in client-Camera
+36:java.nio.file.NoSuchFileException: /home/runner/work/Prop-Paint/Prop-Paint/build/clientrun/lwjgl-Camera
+37:	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+38:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+39:	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
